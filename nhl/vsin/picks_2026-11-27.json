@@ -10,12 +10,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-27T15:43:51+00:00",
   "text": "Utah/Nashville Under 6.5 (-110) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -0.5,
+  "close_consensus": 0.4690272965435646,
+  "clv": -0.054782227265959216,
+  "graded_at": "2026-11-28T14:30:30Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -28,12 +28,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-27T15:43:51+00:00",
   "text": "Wings/Blue Jackets Over 5.5 (-135) - 2 units",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -2.0,
+  "close_consensus": 0.5215895171920064,
+  "clv": -0.05287856791437662,
+  "graded_at": "2026-11-28T14:30:30Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -46,12 +46,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-27T15:43:51+00:00",
   "text": "Ottawa/Tampa Under 6 (-105) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -0.5,
+  "close_consensus": 0.5011129412812181,
+  "clv": -0.01108218067000144,
+  "graded_at": "2026-11-28T14:30:30Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -64,12 +64,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-27T15:43:51+00:00",
   "text": "Flyers ML/Capitals Over 5.5 (+112) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": ""
+  "graded_at": "2026-11-28T14:30:30Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -82,12 +82,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-27T15:43:51+00:00",
   "text": "Colorado/Minnesota Under 6.5 (-130) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
+  "close_consensus": 0.5423761913672733,
+  "clv": -0.022841199937074452,
+  "graded_at": "2026-11-28T14:30:30Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -100,12 +100,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-27T15:43:51+00:00",
   "text": "Kings/Ducks Under 6.5 (-110) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -0.5,
+  "close_consensus": 0.5037255317112108,
+  "clv": -0.02008399209831302,
+  "graded_at": "2026-11-28T14:30:30Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -118,11 +118,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-27T15:43:51+00:00",
   "text": "Jets/Islander Over 6 (-130) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": ""
+  "graded_at": "2026-11-28T14:30:30Z"
  }
 ]
