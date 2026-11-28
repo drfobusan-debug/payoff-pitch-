@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-11-28T18:37:19Z,2026-11-28,1ef1f5b9c8c88c584772f64a0d9a9435,IND @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.5139977603583427, ""spread"": -1.5, ""total"": 231.5}","{""ml"": 0.5135937361914817, ""spread"": -1.25, ""total"": 231.5}"
