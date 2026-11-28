@@ -93,7 +93,7 @@
     "name": "Joseph Woll",
     "player_id": 8479361,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "PIT": {
     "name": "Arturs Silovs",
@@ -146,8 +146,8 @@
   "WPG": {
     "name": "Nico Daws",
     "player_id": 8482076,
-    "source": "rotowire",
-    "status": "probable"
+    "source": "dailyfaceoff",
+    "status": "confirmed"
   },
   "WSH": {
     "name": "Charlie Lindgren",
