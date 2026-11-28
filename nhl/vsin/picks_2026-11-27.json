@@ -15,7 +15,7 @@
   "pnl_stake": -0.5,
   "close_consensus": 0.4690272965435646,
   "clv": -0.054782227265959216,
-  "graded_at": "2026-11-28T16:49:23Z"
+  "graded_at": "2026-11-28T22:45:00Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -33,7 +33,7 @@
   "pnl_stake": -2.0,
   "close_consensus": 0.5215895171920064,
   "clv": -0.05287856791437662,
-  "graded_at": "2026-11-28T16:49:23Z"
+  "graded_at": "2026-11-28T22:45:00Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -51,7 +51,7 @@
   "pnl_stake": -0.5,
   "close_consensus": 0.5011129412812181,
   "clv": -0.01108218067000144,
-  "graded_at": "2026-11-28T16:49:23Z"
+  "graded_at": "2026-11-28T22:45:00Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -69,7 +69,7 @@
   "pnl_stake": -1.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": "2026-11-28T16:49:23Z"
+  "graded_at": "2026-11-28T22:45:00Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -87,7 +87,7 @@
   "pnl_stake": -1.0,
   "close_consensus": 0.5423761913672733,
   "clv": -0.022841199937074452,
-  "graded_at": "2026-11-28T16:49:23Z"
+  "graded_at": "2026-11-28T22:45:00Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -105,7 +105,7 @@
   "pnl_stake": -0.5,
   "close_consensus": 0.5037255317112108,
   "clv": -0.02008399209831302,
-  "graded_at": "2026-11-28T16:49:23Z"
+  "graded_at": "2026-11-28T22:45:00Z"
  },
  {
   "slate_date": "2026-11-27",
@@ -123,6 +123,6 @@
   "pnl_stake": -1.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": "2026-11-28T16:49:23Z"
+  "graded_at": "2026-11-28T22:45:00Z"
  }
 ]

@@ -1,0 +1,38 @@
+[
+ {
+  "slate_date": "2026-11-28",
+  "matchup": "WSH @ STL",
+  "market": "game_total",
+  "side": "over",
+  "line": 6.5,
+  "american": -148,
+  "stake": 1.0,
+  "host": "Jonathan Davis",
+  "stamp": "2026-11-28T19:57:28+00:00",
+  "text": "Washington/St. Louis Over 6.5 (-148) - 1 unit",
+  "outcome": null,
+  "pnl_flat": null,
+  "pnl_stake": null,
+  "close_consensus": null,
+  "clv": null,
+  "graded_at": ""
+ },
+ {
+  "slate_date": "2026-11-28",
+  "matchup": "OTT @ CAR",
+  "market": "game_total",
+  "side": "over",
+  "line": 6.0,
+  "american": -120,
+  "stake": 1.5,
+  "host": "Jonathan Davis",
+  "stamp": "2026-11-28T19:57:28+00:00",
+  "text": "Senators/Hurricanes Over 6 (-120) - 1.5 units",
+  "outcome": null,
+  "pnl_flat": null,
+  "pnl_stake": null,
+  "close_consensus": null,
+  "clv": null,
+  "graded_at": ""
+ }
+]
