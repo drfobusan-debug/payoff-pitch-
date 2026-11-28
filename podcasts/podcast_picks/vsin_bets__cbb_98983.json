@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-98983",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "94b17901eef8eefe8b6a28c21d48220c6698c397",
+ "picks": [
+  {
+   "pick_id": "30479d799d33",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-98983",
+   "episode_title": "College Basketball Picks for Saturday, November 28 from Adam Burke",
+   "published": "2026-11-28T16:46:32+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Rider Broncs",
+   "opponent": "Army Black Knights",
+   "side": "under",
+   "line": 135.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 135",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-saturday-november-28-from-adam-burke/",
+   "description": "Under 135",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "18f7e6f61e78",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-98983",
+   "episode_title": "College Basketball Picks for Saturday, November 28 from Adam Burke",
+   "published": "2026-11-28T16:46:32+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Loyola Marymount",
+   "opponent": "UC San Diego Tritons",
+   "side": null,
+   "line": 2.0,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Loyola Marymount +2",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-saturday-november-28-from-adam-burke/",
+   "description": "Loyola Marymount +2",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
