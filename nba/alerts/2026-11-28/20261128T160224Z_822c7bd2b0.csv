@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-11-28T16:02:24Z,2026-11-28,638cefeed67cdd691e1686e024981563,OKC @ MIL,settled,line steady over the last 2 poll(s),"{""ml"": 0.18591996974982833, ""spread"": 12.0, ""total"": 228.5}","{""ml"": 0.18591996974982833, ""spread"": 12.0, ""total"": 228.5}"
+2026-11-28T16:02:24Z,2026-11-28,a05c295062d5e2b8e9fa633c2797880e,BKN @ CHA,settled,line steady over the last 2 poll(s),"{""ml"": 0.6909922113105317, ""spread"": -6.5, ""total"": 212.5}","{""ml"": 0.6909922113105317, ""spread"": -6.5, ""total"": 212.5}"
+2026-11-28T16:02:24Z,2026-11-28,c4b53c6aebbd7b81fd821526ad9503e8,PHI @ HOU,settled,line steady over the last 2 poll(s),"{""ml"": 0.8143462434543862, ""spread"": -13.0, ""total"": 220.0}","{""ml"": 0.8143462434543862, ""spread"": -13.0, ""total"": 220.0}"
