@@ -1,0 +1,2228 @@
+{
+  "Arizona State @ Arizona|game_ats|Arizona": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -9.5,
+    "no_vig_prob": 0.5
+  },
+  "Arizona State @ Arizona|game_ats|Arizona State": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 9.5,
+    "no_vig_prob": 0.5
+  },
+  "Arizona State @ Arizona|game_ml|Arizona": {
+    "american": -300.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7282837247979953
+  },
+  "Arizona State @ Arizona|game_ml|Arizona State": {
+    "american": 270.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.27171627520200475
+  },
+  "Arizona State @ Arizona|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.5032605737393027
+  },
+  "Arizona State @ Arizona|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.49673942626069734
+  },
+  "Army @ Rice|game_ats|Army": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.5,
+    "no_vig_prob": 0.4994717864553989
+  },
+  "Army @ Rice|game_ats|Rice": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.5,
+    "no_vig_prob": 0.5005282135446011
+  },
+  "Army @ Rice|game_ml|Army": {
+    "american": -185.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6347463565155664
+  },
+  "Army @ Rice|game_ml|Rice": {
+    "american": 175.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.36525364348443357
+  },
+  "Army @ Rice|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 45.5,
+    "no_vig_prob": 0.5036332234172148
+  },
+  "Army @ Rice|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 45.5,
+    "no_vig_prob": 0.4963667765827851
+  },
+  "Auburn @ Alabama|game_ats|Alabama": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -14.5,
+    "no_vig_prob": 0.49756138190182664
+  },
+  "Auburn @ Alabama|game_ats|Auburn": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 14.5,
+    "no_vig_prob": 0.5024386180981734
+  },
+  "Auburn @ Alabama|game_ml|Alabama": {
+    "american": -650.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8408252721853557
+  },
+  "Auburn @ Alabama|game_ml|Auburn": {
+    "american": 525.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.15917472781464428
+  },
+  "Auburn @ Alabama|game_total|Over": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.500802958809281
+  },
+  "Auburn @ Alabama|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.49919704119071895
+  },
+  "Baylor @ Houston|game_ats|Baylor": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.5097203499971212
+  },
+  "Baylor @ Houston|game_ats|Houston": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.4902796500028788
+  },
+  "Baylor @ Houston|game_ml|Baylor": {
+    "american": 145.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4015154581359939
+  },
+  "Baylor @ Houston|game_ml|Houston": {
+    "american": -155.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5984845418640061
+  },
+  "Baylor @ Houston|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 56.5,
+    "no_vig_prob": 0.4974685547354114
+  },
+  "Baylor @ Houston|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 56.5,
+    "no_vig_prob": 0.5025314452645886
+  },
+  "Boise State @ Colorado State|game_ats|Boise State": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -21.5,
+    "no_vig_prob": 0.49731146907542834
+  },
+  "Boise State @ Colorado State|game_ats|Colorado State": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 21.5,
+    "no_vig_prob": 0.5026885309245717
+  },
+  "Boise State @ Colorado State|game_ml|Boise State": {
+    "american": -1500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.910631943100354
+  },
+  "Boise State @ Colorado State|game_ml|Colorado State": {
+    "american": 1100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.0893680568996461
+  },
+  "Boise State @ Colorado State|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 76.5,
+    "no_vig_prob": 0.5047460485979862
+  },
+  "Boise State @ Colorado State|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 76.5,
+    "no_vig_prob": 0.49525395140201384
+  },
+  "Boston College @ Miami|game_ats|Boston College": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 24.5,
+    "no_vig_prob": 0.49788412681909994
+  },
+  "Boston College @ Miami|game_ats|Miami": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -24.5,
+    "no_vig_prob": 0.5021158731809
+  },
+  "Boston College @ Miami|game_ml|Boston College": {
+    "american": 1450.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.07149970267047344
+  },
+  "Boston College @ Miami|game_ml|Miami": {
+    "american": -2400.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.9285002973295267
+  },
+  "Boston College @ Miami|game_total|Over": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.484695898341531
+  },
+  "Boston College @ Miami|game_total|Under": {
+    "american": -114.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.515304101658469
+  },
+  "Central Michig @ Ball State|game_ats|Ball State": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.49389012419435896
+  },
+  "Central Michig @ Ball State|game_ats|Central Michig": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.5061098758056412
+  },
+  "Central Michig @ Ball State|game_ml|Ball State": {
+    "american": 158.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3833630118345939
+  },
+  "Central Michig @ Ball State|game_ml|Central Michig": {
+    "american": -170.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6166369881654061
+  },
+  "Central Michig @ Ball State|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.5052292253605675
+  },
+  "Central Michig @ Ball State|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.49477077463943253
+  },
+  "Cincinnati @ BYU|game_ats|BYU": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -17.0,
+    "no_vig_prob": 0.49528992041173164
+  },
+  "Cincinnati @ BYU|game_ats|Cincinnati": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 17.0,
+    "no_vig_prob": 0.5047100795882684
+  },
+  "Cincinnati @ BYU|game_ml|BYU": {
+    "american": -800.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8577086582594443
+  },
+  "Cincinnati @ BYU|game_ml|Cincinnati": {
+    "american": 600.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.14229134174055574
+  },
+  "Cincinnati @ BYU|game_total|Over": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.49149955799589423
+  },
+  "Cincinnati @ BYU|game_total|Under": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.5085004420041058
+  },
+  "Coastal Caroli @ James Madison|game_ats|Coastal Caroli": {
+    "american": 101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 17.0,
+    "no_vig_prob": 0.49123169118193616
+  },
+  "Coastal Caroli @ James Madison|game_ats|James Madison": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -17.0,
+    "no_vig_prob": 0.5087683088180638
+  },
+  "Coastal Caroli @ James Madison|game_ml|Coastal Caroli": {
+    "american": 650.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.133986921292109
+  },
+  "Coastal Caroli @ James Madison|game_ml|James Madison": {
+    "american": -850.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.866013078707891
+  },
+  "Coastal Caroli @ James Madison|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 54.5,
+    "no_vig_prob": 0.5045448745925796
+  },
+  "Coastal Caroli @ James Madison|game_total|Under": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 54.5,
+    "no_vig_prob": 0.4954551254074205
+  },
+  "Duke @ Wake Forest|game_ats|Duke": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 14.5,
+    "no_vig_prob": 0.501271353055341
+  },
+  "Duke @ Wake Forest|game_ats|Wake Forest": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -14.5,
+    "no_vig_prob": 0.49872864694465907
+  },
+  "Duke @ Wake Forest|game_ml|Duke": {
+    "american": 500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.16509157578320852
+  },
+  "Duke @ Wake Forest|game_ml|Wake Forest": {
+    "american": -625.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8349084242167916
+  },
+  "Duke @ Wake Forest|game_total|Over": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.491016284933926
+  },
+  "Duke @ Wake Forest|game_total|Under": {
+    "american": -112.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.5089837150660739
+  },
+  "Florida Atlant @ East Carolina|game_ats|East Carolina": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -1.5,
+    "no_vig_prob": 0.500012210422015
+  },
+  "Florida Atlant @ East Carolina|game_ats|Florida Atlant": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 1.5,
+    "no_vig_prob": 0.499987789577985
+  },
+  "Florida Atlant @ East Carolina|game_ml|East Carolina": {
+    "american": -115.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5209271387634358
+  },
+  "Florida Atlant @ East Carolina|game_ml|Florida Atlant": {
+    "american": 102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4790728612365643
+  },
+  "Florida Atlant @ East Carolina|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 58.5,
+    "no_vig_prob": 0.4977063106653604
+  },
+  "Florida Atlant @ East Carolina|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 58.5,
+    "no_vig_prob": 0.5022936893346396
+  },
+  "Georgia Tech @ Georgia|game_ats|Georgia": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -35.5,
+    "no_vig_prob": 0.5040275906080769
+  },
+  "Georgia Tech @ Georgia|game_ats|Georgia Tech": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 35.5,
+    "no_vig_prob": 0.4959724093919231
+  },
+  "Georgia Tech @ Georgia|game_ml|Georgia": {
+    "american": -8000.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.9660691866281782
+  },
+  "Georgia Tech @ Georgia|game_ml|Georgia Tech": {
+    "american": 5500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.03393081337182182
+  },
+  "Georgia Tech @ Georgia|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.49931099531063233
+  },
+  "Georgia Tech @ Georgia|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.5006890046893676
+  },
+  "Illinois @ Northwestern|game_ats|Illinois": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.5,
+    "no_vig_prob": 0.49636690436126896
+  },
+  "Illinois @ Northwestern|game_ats|Northwestern": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.5,
+    "no_vig_prob": 0.503633095638731
+  },
+  "Illinois @ Northwestern|game_ml|Illinois": {
+    "american": 168.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3700612308106746
+  },
+  "Illinois @ Northwestern|game_ml|Northwestern": {
+    "american": -185.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6299387691893255
+  },
+  "Illinois @ Northwestern|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.0,
+    "no_vig_prob": 0.49900465423678886
+  },
+  "Illinois @ Northwestern|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.0,
+    "no_vig_prob": 0.5009953457632113
+  },
+  "Jacksonville S @ Delaware|game_ats|Delaware": {
+    "american": -114.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.518195868978857
+  },
+  "Jacksonville S @ Delaware|game_ats|Jacksonville S": {
+    "american": 102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.4818041310211429
+  },
+  "Jacksonville S @ Delaware|game_ml|Delaware": {
+    "american": -140.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5692731034134304
+  },
+  "Jacksonville S @ Delaware|game_ml|Jacksonville S": {
+    "american": 135.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.43072689658656965
+  },
+  "Jacksonville S @ Delaware|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 58.0,
+    "no_vig_prob": 0.5001252643076892
+  },
+  "Jacksonville S @ Delaware|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 58.0,
+    "no_vig_prob": 0.49987473569231083
+  },
+  "Kansas @ Oklahoma State|game_ats|Kansas": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 6.0,
+    "no_vig_prob": 0.5048548363334261
+  },
+  "Kansas @ Oklahoma State|game_ats|Oklahoma State": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -6.0,
+    "no_vig_prob": 0.4951451636665739
+  },
+  "Kansas @ Oklahoma State|game_ml|Kansas": {
+    "american": 195.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3371972228730789
+  },
+  "Kansas @ Oklahoma State|game_ml|Oklahoma State": {
+    "american": -215.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6628027771269211
+  },
+  "Kansas @ Oklahoma State|game_total|Over": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 65.5,
+    "no_vig_prob": 0.49103466171060584
+  },
+  "Kansas @ Oklahoma State|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 65.5,
+    "no_vig_prob": 0.5089653382893943
+  },
+  "Kansas State @ Iowa State|game_ats|Iowa State": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.5,
+    "no_vig_prob": 0.5069348270793859
+  },
+  "Kansas State @ Iowa State|game_ats|Kansas State": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.5,
+    "no_vig_prob": 0.493065172920614
+  },
+  "Kansas State @ Iowa State|game_ml|Iowa State": {
+    "american": -190.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6388769435086954
+  },
+  "Kansas State @ Iowa State|game_ml|Kansas State": {
+    "american": 175.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3611230564913047
+  },
+  "Kansas State @ Iowa State|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.4954956484867076
+  },
+  "Kansas State @ Iowa State|game_total|Under": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.5045043515132923
+  },
+  "Kennesaw State @ Western Kentuc|game_ats|Kennesaw State": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.49065894693938983
+  },
+  "Kennesaw State @ Western Kentuc|game_ats|Western Kentuc": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.5093410530606103
+  },
+  "Kennesaw State @ Western Kentuc|game_ml|Kennesaw State": {
+    "american": -160.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.601681000053133
+  },
+  "Kennesaw State @ Western Kentuc|game_ml|Western Kentuc": {
+    "american": 145.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.39831899994686704
+  },
+  "Kennesaw State @ Western Kentuc|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 54.0,
+    "no_vig_prob": 0.5007466709674915
+  },
+  "Kennesaw State @ Western Kentuc|game_total|Under": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 54.0,
+    "no_vig_prob": 0.4992533290325086
+  },
+  "LSU @ Arkansas|game_ats|Arkansas": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 14.5,
+    "no_vig_prob": 0.5068430530207757
+  },
+  "LSU @ Arkansas|game_ats|LSU": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -14.5,
+    "no_vig_prob": 0.4931569469792243
+  },
+  "LSU @ Arkansas|game_ml|Arkansas": {
+    "american": 500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.16656302670464104
+  },
+  "LSU @ Arkansas|game_ml|LSU": {
+    "american": -625.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.833436973295359
+  },
+  "LSU @ Arkansas|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.5,
+    "no_vig_prob": 0.5058661933791699
+  },
+  "LSU @ Arkansas|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.5,
+    "no_vig_prob": 0.49413380662083006
+  },
+  "Liberty @ Missouri State|game_ats|Liberty": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -18.5,
+    "no_vig_prob": 0.4969622656824937
+  },
+  "Liberty @ Missouri State|game_ats|Missouri State": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 18.5,
+    "no_vig_prob": 0.5030377343175063
+  },
+  "Liberty @ Missouri State|game_ml|Liberty": {
+    "american": -910.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8718963769634426
+  },
+  "Liberty @ Missouri State|game_ml|Missouri State": {
+    "american": 720.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.1281036230365574
+  },
+  "Liberty @ Missouri State|game_total|Over": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.5058875259533031
+  },
+  "Liberty @ Missouri State|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.49411247404669695
+  },
+  "Louisiana @ Georgia State|game_ats|Georgia State": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.5,
+    "no_vig_prob": 0.49478357305446846
+  },
+  "Louisiana @ Georgia State|game_ats|Louisiana": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.5,
+    "no_vig_prob": 0.5052164269455315
+  },
+  "Louisiana @ Georgia State|game_ml|Georgia State": {
+    "american": 170.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.36116225196365637
+  },
+  "Louisiana @ Georgia State|game_ml|Louisiana": {
+    "american": -190.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6388377480363437
+  },
+  "Louisiana @ Georgia State|game_total|Over": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.0,
+    "no_vig_prob": 0.49509664980802753
+  },
+  "Louisiana @ Georgia State|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.0,
+    "no_vig_prob": 0.5049033501919724
+  },
+  "Louisiana Tech @ Georgia Southe|game_ats|Georgia Southe": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -1.5,
+    "no_vig_prob": 0.5009428221491609
+  },
+  "Louisiana Tech @ Georgia Southe|game_ats|Louisiana Tech": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 1.5,
+    "no_vig_prob": 0.49905717785083914
+  },
+  "Louisiana Tech @ Georgia Southe|game_ml|Georgia Southe": {
+    "american": -121.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5295974741299766
+  },
+  "Louisiana Tech @ Georgia Southe|game_ml|Louisiana Tech": {
+    "american": 105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4704025258700235
+  },
+  "Louisiana Tech @ Georgia Southe|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.5002377053133167
+  },
+  "Louisiana Tech @ Georgia Southe|game_total|Under": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.4997622946866833
+  },
+  "Louisville @ Kentucky|game_ats|Kentucky": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.5171035981018838
+  },
+  "Louisville @ Kentucky|game_ats|Louisville": {
+    "american": 102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.4828964018981163
+  },
+  "Louisville @ Kentucky|game_ml|Kentucky": {
+    "american": 125.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.43227865779526575
+  },
+  "Louisville @ Kentucky|game_ml|Louisville": {
+    "american": -140.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5677213422047342
+  },
+  "Louisville @ Kentucky|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.5009538887349172
+  },
+  "Louisville @ Kentucky|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.49904611126508286
+  },
+  "Marshall @ UL Monroe|game_ats|Marshall": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -6.5,
+    "no_vig_prob": 0.5003061844221859
+  },
+  "Marshall @ UL Monroe|game_ats|UL Monroe": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 6.5,
+    "no_vig_prob": 0.49969381557781406
+  },
+  "Marshall @ UL Monroe|game_ml|Marshall": {
+    "american": -220.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6760283416116838
+  },
+  "Marshall @ UL Monroe|game_ml|UL Monroe": {
+    "american": 215.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.32397165838831626
+  },
+  "Marshall @ UL Monroe|game_total|Over": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.49574933579740993
+  },
+  "Marshall @ UL Monroe|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.5042506642025902
+  },
+  "Michigan @ Ohio State|game_ats|Michigan": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 10.0,
+    "no_vig_prob": 0.4955195094234782
+  },
+  "Michigan @ Ohio State|game_ats|Ohio State": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -10.0,
+    "no_vig_prob": 0.5044804905765219
+  },
+  "Michigan @ Ohio State|game_ml|Michigan": {
+    "american": 330.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.22748454091479783
+  },
+  "Michigan @ Ohio State|game_ml|Ohio State": {
+    "american": -400.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7725154590852022
+  },
+  "Michigan @ Ohio State|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 36.5,
+    "no_vig_prob": 0.5094934254830347
+  },
+  "Michigan @ Ohio State|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 36.5,
+    "no_vig_prob": 0.4905065745169654
+  },
+  "Michigan State @ Rutgers|game_ats|Michigan State": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.5039280610338502
+  },
+  "Michigan State @ Rutgers|game_ats|Rutgers": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.4960719389661499
+  },
+  "Michigan State @ Rutgers|game_ml|Michigan State": {
+    "american": -132.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5533256362080018
+  },
+  "Michigan State @ Rutgers|game_ml|Rutgers": {
+    "american": 120.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.44667436379199826
+  },
+  "Michigan State @ Rutgers|game_total|Over": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.0,
+    "no_vig_prob": 0.4990223987987236
+  },
+  "Michigan State @ Rutgers|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.0,
+    "no_vig_prob": 0.5009776012012763
+  },
+  "NC State @ North Carolina|game_ats|NC State": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 5.5,
+    "no_vig_prob": 0.49709320044674066
+  },
+  "NC State @ North Carolina|game_ats|North Carolina": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -5.5,
+    "no_vig_prob": 0.5029067995532595
+  },
+  "NC State @ North Carolina|game_ml|NC State": {
+    "american": 190.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.339940532802545
+  },
+  "NC State @ North Carolina|game_ml|North Carolina": {
+    "american": -215.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.660059467197455
+  },
+  "NC State @ North Carolina|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.0,
+    "no_vig_prob": 0.5
+  },
+  "NC State @ North Carolina|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.0,
+    "no_vig_prob": 0.5
+  },
+  "Navy @ Charlotte|game_ats|Charlotte": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 16.5,
+    "no_vig_prob": 0.4982430193803377
+  },
+  "Navy @ Charlotte|game_ats|Navy": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -16.5,
+    "no_vig_prob": 0.5017569806196622
+  },
+  "Navy @ Charlotte|game_ml|Charlotte": {
+    "american": 600.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.14438300862817469
+  },
+  "Navy @ Charlotte|game_ml|Navy": {
+    "american": -750.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8556169913718255
+  },
+  "Navy @ Charlotte|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.5062502416563693
+  },
+  "Navy @ Charlotte|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.4937497583436308
+  },
+  "Nevada @ UNLV|game_ats|Nevada": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 5.5,
+    "no_vig_prob": 0.5037423107720753
+  },
+  "Nevada @ UNLV|game_ats|UNLV": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -5.5,
+    "no_vig_prob": 0.49625768922792474
+  },
+  "Nevada @ UNLV|game_ml|Nevada": {
+    "american": 186.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.34286220301598913
+  },
+  "Nevada @ UNLV|game_ml|UNLV": {
+    "american": -210.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.657137796984011
+  },
+  "Nevada @ UNLV|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.49889153141517556
+  },
+  "Nevada @ UNLV|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.5011084685848244
+  },
+  "New Mexico Sta @ Middle Tenness|game_ats|Middle Tenness": {
+    "american": -115.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.5173882507387242
+  },
+  "New Mexico Sta @ Middle Tenness|game_ats|New Mexico Sta": {
+    "american": 104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.4826117492612759
+  },
+  "New Mexico Sta @ Middle Tenness|game_ml|Middle Tenness": {
+    "american": -160.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5978673442960327
+  },
+  "New Mexico Sta @ Middle Tenness|game_ml|New Mexico Sta": {
+    "american": 145.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4021326557039672
+  },
+  "New Mexico Sta @ Middle Tenness|game_total|Over": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.48895325265610423
+  },
+  "New Mexico Sta @ Middle Tenness|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.5110467473438957
+  },
+  "Notre Dame @ Syracuse|game_ats|Notre Dame": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -25.5,
+    "no_vig_prob": 0.4973485133126034
+  },
+  "Notre Dame @ Syracuse|game_ats|Syracuse": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 25.5,
+    "no_vig_prob": 0.5026514866873967
+  },
+  "Notre Dame @ Syracuse|game_ml|Notre Dame": {
+    "american": -2500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.9297414333777444
+  },
+  "Notre Dame @ Syracuse|game_ml|Syracuse": {
+    "american": 1400.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.0702585666222556
+  },
+  "Notre Dame @ Syracuse|game_total|Over": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.5004752695291402
+  },
+  "Notre Dame @ Syracuse|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.4995247304708598
+  },
+  "Oklahoma @ Missouri|game_ats|Missouri": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.0,
+    "no_vig_prob": 0.5012810716912203
+  },
+  "Oklahoma @ Missouri|game_ats|Oklahoma": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.0,
+    "no_vig_prob": 0.4987189283087797
+  },
+  "Oklahoma @ Missouri|game_ml|Missouri": {
+    "american": -119.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5288435403576149
+  },
+  "Oklahoma @ Missouri|game_ml|Oklahoma": {
+    "american": 108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4711564596423851
+  },
+  "Oklahoma @ Missouri|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 41.5,
+    "no_vig_prob": 0.5075865066210039
+  },
+  "Oklahoma @ Missouri|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 41.5,
+    "no_vig_prob": 0.49241349337899615
+  },
+  "Oregon State @ Fresno State|game_ats|Fresno State": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.49212464722324817
+  },
+  "Oregon State @ Fresno State|game_ats|Oregon State": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.5078753527767519
+  },
+  "Oregon State @ Fresno State|game_ml|Fresno State": {
+    "american": -145.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5739032283566142
+  },
+  "Oregon State @ Fresno State|game_ml|Oregon State": {
+    "american": 130.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4260967716433858
+  },
+  "Oregon State @ Fresno State|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 58.5,
+    "no_vig_prob": 0.5045866394168659
+  },
+  "Oregon State @ Fresno State|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 58.5,
+    "no_vig_prob": 0.4954133605831341
+  },
+  "Penn State Nit @ Maryland|game_ats|Maryland": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.5,
+    "no_vig_prob": 0.5071519481783722
+  },
+  "Penn State Nit @ Maryland|game_ats|Penn State Nit": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.5,
+    "no_vig_prob": 0.4928480518216277
+  },
+  "Penn State Nit @ Maryland|game_ml|Maryland": {
+    "american": 245.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.28466484778475737
+  },
+  "Penn State Nit @ Maryland|game_ml|Penn State Nit": {
+    "american": -275.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7153351522152427
+  },
+  "Penn State Nit @ Maryland|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 48.5,
+    "no_vig_prob": 0.49769866621296865
+  },
+  "Penn State Nit @ Maryland|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 48.5,
+    "no_vig_prob": 0.5023013337870315
+  },
+  "Pittsburgh @ California|game_ats|California": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 9.5,
+    "no_vig_prob": 0.4982407183804545
+  },
+  "Pittsburgh @ California|game_ats|Pittsburgh": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -9.5,
+    "no_vig_prob": 0.5017592816195456
+  },
+  "Pittsburgh @ California|game_ml|California": {
+    "american": 296.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2485356838225553
+  },
+  "Pittsburgh @ California|game_ml|Pittsburgh": {
+    "american": -340.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7514643161774447
+  },
+  "Pittsburgh @ California|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 47.5,
+    "no_vig_prob": 0.49920113945377337
+  },
+  "Pittsburgh @ California|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 47.5,
+    "no_vig_prob": 0.5007988605462267
+  },
+  "Purdue @ Indiana|game_ats|Indiana": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -23.5,
+    "no_vig_prob": 0.5049002757822162
+  },
+  "Purdue @ Indiana|game_ats|Purdue": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 23.5,
+    "no_vig_prob": 0.49509972421778387
+  },
+  "Purdue @ Indiana|game_ml|Indiana": {
+    "american": -2000.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.9238293162173867
+  },
+  "Purdue @ Indiana|game_ml|Purdue": {
+    "american": 1350.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.07617068378261331
+  },
+  "Purdue @ Indiana|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.503097815572101
+  },
+  "Purdue @ Indiana|game_total|Under": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.496902184427899
+  },
+  "SMU @ Stanford|game_ats|SMU": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.5,
+    "no_vig_prob": 0.49068235837622076
+  },
+  "SMU @ Stanford|game_ats|Stanford": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.5,
+    "no_vig_prob": 0.5093176416237792
+  },
+  "SMU @ Stanford|game_ml|SMU": {
+    "american": -265.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7171737466428199
+  },
+  "SMU @ Stanford|game_ml|Stanford": {
+    "american": 255.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.28282625335718026
+  },
+  "SMU @ Stanford|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 61.0,
+    "no_vig_prob": 0.49985846760040303
+  },
+  "SMU @ Stanford|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 61.0,
+    "no_vig_prob": 0.5001415323995969
+  },
+  "Sacramento Sta @ Hawaii|game_ats|Hawaii": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -13.5,
+    "no_vig_prob": 0.49913565258398324
+  },
+  "Sacramento Sta @ Hawaii|game_ats|Sacramento Sta": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 13.5,
+    "no_vig_prob": 0.5008643474160167
+  },
+  "Sacramento Sta @ Hawaii|game_ml|Hawaii": {
+    "american": -550.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8213074164584722
+  },
+  "Sacramento Sta @ Hawaii|game_ml|Sacramento Sta": {
+    "american": 475.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.17869258354152798
+  },
+  "Sacramento Sta @ Hawaii|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 39.5,
+    "no_vig_prob": 0.5020439626864756
+  },
+  "Sacramento Sta @ Hawaii|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 39.5,
+    "no_vig_prob": 0.49795603731352456
+  },
+  "Sam Houston St @ Florida Intern|game_ats|Florida Intern": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -11.5,
+    "no_vig_prob": 0.5016952297983454
+  },
+  "Sam Houston St @ Florida Intern|game_ats|Sam Houston St": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 11.5,
+    "no_vig_prob": 0.4983047702016547
+  },
+  "Sam Houston St @ Florida Intern|game_ml|Florida Intern": {
+    "american": -450.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7947128477207197
+  },
+  "Sam Houston St @ Florida Intern|game_ml|Sam Houston St": {
+    "american": 380.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2052871522792804
+  },
+  "Sam Houston St @ Florida Intern|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 41.5,
+    "no_vig_prob": 0.4927133097563731
+  },
+  "Sam Houston St @ Florida Intern|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 41.5,
+    "no_vig_prob": 0.5072866902436269
+  },
+  "San Diego Stat @ Washington Sta|game_ats|San Diego Stat": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.49787456756654613
+  },
+  "San Diego Stat @ Washington Sta|game_ats|Washington Sta": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.5021254324334539
+  },
+  "San Diego Stat @ Washington Sta|game_ml|San Diego Stat": {
+    "american": 130.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.42297477562301844
+  },
+  "San Diego Stat @ Washington Sta|game_ml|Washington Sta": {
+    "american": -145.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5770252243769817
+  },
+  "San Diego Stat @ Washington Sta|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.5,
+    "no_vig_prob": 0.5059800415934055
+  },
+  "San Diego Stat @ Washington Sta|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.5,
+    "no_vig_prob": 0.4940199584065945
+  },
+  "South Carolina @ Clemson|game_ats|Clemson": {
+    "american": 101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 6.5,
+    "no_vig_prob": 0.48985333056047814
+  },
+  "South Carolina @ Clemson|game_ats|South Carolina": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -6.5,
+    "no_vig_prob": 0.5101466694395218
+  },
+  "South Carolina @ Clemson|game_ml|Clemson": {
+    "american": 220.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.31522192970134355
+  },
+  "South Carolina @ Clemson|game_ml|South Carolina": {
+    "american": -235.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6847780702986563
+  },
+  "South Carolina @ Clemson|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.0,
+    "no_vig_prob": 0.49943769427662743
+  },
+  "South Carolina @ Clemson|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.0,
+    "no_vig_prob": 0.5005623057233726
+  },
+  "Southern Missi @ Old Dominion|game_ats|Old Dominion": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -5.5,
+    "no_vig_prob": 0.502295821852231
+  },
+  "Southern Missi @ Old Dominion|game_ats|Southern Missi": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 5.5,
+    "no_vig_prob": 0.497704178147769
+  },
+  "Southern Missi @ Old Dominion|game_ml|Old Dominion": {
+    "american": -200.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.653276550037403
+  },
+  "Southern Missi @ Old Dominion|game_ml|Southern Missi": {
+    "american": 181.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.346723449962597
+  },
+  "Southern Missi @ Old Dominion|game_total|Over": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 48.5,
+    "no_vig_prob": 0.4956607020975604
+  },
+  "Southern Missi @ Old Dominion|game_total|Under": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 48.5,
+    "no_vig_prob": 0.5043392979024396
+  },
+  "Tennessee @ Vanderbilt|game_ats|Tennessee": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -13.5,
+    "no_vig_prob": 0.5005831025153297
+  },
+  "Tennessee @ Vanderbilt|game_ats|Vanderbilt": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 13.5,
+    "no_vig_prob": 0.49941689748467033
+  },
+  "Tennessee @ Vanderbilt|game_ml|Tennessee": {
+    "american": -520.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8125180280937336
+  },
+  "Tennessee @ Vanderbilt|game_ml|Vanderbilt": {
+    "american": 430.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.18748197190626634
+  },
+  "Tennessee @ Vanderbilt|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.0,
+    "no_vig_prob": 0.49985846760040303
+  },
+  "Tennessee @ Vanderbilt|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.0,
+    "no_vig_prob": 0.5001415323995969
+  },
+  "Texas State @ Utah State|game_ats|Texas State": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.0,
+    "no_vig_prob": 0.5050358025666939
+  },
+  "Texas State @ Utah State|game_ats|Utah State": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.0,
+    "no_vig_prob": 0.49496419743330605
+  },
+  "Texas State @ Utah State|game_ml|Texas State": {
+    "american": -280.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7142163968059243
+  },
+  "Texas State @ Utah State|game_ml|Utah State": {
+    "american": 245.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.28578360319407575
+  },
+  "Texas State @ Utah State|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.5043395955055394
+  },
+  "Texas State @ Utah State|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.49566040449446064
+  },
+  "Troy @ Arkansas State|game_ats|Arkansas State": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.5012732223454736
+  },
+  "Troy @ Arkansas State|game_ats|Troy": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.4987267776545264
+  },
+  "Troy @ Arkansas State|game_ml|Arkansas State": {
+    "american": -175.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6171700975330126
+  },
+  "Troy @ Arkansas State|game_ml|Troy": {
+    "american": 156.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.38282990246698756
+  },
+  "Troy @ Arkansas State|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.5,
+    "no_vig_prob": 0.5004180000382791
+  },
+  "Troy @ Arkansas State|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.5,
+    "no_vig_prob": 0.4995819999617209
+  },
+  "Tulane @ South Florida|game_ats|South Florida": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.0,
+    "no_vig_prob": 0.4974845236935819
+  },
+  "Tulane @ South Florida|game_ats|Tulane": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.0,
+    "no_vig_prob": 0.5025154763064181
+  },
+  "Tulane @ South Florida|game_ml|South Florida": {
+    "american": -250.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7013363367379551
+  },
+  "Tulane @ South Florida|game_ml|Tulane": {
+    "american": 230.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.29866366326204474
+  },
+  "Tulane @ South Florida|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.4989930625941123
+  },
+  "Tulane @ South Florida|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.5010069374058876
+  },
+  "UAB @ North Texas|game_ats|North Texas": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.5066382549359537
+  },
+  "UAB @ North Texas|game_ats|UAB": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.4933617450640464
+  },
+  "UAB @ North Texas|game_ml|North Texas": {
+    "american": -130.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5486689249115068
+  },
+  "UAB @ North Texas|game_ml|UAB": {
+    "american": 116.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4513310750884933
+  },
+  "UAB @ North Texas|game_total|Over": {
+    "american": -112.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.5095287938489292
+  },
+  "UAB @ North Texas|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.4904712061510707
+  },
+  "UCF @ Colorado|game_ats|Colorado": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.5005528588879816
+  },
+  "UCF @ Colorado|game_ats|UCF": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.49944714111201843
+  },
+  "UCF @ Colorado|game_ml|Colorado": {
+    "american": -120.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5407969474399148
+  },
+  "UCF @ Colorado|game_ml|UCF": {
+    "american": 112.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.45920305256008526
+  },
+  "UCF @ Colorado|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 45.5,
+    "no_vig_prob": 0.5011446775234808
+  },
+  "UCF @ Colorado|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 45.5,
+    "no_vig_prob": 0.49885532247651915
+  },
+  "UConn @ Wyoming|game_ats|UConn": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.48930854654584083
+  },
+  "UConn @ Wyoming|game_ats|Wyoming": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.5106914534541592
+  },
+  "UConn @ Wyoming|game_ml|UConn": {
+    "american": -155.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5953143679195264
+  },
+  "UConn @ Wyoming|game_ml|Wyoming": {
+    "american": 145.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4046856320804737
+  },
+  "UConn @ Wyoming|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.4986344678520739
+  },
+  "UConn @ Wyoming|game_total|Under": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.5013655321479261
+  },
+  "UMass @ Bowling Green|game_ats|Bowling Green": {
+    "american": -115.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.5172562287492339
+  },
+  "UMass @ Bowling Green|game_ats|UMass": {
+    "american": 104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.4827437712507661
+  },
+  "UMass @ Bowling Green|game_ml|Bowling Green": {
+    "american": -155.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5926538939540312
+  },
+  "UMass @ Bowling Green|game_ml|UMass": {
+    "american": 143.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4073461060459689
+  },
+  "UMass @ Bowling Green|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 41.0,
+    "no_vig_prob": 0.500285042423052
+  },
+  "UMass @ Bowling Green|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 41.0,
+    "no_vig_prob": 0.49971495757694795
+  },
+  "USC @ UCLA|game_ats|UCLA": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.5,
+    "no_vig_prob": 0.4962023748254878
+  },
+  "USC @ UCLA|game_ats|USC": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.5,
+    "no_vig_prob": 0.5037976251745123
+  },
+  "USC @ UCLA|game_ml|UCLA": {
+    "american": 175.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.361478970563659
+  },
+  "USC @ UCLA|game_ml|USC": {
+    "american": -188.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.638521029436341
+  },
+  "USC @ UCLA|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.0,
+    "no_vig_prob": 0.5005623057233726
+  },
+  "USC @ UCLA|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.0,
+    "no_vig_prob": 0.49943769427662743
+  },
+  "UTEP @ Northern Illin|game_ats|Northern Illin": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.5,
+    "no_vig_prob": 0.4930241993042903
+  },
+  "UTEP @ Northern Illin|game_ats|UTEP": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.5,
+    "no_vig_prob": 0.5069758006957097
+  },
+  "UTEP @ Northern Illin|game_ml|Northern Illin": {
+    "american": -180.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6268882881519973
+  },
+  "UTEP @ Northern Illin|game_ml|UTEP": {
+    "american": 165.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3731117118480027
+  },
+  "UTEP @ Northern Illin|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.5018486581123934
+  },
+  "UTEP @ Northern Illin|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.49815134188760657
+  },
+  "Virginia @ Virginia Tech|game_ats|Virginia": {
+    "american": 104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.4793520311817747
+  },
+  "Virginia @ Virginia Tech|game_ats|Virginia Tech": {
+    "american": -115.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.5206479688182254
+  },
+  "Virginia @ Virginia Tech|game_ml|Virginia": {
+    "american": 125.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4350754300911747
+  },
+  "Virginia @ Virginia Tech|game_ml|Virginia Tech": {
+    "american": -137.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5649245699088253
+  },
+  "Virginia @ Virginia Tech|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.5011243265572632
+  },
+  "Virginia @ Virginia Tech|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.49887567344273687
+  },
+  "Washington @ Oregon|game_ats|Oregon": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -13.5,
+    "no_vig_prob": 0.5070643530666813
+  },
+  "Washington @ Oregon|game_ats|Washington": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 13.5,
+    "no_vig_prob": 0.49293564693331876
+  },
+  "Washington @ Oregon|game_ml|Oregon": {
+    "american": -580.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8225779181755835
+  },
+  "Washington @ Oregon|game_ml|Washington": {
+    "american": 455.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.17742208182441663
+  },
+  "Washington @ Oregon|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.4962037094917721
+  },
+  "Washington @ Oregon|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.503796290508228
+  }
+}
