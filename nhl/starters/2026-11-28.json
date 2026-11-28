@@ -45,7 +45,7 @@
     "name": "Akira Schmid",
     "player_id": 8481033,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "LAK": {
     "name": "Anton Forsberg",
@@ -98,8 +98,8 @@
   "PIT": {
     "name": "Arturs Silovs",
     "player_id": 8481668,
-    "source": "rotowire",
-    "status": "probable"
+    "source": "dailyfaceoff",
+    "status": "confirmed"
   },
   "SEA": {
     "name": "Joey Daccord",
@@ -111,7 +111,7 @@
     "name": "Alex Nedeljkovic",
     "player_id": 8477968,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "STL": {
     "name": "Jordan Binnington",
@@ -123,7 +123,7 @@
     "name": "Andrei Vasilevskiy",
     "player_id": 8476883,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "TOR": {
     "name": "Sergei Bobrovsky",
@@ -141,7 +141,7 @@
     "name": "Adin Hill",
     "player_id": 8478499,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "WPG": {
     "name": "Nico Daws",
@@ -150,9 +150,9 @@
     "status": "confirmed"
   },
   "WSH": {
-    "name": "Charlie Lindgren",
-    "player_id": 8479292,
+    "name": "Clay Stevenson",
+    "player_id": 8483532,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   }
 }
