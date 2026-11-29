@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99080",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "3014418c1ee3a7a0867349963c97e1a8208c8972",
+ "picks": [
+  {
+   "pick_id": "ff3a47f2adc3",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99080",
+   "episode_title": "Drake vs. North Texas Basketball Prediction: Sunday, November 29, 2026",
+   "published": "2026-11-29T03:51:22+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "North Texas",
+   "opponent": "Drake",
+   "side": null,
+   "line": -1.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "North Texas -1",
+   "reason": "https://vsin.com/college-basketball/drake-vs-north-texas-basketball-prediction-sunday-november-29-2026/",
+   "description": "North Texas -1",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
