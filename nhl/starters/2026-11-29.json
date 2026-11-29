@@ -1,0 +1,20 @@
+{
+  "BOS": {
+    "name": "Michael DiPietro",
+    "player_id": 8480022,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "CHI": {
+    "name": "Spencer Knight",
+    "player_id": 8481519,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MIN": {
+    "name": "Jesper Wallstedt",
+    "player_id": 8482661,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
