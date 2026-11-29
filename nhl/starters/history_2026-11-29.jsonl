@@ -34,3 +34,7 @@
 {"market_book": "", "market_home_ml": null, "matchup": "MIN@CHI", "name": "Spencer Knight", "player_id": 8481519, "seen_at": "2026-11-29T18:00:48Z", "source": "rotowire", "status": "probable", "team": "CHI"}
 {"market_book": "", "market_home_ml": null, "matchup": "VAN@BOS", "name": "Michael DiPietro", "player_id": 8480022, "seen_at": "2026-11-29T18:00:48Z", "source": "rotowire", "status": "confirmed", "team": "BOS"}
 {"market_book": "", "market_home_ml": null, "matchup": "VAN@BOS", "name": "Michael DiPietro", "player_id": 8480022, "seen_at": "2026-11-29T18:00:48Z", "source": "dailyfaceoff", "status": "confirmed", "team": "BOS"}
+{"market_book": "", "market_home_ml": null, "matchup": "MIN@CHI", "name": "Jesper Wallstedt", "player_id": 8482661, "seen_at": "2026-11-29T18:30:58Z", "source": "rotowire", "status": "probable", "team": "MIN"}
+{"market_book": "", "market_home_ml": null, "matchup": "MIN@CHI", "name": "Spencer Knight", "player_id": 8481519, "seen_at": "2026-11-29T18:30:58Z", "source": "rotowire", "status": "probable", "team": "CHI"}
+{"market_book": "", "market_home_ml": null, "matchup": "VAN@BOS", "name": "Michael DiPietro", "player_id": 8480022, "seen_at": "2026-11-29T18:30:58Z", "source": "rotowire", "status": "confirmed", "team": "BOS"}
+{"market_book": "", "market_home_ml": null, "matchup": "VAN@BOS", "name": "Michael DiPietro", "player_id": 8480022, "seen_at": "2026-11-29T18:30:58Z", "source": "dailyfaceoff", "status": "confirmed", "team": "BOS"}
