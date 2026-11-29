@@ -1512,43 +1512,43 @@
     "no_vig_prob": 0.49424819440763207
   },
   "Sacramento Sta @ Hawaii|game_ats|Hawaii": {
-    "american": 100.0,
-    "captured_at": "2026-11-29T02:45:40Z",
+    "american": -107.0,
+    "captured_at": "2026-11-29T03:45:34Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": -13.5,
-    "no_vig_prob": 0.49545030501624804
+    "no_vig_prob": 0.49711659896824806
   },
   "Sacramento Sta @ Hawaii|game_ats|Sacramento Sta": {
-    "american": -108.0,
-    "captured_at": "2026-11-29T02:45:40Z",
+    "american": -110.0,
+    "captured_at": "2026-11-29T03:45:34Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": 13.5,
-    "no_vig_prob": 0.504549694983752
+    "no_vig_prob": 0.502883401031752
   },
   "Sacramento Sta @ Hawaii|game_ml|Hawaii": {
     "american": -550.0,
-    "captured_at": "2026-11-29T02:45:40Z",
+    "captured_at": "2026-11-29T03:45:34Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": null,
-    "no_vig_prob": 0.8188263129555584
+    "no_vig_prob": 0.8188869566265687
   },
   "Sacramento Sta @ Hawaii|game_ml|Sacramento Sta": {
     "american": 475.0,
-    "captured_at": "2026-11-29T02:45:40Z",
+    "captured_at": "2026-11-29T03:45:34Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": null,
-    "no_vig_prob": 0.18117368704444167
+    "no_vig_prob": 0.18111304337343134
   },
   "Sacramento Sta @ Hawaii|game_total|Over": {
     "american": -105.0,
-    "captured_at": "2026-11-29T02:45:40Z",
+    "captured_at": "2026-11-29T03:45:34Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": 39.5,
     "no_vig_prob": 0.49989449413785986
   },
   "Sacramento Sta @ Hawaii|game_total|Under": {
     "american": -108.0,
-    "captured_at": "2026-11-29T02:45:40Z",
+    "captured_at": "2026-11-29T03:45:34Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": 39.5,
     "no_vig_prob": 0.5001055058621402
