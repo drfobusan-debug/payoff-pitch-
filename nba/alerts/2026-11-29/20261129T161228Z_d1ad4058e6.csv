@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-11-29T16:12:28Z,2026-11-29,26e59e2a8b2f6c27e65521cc6c575071,LAL @ MEM,settled,line steady over the last 2 poll(s),"{""ml"": 0.36027249594849275, ""spread"": 4.5, ""total"": 230.5}","{""ml"": 0.36027249594849275, ""spread"": 4.5, ""total"": 230.25}"
