@@ -1,0 +1,25 @@
+captured_at,game_date,matchup,event_id,market,side,entity,line,book,american,opposite_american,source
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,HOU,,-37.5,fanduel,164,-225,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,PHI,,37.5,fanduel,-225,164,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,over,,225.5,fanduel,146,-198,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,under,,225.5,fanduel,-198,146,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,HOU,,-37.5,williamhill_us,-800,500,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,PHI,,37.5,williamhill_us,500,-800,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,over,,224.5,williamhill_us,450,-700,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,under,,224.5,williamhill_us,-700,450,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,HOU,,-37.5,draftkings,-310,225,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,PHI,,37.5,draftkings,225,-310,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,over,,224.5,draftkings,210,-285,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,under,,224.5,draftkings,-285,210,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,HOU,,-37.5,betrivers,145,-200,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,PHI,,37.5,betrivers,-200,145,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,over,,226.5,betrivers,-165,123,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,under,,226.5,betrivers,123,-165,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,HOU,,-36.5,betmgm,-10000,1450,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,PHI,,36.5,betmgm,1450,-10000,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,over,,224.5,betmgm,1400,-10000,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,under,,224.5,betmgm,-10000,1400,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,HOU,,-34.5,mybookieag,-125,-105,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_ats,PHI,,34.5,mybookieag,-105,-125,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,over,,224.5,mybookieag,100,-133,oddsapi
+2026-11-29T03:55:20Z,2026-11-28,PHI @ HOU,c4b53c6aebbd7b81fd821526ad9503e8,game_total,under,,224.5,mybookieag,-133,100,oddsapi
