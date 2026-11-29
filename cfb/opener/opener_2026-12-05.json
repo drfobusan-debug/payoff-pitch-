@@ -1,0 +1,212 @@
+{
+  "North Texas @ UTSA|game_ats|North Texas": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.0,
+    "no_vig_prob": 0.5
+  },
+  "North Texas @ UTSA|game_ats|UTSA": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.0,
+    "no_vig_prob": 0.5
+  },
+  "North Texas @ UTSA|game_ml|North Texas": {
+    "american": 245.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2942970287913791
+  },
+  "North Texas @ UTSA|game_ml|UTSA": {
+    "american": -260.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7057029712086209
+  },
+  "North Texas @ UTSA|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.5010308090967618
+  },
+  "North Texas @ UTSA|game_total|Under": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.49896919090323827
+  },
+  "Texas @ Georgia|game_ats|Georgia": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -9.5,
+    "no_vig_prob": 0.5083853012734042
+  },
+  "Texas @ Georgia|game_ats|Texas": {
+    "american": 102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 9.5,
+    "no_vig_prob": 0.49161469872659586
+  },
+  "Texas @ Georgia|game_ml|Georgia": {
+    "american": -305.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7302316308185852
+  },
+  "Texas @ Georgia|game_ml|Texas": {
+    "american": 270.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2697683691814147
+  },
+  "Texas @ Georgia|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.5080629590666352
+  },
+  "Texas @ Georgia|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.4919370409333647
+  },
+  "Toledo @ Buffalo|game_ats|Buffalo": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.5,
+    "no_vig_prob": 0.504104244363059
+  },
+  "Toledo @ Buffalo|game_ats|Toledo": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.5,
+    "no_vig_prob": 0.49589575563694105
+  },
+  "Toledo @ Buffalo|game_ml|Buffalo": {
+    "american": 225.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3017169528168986
+  },
+  "Toledo @ Buffalo|game_ml|Toledo": {
+    "american": -250.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6982830471831014
+  },
+  "Toledo @ Buffalo|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.5,
+    "no_vig_prob": 0.5004389815627743
+  },
+  "Toledo @ Buffalo|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.5,
+    "no_vig_prob": 0.4995610184372256
+  },
+  "UCLA @ Indiana|game_ats|Indiana": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -13.0,
+    "no_vig_prob": 0.5
+  },
+  "UCLA @ Indiana|game_ats|UCLA": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 13.0,
+    "no_vig_prob": 0.5
+  },
+  "UCLA @ Indiana|game_ml|Indiana": {
+    "american": -500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8094825280896446
+  },
+  "UCLA @ Indiana|game_ml|UCLA": {
+    "american": 460.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.19051747191035542
+  },
+  "UCLA @ Indiana|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 39.5,
+    "no_vig_prob": 0.5040597089689626
+  },
+  "UCLA @ Indiana|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 39.5,
+    "no_vig_prob": 0.4959402910310374
+  },
+  "Wake Forest @ Miami|game_ats|Miami": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.502921976629403
+  },
+  "Wake Forest @ Miami|game_ats|Wake Forest": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.49707802337059703
+  },
+  "Wake Forest @ Miami|game_ml|Miami": {
+    "american": -139.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.568015212759993
+  },
+  "Wake Forest @ Miami|game_ml|Wake Forest": {
+    "american": 125.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.43198478724000705
+  },
+  "Wake Forest @ Miami|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 58.5,
+    "no_vig_prob": 0.5013217667950884
+  },
+  "Wake Forest @ Miami|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 58.5,
+    "no_vig_prob": 0.49867823320491156
+  }
+}

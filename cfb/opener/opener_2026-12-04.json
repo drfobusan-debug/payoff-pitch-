@@ -1,4 +1,88 @@
 {
+  "Jacksonville S @ Liberty|game_ats|Jacksonville S": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 13.5,
+    "no_vig_prob": 0.49204678289484893
+  },
+  "Jacksonville S @ Liberty|game_ats|Liberty": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -13.5,
+    "no_vig_prob": 0.5079532171051512
+  },
+  "Jacksonville S @ Liberty|game_ml|Jacksonville S": {
+    "american": 460.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.18596409956913013
+  },
+  "Jacksonville S @ Liberty|game_ml|Liberty": {
+    "american": -485.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8140359004308698
+  },
+  "Jacksonville S @ Liberty|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.497632563406178
+  },
+  "Jacksonville S @ Liberty|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.5023674365938221
+  },
+  "Louisiana Tech @ Georgia Southe|game_ats|Georgia Southe": {
+    "american": 101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.4859326318799789
+  },
+  "Louisiana Tech @ Georgia Southe|game_ats|Louisiana Tech": {
+    "american": -113.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.514067368120021
+  },
+  "Louisiana Tech @ Georgia Southe|game_ml|Georgia Southe": {
+    "american": -150.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5818400735535992
+  },
+  "Louisiana Tech @ Georgia Southe|game_ml|Louisiana Tech": {
+    "american": 135.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4181599264464008
+  },
+  "Louisiana Tech @ Georgia Southe|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.5027091054435784
+  },
+  "Louisiana Tech @ Georgia Southe|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.4972908945564217
+  },
   "San Diego Stat @ Boise State|game_ats|Boise State": {
     "american": -111.0,
     "captured_at": "",
