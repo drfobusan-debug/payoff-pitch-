@@ -15,13 +15,13 @@
     "name": "Dustin Wolf",
     "player_id": 8481692,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "COL": {
     "name": "Scott Wedgewood",
     "player_id": 8475809,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "DAL": {
     "name": "Jake Oettinger",
@@ -30,10 +30,10 @@
     "status": "confirmed"
   },
   "DET": {
-    "name": "Daniil Tarasov",
-    "player_id": 8480193,
+    "name": "John Gibson",
+    "player_id": 8476434,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "EDM": {
     "name": "Devon Levi",
@@ -69,7 +69,7 @@
     "name": "Justus Annunen",
     "player_id": 8481020,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "NYI": {
     "name": "Ilya Sorokin",
@@ -81,13 +81,13 @@
     "name": "Joonas Korpisalo",
     "player_id": 8476914,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "OTT": {
     "name": "Samuel Ersson",
     "player_id": 8481035,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "PHI": {
     "name": "Joseph Woll",
