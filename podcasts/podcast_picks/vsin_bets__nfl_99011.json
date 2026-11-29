@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99011",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "f2abefcae66f032fc775c2830ab9bfd28dc7d38e",
+ "picks": [
+  {
+   "pick_id": "ffcb3a935e6e",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-99011",
+   "episode_title": "Raiders vs. Browns Predictions: Week 12 Sunday Night Football odds, picks, and player props",
+   "published": "2026-11-28T20:24:24+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Browns",
+   "opponent": "Raiders",
+   "side": null,
+   "line": -4.5,
+   "price": -102.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Browns -4.5 (-102)",
+   "reason": "https://vsin.com/nfl/raiders-vs-browns-predictions-week-12-sunday-night-football-odds-picks-and-player-props/",
+   "description": "Browns -4.5 (-102)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
