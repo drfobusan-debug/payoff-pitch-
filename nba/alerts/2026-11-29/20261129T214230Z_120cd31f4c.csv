@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-11-29T21:42:30Z,2026-11-29,f66a6f648547af78d03e6650d6d7ccc6,DEN @ TOR,settled,line steady over the last 2 poll(s),"{""ml"": 0.435594719197567, ""spread"": 2.5, ""total"": 224.5}","{""ml"": 0.4365751231283222, ""spread"": 2.5, ""total"": 224.5}"
