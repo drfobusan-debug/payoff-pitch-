@@ -1,45 +1,45 @@
 {
   "Arizona State @ Arizona|game_ats|Arizona": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": -9.5,
-    "no_vig_prob": 0.503506112188045
+    "no_vig_prob": 0.5036885776800191
   },
   "Arizona State @ Arizona|game_ats|Arizona State": {
     "american": -102.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": 9.5,
-    "no_vig_prob": 0.4964938878119551
+    "no_vig_prob": 0.496311422319981
   },
   "Arizona State @ Arizona|game_ml|Arizona": {
     "american": -310.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": null,
     "no_vig_prob": 0.7344757104654094
   },
   "Arizona State @ Arizona|game_ml|Arizona State": {
     "american": 265.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": null,
     "no_vig_prob": 0.2655242895345907
   },
   "Arizona State @ Arizona|game_total|Over": {
     "american": -105.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": 52.5,
-    "no_vig_prob": 0.5037017866437071
+    "no_vig_prob": 0.5039280657997763
   },
   "Arizona State @ Arizona|game_total|Under": {
     "american": -103.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": 52.5,
-    "no_vig_prob": 0.496298213356293
+    "no_vig_prob": 0.4960719342002237
   },
   "Army @ Rice|game_ats|Army": {
     "american": -110.0,
@@ -85,84 +85,84 @@
   },
   "Auburn @ Alabama|game_ats|Alabama": {
     "american": -101.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:45:00Z",
     "line": -13.0,
-    "no_vig_prob": 0.49527212359332173
+    "no_vig_prob": 0.4940234738416111
   },
   "Auburn @ Alabama|game_ats|Auburn": {
     "american": -110.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:45:00Z",
     "line": 13.0,
-    "no_vig_prob": 0.5047278764066784
+    "no_vig_prob": 0.5059765261583888
   },
   "Auburn @ Alabama|game_ml|Alabama": {
     "american": -525.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:45:00Z",
     "line": null,
-    "no_vig_prob": 0.8156315725921022
+    "no_vig_prob": 0.8146203680459493
   },
   "Auburn @ Alabama|game_ml|Auburn": {
     "american": 440.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:45:00Z",
     "line": null,
-    "no_vig_prob": 0.1843684274078979
+    "no_vig_prob": 0.1853796319540508
   },
   "Auburn @ Alabama|game_total|Over": {
-    "american": -105.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "american": -107.0,
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:45:00Z",
     "line": 52.5,
-    "no_vig_prob": 0.495333424898153
+    "no_vig_prob": 0.4985362557068502
   },
   "Auburn @ Alabama|game_total|Under": {
-    "american": -110.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "american": -108.0,
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:45:00Z",
     "line": 52.5,
-    "no_vig_prob": 0.504666575101847
+    "no_vig_prob": 0.5014637442931498
   },
   "Baylor @ Houston|game_ats|Baylor": {
     "american": -110.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": 3.5,
-    "no_vig_prob": 0.5096032093102126
+    "no_vig_prob": 0.5101338810121789
   },
   "Baylor @ Houston|game_ats|Houston": {
-    "american": -101.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": 100.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": -3.5,
-    "no_vig_prob": 0.4903967906897875
+    "no_vig_prob": 0.489866118987821
   },
   "Baylor @ Houston|game_ml|Baylor": {
     "american": 140.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": null,
-    "no_vig_prob": 0.4091324925605353
+    "no_vig_prob": 0.4092994748878789
   },
   "Baylor @ Houston|game_ml|Houston": {
     "american": -155.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": null,
-    "no_vig_prob": 0.5908675074394647
+    "no_vig_prob": 0.5907005251121212
   },
   "Baylor @ Houston|game_total|Over": {
     "american": -106.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": 56.5,
     "no_vig_prob": 0.5011301662682677
   },
   "Baylor @ Houston|game_total|Under": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": 56.5,
     "no_vig_prob": 0.4988698337317323
@@ -1135,45 +1135,45 @@
   },
   "Nevada @ UNLV|game_ats|Nevada": {
     "american": -105.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": 4.0,
     "no_vig_prob": 0.5025386114681192
   },
   "Nevada @ UNLV|game_ats|UNLV": {
     "american": -101.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": -4.0,
     "no_vig_prob": 0.49746138853188093
   },
   "Nevada @ UNLV|game_ml|Nevada": {
     "american": 165.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": null,
-    "no_vig_prob": 0.37517818513635154
+    "no_vig_prob": 0.375349475374072
   },
   "Nevada @ UNLV|game_ml|UNLV": {
     "american": -170.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": null,
-    "no_vig_prob": 0.6248218148636485
+    "no_vig_prob": 0.6246505246259281
   },
   "Nevada @ UNLV|game_total|Over": {
     "american": -105.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": 44.5,
-    "no_vig_prob": 0.49863315763226856
+    "no_vig_prob": 0.49897881240610664
   },
   "Nevada @ UNLV|game_total|Under": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:00:00Z",
     "line": 44.5,
-    "no_vig_prob": 0.5013668423677314
+    "no_vig_prob": 0.5010211875938934
   },
   "New Mexico Sta @ Middle Tenness|game_ats|Middle Tenness": {
     "american": -106.0,
@@ -1303,42 +1303,42 @@
   },
   "Oregon State @ Fresno State|game_ats|Fresno State": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T03:00:00Z",
     "line": -1.0,
     "no_vig_prob": 0.49957303074878057
   },
   "Oregon State @ Fresno State|game_ats|Oregon State": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T03:00:00Z",
     "line": 1.0,
     "no_vig_prob": 0.5004269692512194
   },
   "Oregon State @ Fresno State|game_ml|Fresno State": {
-    "american": -112.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": -115.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T03:00:00Z",
     "line": null,
-    "no_vig_prob": 0.5170223814115411
+    "no_vig_prob": 0.5177451016466945
   },
   "Oregon State @ Fresno State|game_ml|Oregon State": {
     "american": 102.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T03:00:00Z",
     "line": null,
-    "no_vig_prob": 0.4829776185884588
+    "no_vig_prob": 0.48225489835330543
   },
   "Oregon State @ Fresno State|game_total|Over": {
     "american": -105.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T03:00:00Z",
     "line": 59.5,
     "no_vig_prob": 0.4968691742562604
   },
   "Oregon State @ Fresno State|game_total|Under": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T03:00:00Z",
     "line": 59.5,
     "no_vig_prob": 0.5031308257437397
@@ -1386,46 +1386,46 @@
     "no_vig_prob": 0.499864148905792
   },
   "Pittsburgh @ California|game_ats|California": {
-    "american": 100.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "american": -105.0,
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:35:00Z",
     "line": 9.5,
-    "no_vig_prob": 0.4950235471864363
+    "no_vig_prob": 0.4963740991853682
   },
   "Pittsburgh @ California|game_ats|Pittsburgh": {
     "american": -110.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:35:00Z",
     "line": -9.5,
-    "no_vig_prob": 0.5049764528135637
+    "no_vig_prob": 0.5036259008146318
   },
   "Pittsburgh @ California|game_ml|California": {
     "american": 299.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:35:00Z",
     "line": null,
-    "no_vig_prob": 0.25055318308893276
+    "no_vig_prob": 0.2494106458742383
   },
   "Pittsburgh @ California|game_ml|Pittsburgh": {
     "american": -335.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:35:00Z",
     "line": null,
-    "no_vig_prob": 0.7494468169110673
+    "no_vig_prob": 0.7505893541257618
   },
   "Pittsburgh @ California|game_total|Over": {
-    "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "american": -105.0,
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:35:00Z",
     "line": 47.5,
-    "no_vig_prob": 0.4991545951672996
+    "no_vig_prob": 0.49743854232279716
   },
   "Pittsburgh @ California|game_total|Under": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
-    "kickoff_utc": "2026-11-29T00:30:00Z",
+    "captured_at": "2026-11-29T00:15:44Z",
+    "kickoff_utc": "2026-11-29T00:35:00Z",
     "line": 47.5,
-    "no_vig_prob": 0.5008454048327003
+    "no_vig_prob": 0.502561457677203
   },
   "Purdue @ Indiana|game_ats|Indiana": {
     "american": -110.0,
@@ -1513,42 +1513,42 @@
   },
   "Sacramento Sta @ Hawaii|game_ats|Hawaii": {
     "american": 100.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": -13.5,
     "no_vig_prob": 0.4970212659081802
   },
   "Sacramento Sta @ Hawaii|game_ats|Sacramento Sta": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": 13.5,
     "no_vig_prob": 0.5029787340918199
   },
   "Sacramento Sta @ Hawaii|game_ml|Hawaii": {
     "american": -550.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": null,
     "no_vig_prob": 0.8195486226818977
   },
   "Sacramento Sta @ Hawaii|game_ml|Sacramento Sta": {
     "american": 475.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": null,
     "no_vig_prob": 0.18045137731810246
   },
   "Sacramento Sta @ Hawaii|game_total|Over": {
     "american": -105.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": 39.5,
     "no_vig_prob": 0.49989449413785986
   },
   "Sacramento Sta @ Hawaii|game_total|Under": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T04:00:00Z",
     "line": 39.5,
     "no_vig_prob": 0.5001055058621402
@@ -1764,46 +1764,46 @@
     "no_vig_prob": 0.5008088885890843
   },
   "Texas State @ Utah State|game_ats|Texas State": {
-    "american": 104.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": 100.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
-    "line": -7.5,
-    "no_vig_prob": 0.48303013610707596
+    "line": -7.0,
+    "no_vig_prob": 0.48899297472429476
   },
   "Texas State @ Utah State|game_ats|Utah State": {
-    "american": -115.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": -110.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
-    "line": 7.5,
-    "no_vig_prob": 0.5169698638929241
+    "line": 7.0,
+    "no_vig_prob": 0.5110070252757053
   },
   "Texas State @ Utah State|game_ml|Texas State": {
-    "american": -290.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": -260.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": null,
-    "no_vig_prob": 0.717197916015156
+    "no_vig_prob": 0.7042122519646079
   },
   "Texas State @ Utah State|game_ml|Utah State": {
-    "american": 250.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": 230.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": null,
-    "no_vig_prob": 0.2828020839848441
+    "no_vig_prob": 0.29578774803539215
   },
   "Texas State @ Utah State|game_total|Over": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": 53.5,
-    "no_vig_prob": 0.499747711745532
+    "no_vig_prob": 0.4997737208439308
   },
   "Texas State @ Utah State|game_total|Under": {
     "american": -108.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T02:30:00Z",
     "line": 53.5,
-    "no_vig_prob": 0.5002522882544681
+    "no_vig_prob": 0.5002262791560693
   },
   "Troy @ Arkansas State|game_ats|Arkansas State": {
     "american": -103.0,
@@ -2184,45 +2184,45 @@
     "no_vig_prob": 0.4990598941320217
   },
   "Washington @ Oregon|game_ats|Oregon": {
-    "american": -110.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": -106.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T00:30:00Z",
     "line": -13.5,
-    "no_vig_prob": 0.5080961971488428
+    "no_vig_prob": 0.5060708425897049
   },
   "Washington @ Oregon|game_ats|Washington": {
     "american": 100.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T00:30:00Z",
     "line": 13.5,
-    "no_vig_prob": 0.49190380285115726
+    "no_vig_prob": 0.49392915741029514
   },
   "Washington @ Oregon|game_ml|Oregon": {
-    "american": -550.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": -520.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.8208073522650207
+    "no_vig_prob": 0.8195841066893854
   },
   "Washington @ Oregon|game_ml|Washington": {
     "american": 450.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.17919264773497945
+    "no_vig_prob": 0.18041589331061475
   },
   "Washington @ Oregon|game_total|Over": {
     "american": -105.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T00:30:00Z",
     "line": 51.5,
-    "no_vig_prob": 0.5000921265199754
+    "no_vig_prob": 0.4998778894104205
   },
   "Washington @ Oregon|game_total|Under": {
-    "american": -105.0,
-    "captured_at": "2026-11-28T23:45:40Z",
+    "american": -106.0,
+    "captured_at": "2026-11-29T00:15:44Z",
     "kickoff_utc": "2026-11-29T00:30:00Z",
     "line": 51.5,
-    "no_vig_prob": 0.4999078734800247
+    "no_vig_prob": 0.5001221105895796
   }
 }
