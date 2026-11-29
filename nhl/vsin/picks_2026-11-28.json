@@ -10,12 +10,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-28T19:57:28+00:00",
   "text": "Washington/St. Louis Over 6.5 (-148) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
+  "close_consensus": 0.5831361712119376,
+  "clv": -0.013638022336449507,
+  "graded_at": "2026-11-29T14:30:52Z"
  },
  {
   "slate_date": "2026-11-28",
@@ -28,11 +28,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-11-28T19:57:28+00:00",
   "text": "Senators/Hurricanes Over 6 (-120) - 1.5 units",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.5,
+  "close_consensus": 0.5262004808664584,
+  "clv": -0.019254064588086983,
+  "graded_at": "2026-11-29T14:30:52Z"
  }
 ]
