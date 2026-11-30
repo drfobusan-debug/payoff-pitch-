@@ -1,0 +1,284 @@
+captured_at,game_date,matchup,event_id,market,side,entity,line,book,american,opposite_american,source
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,2.5,draftkings,-12500,1700,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,1.5,draftkings,-1400,700,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-2.5,draftkings,370,-600,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-3.5,draftkings,1300,-6000,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,-2.5,draftkings,1700,-12500,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,-1.5,draftkings,700,-1400,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,2.5,draftkings,-600,370,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,3.5,draftkings,-6000,1300,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,2.5,draftkings,-525,340,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,2.5,draftkings,340,-525,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,3.5,draftkings,-140,100,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,3.5,draftkings,100,-140,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,4.5,draftkings,220,-310,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,4.5,draftkings,-310,220,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,5.5,draftkings,700,-1400,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,5.5,draftkings,-1400,700,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,2.5,draftkings,-175,135,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,2.5,draftkings,135,-175,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,3.5,draftkings,240,-340,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,3.5,draftkings,-340,240,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,4.5,draftkings,800,-1800,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,4.5,draftkings,-1800,800,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,5.5,draftkings,-310,220,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,7.5,draftkings,280,-420,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,8.5,draftkings,500,-900,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,9.5,draftkings,1600,-10000,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,5.5,draftkings,220,-310,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,7.5,draftkings,-420,280,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,8.5,draftkings,-900,500,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,9.5,draftkings,-10000,1600,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,BOS,,,draftkings,115,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,VAN,,,draftkings,400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,draw,,,draftkings,145,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,BOS,,,draftkings,110,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,VAN,,,draftkings,380,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,draw,,,draftkings,140,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Morgan Geekie,,draftkings,400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,James Hagens,,draftkings,400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Casey Mittelstadt,,draftkings,425,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Fraser Minten,,draftkings,500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jake DeBrusk,,draftkings,600,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Brock Boeser,,draftkings,650,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Marat Khusnutdinov,,draftkings,800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Matthew Poitras,,draftkings,800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Lekkerimäki,,draftkings,850,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mark Kastelic,,draftkings,1000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Charlie McAvoy,,draftkings,1000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Linus Karlsson,,draftkings,1100,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Paul Cotter,,draftkings,1200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Drew O'Connor,,draftkings,1300,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Liam Ohgren,,draftkings,1300,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Sean Kuraly,,draftkings,1400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Tanner Jeannot,,draftkings,1700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Ty Mueller,,draftkings,1900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mason Lohrei,,draftkings,1900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Filip Hronek,,draftkings,1900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Cole Reinhardt,,draftkings,2200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Will Borgen,,draftkings,2200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jacob Quillan,,draftkings,2500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Aspirot,,draftkings,2500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Hampus Lindholm,,draftkings,2800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Tom Willander,,draftkings,3000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_pl,BOS,,-0.5,draftkings,110,-150,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_pl,VAN,,0.5,draftkings,-150,110,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_total,over,,2.5,draftkings,125,-165,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_total,under,,2.5,draftkings,-165,125,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,BOS,,,fanatics,110,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,VAN,,,fanatics,360,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,draw,,,fanatics,145,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Tanner Jeannot,,fanatics,1600,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Matthew Poitras,,fanatics,850,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mason Lohrei,,fanatics,1700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Hampus Lindholm,,fanatics,2800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Morgan Geekie,,fanatics,390,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Charlie McAvoy,,fanatics,1100,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Casey Mittelstadt,,fanatics,600,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mark Kastelic,,fanatics,1400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Sean Kuraly,,fanatics,1400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Will Borgen,,fanatics,2800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Nikita Zadorov,,fanatics,3500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Aspirot,,fanatics,3000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Fraser Minten,,fanatics,525,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Marat Khusnutdinov,,fanatics,800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,James Hagens,,fanatics,525,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jake DeBrusk,,fanatics,525,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Paul Cotter,,fanatics,1200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Filip Hronek,,fanatics,1600,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Linus Karlsson,,fanatics,1000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Cole Reinhardt,,fanatics,2500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Liam Ohgren,,fanatics,1200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Ty Mueller,,fanatics,1400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jacob Quillan,,fanatics,2000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Lekkerimäki,,fanatics,850,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Chase Wouters,,fanatics,2500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,1.5,fanduel,-1600,650,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-1.5,fanduel,185,-260,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-2.5,fanduel,450,-750,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-3.5,fanduel,1100,-4500,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-4.5,fanduel,5500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,1.5,fanduel,-260,185,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,2.5,fanduel,-750,450,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,3.5,fanduel,-4500,1100,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,-1.5,fanduel,650,-1600,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,-2.5,fanduel,1300,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,2.5,fanduel,-600,360,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,3.5,fanduel,-120,-110,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,4.5,fanduel,270,-400,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,5.5,fanduel,800,-2000,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,6.5,fanduel,2400,-8000,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,2.5,fanduel,360,-600,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,3.5,fanduel,-110,-120,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,4.5,fanduel,-400,270,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,5.5,fanduel,-2000,800,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,6.5,fanduel,-8000,2400,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,2.5,fanduel,-155,115,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,3.5,fanduel,280,-410,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,4.5,fanduel,800,-2000,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,5.5,fanduel,2200,-8000,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,2.5,fanduel,115,-155,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,3.5,fanduel,-410,280,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,4.5,fanduel,-2000,800,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,5.5,fanduel,-8000,2200,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,5.5,fanduel,-260,185,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,6.5,fanduel,-130,100,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,7.5,fanduel,350,-550,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,8.5,fanduel,600,-1350,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,9.5,fanduel,1500,-8000,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,10.5,fanduel,3900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,5.5,fanduel,185,-260,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,6.5,fanduel,100,-130,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,7.5,fanduel,-550,350,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,8.5,fanduel,-1350,600,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,9.5,fanduel,-8000,1500,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,BOS,,,fanduel,100,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,VAN,,,fanduel,410,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,draw,,,fanduel,170,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,BOS,,,fanduel,105,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,VAN,,,fanduel,400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,draw,,,fanduel,165,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml,BOS,,,fanduel,-310,220,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml,VAN,,,fanduel,220,-310,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Morgan Geekie,,fanduel,380,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,James Hagens,,fanduel,430,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Casey Mittelstadt,,fanduel,550,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Fraser Minten,,fanduel,550,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Matthew Poitras,,fanduel,750,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Marat Khusnutdinov,,fanduel,750,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Lekkerimäki,,fanduel,1000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Charlie McAvoy,,fanduel,1000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Linus Karlsson,,fanduel,1300,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Drew O'Connor,,fanduel,1500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Liam Ohgren,,fanduel,1600,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Sean Kuraly,,fanduel,1700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Ty Mueller,,fanduel,1700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mark Kastelic,,fanduel,1700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Paul Cotter,,fanduel,1700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jacob Quillan,,fanduel,1900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Tanner Jeannot,,fanduel,2000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mason Lohrei,,fanduel,2000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Filip Hronek,,fanduel,2200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Aspirot,,fanduel,2700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Chase Wouters,,fanduel,2700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Will Borgen,,fanduel,3000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Cole Reinhardt,,fanduel,3000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Hampus Lindholm,,fanduel,3300,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_pl,BOS,,-0.5,fanduel,100,-135,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_pl,VAN,,0.5,fanduel,-135,100,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,over,BOS,3.5,fanduel,-120,-110,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,under,BOS,3.5,fanduel,-110,-120,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,over,VAN,2.5,fanduel,-155,115,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,under,VAN,2.5,fanduel,115,-155,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_total,over,,2.5,fanduel,135,-180,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_total,under,,2.5,fanduel,-180,135,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-2.5,williamhill_us,425,-833,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-1.5,williamhill_us,193,-250,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,1.5,williamhill_us,-1429,625,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,2.5,williamhill_us,-833,425,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,1.5,williamhill_us,-250,193,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,-1.5,williamhill_us,625,-1429,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,5.5,williamhill_us,-270,187,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,6.5,williamhill_us,-139,112,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,7.5,williamhill_us,325,-526,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,8.5,williamhill_us,600,-1250,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,5.5,williamhill_us,187,-270,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,6.5,williamhill_us,112,-139,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,7.5,williamhill_us,-526,325,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,8.5,williamhill_us,-1250,600,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,BOS,,,williamhill_us,106,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,VAN,,,williamhill_us,340,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,draw,,,williamhill_us,137,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Morgan Geekie,,williamhill_us,320,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,James Hagens,,williamhill_us,380,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Casey Mittelstadt,,williamhill_us,400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Fraser Minten,,williamhill_us,425,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jake DeBrusk,,williamhill_us,450,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Brock Boeser,,williamhill_us,475,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Matthew Poitras,,williamhill_us,550,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Marat Khusnutdinov,,williamhill_us,575,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Lekkerimäki,,williamhill_us,600,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Linus Karlsson,,williamhill_us,675,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Sean Kuraly,,williamhill_us,700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Charlie McAvoy,,williamhill_us,700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Liam Ohgren,,williamhill_us,700,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Paul Cotter,,williamhill_us,750,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Drew O'Connor,,williamhill_us,750,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Filip Hronek,,williamhill_us,800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Tanner Jeannot,,williamhill_us,800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mark Kastelic,,williamhill_us,800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mason Lohrei,,williamhill_us,800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Ty Mueller,,williamhill_us,850,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Aspirot,,williamhill_us,900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Cole Reinhardt,,williamhill_us,900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jacob Quillan,,williamhill_us,900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Will Borgen,,williamhill_us,1000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Chase Wouters,,williamhill_us,2800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,over,BOS,3.5,williamhill_us,-124,-113,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,under,BOS,3.5,williamhill_us,-113,-124,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,over,VAN,2.5,williamhill_us,-173,125,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,under,VAN,2.5,williamhill_us,125,-173,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,BOS,,,betmgm,145,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,VAN,,,betmgm,310,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,draw,,,betmgm,135,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,3.5,betmgm,100,-140,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,3.5,betmgm,-140,100,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,2.5,betmgm,-220,155,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,2.5,betmgm,155,-220,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,BOS,,,betmgm,145,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,VAN,,,betmgm,310,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml3,draw,,,betmgm,135,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,over,BOS,3.5,betmgm,100,-140,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,under,BOS,3.5,betmgm,-140,100,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,over,VAN,2.5,betmgm,-220,155,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total,under,VAN,2.5,betmgm,155,-220,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_total,over,,1.5,betmgm,-275,190,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_total,under,,1.5,betmgm,190,-275,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,1.5,bovada,-1400,700,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-2.5,bovada,375,-600,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,BOS,,-3.5,bovada,1400,-5000,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,-1.5,bovada,700,-1400,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,2.5,bovada,-600,375,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,-2.5,bovada,1600,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_pl_alt,VAN,,3.5,bovada,-5000,1400,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,BOS,3.5,bovada,105,-135,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,BOS,3.5,bovada,-135,105,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,over,VAN,2.5,bovada,-210,160,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,team_total_alt,under,VAN,2.5,bovada,160,-210,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,5.5,bovada,-285,210,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,7.5,bovada,305,-460,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,over,,8.5,bovada,500,-900,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,5.5,bovada,210,-285,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,7.5,bovada,-460,305,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_total_alt,under,,8.5,bovada,-900,500,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,BOS,,,bovada,100,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,VAN,,,bovada,410,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,game_ml3,draw,,,bovada,168,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml,BOS,,,bovada,-310,225,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,p3_ml,VAN,,,bovada,225,-310,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Paul Cotter,,bovada,1200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Cole Reinhardt,,bovada,2200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Casey Mittelstadt,,bovada,425,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Matthew Poitras,,bovada,800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Will Borgen,,bovada,2000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,James Hagens,,bovada,390,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Filip Hronek,,bovada,1800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Drew O'Connor,,bovada,1400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Fraser Minten,,bovada,500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Morgan Geekie,,bovada,400,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Liam Ohgren,,bovada,1200,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jamie Oleksiak,,bovada,3000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Ty Mueller,,bovada,1900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jake DeBrusk,,bovada,550,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Charlie McAvoy,,bovada,1000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jacob Quillan,,bovada,2500,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Marat Khusnutdinov,,bovada,850,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Linus Karlsson,,bovada,1000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Brock Boeser,,bovada,650,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Mason Lohrei,,bovada,1900,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Hampus Lindholm,,bovada,2800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Aspirot,,bovada,2800,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Jonathan Lekkerimäki,,bovada,850,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Tanner Jeannot,,bovada,1600,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Nikita Zadorov,,bovada,3000,,oddsapi
+2026-11-30T00:05:20Z,2026-11-29,VAN @ BOS,181ab785c9c2ca31d695c5e51238f74e,ags,yes,Sean Kuraly,,bovada,1400,,oddsapi
