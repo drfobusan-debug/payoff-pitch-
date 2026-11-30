@@ -1,0 +1,11 @@
+{
+ "episode_guid": "f85ae1ce-254d-487a-9bcd-1c8c4421b7d7",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "7fcf6373de4ec7e266bebf418263e2bdfd346288",
+ "picks": [],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}

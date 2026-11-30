@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-99156",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "cd8ffd6ec3f08d232d61f2e435476308619912b9",
+ "picks": [
+  {
+   "pick_id": "808783ad67fc",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-99156",
+   "episode_title": "Panthers vs. Buccaneers Predictions: Week 12 Monday Night Football odds, picks, and player props",
+   "published": "2026-11-30T04:36:14+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Buccaneers",
+   "opponent": "Panthers",
+   "side": null,
+   "line": -3.0,
+   "price": -113.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Buccaneers -3 (-113)",
+   "reason": "https://vsin.com/nfl/panthers-vs-buccaneers-predictions-week-12-monday-night-football-odds-picks-and-player-props/",
+   "description": "Buccaneers -3 (-113)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "12ce284096d8",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-99156",
+   "episode_title": "Panthers vs. Buccaneers Predictions: Week 12 Monday Night Football odds, picks, and player props",
+   "published": "2026-11-30T04:36:14+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": 108.0,
+   "units": null,
+   "seconds": 1,
+   "quote": "Mayfield 2+ Passing TDs (+108)",
+   "reason": "https://vsin.com/nfl/panthers-vs-buccaneers-predictions-week-12-monday-night-football-odds-picks-and-player-props/",
+   "description": "Mayfield 2+ Passing TDs (+108)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

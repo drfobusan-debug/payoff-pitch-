@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99229",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "a1f31d0db6cee10b737a342afbbda12f9df03fe2",
+ "picks": [
+  {
+   "pick_id": "5a6c9e715b1b",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99229",
+   "episode_title": "Washington State vs. Murray State Basketball Prediction: Monday, November 30, 2026",
+   "published": "2026-11-30T02:02:52+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Washington State",
+   "opponent": "Murray State",
+   "side": null,
+   "line": 10.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Washington State +10.5",
+   "reason": "https://vsin.com/college-basketball/washington-state-vs-murray-state-basketball-prediction-monday-november-30-2026/",
+   "description": "Washington State +10.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
