@@ -1,15 +1,15 @@
 {
   "CAR": {
-    "name": "Pyotr Kochetkov",
-    "player_id": 8481611,
+    "name": "Brandon Bussi",
+    "player_id": 8483548,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "CBJ": {
     "name": "Cam Talbot",
     "player_id": 8475660,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "CHI": {
     "name": "Drew Commesso",
@@ -48,10 +48,10 @@
     "status": "probable"
   },
   "PIT": {
-    "name": "Arturs Silovs",
-    "player_id": 8481668,
+    "name": "Sergei Murashov",
+    "player_id": 8483703,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "TOR": {
     "name": "Anthony Stolarz",
