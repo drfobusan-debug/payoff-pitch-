@@ -102,3 +102,20 @@ def test_evening_puts_a_late_tip_on_the_night_before() -> None:
 def test_chance_count_is_one_tail() -> None:
     assert round(teamscreen.expected_by_chance(365, 1.5)) == 24
     assert round(teamscreen.expected_by_chance(365, 2.0)) == 8
+
+
+def test_two_over_teams_in_one_game_settle_the_over_once() -> None:
+    games = []
+    for i in range(6):
+        day = f"2026-11-{10 + i:02d}"
+        games.append(_game(f"a{i}", day, "Fast", f"X{i}", 90, 80, 0.0, 140.0))
+        games.append(_game(f"b{i}", day, "Quick", f"Y{i}", 90, 80, 0.0, 140.0))
+        games.append(_game(f"c{i}", day, "Slow", f"Z{i}", 60, 60, 0.0, 140.0))
+    games.append(_game("both", "2026-11-30", "Fast", "Quick", 80, 75, 0.0, 140.0))
+    over = [g for g in teamscreen.forward(games, lambda d: {}, start="2026-11-30") if g.screen == SCREENS[4]]
+    assert [(g.event_id, g.outcome) for g in over] == [("both", "win")]
+    reads = {m: teamscreen.read(games, m, {}, "2026-11-30") for m in teamscreen.MARKETS}
+    flags = {SCREENS[4]: teamscreen.flagged(reads["game_total"], SCREENS[4])}
+    tip = "2026-12-01T01:00:00Z"
+    today = [_row("t", "game_total", "over", 150.5, "", day="2026-11-30", tip=tip)]
+    assert len(teamscreen.picks("2026-11-30", today, {"t": ("Fast", "Quick")}, flags)) == 1

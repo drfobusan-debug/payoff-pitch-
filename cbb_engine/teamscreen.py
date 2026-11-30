@@ -265,7 +265,7 @@ def picks(
                     continue
                 side = _side(screen, team_side)
                 q = quotes.get((eid, screen.market, side))
-                if q is None:
+                if q is None or any(p.screen == screen and p.event_id == eid and p.side == side for p in out):
                     continue
                 out.append(
                     Pick(screen, flag[team], eid, tip, when[1], home, away, side, q.line, q.american, q.book)
@@ -290,10 +290,14 @@ def forward(
             for screen in (s for s in SCREENS if s.market == market):
                 flag = flagged(reads, screen, z_bar)
                 for g in tonight:
+                    # Both teams can flag the same Over or Under; it settles once.
+                    sides: set[str] = set()
                     for team_side, team in (("home", g.home), ("away", g.away)):
-                        if team not in flag:
+                        side = _side(screen, team_side)
+                        if team not in flag or side in sides:
                             continue
-                        r = g.rows.get((market, _side(screen, team_side)))
+                        sides.add(side)
+                        r = g.rows.get((market, side))
                         if r is None or r.outcome not in ("win", "loss", "push"):
                             continue
                         out.append(Graded(screen, day, team, g.event_id, g.night, r.outcome, r.pnl or 0.0))
