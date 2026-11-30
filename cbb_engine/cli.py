@@ -710,7 +710,12 @@ def cmd_screens(args: argparse.Namespace) -> int:
     if not today and not args.force:
         print(f"{day}: no card yet; team screens wait for it")
         return 0
-    days = sorted(p.name for p in (root / "ledger" / SPORT).glob("*") if p.is_dir() and p.name < day.isoformat())
+    season = torvik.season_of(day)
+    days = sorted(
+        p.name
+        for p in (root / "ledger" / SPORT).glob("*")
+        if p.is_dir() and p.name < day.isoformat() and torvik.season_of(Date.fromisoformat(p.name)) == season
+    )
     rows = [r for d in days for r in ledger.record(root, SPORT, d).values()]
     teams: dict[str, tuple[str, str]] = {}
     for d in [*days, day.isoformat()]:
