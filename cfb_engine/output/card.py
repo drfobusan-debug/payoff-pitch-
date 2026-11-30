@@ -20,7 +20,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from cfb_engine.audit.probation import Probation
-from cfb_engine.audit.watchlist import Watchlist
+from cfb_engine.audit.watchlist import AltRead, Watchlist
 from cfb_engine.market import lineagree, lowtotal, strongest, unitranks
 from cfb_engine.market.keys import side_of
 from cfb_engine.market.ordering import order_buys, order_recs
@@ -719,6 +719,24 @@ def _signed_pct(x: float) -> str:
     return f"<span class='{cls}'>{x * 100:+.1f}%</span>"
 
 
+def _alt_warning(watch: Watchlist) -> str:
+    """Alternate lines to date: what buying down (fewer points, better price) did against taking more."""
+    sold = [a for a in watch.alts if a.way == "sold"]
+    if not sold:
+        return ""
+
+    def read(a: AltRead) -> str:
+        return f"{a.kind} {a.wins}-{a.losses}-{a.pushes}, {_signed_pct(a.roi)} over {a.games} games"
+
+    bought = "; ".join(read(a) for a in watch.alts if a.way == "bought")
+    return (
+        "<p class='sbnote'><b>Alternate lines: don't buy down.</b> Taking fewer points for a better price: "
+        + "; ".join(read(a) for a in sold)
+        + (f". Taking more points: {bought}" if bought else "")
+        + ". Graded only, never bought; a cut needs ~150 games before it says anything.</p>"
+    )
+
+
 def _watching_block(watch: Watchlist | None) -> str:
     """Snapshot of every graded-only rule: its record so far and what it still needs."""
     if watch is None or not watch.rules:
@@ -756,6 +774,7 @@ def _watching_block(watch: Watchlist | None) -> str:
         )
     return (
         "<div class='watch'><h2>What we're watching</h2>"
+        f"{_alt_warning(watch)}"
         "<p class='sbnote'>Graded on the ledger, never staked. Each needs 100 graded rows, more "
         "than one standard error past zero and both halves agreeing before it can change the "
         f"card.</p><table class='watch'>{head}{rows}</table>{shop_html}</div>"

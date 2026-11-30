@@ -7,7 +7,8 @@ alongside the card.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 
 from cfb_engine.audit import shop
 from cfb_engine.audit.ledger import LedgerEntry
@@ -25,6 +26,7 @@ from cfb_engine.audit.probation import (
     probation_rows,
 )
 from cfb_engine.market import gradedonly
+from engine_runtime import altlines as alt_rt
 
 # What each kind is waiting to see, and how the slate names it.
 _KIND = {
@@ -114,10 +116,51 @@ def watch_rows(entries: list[LedgerEntry]) -> list[WatchRow]:
 
 
 @dataclass(frozen=True)
+class AltRead:
+    """Every graded alternate number on one market moved one way off the main line."""
+
+    kind: str  # spread | total
+    way: str  # bought (more points, worse price) | sold (fewer points, better price)
+    games: int
+    n: int
+    wins: int
+    losses: int
+    pushes: int
+    units: float
+
+    @property
+    def roi(self) -> float:
+        return self.units / self.n if self.n else 0.0
+
+
+def alt_reads(alts: Iterable[alt_rt.Alt]) -> list[AltRead]:
+    rows = [a for a in alts if a.favour and a.outcome in ("win", "loss", "push")]
+    out: list[AltRead] = []
+    for kind in ("spread", "total"):
+        for way, sign in (("sold", -1), ("bought", 1)):
+            side = [a for a in rows if a.kind == kind and a.favour * sign > 0]
+            if side:
+                out.append(
+                    AltRead(
+                        kind,
+                        way,
+                        len({a.game for a in side}),
+                        len(side),
+                        sum(a.outcome == "win" for a in side),
+                        sum(a.outcome == "loss" for a in side),
+                        sum(a.outcome == "push" for a in side),
+                        sum(a.pnl for a in side),
+                    )
+                )
+    return out
+
+
+@dataclass(frozen=True)
 class Watchlist:
     rules: list[WatchRow]
     shopping: list[shop.Record]
+    alts: list[AltRead] = field(default_factory=list)
 
 
-def build(entries: list[LedgerEntry]) -> Watchlist:
-    return Watchlist(watch_rows(entries), shop.records(entries, graded_only=False))
+def build(entries: list[LedgerEntry], alts: Iterable[alt_rt.Alt] = ()) -> Watchlist:
+    return Watchlist(watch_rows(entries), shop.records(entries, graded_only=False), alt_reads(alts))

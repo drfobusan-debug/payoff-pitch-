@@ -169,7 +169,7 @@ def _watchlist(cfg: Config, through: Date | None = None) -> watchlist.Watchlist 
     entries = load_ledger(cfg.ledger_file) if cfg.ledger_file.exists() else []
     if through is not None:
         entries = [e for e in entries if e.date <= through.isoformat()]
-    return watchlist.build(entries) if entries else None
+    return watchlist.build(entries, altlines.alts(cfg.alt_ledger_file)) if entries else None
 
 
 def _low_total_record(cfg: Config) -> Probation | None:

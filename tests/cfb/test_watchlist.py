@@ -92,3 +92,22 @@ def test_the_slate_pdf_leads_with_the_snapshot() -> None:
     assert "no graded totals with a per-book capture yet" in html
     bare, _ = build_article(DAY, [rec])
     assert "What we're watching" not in bare
+
+
+def test_the_snapshot_warns_against_buying_down_alternate_lines() -> None:
+    from engine_runtime.altlines import Alt
+
+    alts = [Alt(f"g{i}", "spread", -1.0, True, "loss" if i % 3 else "win", -1.0 if i % 3 else 0.91) for i in range(30)]
+    alts += [Alt(f"g{i}", "spread", 1.0, True, "win", 0.8) for i in range(10)]
+    watch = watchlist.build(_ledger(), alts)
+    (sold,) = [a for a in watch.alts if a.way == "sold"]
+    assert (sold.games, sold.wins, sold.losses) == (30, 10, 20)
+    rec = Recommendation(
+        game_date=DAY, game_id="g1", matchup="Away @ Home", market="game_total", selection="Under 46.5",
+        model_prob=0.55, line=46.5, market_american=-110, fair_prob=0.5, tier=Tier.STRONG,
+        home_abbrev="Home", away_abbrev="Away",
+    )
+    html, _ = build_article(DAY, [rec], watching=watch)
+    assert "don't buy down" in html and "spread 10-20-0" in html and "Taking more points: spread 10-0-0" in html
+    plain, _ = build_article(DAY, [rec], watching=watchlist.build(_ledger()))
+    assert "don't buy down" not in plain
