@@ -1,0 +1,74 @@
+{
+  "CAR": {
+    "name": "Pyotr Kochetkov",
+    "player_id": 8481611,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CBJ": {
+    "name": "Cam Talbot",
+    "player_id": 8475660,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CHI": {
+    "name": "Drew Commesso",
+    "player_id": 8482123,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MTL": {
+    "name": "Jacob Fowler",
+    "player_id": 8484170,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "NSH": {
+    "name": "Juuse Saros",
+    "player_id": 8477424,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYR": {
+    "name": "Dylan Garand",
+    "player_id": 8482193,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "OTT": {
+    "name": "Linus Ullmark",
+    "player_id": 8476999,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PHI": {
+    "name": "Dan Vladar",
+    "player_id": 8478435,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PIT": {
+    "name": "Arturs Silovs",
+    "player_id": 8481668,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TOR": {
+    "name": "Anthony Stolarz",
+    "player_id": 8476932,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "UTA": {
+    "name": "Karel Vejmelka",
+    "player_id": 8478872,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WPG": {
+    "name": "Stuart Skinner",
+    "player_id": 8479973,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
