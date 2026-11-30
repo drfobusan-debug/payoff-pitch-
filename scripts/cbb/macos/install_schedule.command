@@ -6,6 +6,7 @@
 #   * com.payoffpitch.cbb.watch   -> every 5 min 11:00-23:55: ESPN + RotoWire, no credits.
 #   * com.payoffpitch.cbb.daily   -> 06:00: Torvik archive + yesterday's finals.
 #   * com.payoffpitch.cbb.card    -> 11:30 and 16:30: `cbb-engine price --email` (bet of record).
+#                                    then `cbb-engine screens --email` (team screens, once a day, graded only).
 #   * com.payoffpitch.cbb.audit   -> 03:00: `cbb-engine audit --email` on yesterday's rows.
 # Idempotent. Remove with: launchctl unload ~/Library/LaunchAgents/com.payoffpitch.cbb.*.plist
 set -e
