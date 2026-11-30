@@ -194,6 +194,18 @@ BANDS: tuple[tuple[str, Pred], ...] = (
 )
 
 
+# Bands whose rule or range was picked from this season's games, read again on slates from the
+# day it was fixed, so the record the pick never saw shows beside the season's.
+CLEAN_STARTS: Mapping[str, str] = {
+    "Power vs mid-major, Power fav 10-29.5: Under": "2026-11-21",
+    "weak game (both Torvik rank > 200) underdog ATS": "2026-11-30",
+}
+
+
+def clean_start_name(name: str, start: str) -> str:
+    return f"{name}, from {start} (clean start)"
+
+
 def one_slate_per_game(rows: Iterable[ledger.Row]) -> list[ledger.Row]:
     """Keep each (game, market, side) from one slate only, so a game captured on several daily slates counts once.
 
@@ -281,15 +293,22 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
     out: list[BandRead] = []
     for name, hit in BANDS:
         rs = [r for r in main if hit(r, ctx[r.event_id])]
-        game: dict[tuple[str, str], float] = {}
-        exp: dict[tuple[str, str], float] = {}
-        for r in rs:
-            k = (r.slate_date, r.event_id)
-            game[k] = game.get(k, 0.0) + (r.pnl or 0.0)
-            exp[k] = exp.get(k, 0.0) + market_expected(r)
-        closes = [c for c in (close_implied(r) for r in rs) if c is not None]
-        out.append(BandRead(name, [r.pnl or 0.0 for r in rs], list(game.values()), [market_expected(r) for r in rs], list(exp.values()), closes))
+        out.append(_read(name, rs))
+        if name in CLEAN_STARTS:
+            start = CLEAN_STARTS[name]
+            out.append(_read(clean_start_name(name, start), [r for r in rs if r.slate_date >= start]))
     return out
+
+
+def _read(name: str, rs: Sequence[ledger.Row]) -> BandRead:
+    game: dict[tuple[str, str], float] = {}
+    exp: dict[tuple[str, str], float] = {}
+    for r in rs:
+        k = (r.slate_date, r.event_id)
+        game[k] = game.get(k, 0.0) + (r.pnl or 0.0)
+        exp[k] = exp.get(k, 0.0) + market_expected(r)
+    closes = [c for c in (close_implied(r) for r in rs) if c is not None]
+    return BandRead(name, [r.pnl or 0.0 for r in rs], list(game.values()), [market_expected(r) for r in rs], list(exp.values()), closes)
 
 
 def close_implied(r: ledger.Row) -> float | None:
