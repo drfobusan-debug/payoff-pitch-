@@ -431,6 +431,17 @@ def _elite_defense_price_end_ml(e: LedgerEntry) -> bool:
     )
 
 
+def _ev_under(floor: float) -> Callable[[LedgerEntry], bool]:
+    def refuses(e: LedgerEntry) -> bool:
+        return e.ev is not None and e.ev < floor
+
+    return refuses
+
+
+def _is_moderate(e: LedgerEntry) -> bool:
+    return e.tier == Tier.MODERATE.value
+
+
 def _big_dog_spread(e: LedgerEntry) -> bool:
     return atsline.big_dog(e.market, e.line)
 
@@ -510,6 +521,18 @@ CANDIDATE_SCREENS: tuple[CandidateScreen, ...] = (
         unitranks.ELITE_DEF_PRICE_RULE,
         _elite_defense_price_end_ml,
         "the same moneyline at +110 or longer, or -300 or shorter (italic on the slate)",
+    ),
+    # Whether the buy bar belongs higher: the ledger's EV bands and tiers both
+    # put the profit above it, but neither split has been judged on its own.
+    CandidateScreen(
+        "buy_refuse_ev_under_5pct",
+        _ev_under(0.05),
+        "a buy whose model edge is under 5% (the bar raised to 5%)",
+    ),
+    CandidateScreen(
+        "buy_refuse_moderate",
+        _is_moderate,
+        "a Moderate buy (Strong buys only)",
     ),
 )
 

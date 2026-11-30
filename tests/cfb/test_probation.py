@@ -208,3 +208,16 @@ def test_a_shipped_candidate_carries_the_reason_it_was_proposed() -> None:
     rows = _run("l" * 25 + "w" * 3 + "l" * 25 + "w" * 3, drift=-0.05)
     (verdict,) = candidate_probation(rows, (candidate,), min_n=50)
     assert verdict.finding.endswith("(the number moved against us before we bet it)")
+
+
+def test_the_raised_buy_bars_grade_only_the_buys_they_would_refuse() -> None:
+    """Moderate buys and buys under 5% EV are judged on their own rows, never on the rest."""
+    from dataclasses import replace
+
+    by_name = {c.name: c for c in CANDIDATE_SCREENS}
+    weak = [replace(e, ev=0.03) for e in _run("l" * 25 + "w" * 3 + "l" * 25 + "w" * 3)]
+    strong = _run("w" * 40, tier=Tier.STRONG.value)
+    (ev_bar,) = candidate_probation(weak + strong, (by_name["buy_refuse_ev_under_5pct"],), min_n=50)
+    assert ev_bar.status == SHIP and ev_bar.n == 56
+    (tier_bar,) = candidate_probation(weak + strong, (by_name["buy_refuse_moderate"],), min_n=50)
+    assert tier_bar.status == SHIP and tier_bar.n == 56
