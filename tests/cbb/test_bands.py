@@ -237,3 +237,19 @@ def test_power_favourite_of_a_mid_major_under_band() -> None:
             r.outcome, r.pnl, r.status = "", None, "research"
     reads = {b.name: b for b in bands.read_bands(rows, ctx)}
     assert reads["Power vs mid-major, Power fav 10-29.5: Under"].record == "3-0"
+
+
+def test_a_band_picked_from_this_season_also_reads_from_its_clean_start() -> None:
+    name = "weak game (both Torvik rank > 200) underdog ATS"
+    start = bands.CLEAN_STARTS[name]
+    weak = bands.Team(net_rank=250)
+    ctx = {"old": bands.GameCtx(home=weak, away=weak), "new": bands.GameCtx(home=weak, away=weak)}
+    rows = []
+    for eid, day, dog in (("old", "2026-11-29", "win"), ("new", start, "loss")):
+        rows += [_row(eid, "game_ats", "home", -3.0, day=day, outcome="loss" if dog == "win" else "win"),
+                 _row(eid, "game_ats", "away", 3.0, day=day, outcome=dog)]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads[name].record == "1-1"
+    assert reads[bands.clean_start_name(name, start)].record == "0-1"
+    assert reads["Power vs mid-major, Power fav 10-29.5: Under, from 2026-11-21 (clean start)"].n == 0
+    assert "weak game (both Torvik rank > 200) favourite ATS, from" not in " ".join(reads)
