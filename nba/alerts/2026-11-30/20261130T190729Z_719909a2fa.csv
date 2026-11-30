@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-11-30T19:07:29Z,2026-11-30,d9f21ab3a43255f67dd938ca8cb7fed9,LAL @ HOU,settled,line steady over the last 2 poll(s),"{""ml"": 0.6676622200312948, ""spread"": -6.5, ""total"": 222.5}","{""ml"": 0.6656505120612803, ""spread"": -6.5, ""total"": 222.5}"
