@@ -164,9 +164,11 @@ def _line_agrees_record(cfg: Config) -> Probation | None:
     return verdict
 
 
-def _watchlist(cfg: Config) -> watchlist.Watchlist | None:
-    """Every graded-only rule's record so far, for the top of the slate."""
+def _watchlist(cfg: Config, through: Date | None = None) -> watchlist.Watchlist | None:
+    """Every graded-only rule's record so far (to ``through`` when given), for the top of the slate."""
     entries = load_ledger(cfg.ledger_file) if cfg.ledger_file.exists() else []
+    if through is not None:
+        entries = [e for e in entries if e.date <= through.isoformat()]
     return watchlist.build(entries) if entries else None
 
 
@@ -850,7 +852,7 @@ def cmd_weekly(cfg: Config, args: argparse.Namespace) -> int:
         fast=_fast_start(cfg, entries, end),
         early_bars=_early_bars(cfg),
         novig_rows=novig.compare(_timely_clv(cfg, entries)),
-        watching=_watchlist(cfg),
+        watching=_watchlist(cfg, end),
     )
     for line in report.week.findings + report.ledger.findings:
         print(f"- {line}")
