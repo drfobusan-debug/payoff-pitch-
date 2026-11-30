@@ -83,6 +83,48 @@
     "line": 51.5,
     "no_vig_prob": 0.4972908945564217
   },
+  "North Dakota S @ New Mexico|game_ats|New Mexico": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.0,
+    "no_vig_prob": 0.5014509475030331
+  },
+  "North Dakota S @ New Mexico|game_ats|North Dakota S": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.0,
+    "no_vig_prob": 0.49854905249696685
+  },
+  "North Dakota S @ New Mexico|game_ml|New Mexico": {
+    "american": -265.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.704435721680214
+  },
+  "North Dakota S @ New Mexico|game_ml|North Dakota S": {
+    "american": 240.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2955642783197861
+  },
+  "North Dakota S @ New Mexico|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 39.5,
+    "no_vig_prob": 0.5017398779860504
+  },
+  "North Dakota S @ New Mexico|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 39.5,
+    "no_vig_prob": 0.49826012201394965
+  },
   "San Diego Stat @ Boise State|game_ats|Boise State": {
     "american": -111.0,
     "captured_at": "",
