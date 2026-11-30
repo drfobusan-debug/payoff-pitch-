@@ -236,8 +236,9 @@ def card_rows(rows: Iterable[ledger.Row]) -> dict[tuple[str, str, str], ledger.R
         by_line: dict[float | None, list[ledger.Row]] = defaultdict(list)
         for r in rs:
             by_line[r.line].append(r)
-        lines: list[list[ledger.Row]] = list(by_line.values())
-        pick = sorted(max(lines, key=len), key=lambda r: r.american or 0.0)
+        most = max(len(rs) for rs in by_line.values())
+        top = next(rs for rs in by_line.values() if len(rs) == most)
+        pick = sorted(top, key=lambda r: r.american or 0.0)
         out[k] = pick[len(pick) // 2]
     return out
 
