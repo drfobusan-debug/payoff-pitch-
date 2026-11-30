@@ -35,6 +35,7 @@ from cbb_engine import (
     state,
     study,
     teamgroups,
+    teamscreen,
 )
 from cbb_engine.config import SPORT, SPORT_KEY, data_dir, dry_run, load_config, runtime_root
 from cbb_engine.data import capture, espn, injuries, torvik, vsin_splits, watch
@@ -654,6 +655,119 @@ def cmd_audit(args: argparse.Namespace) -> int:
     return 0
 
 
+def _screen_games(
+    root: Path, rows: Sequence[ledger.Row], teams: Mapping[str, tuple[str, str]], names: Sequence[str]
+) -> list[teamscreen.GameResult]:
+    """Every graded game matched to its ESPN final, with Torvik names and its main rows."""
+    by_event: dict[str, dict[tuple[str, str], ledger.Row]] = {}
+    for r in bands.main_rows(rows):
+        by_event.setdefault(r.event_id, {})[(r.market, r.side)] = r
+    boards: dict[Date, list[espn.Game]] = {}
+    tv: dict[str, str | None] = {}
+
+    def name(n: str) -> str | None:
+        if n not in tv:
+            tv[n] = teamstats.match_team(n, names)
+        return tv[n]
+
+    out: list[teamscreen.GameResult] = []
+    for eid, rs in by_event.items():
+        if eid not in teams:
+            continue
+        tip_utc = next(iter(rs.values())).tip_utc
+        tip, when = bands.tip_day(tip_utc), teamscreen.evening(tip_utc)
+        if tip is None or when is None:
+            continue
+        if tip not in boards:
+            boards[tip] = history.latest_scoreboard(data_dir(), tip.isoformat())
+        home, away = teams[eid]
+        hit = history.match_oriented(home, away, boards[tip])
+        fin = hit[0].final if hit else None
+        h, a = name(home), name(away)
+        if hit is None or fin is None or h is None or a is None:
+            continue
+        away_pts, home_pts = fin
+        if hit[1]:
+            away_pts, home_pts = home_pts, away_pts
+        out.append(teamscreen.GameResult(eid, when[0], when[1], h, a, home_pts, away_pts, rs))
+    return out
+
+
+def cmd_screens(args: argparse.Namespace) -> int:
+    """The team screens (spread / moneyline / total, best and worst, SOS-adjusted): the day's
+    monitored games and each screen's record since it started. Graded only; prices nothing."""
+    day = _parse_date(args.date)
+    root = runtime_root()
+    if not args.no_sync:
+        state.auto_pull(trees=("quotes", "ledger"))
+    out_dir = data_dir() / "screens"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sent = out_dir / f"{day.isoformat()}.sent"
+    if args.email and sent.exists() and not args.force:
+        print(f"{day}: team screens already emailed")
+        return 0
+    today = list(ledger.record(root, SPORT, day.isoformat()).values())
+    if not today and not args.force:
+        print(f"{day}: no card yet; team screens wait for it")
+        return 0
+    season = torvik.season_of(day)
+    days = sorted(
+        p.name
+        for p in (root / "ledger" / SPORT).glob("*")
+        if p.is_dir() and p.name < day.isoformat() and torvik.season_of(Date.fromisoformat(p.name)) == season
+    )
+    rows = [r for d in days for r in ledger.record(root, SPORT, d).values()]
+    teams: dict[str, tuple[str, str]] = {}
+    for d in [*days, day.isoformat()]:
+        for eid, tm in _manifest_teams(root, Date.fromisoformat(d)).items():
+            teams.setdefault(eid, tm)
+    ranks: dict[str, dict[str, int]] = {}
+
+    def rank_on(d: str) -> dict[str, int]:
+        if d not in ranks:
+            path = torvik.as_of(data_dir(), "team_results", Date.fromisoformat(d)).path
+            table = torvik.read_csv(path) if path else []
+            ranks[d] = {t["team"]: int(t["rank"]) for t in table if t.get("team") and str(t.get("rank", "")).isdigit()}
+        return ranks[d]
+
+    rank = rank_on(day.isoformat())
+    names = sorted(rank)
+    if not names:
+        print(f"{day}: no Torvik team results archived; team screens skipped")
+        return 1
+    games = _screen_games(root, rows, teams, names)
+    reads = {m: teamscreen.read(games, m, rank, day.isoformat()) for m in teamscreen.MARKETS}
+    flags = {s: teamscreen.flagged(reads[s.market], s, args.z) for s in teamscreen.SCREENS}
+    tv_teams: dict[str, tuple[str, str]] = {}
+    for eid, (h, a) in teams.items():
+        th, ta = teamstats.match_team(h, names), teamstats.match_team(a, names)
+        if th and ta:
+            tv_teams[eid] = (th, ta)
+    rep = teamscreen.Report(
+        day.isoformat(),
+        args.z,
+        reads,
+        flags,
+        teamscreen.picks(day.isoformat(), today, tv_teams, flags),
+        teamscreen.forward(games, rank_on, z_bar=args.z),
+    )
+    text = teamscreen.render_text(rep)
+    (out_dir / f"{day.isoformat()}.txt").write_text(text)
+    page = teamscreen.render_html(rep)
+    paths: dict[str, Path] = {}
+    try:
+        pdf_out = out_dir / f"CBB_Team_Screens_{day.isoformat()}.pdf"
+        pdf_out.write_bytes(pdf.render_pdf(page))
+        paths["pdf"] = pdf_out
+    except Exception:
+        log.warning("CBB team-screen PDF failed; sending the text only", exc_info=True)
+    print(text)
+    if args.email and not dry_run():
+        print(f"emailed {email.send(load_config(), subject=rep.subject, text=text, paths=paths, to=args.to)}")
+        sent.write_text(datetime.now(timezone.utc).isoformat())
+    return 0
+
+
 def cmd_budget(args: argparse.Namespace) -> int:
     cfg = load_config()
     out = cadence.daily_budget(
@@ -845,6 +959,16 @@ def build_parser() -> argparse.ArgumentParser:
     au.add_argument("--email", action="store_true")
     au.add_argument("--to")
     au.set_defaults(func=cmd_audit)
+    ts = sub.add_parser(
+        "screens", help="team screens (ATS / ML / total, best and worst, SOS-adjusted): today's monitored games"
+    )
+    ts.add_argument("--date")
+    ts.add_argument("--z", type=float, default=teamscreen.Z_BAR, help="standard errors a team needs to be flagged")
+    ts.add_argument("--email", action="store_true", help="email once per day, after the day's card")
+    ts.add_argument("--to")
+    ts.add_argument("--force", action="store_true", help="run without a card and email again")
+    ts.add_argument("--no-sync", action="store_true")
+    ts.set_defaults(func=cmd_screens)
     st = sub.add_parser("study", help="gate funnel / featured-pass value (cut 10) from the tape")
     st.add_argument("which", choices=["funnel", "featured"])
     st.add_argument("--date")

@@ -8,3 +8,5 @@ set -uo pipefail
 # the feed read stops after PODCAST_MAX_SECONDS so a stalled read never holds the card back.
 cbb-engine podcast --max-seconds "${PODCAST_MAX_SECONDS:-3600}" || echo "podcast read failed; the card prints without new picks" >&2
 cbb-engine price --email
+# Team screens (graded only): emailed once a day, after the first tick that writes a card.
+cbb-engine screens --email || echo "team screens failed; the card is unaffected" >&2
