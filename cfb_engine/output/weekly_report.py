@@ -13,6 +13,7 @@ from html import escape
 from pathlib import Path
 
 from cfb_engine.audit import altlines, early, novig
+from cfb_engine.audit.watchlist import Watchlist
 from cfb_engine.audit.weekly import GameBrier, ScopeAudit, Segment, WeeklyAudit
 from cfb_engine.config import Config
 from cfb_engine.output.audit_report import _CSS
@@ -209,6 +210,35 @@ def _early_html(bars: list[early.CloseBar]) -> str:
     )
 
 
+def _pct(v: float) -> str:
+    return f"<span class='{_cls(v)}'>{v * 100:+.1f}%</span>"
+
+
+def _watch_html(watch: Watchlist | None) -> str:
+    """Every graded-only rule's record to date: the slate card's snapshot, in the weekly."""
+    if watch is None or not watch.rules:
+        return ""
+    body = ""
+    group = ""
+    for w in watch.rules:
+        if w.kind != group:
+            group = w.kind
+            body += f"<tr><td colspan='6'><b>{escape(group)}s</b> (want {escape(w.wants)})</td></tr>"
+        body += (
+            f"<tr><td>{escape(w.what)} <span class='fine'>{escape(w.name)}</span></td><td>{w.n}</td>"
+            f"<td>{_pct(w.roi)}</td><td>{w.se * 100:.1f}%</td>"
+            f"<td>{_pct(w.first_half)} / {_pct(w.second_half)}</td>"
+            f"<td>{escape(w.status)} <span class='fine'>{escape(w.needs)}</span></td></tr>"
+        )
+    return (
+        "<h2>What we're watching (ledger to date)</h2>"
+        "<table><tr><th>Rule (graded only, not a bet)</th><th>N</th><th>ROI</th><th>± 1 SE</th>"
+        f"<th>Older / newer</th><th>Status</th></tr>{body}</table>"
+        "<p class='fine'>Graded on the ledger, never staked. Each needs 100 graded rows, more than "
+        "one standard error past zero and both halves agreeing before it can change the card.</p>"
+    )
+
+
 def _novig_html(rows: list[novig.Compare]) -> str:
     if not rows:
         return ""
@@ -239,6 +269,7 @@ def build_weekly_article(
     fast: list[faststart.Read] | None = None,
     early_bars: list[early.CloseBar] | None = None,
     novig_rows: list[novig.Compare] | None = None,
+    watching: Watchlist | None = None,
 ) -> str:
     title = f"Weekly Audit: {report.start:%b} {report.start.day} - {report.end:%b} {report.end.day}, {report.end.year}"
     return (
@@ -249,6 +280,7 @@ def build_weekly_article(
         f"{_lead(report)}"
         f"{_scope_html(report.week, 'By slate')}"
         f"{_scope_html(report.ledger, 'By week')}"
+        f"{_watch_html(watching)}"
         f"{_alt_html(alts or [], flagged)}"
         f"{_fast_html(fast or [])}"
         f"{_early_html(early_bars or [])}"
@@ -274,6 +306,7 @@ def generate_weekly_report(
     fast: list[faststart.Read] | None = None,
     early_bars: list[early.CloseBar] | None = None,
     novig_rows: list[novig.Compare] | None = None,
+    watching: Watchlist | None = None,
 ) -> dict[str, Path | None]:
     """Write the weekly article HTML + PDF and optionally email the PDF."""
     out: dict[str, Path | None] = {"html": None, "pdf": None}
@@ -284,6 +317,7 @@ def generate_weekly_report(
         fast,
         early_bars,
         novig_rows,
+        watching,
     )
     iso = report.end.isoformat()
     cfg.output_dir.mkdir(parents=True, exist_ok=True)
