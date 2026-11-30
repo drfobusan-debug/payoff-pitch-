@@ -167,7 +167,7 @@ def _line_agrees_record(cfg: Config) -> Probation | None:
 def _watchlist(cfg: Config) -> watchlist.Watchlist | None:
     """Every graded-only rule's record so far, for the top of the slate."""
     entries = load_ledger(cfg.ledger_file) if cfg.ledger_file.exists() else []
-    return watchlist.build(entries) if entries else None
+    return watchlist.build(entries, altlines.alts(cfg.alt_ledger_file)) if entries else None
 
 
 def _low_total_record(cfg: Config) -> Probation | None:
