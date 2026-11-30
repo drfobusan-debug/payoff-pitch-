@@ -254,11 +254,13 @@ def test_weekly_command_needs_a_ledger(tmp_path, monkeypatch):
 
 
 def _fake_report(tmp_path):
-    def fake(report, cfg, *, email, to, fast=None, early_bars=None, novig_rows=None):
+    def fake(report, cfg, *, email, to, fast=None, early_bars=None, novig_rows=None, watching=None):
         assert email is False
         path = tmp_path / "weekly.html"
         path.write_text(
-            build_weekly_article(report, fast=fast, early_bars=early_bars, novig_rows=novig_rows)
+            build_weekly_article(
+                report, fast=fast, early_bars=early_bars, novig_rows=novig_rows, watching=watching
+            )
         )
         return {"html": path, "pdf": None}
 
@@ -269,3 +271,15 @@ def test_a_short_perfect_run_is_not_called_beyond_noise():
     s = segment("hot", [_e("2026-10-01", "win")] * 7)
     assert s.roi_hi - s.roi_lo > 1.0
     assert s.verdict.startswith("underpowered")
+
+
+def test_article_carries_the_watched_rules_after_the_ledger():
+    from cfb_engine.audit.watchlist import Watchlist, WatchRow
+
+    row = WatchRow("ats_upgrade_road_dog", "a spread dog that is the listed road team", "Strong upgrade",
+                   "rows win", "PROMOTE", 112, 0.146, 0.091, 0.283, 0.008, "verdict: PROMOTE")
+    report = weekly_audit([_e("2026-10-01", "win")], END)
+    html = build_weekly_article(report, watching=Watchlist([row], []))
+    assert "What we're watching" in html and "ats_upgrade_road_dog" in html and "+14.6%" in html
+    assert html.index("By week") < html.index("What we're watching") < html.index("Alternate lines")
+    assert "What we're watching" not in build_weekly_article(report)

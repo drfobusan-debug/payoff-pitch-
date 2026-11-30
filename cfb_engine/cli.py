@@ -850,6 +850,7 @@ def cmd_weekly(cfg: Config, args: argparse.Namespace) -> int:
         fast=_fast_start(cfg, entries, end),
         early_bars=_early_bars(cfg),
         novig_rows=novig.compare(_timely_clv(cfg, entries)),
+        watching=_watchlist(cfg),
     )
     for line in report.week.findings + report.ledger.findings:
         print(f"- {line}")
