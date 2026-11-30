@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-99433",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "60f8c826732f87939a62fd3d66a03af8e5efeab1",
+ "picks": [
+  {
+   "pick_id": "7670ef20fdcd",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99433",
+   "episode_title": "College Basketball Picks for Monday, November 30 from Adam Burke",
+   "published": "2026-11-30T16:21:47+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Montana State Bobcats",
+   "opponent": "South Dakota Coyotes",
+   "side": "over",
+   "line": 145.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 145.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-monday-november-30-from-adam-burke/",
+   "description": "Over 145.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "56f590eab003",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99433",
+   "episode_title": "College Basketball Picks for Monday, November 30 from Adam Burke",
+   "published": "2026-11-30T16:21:47+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Lindenwood Lions",
+   "opponent": "Missouri State Bears",
+   "side": "under",
+   "line": 140.5,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Under 140.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-monday-november-30-from-adam-burke/",
+   "description": "Under 140.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
