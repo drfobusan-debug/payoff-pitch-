@@ -331,3 +331,21 @@ def test_unmatched_game_voids_once_the_caller_says_it_is_stale(tmp_path: Path) -
     # no ESPN board at all (fetch failed) never voids
     _priced(tmp_path / "b")
     assert not any(r.outcome for r in audit.grade(tmp_path / "b", DAY, [], {}, pass_id="a1", void_unmatched=True))
+
+
+def test_stale_game_espn_lists_but_cannot_settle_stays_pending(tmp_path: Path) -> None:
+    _priced(tmp_path)
+    teams = {"e1": ("Duke", "Kansas")}
+    late = audit.grade(tmp_path, DAY, [_final("", "STATUS_IN_PROGRESS")], teams, pass_id="a1", width=WIDTH,
+                       void_unmatched=True)
+    assert late and not any(r.outcome for r in late)
+
+
+def test_views_leave_voids_out_of_push_shape_and_promotion() -> None:
+    from engine_runtime import views
+
+    r = ledger.Row(slate_date=DAY, event_id="v", tip_utc=f"{DAY}T23:00:00Z", market="game_total", side="over",
+                   line=140.0, book="draftkings", pass_id="p", pass_kind="board", bet_of_record=True, status="live",
+                   american=-110, p_fair=0.5, p_model=0.52, tier="Moderate buy", edge=0.03)
+    r.outcome = "void"
+    assert views.v_shape([r]) == [] and views.v_promotion([r]) == []

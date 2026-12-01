@@ -217,16 +217,17 @@ def _grade_rows(
             g.close_status = missed.get(r.event_id, "pulled")
         home_away = teams.get(r.event_id)
         near = _near(games, r.tip_utc)
+        m = history.match_oriented(home_away[0], home_away[1], near) if home_away else None
         if home_away:
             hit = history.scores(home_away[0], home_away[1], near)
             if hit is not None:
                 final, h1 = hit
                 g.outcome = outcome(r, final, h1)
                 g.pnl = pnl(r, g.outcome)
-            elif (m := history.match_oriented(home_away[0], home_away[1], near)) and m[0].state in VOID_STATES:
+            elif m and m[0].state in VOID_STATES:
                 g.outcome = "void"
-        if not g.outcome and void_unmatched and games:
-            g.outcome = "void"
+        if not g.outcome and void_unmatched and games and m is None:
+            g.outcome = "void"  # stale and no ESPN game at all; a played game we can't settle stays pending
         if r.close_status and not g.outcome:
             continue  # already stamped by an earlier pass, still no result: nothing new to write
         out.append(g)
