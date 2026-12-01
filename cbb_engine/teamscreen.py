@@ -400,7 +400,7 @@ def render_text(rep: Report) -> str:
     return "\n".join(lines)
 
 
-def render_html(rep: Report) -> str:
+def render_html(rep: Report, extra: str = "") -> str:
     from html import escape
 
     parts = [
@@ -434,6 +434,7 @@ def render_html(rep: Report) -> str:
             parts.append("</table>")
         else:
             parts.append("<p>No games today.</p>")
+    parts.append(extra)
     parts.append("</body></html>")
     return "".join(parts)
 
