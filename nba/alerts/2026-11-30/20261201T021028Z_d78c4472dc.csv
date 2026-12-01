@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-01T02:10:28Z,2026-11-30,6f9f1ab05990653e8c9b6dc806d9ecae,NOP @ SAC,total_move,total 231 -> 232.5,231,232.5
+2026-12-01T02:10:28Z,2026-11-30,6f9f1ab05990653e8c9b6dc806d9ecae,NOP @ SAC,injury,NOP Bennedict Mathurin: Out -> cleared,Out,
