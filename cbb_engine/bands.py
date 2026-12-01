@@ -298,7 +298,9 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
         read = _read(name, rs)
         out.append(read)
         sides = {(r.slate_date, r.event_id, r.market): (r.side, None if r.line is None else abs(r.line)) for r in rs}
-        read.mirror_of = next((n for n, other in seen if len(other) >= len(sides) and _mirrors(other, sides)), "")
+        read.mirror_of = next(
+            (f"{kind} {n}" for n, other in seen if len(other) >= len(sides) and (kind := _shadow(other, sides))), ""
+        )
         if not read.mirror_of:
             seen.append((name, sides))
         if name in CLEAN_STARTS:
@@ -310,11 +312,18 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
 Sides = Mapping[tuple[str, str, str], tuple[str, float | None]]
 
 
-def _mirrors(a: Sides, b: Sides) -> bool:
-    """The other side, at the same number, of ``MIRROR_SHARE`` of the larger band's games: its excess is the
-    first band's, negated. Over 140.5 against Under 141 can both win, so a different line is no mirror."""
-    flipped = sum(k in a and a[k][0] != side and a[k][1] == line for k, (side, line) in b.items())
-    return bool(a and b) and flipped >= MIRROR_SHARE * max(len(a), len(b))
+def _shadow(a: Sides, b: Sides) -> str:
+    """``b`` is no separate test when ``MIRROR_SHARE`` of the larger band's games are the same bets ("same bets
+    as") or the other side at the same number ("mirror of": the excess negated). Over 140.5 against Under 141
+    can both win, so a different line is no mirror."""
+    if not (a and b):
+        return ""
+    bar = MIRROR_SHARE * max(len(a), len(b))
+    if sum(a.get(k) == v for k, v in b.items()) >= bar:
+        return "same bets as"
+    if sum(k in a and a[k][0] != side and a[k][1] == line for k, (side, line) in b.items()) >= bar:
+        return "mirror of"
+    return ""
 
 
 def false_call_line(reads: Sequence[BandRead]) -> str:

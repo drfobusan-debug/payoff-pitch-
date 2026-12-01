@@ -276,7 +276,7 @@ def test_expected_false_calls_counts_each_independent_band_once() -> None:
         b.games = [0.0] * 150
         return b
 
-    tested, chance, called = expected_false_calls([band("a"), band("b", mirror="a"), BandRead("c")])
+    tested, chance, called = expected_false_calls([band("a"), band("b", mirror="mirror of a"), BandRead("c")])
     assert (tested, called) == (1, 0) and chance == pytest.approx(FALSE_CALL) and 0.045 < FALSE_CALL < 0.046
 
 
@@ -293,3 +293,11 @@ def test_over_and_under_at_different_totals_are_not_mirrors() -> None:
     rows = [r for e in "ab" for r in (_row(e, "game_total", "over", 140.5), _row(e, "game_total", "under", 141.5))]
     reads = {b.name: b for b in bands.read_bands(rows, ctx)}
     assert not any(b.mirror_of for b in reads.values() if "Over" in b.name)
+
+
+def test_a_band_with_the_same_bets_as_an_earlier_one_is_no_separate_test() -> None:
+    ctx = {e: bands.GameCtx(home=bands.Team(), away=bands.Team()) for e in "ab"}
+    rows = [r for e in "ab" for r in (_row(e, "game_total", "over", 140.5), _row(e, "game_total", "under", 140.5))]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["non-conference Under"].mirror_of == ""
+    assert reads["every Under"].verdict == "same bets as non-conference Under"

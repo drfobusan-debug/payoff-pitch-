@@ -42,7 +42,7 @@ class BandRead:
     close_rois: list[float] = field(
         default_factory=list
     )  # close-implied ROI per bet with a timely close (promotion.close_roi)
-    mirror_of: str = ""  # an earlier band holding the other side of the same games: not a separate test
+    mirror_of: str = ""  # e.g. "mirror of <band>": an earlier band holds these games, so not a separate test
 
     @property
     def _by_game(self) -> list[float]:
@@ -135,7 +135,7 @@ class BandRead:
     @property
     def verdict(self) -> str:
         if self.mirror_of:
-            return f"mirror of {self.mirror_of}"
+            return self.mirror_of
         games = len(self._by_game)
         if games < MIN_N:
             return f"probation ({games}/{MIN_N} games)"
