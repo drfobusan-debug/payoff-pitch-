@@ -31,6 +31,7 @@ EVENING_SHIFT = timedelta(hours=3)
 TIERS = ((50, "top 50"), (100, "51-100"), (200, "101-200"))
 
 MARKETS = ("game_ats", "game_ml", "game_total")
+TOP = 10
 
 
 @dataclass(frozen=True)
@@ -212,6 +213,21 @@ def flagged(reads: Iterable[TeamRead], screen: Screen, z_bar: float = Z_BAR) -> 
     return {t.team: t for t in reads if screen.lean * t.z >= z_bar}
 
 
+def top(reads: Iterable[TeamRead], screen: Screen, k: int = TOP) -> list[TeamRead]:
+    """The ``k`` teams furthest in the screen's direction, flagged or not."""
+    return sorted(reads, key=lambda t: -screen.lean * t.z)[:k]
+
+
+def playing(day: str, rows: Iterable[ledger.Row], teams: Mapping[str, tuple[str, str]]) -> frozenset[str]:
+    """Torvik names of the teams on ``day``'s evening card."""
+    out: set[str] = set()
+    for (eid, _, _), r in card_rows(rows).items():
+        when = evening(r.tip_utc)
+        if when is not None and when[0] == day and eid in teams:
+            out.update(teams[eid])
+    return frozenset(out)
+
+
 def expected_by_chance(n_teams: int, z_bar: float = Z_BAR) -> float:
     """Teams one tail would flag with no real edge at all."""
     return n_teams * 0.5 * math.erfc(z_bar / math.sqrt(2))
@@ -332,6 +348,11 @@ def _metric(screen: Screen, t: TeamRead) -> str:
     return f"{t.adj:+.1f} pts vs the line"
 
 
+def _wlp(t: TeamRead) -> str:
+    w, lo, pu = t.record
+    return f"{w}-{lo}" + (f"-{pu}" if pu else "")
+
+
 def _record(gs: Sequence[Graded]) -> str:
     w = sum(g.outcome == "win" for g in gs)
     lo = sum(g.outcome == "loss" for g in gs)
@@ -349,6 +370,7 @@ class Report:
     picks: Sequence[Pick]
     graded: Sequence[Graded]
     start: str = START
+    playing: frozenset[str] = frozenset()
 
     @property
     def subject(self) -> str:
@@ -395,6 +417,14 @@ def render_text(rep: Report) -> str:
                     + f", {_metric(screen, t)} (raw {_units(screen.market, t.raw) if screen.market != 'game_ml' else f'{t.raw * 100:+.1f}%'}),"
                     f" z {t.z:+.1f}{opp}"
                 )
+        best = top(rep.reads.get(screen.market, ()), screen)
+        if best:
+            lines.append(f"  Top {len(best)} (► = plays today):")
+            for i, t in enumerate(best, 1):
+                lines.append(
+                    f"   {'►' if t.team in rep.playing else ' '}{i:>2}. {t.team}: {_wlp(t)}, {_metric(screen, t)},"
+                    f" z {t.z:+.1f}, n {t.n}"
+                )
         lines.append("")
     lines.append("* = night game. None of these is a bet: screens never price, gate or stake anything.")
     return "\n".join(lines)
@@ -434,6 +464,15 @@ def render_html(rep: Report, extra: str = "") -> str:
             parts.append("</table>")
         else:
             parts.append("<p>No games today.</p>")
+        best = top(rep.reads.get(screen.market, ()), screen)
+        if best:
+            parts.append(f"<p>Top {len(best)} (<b>bold</b> = plays today):</p>")
+            parts.append("<table><tr><th>#</th><th>Team</th><th>Record</th><th>Adjusted</th><th>z</th><th>n</th></tr>")
+            for i, t in enumerate(best, 1):
+                cells = (str(i), escape(t.team), _wlp(t), escape(_metric(screen, t)), f"{t.z:+.1f}", str(t.n))
+                b, e = ("<b>", "</b>") if t.team in rep.playing else ("", "")
+                parts.append("<tr>" + "".join(f"<td>{b}{c}{e}</td>" for c in cells) + "</tr>")
+            parts.append("</table>")
     parts.append(extra)
     parts.append("</body></html>")
     return "".join(parts)
@@ -454,8 +493,10 @@ __all__ = [
     "flagged",
     "forward",
     "picks",
+    "playing",
     "read",
     "render_html",
     "render_text",
     "tier",
+    "top",
 ]

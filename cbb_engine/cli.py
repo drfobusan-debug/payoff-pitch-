@@ -813,6 +813,7 @@ def cmd_screens(args: argparse.Namespace) -> int:
         flags,
         teamscreen.picks(day.isoformat(), today, tv_teams, flags),
         teamscreen.forward(games, rank_on, z_bar=args.z),
+        playing=teamscreen.playing(day.isoformat(), today, tv_teams),
     )
     watches = _band_watches(root, rows, today, teams, day)
     text = teamscreen.render_text(rep)
