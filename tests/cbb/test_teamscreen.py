@@ -119,3 +119,22 @@ def test_two_over_teams_in_one_game_settle_the_over_once() -> None:
     tip = "2026-12-01T01:00:00Z"
     today = [_row("t", "game_total", "over", 150.5, "", day="2026-11-30", tip=tip)]
     assert len(teamscreen.picks("2026-11-30", today, {"t": ("Fast", "Quick")}, flags)) == 1
+
+
+def test_top_ten_lists_each_screen_with_todays_teams_in_bold() -> None:
+    games = _season()
+    reads = {m: teamscreen.read(games, m, {}, "2026-11-30") for m in teamscreen.MARKETS}
+    assert [t.team for t in teamscreen.top(reads["game_ats"], SCREENS[0])][:1] == ["Hot"]
+    assert [t.team for t in teamscreen.top(reads["game_ats"], SCREENS[1])][:1] == ["Cold"]
+    tip = "2026-12-01T01:00:00Z"
+    today = [
+        _row("t1", "game_ats", "home", -3.5, "", day="2026-11-30", tip=tip),
+        _row("t2", "game_ats", "home", -1.5, "", day="2026-11-30", tip="2026-12-02T01:00:00Z"),
+    ]
+    on = teamscreen.playing("2026-11-30", today, {"t1": ("Hot", "Opp1"), "t2": ("Cold", "Mid")})
+    assert on == {"Hot", "Opp1"}
+    rep = teamscreen.Report("2026-11-30", 1.5, reads, {}, [], [], playing=on)
+    html = teamscreen.render_html(rep)
+    assert "<td><b>Hot</b></td>" in html and "<td>Cold</td>" in html
+    text = teamscreen.render_text(rep)
+    assert "► 1. Hot:" in text and "  1. Cold:" in text
