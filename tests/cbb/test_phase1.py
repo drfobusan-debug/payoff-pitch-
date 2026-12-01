@@ -289,3 +289,63 @@ def test_record_keeps_the_first_card_copy_through_its_corrections(tmp_path: Path
     rec = ledger.record(tmp_path, SPORT, DAY)
     assert written and all(r.outcome for r in rec.values())
     assert {r.pass_id for r in rec.values()} == {"audit1"} and set(rec) == set(first)
+
+
+def _final(start: str, state: str = "STATUS_FINAL") -> Game:
+    return Game(espn_id="x", start_utc=start, away="Kansas", home="Duke", state=state, neutral=False,
+                conference_game=False, away_halves=(40, 40) if state == "STATUS_FINAL" else (),
+                home_halves=(35, 36) if state == "STATUS_FINAL" else ())
+
+
+def test_grade_matches_only_espn_games_near_the_tip(tmp_path: Path) -> None:
+    _priced(tmp_path)
+    teams = {"e1": ("Duke", "Kansas")}
+    # the same pair two days later is a different game: no grade, no void
+    written = audit.grade(tmp_path, DAY, [_final("2026-11-12T23:00Z")], teams, pass_id="a1", width=WIDTH)
+    assert written and not any(r.outcome for r in written)
+    # a late tip ESPN files under its next date (pooled by the caller), 50 minutes after the Odds API tip
+    written = audit.grade(tmp_path, DAY, [_final("2026-11-10T23:50Z")], teams, pass_id="a2", width=WIDTH)
+    assert {r.side: r.outcome for r in written if r.market == "game_total"} == {"over": "win", "under": "loss"}
+
+
+def test_postponed_or_long_unmatched_games_void_without_pnl(tmp_path: Path) -> None:
+    _priced(tmp_path)
+    teams = {"e1": ("Duke", "Kansas")}
+    first = audit.grade(tmp_path, DAY, [_final("", "STATUS_SCHEDULED")], teams, pass_id="a1", width=WIDTH)
+    assert first and not any(r.outcome for r in first)
+    # a re-sweep with still no final writes nothing new
+    assert audit.grade(tmp_path, DAY, [_final("", "STATUS_SCHEDULED")], teams, pass_id="a2", width=WIDTH) == []
+    assert audit.pending_days(tmp_path, "2026-11-12") == [DAY]
+    voided = audit.grade(tmp_path, DAY, [_final("", "STATUS_POSTPONED")], teams, pass_id="a3", width=WIDTH)
+    assert voided and all(r.outcome == "void" and r.pnl is None for r in voided)
+    assert audit.pending_days(tmp_path, "2026-11-12") == []
+
+
+def test_unmatched_game_voids_once_the_caller_says_it_is_stale(tmp_path: Path) -> None:
+    _priced(tmp_path)
+    other = Game(espn_id="y", start_utc="", away="Utah", home="Iowa", state="STATUS_FINAL", neutral=False,
+                 conference_game=False, away_halves=(30, 30), home_halves=(30, 30))
+    assert not any(r.outcome for r in audit.grade(tmp_path, DAY, [other], {}, pass_id="a1", width=WIDTH))
+    stale = audit.grade(tmp_path, DAY, [other], {}, pass_id="a2", width=WIDTH, void_unmatched=True)
+    assert stale and all(r.outcome == "void" for r in stale)
+    # no ESPN board at all (fetch failed) never voids
+    _priced(tmp_path / "b")
+    assert not any(r.outcome for r in audit.grade(tmp_path / "b", DAY, [], {}, pass_id="a1", void_unmatched=True))
+
+
+def test_stale_game_espn_lists_but_cannot_settle_stays_pending(tmp_path: Path) -> None:
+    _priced(tmp_path)
+    teams = {"e1": ("Duke", "Kansas")}
+    late = audit.grade(tmp_path, DAY, [_final("", "STATUS_IN_PROGRESS")], teams, pass_id="a1", width=WIDTH,
+                       void_unmatched=True)
+    assert late and not any(r.outcome for r in late)
+
+
+def test_views_leave_voids_out_of_push_shape_and_promotion() -> None:
+    from engine_runtime import views
+
+    r = ledger.Row(slate_date=DAY, event_id="v", tip_utc=f"{DAY}T23:00:00Z", market="game_total", side="over",
+                   line=140.0, book="draftkings", pass_id="p", pass_kind="board", bet_of_record=True, status="live",
+                   american=-110, p_fair=0.5, p_model=0.52, tier="Moderate buy", edge=0.03)
+    r.outcome = "void"
+    assert views.v_shape([r]) == [] and views.v_promotion([r]) == []

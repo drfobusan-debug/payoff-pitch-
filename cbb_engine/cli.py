@@ -591,13 +591,51 @@ def cmd_audit(args: argparse.Namespace) -> int:
     day = _parse_date(args.date)
     root = runtime_root()
     state.auto_pull(trees=("quotes", "ledger"))
-    games = espn.ESPNClient().scoreboard(day, archive=data_dir()) if not args.offline else []
-    # Games tipping today were priced on earlier cards too; their manifests name the teams.
+    boards: dict[Date, list[espn.Game]] = {}
+    failed: set[Date] = set()  # a failed fetch is not an empty day: nothing voids on it
+
+    def board(d: Date) -> list[espn.Game]:
+        if args.offline:
+            failed.add(d)
+            return []
+        if d not in boards:
+            payload = espn.ESPNClient().scoreboard_raw(d)
+            if payload is None:
+                failed.add(d)
+                boards[d] = []
+            else:
+                espn.archive_raw(data_dir(), d, payload)
+                boards[d] = espn.parse_scoreboard(payload)
+        return boards[d]
+
+    games = board(day)
+    # Re-sweep earlier tip days still ungraded too; a late tip's final can sit on ESPN's next date.
+    tip_days = [*audit.pending_days(root, day.isoformat()), day.isoformat()]
+    # Games were priced on earlier cards too; their manifests name the teams.
     teams: dict[str, tuple[str, str]] = {}
-    for back in range(audit.LOOKBACK_DAYS, -1, -1):
+    first = Date.fromisoformat(tip_days[0]) - timedelta(days=audit.LOOKBACK_DAYS)
+    for back in range((day - first).days, -1, -1):
         teams.update(_manifest_teams(root, day - timedelta(days=back)))
     ps = runner.start(SPORT, day.isoformat(), "board", root)
-    written = audit.grade(root, day.isoformat(), games, teams, pass_id=ps.pass_id, width=dist.load_width(), margin=mg.load())
+    width, margin = dist.load_width(), mg.load()
+    written: list[ledger.Row] = []
+    for tip_day in tip_days:
+        d = Date.fromisoformat(tip_day)
+        pool = [g for k in (-1, 0, 1) for g in board(d + timedelta(days=k))]
+        written += audit.grade(
+            root,
+            tip_day,
+            pool,
+            teams,
+            pass_id=ps.pass_id if d == day else f"{ps.pass_id}_re{d:%Y%m%d}",
+            width=width,
+            margin=margin,
+            void_unmatched=(day - d).days >= audit.VOID_AFTER_DAYS
+            and not any(d + timedelta(days=k) in failed for k in (-1, 0, 1)),
+        )
+    voided = sorted({(capture.slate_date_of(r.tip_utc), r.event_id) for r in written if r.outcome == "void"})
+    for tip_day, eid in voided:
+        print(f"voided {tip_day} {' vs '.join(teams.get(eid, (eid, '')))}: postponed, canceled or no ESPN final")
     if written:
         state.auto_push(f"cbb grade {day}", trees=("ledger",))
     alt_path = data_dir() / "audit" / "alt_ledger.csv"

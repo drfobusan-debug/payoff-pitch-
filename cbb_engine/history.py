@@ -166,7 +166,9 @@ _FOLD = {
 
 
 # Odds API names ESPN spells differently, as whole tokens.
-_ALIAS = {"umkc": "kansas city", "kangaroos": "roos", "iupui": "iu indianapolis", "tenn": "ut"}
+_ALIAS = {
+    "umkc": "kansas city", "kangaroos": "roos", "iupui": "iu indianapolis", "tenn": "ut", "gw": "george washington",
+}
 
 
 def _norm(name: str) -> str:

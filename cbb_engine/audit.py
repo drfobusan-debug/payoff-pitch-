@@ -9,6 +9,9 @@
 * outcome: full-game and first-half totals, spreads and moneylines, passes included, on the
   ESPN final and half scores matched by ``history.scores`` (folded team-name tokens, either
   home/away order) on the shard's teams; a first-half moneyline tied at the half is a push.
+  Only ESPN games starting within ``MATCH_HOURS`` of the row's tip match, so the caller can pool
+  the neighbouring ESPN dates for late tips. A postponed or canceled game, or one still unmatched
+  ``VOID_AFTER_DAYS`` after it tipped, is ``void`` (no pnl, never a win/loss/push).
 
 Grading writes a correction row in a new pass (``supersedes`` = the original
 ``row_hash``, still ``bet_of_record``) so ``ledger.record`` returns the graded row;
@@ -40,6 +43,9 @@ from engine_runtime import ledger, quotes, views
 
 CLOSE_MAX_MIN = 45
 LOOKBACK_DAYS = 7  # card days read back for games tipping on the graded day
+MATCH_HOURS = 6
+VOID_AFTER_DAYS = 3
+VOID_STATES = frozenset({"STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_CANCELLED"})
 
 
 def _closes(quotes_: Iterable[quotes.Quote]) -> tuple[dict[str, list[quotes.Quote]], dict[str, str]]:
@@ -106,7 +112,7 @@ def outcome_total(row: ledger.Row, final: tuple[int, int]) -> str:
 
 
 def pnl(row: ledger.Row, outcome: str) -> float | None:
-    if row.american is None or not outcome:
+    if row.american is None or outcome in ("", "void"):
         return None
     if outcome == "push":
         return 0.0
@@ -148,6 +154,7 @@ def grade(
     width: dist.Width | None = None,
     margin: mg.MarginWidth | None = None,
     lookback: int = LOOKBACK_DAYS,
+    void_unmatched: bool = False,
 ) -> list[ledger.Row]:
     """Settle every ungraded bet-of-record row whose game tipped on ``day`` (US clock).
 
@@ -168,7 +175,7 @@ def grade(
             for r in ledger.record(root, SPORT, card_day).values()
             if slate_date_of(r.tip_utc) == day
         ]
-        out = _grade_rows(rows, closes, missed, anchors, games, teams, pass_id, width, margin)
+        out = _grade_rows(rows, closes, missed, anchors, games, teams, pass_id, width, margin, void_unmatched)
         if out:
             ledger.write_once(root, SPORT, card_day, pass_id, out)
             written += out
@@ -185,6 +192,7 @@ def _grade_rows(
     pass_id: str,
     width: dist.Width | None,
     margin: mg.MarginWidth | None,
+    void_unmatched: bool = False,
 ) -> list[ledger.Row]:
     out: list[ledger.Row] = []
     for r in rows:
@@ -210,14 +218,46 @@ def _grade_rows(
         else:
             g.close_status = missed.get(r.event_id, "pulled")
         home_away = teams.get(r.event_id)
+        near = _near(games, r.tip_utc)
+        m = history.match_oriented(home_away[0], home_away[1], near) if home_away else None
         if home_away:
-            hit = history.scores(home_away[0], home_away[1], games)
+            hit = history.scores(home_away[0], home_away[1], near)
             if hit is not None:
                 final, h1 = hit
                 g.outcome = outcome(r, final, h1)
                 g.pnl = pnl(r, g.outcome)
+            elif m and m[0].state in VOID_STATES:
+                g.outcome = "void"
+        if not g.outcome and void_unmatched and games and m is None:
+            g.outcome = "void"  # stale and no ESPN game at all; a played game we can't settle stays pending
+        if r.close_status and not g.outcome:
+            continue  # already stamped by an earlier pass, still no result: nothing new to write
         out.append(g)
     return out
+
+
+def _near(games: list[Game], tip_utc: str) -> list[Game]:
+    """ESPN games starting within ``MATCH_HOURS`` of the tip; games or tips without a time are kept."""
+    tip = parse_utc(tip_utc)
+    if tip is None:
+        return games
+    out = []
+    for g in games:
+        start = parse_utc(g.start_utc)
+        if start is None or abs(start - tip) <= timedelta(hours=MATCH_HOURS):
+            out.append(g)
+    return out
+
+
+def pending_days(root: Path, day: str) -> list[str]:
+    """Tip days before ``day`` that still hold ungraded rows of record (each voids ``VOID_AFTER_DAYS`` on)."""
+    out: set[str] = set()
+    for card_day in sorted(p.name for p in (root / "ledger" / SPORT).glob("*") if p.is_dir() and p.name < day):
+        for r in ledger.record(root, SPORT, card_day).values():
+            tip_day = slate_date_of(r.tip_utc)
+            if r.bet_of_record and not r.outcome and tip_day < day:
+                out.add(tip_day)
+    return sorted(out)
 
 
 def v_persist(rows: list[ledger.Row], shards: list[quotes.Quote]) -> list[dict[str, object]]:
@@ -314,7 +354,7 @@ def report(
     rows: list[ledger.Row], rungs: list[str], shards: list[quotes.Quote] | None = None
 ) -> dict[str, object]:
     """Page one first: CLV, shape, rung, gate, prior; W-L/ROI underneath."""
-    graded = [r for r in rows if r.outcome and r.is_buy and r.status == "live"]
+    graded = [r for r in rows if r.outcome in ("win", "loss", "push") and r.is_buy and r.status == "live"]
     units = sum(r.pnl or 0.0 for r in graded)
     return {
         "v_clv": views.v_clv(rows),
@@ -339,4 +379,4 @@ def render(rep: dict[str, object]) -> str:
     return json.dumps(rep, indent=2, default=str)
 
 
-__all__ = ["CLOSE_MAX_MIN", "LOOKBACK_DAYS", "grade", "listed_games", "outcome", "outcome_total", "pnl", "render", "report", "v_persist"]
+__all__ = ["CLOSE_MAX_MIN", "LOOKBACK_DAYS", "MATCH_HOURS", "VOID_AFTER_DAYS", "grade", "listed_games", "pending_days", "outcome", "outcome_total", "pnl", "render", "report", "v_persist"]
