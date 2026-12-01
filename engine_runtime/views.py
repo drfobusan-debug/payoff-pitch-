@@ -34,11 +34,14 @@ def v_clv(rows: Iterable[Row]) -> dict[str, object]:
     }
 
 
+GRADED = ("win", "loss", "push")  # a "void" (postponed, canceled) settles nothing
+
+
 def v_shape(rows: Iterable[Row]) -> list[dict[str, object]]:
     """Predicted vs realised push mass by number on live totals."""
     by_line: dict[float, list[Row]] = defaultdict(list)
     for r in rows:
-        if r.status == "live" and r.market.endswith("total") and r.line is not None and r.outcome:
+        if r.status == "live" and r.market.endswith("total") and r.line is not None and r.outcome in GRADED:
             by_line[r.line].append(r)
     out: list[dict[str, object]] = []
     for line, xs in sorted(by_line.items()):
@@ -106,7 +109,7 @@ def v_promotion(rows: Iterable[Row]) -> list[dict[str, object]]:
 
     by_market: dict[str, list[Row]] = defaultdict(list)
     for r in sorted(rows, key=lambda r: r.slate_date):
-        if r.status == "live" and r.bet_of_record and r.is_buy and r.outcome:
+        if r.status == "live" and r.bet_of_record and r.is_buy and r.outcome in GRADED:
             by_market[r.market].append(r)
     out = []
     for market, rs in sorted(by_market.items()):
