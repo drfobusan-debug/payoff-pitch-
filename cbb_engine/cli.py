@@ -632,6 +632,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
         stamps = [("quote", q.captured_at) for q in shards] + [("row", r.tip_utc) for r in rows]
         rep["time_travel_violations"] = study.time_travel(day.isoformat(), stamps)
     checks = checklist.render(checklist.run(load_config(), root, day.isoformat()))
+    torn: list[str] = []
     report = audit_report.build(
         by_day,
         day,
@@ -640,6 +641,8 @@ def cmd_audit(args: argparse.Namespace) -> int:
         fast=fast,
         checklist_lines=checks.splitlines(),
         alts=altlines.alts(alt_path, day.isoformat()),
+        listed=audit.listed_games(root, day.isoformat(), torn),
+        torn=torn,
     )
     text = audit_report.render_text(report)
     out_dir = data_dir() / "audit"

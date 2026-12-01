@@ -30,6 +30,7 @@ from engine_runtime import faststart, ledger, views
 
 Z = 1.96
 EDGE_BANDS = (("edge 2-3%", 0.02, 0.03), ("edge 3-5%", 0.03, 0.05), ("edge 5%+", 0.05, 1.0))
+CAPTURE_MIN = 0.8  # a tip day below this share of games carded, or of carded games closed, is an outage
 NOTE = "Graded only, paper mode: this report changes no price, gate or buy."
 
 
@@ -261,6 +262,52 @@ def coverage(rows: Iterable[ledger.Row]) -> list[tuple[str, ...]]:
     return out
 
 
+def capture(
+    rows: Iterable[ledger.Row], listed: Mapping[str, set[str]], day: Date
+) -> list[tuple[str, ...]]:
+    """Per ET tip day through ``day``: games the books listed, games on a card, carded games with a
+    pre-tip close, and the alarm when either share falls under ``CAPTURE_MIN`` (or there is no card)."""
+    carded: dict[str, set[str]] = defaultdict(set)
+    closed: dict[str, set[str]] = defaultdict(set)
+    moved = {e: k for k, es in listed.items() for e in es}  # a rescheduled game counts on its latest tip day
+    for r in rows:
+        if not r.bet_of_record:
+            continue
+        tip_day = moved.get(r.event_id) or slate_date_of(r.tip_utc)
+        carded[tip_day].add(r.event_id)
+        if r.close_status == "pre_tip":
+            closed[tip_day].add(r.event_id)
+    days = {k for k in carded if k} | {k for k, v in listed.items() if k and v}
+    if not days:
+        return []
+    first, last = Date.fromisoformat(min(days)), day
+    out: list[tuple[str, ...]] = []
+    d = first
+    while d <= last:
+        key = d.isoformat()
+        c, cl = carded.get(key, set()), closed.get(key, set())
+        known = c | listed.get(key, set())
+        alarm = []
+        if not c:
+            alarm.append("no card" + (f" ({len(known)} games listed)" if known else ""))
+        else:
+            if len(c) < CAPTURE_MIN * len(known):
+                alarm.append(f"card {len(c)}/{len(known)}")
+            if len(cl) < CAPTURE_MIN * len(c):
+                alarm.append(f"close {len(cl)}/{len(c)}")
+        out.append(
+            (
+                key,
+                str(len(listed.get(key, ()))) if key in listed else "-",
+                str(len(c)),
+                f"{len(cl)} ({len(cl) / len(c):.0%})" if c else "0",
+                ", ".join(alarm) or "ok",
+            )
+        )
+        d += timedelta(days=1)
+    return out
+
+
 def _by_week(rows: Sequence[ledger.Row], end: Date) -> list[Seg]:
     if not rows:
         return []
@@ -372,6 +419,8 @@ def build(
     checklist_lines: Sequence[str] = (),
     recent: int = 7,
     alts: Sequence[alt_rt.Alt] = (),
+    listed: Mapping[str, set[str]] | None = None,
+    torn: Sequence[str] = (),
 ) -> Report:
     season = [r for d, rs in sorted(rows_by_day.items()) if d <= day.isoformat() for r in rs]
     start = (day - timedelta(days=recent - 1)).isoformat()
@@ -379,6 +428,16 @@ def build(
     w_sec, w_buys = _scope(f"Last {recent} days ({start} .. {day})", week, day, weekly=True)
     s_sec, s_buys = _scope("Season to date", season, day, weekly=False)
     promo = views.v_promotion(season)
+    cap = capture(season, listed or {}, day)
+    s_sec.tables.append(
+        Table(
+            f"Capture by tip day (alarm under {CAPTURE_MIN:.0%} of games carded or of carded games closed)",
+            ("tip day", "games listed", "on a card", "pre-tip close", "alarm"),
+            cap,
+            "Games listed = events in the quote archive ('-' = no quotes on disk for that day); "
+            "a day with no college games at all also reads 'no card'.",
+        ),
+    )
     s_sec.tables.append(
         Table(
             f"Promotion bar (paper -> Lean at {MIN_BUYS}+ graded buys, close-implied ROI and Brier)",
@@ -489,6 +548,19 @@ def build(
         )
     )
     findings = _findings(w_buys, s_buys, season, promo, reads)
+    outages = [f"{c[0]} ({c[4]})" for c in cap if c[4] != "ok" and c[0] >= start]
+    if outages:
+        findings.insert(
+            1,
+            f"Capture outage on {len(outages)} of the last {recent} tip days: {'; '.join(outages)}. "
+            "Games without a card or close are missing from every result below.",
+        )
+    if torn:
+        findings.insert(
+            1,
+            f"Quote shard(s) unreadable for slate day(s) {', '.join(sorted(torn))}: games listed near those "
+            "days may be short, so a capture alarm there can read 'ok' when it isn't.",
+        )
     findings += [
         f"Team group {g.group} ({g.market}): {g.verdict} (n={g.games} games)."
         for g in groups or []
@@ -574,6 +646,7 @@ __all__ = [
     "Table",
     "briers",
     "build",
+    "capture",
     "coverage",
     "live_buys",
     "paper_buys",
