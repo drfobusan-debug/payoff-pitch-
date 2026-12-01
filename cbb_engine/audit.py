@@ -290,7 +290,11 @@ def listed_games(root: Path, through: str) -> dict[str, set[str]]:
     tips: dict[str, tuple[str, str]] = {}
     for d in sorted(p for p in (root / "quotes" / SPORT).glob("*") if p.is_dir() and p.name <= through):
         for shard in d.glob("*.parquet"):
-            for rec in pq.read_table(shard, columns=["event_id", "tip_utc", "captured_at"]).to_pylist():
+            try:
+                recs = pq.read_table(shard, columns=["event_id", "tip_utc", "captured_at"]).to_pylist()
+            except (OSError, ValueError):  # one torn shard must not block the audit
+                continue
+            for rec in recs:
                 e, seen = str(rec["event_id"]), (str(rec["captured_at"]), str(rec["tip_utc"]))
                 if seen > tips.get(e, ("", "")):
                     tips[e] = seen

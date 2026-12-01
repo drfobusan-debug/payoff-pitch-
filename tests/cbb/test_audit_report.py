@@ -104,6 +104,8 @@ def test_listed_games_buckets_quoted_events_by_latest_tip(tmp_path: Path) -> Non
                        pass_id="board_b", pass_kind="board")
     assert audit.listed_games(tmp_path, "2026-11-21") == {"2026-11-19": {"e1"}, "2026-11-20": {"e2"}}
     assert audit.listed_games(tmp_path, "2026-11-19") == {"2026-11-19": {"e1"}}
+    (tmp_path / "quotes" / "cbb" / "2026-11-19" / "torn.parquet").write_bytes(b"PAR1 truncated")
+    assert audit.listed_games(tmp_path, "2026-11-19") == {"2026-11-19": {"e1"}}
 
 
 def test_html_renders_to_pdf() -> None:
