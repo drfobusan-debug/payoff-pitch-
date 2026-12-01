@@ -269,10 +269,11 @@ def capture(
     pre-tip close, and the alarm when either share falls under ``CAPTURE_MIN`` (or there is no card)."""
     carded: dict[str, set[str]] = defaultdict(set)
     closed: dict[str, set[str]] = defaultdict(set)
+    moved = {e: k for k, es in listed.items() for e in es}  # a rescheduled game counts on its latest tip day
     for r in rows:
         if not r.bet_of_record:
             continue
-        tip_day = slate_date_of(r.tip_utc)
+        tip_day = moved.get(r.event_id) or slate_date_of(r.tip_utc)
         carded[tip_day].add(r.event_id)
         if r.close_status == "pre_tip":
             closed[tip_day].add(r.event_id)
