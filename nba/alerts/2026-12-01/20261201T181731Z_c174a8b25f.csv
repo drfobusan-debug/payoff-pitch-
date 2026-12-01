@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-01T18:17:31Z,2026-12-01,9624072633d6831ccec878409de3e7f8,ATL @ MIA,settled,line steady over the last 2 poll(s),"{""ml"": 0.5958935865768165, ""spread"": -3.5, ""total"": 235.0}","{""ml"": 0.5962732919254659, ""spread"": -3.5, ""total"": 235.0}"
