@@ -393,3 +393,17 @@ def test_scoreboard_is_asked_for_the_eastern_day(monkeypatch):
     monkeypatch.setattr(espn.requests, "get", get)
     assert espn.fetch_scoreboard("cbb") == []
     assert seen["dates"] == espn.board_day()
+
+
+def test_a_failed_board_never_logs_the_key(monkeypatch, caplog) -> None:
+    import requests
+
+    from live_edge import oddsapi
+
+    def boom(url, params, timeout):
+        raise requests.HTTPError(f"429 Client Error: Too Many Requests for url: {url}?apiKey={params['apiKey']}&regions=us")
+
+    monkeypatch.setattr(oddsapi.requests, "get", boom)
+    caplog.set_level("WARNING")
+    assert oddsapi.LiveOddsClient("SEKRIT123").fetch("cbb") == []
+    assert "SEKRIT123" not in caplog.text and "apiKey=***" in caplog.text

@@ -183,3 +183,16 @@ def test_parse_keeps_every_rung_and_every_book():
     assert parsed.get("spreads", "Baltimore Ravens")[0].point == -3.0
     assert parsed.get("h2h", "Baltimore Ravens")[0].american == -160
     assert restrict([parsed], ("betmgm",)) == []
+
+
+def test_a_failed_line_shop_fetch_never_logs_the_key(monkeypatch, caplog) -> None:
+    from lineshop import feed
+
+    class Boom:
+        def get(self, url, params, timeout):
+            raise OSError(f"failed {url}?apiKey={params['apiKey']}")
+
+    monkeypatch.setattr(feed.http, "session", lambda: Boom())
+    caplog.set_level("WARNING")
+    assert feed.fetch(next(iter(feed.SPORT_KEYS)), "SEKRIT123") == []
+    assert "SEKRIT123" not in caplog.text

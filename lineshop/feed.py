@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 
+from live_edge.oddsapi import redact
 from mlb_engine.data import http
 
 log = logging.getLogger(__name__)
@@ -104,7 +105,7 @@ def fetch(sport: str, api_key: str | None, *, regions: str = "us", timeout: int 
         resp.raise_for_status()
         payload = resp.json()
     except Exception as exc:  # network, auth, or malformed payload
-        log.warning("line-shop board fetch failed (%s): %s", sport, exc)
+        log.warning("line-shop board fetch failed (%s): %s", sport, redact(str(exc), api_key))
         return []
     return parse(sport, payload)
 

@@ -13,6 +13,9 @@ socket at noon.
 
 from __future__ import annotations
 
+import logging
+import re
+
 import requests
 from urllib3.util.retry import Retry
 
@@ -32,6 +35,22 @@ RETRY = Retry(
     raise_on_status=False,
     respect_retry_after_header=True,
 )
+
+
+class _RedactKeys(logging.Filter):
+    """urllib3 logs each retried URL, query string and ``apiKey`` included, before any caller can redact it."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        if "apiKey=" in msg:
+            record.msg, record.args = re.sub(r"apiKey=[^&\s'\"]*", "apiKey=***", msg), ()
+        return True
+
+
+_REDACT = _RedactKeys()
+for _name in ("urllib3.connectionpool", "urllib3.util.retry"):
+    if _REDACT not in logging.getLogger(_name).filters:
+        logging.getLogger(_name).addFilter(_REDACT)
 
 
 class _TimeoutSession(requests.Session):

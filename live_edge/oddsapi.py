@@ -7,6 +7,7 @@ events alike; the caller decides which are live from the ESPN clock.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -128,11 +129,18 @@ class LiveOddsClient:
             self.credits_remaining = int(rem) if rem and rem.isdigit() else None
             payload = resp.json()
         except (requests.RequestException, ValueError) as exc:
-            log.warning("Odds API live board failed (%s): %s", sport, exc)
+            log.warning("Odds API live board failed (%s): %s", sport, redact(str(exc), self.api_key))
             return []
         if not isinstance(payload, list):
             return []
         return parse_events(payload)
+
+
+def redact(message: str, api_key: str | None) -> str:
+    """The request URL, key included, rides in a requests error; never log it raw."""
+    if api_key:
+        message = message.replace(api_key, "***")
+    return re.sub(r"apiKey=[^&\s]*", "apiKey=***", message)
 
 
 def age_seconds(updated: str, now: datetime | None = None) -> float | None:

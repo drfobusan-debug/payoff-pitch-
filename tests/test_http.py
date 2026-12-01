@@ -50,3 +50,17 @@ def test_the_session_is_mounted_on_both_schemes() -> None:
     s = http.session()
     assert isinstance(s.adapters["https://"].max_retries, type(http.RETRY))
     assert s.adapters["http://"].max_retries.total == http.RETRY.total
+
+
+def test_a_retry_warning_never_logs_the_key(caplog) -> None:
+    """urllib3 logs the retried URL itself, so a dropped connection to the Odds API would print the key."""
+    import logging
+
+    caplog.set_level("DEBUG")
+    url = "/v4/sports/basketball_ncaab/odds?apiKey=SEKRIT123&regions=us"
+    logging.getLogger("urllib3.connectionpool").warning(
+        "Retrying (%r) after connection broken by '%r': %s", "Retry(total=2)", "reset", url
+    )
+    logging.getLogger("urllib3.util.retry").debug("Incremented Retry for (url='%s'): %r", url, 2)
+    assert "SEKRIT123" not in caplog.text
+    assert caplog.text.count("apiKey=***&regions=us") == 2
