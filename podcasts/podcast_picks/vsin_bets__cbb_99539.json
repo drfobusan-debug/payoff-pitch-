@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99539",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "b071f9927b3c4940888fe8fc92bcd14752420e40",
+ "picks": [
+  {
+   "pick_id": "38eb21972d6e",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99539",
+   "episode_title": "Duke vs. Florida Basketball Prediction: Tuesday, December 1, 2026",
+   "published": "2026-12-01T01:37:26+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Florida",
+   "opponent": "Duke",
+   "side": null,
+   "line": -4.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Florida -4.5",
+   "reason": "https://vsin.com/college-basketball/duke-vs-florida-basketball-prediction-tuesday-december-1-2026/",
+   "description": "Florida -4.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
