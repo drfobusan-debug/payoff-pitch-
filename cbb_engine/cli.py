@@ -25,6 +25,7 @@ from cbb_engine import (
     audit,
     audit_report,
     bands,
+    bandwatch,
     cadence,
     card,
     checklist,
@@ -705,6 +706,18 @@ def _screen_games(
     return out
 
 
+def _band_watches(
+    root: Path, season: list[ledger.Row], today: list[ledger.Row], teams: Mapping[str, tuple[str, str]], day: Date
+) -> list[bandwatch.Watch] | None:
+    """Tonight's card sides in each band, with the band's season read; None if the bands can't be read."""
+    try:
+        ctx, _ = _season_ctx(root, season + today, day)
+        return bandwatch.tonight(day.isoformat(), today, teams, ctx, bands.read_bands(season, ctx))
+    except Exception:
+        log.warning("CBB band watch failed; the team screens go out without it", exc_info=True)
+        return None
+
+
 def cmd_screens(args: argparse.Namespace) -> int:
     """The team screens (spread / moneyline / total, best and worst, SOS-adjusted): the day's
     monitored games and each screen's record since it started. Graded only; prices nothing."""
@@ -763,9 +776,12 @@ def cmd_screens(args: argparse.Namespace) -> int:
         teamscreen.picks(day.isoformat(), today, tv_teams, flags),
         teamscreen.forward(games, rank_on, z_bar=args.z),
     )
+    watches = _band_watches(root, rows, today, teams, day)
     text = teamscreen.render_text(rep)
+    if watches is not None:
+        text += "\n\n" + bandwatch.render_text(watches)
     (out_dir / f"{day.isoformat()}.txt").write_text(text)
-    page = teamscreen.render_html(rep)
+    page = teamscreen.render_html(rep, bandwatch.render_html(watches) if watches is not None else "")
     paths: dict[str, Path] = {}
     try:
         pdf_out = out_dir / f"CBB_Team_Screens_{day.isoformat()}.pdf"
