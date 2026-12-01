@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-01T22:05:35Z,2026-12-01,968478b41b6e76e76d67c222a52b2506,IND @ CLE,ml_move,home ml 0.589 -> 0.555,0.589,0.555
+2026-12-01T22:05:35Z,2026-12-01,968478b41b6e76e76d67c222a52b2506,IND @ CLE,spread_move,home spread -3.5 -> -2.5,-3.5,-2.5
+2026-12-01T22:05:35Z,2026-12-01,968478b41b6e76e76d67c222a52b2506,IND @ CLE,total_move,total 238.5 -> 236.5,238.5,236.5
