@@ -73,6 +73,39 @@ def test_empty_ledger_reports_nothing_graded_and_flags_ungraded_slates() -> None
     assert page.startswith("<!DOCTYPE html>") and "bands unavailable" in page
 
 
+def test_capture_by_tip_day_flags_no_card_thin_card_and_missing_closes() -> None:
+    rows = [_row("2026-11-17", e, clv=1.0) for e in "abcde"]
+    rows += [_row("2026-11-19", "f", clv=1.0), _row("2026-11-19", "g")]  # 1 of 2 carded games closed
+    listed = {"2026-11-17": set("abcde"), "2026-11-18": set("xyz"), "2026-11-19": set("fg") | set("pqrs")}
+    cap = {c[0]: c for c in audit_report.capture(rows, listed, DAY)}
+    assert list(cap) == ["2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20"]
+    assert cap["2026-11-17"] == ("2026-11-17", "5", "5", "5 (100%)", "ok")
+    assert cap["2026-11-18"][4] == "no card (3 games listed)"
+    assert cap["2026-11-19"][4] == "card 2/6, close 1/2"
+    assert cap["2026-11-20"][1:] == ("-", "0", "0", "no card")
+    rep = audit_report.build({"2026-11-17": rows[:5], "2026-11-19": rows[5:]}, DAY, listed=listed)
+    alarm = next(f for f in rep.findings if f.startswith("Capture outage"))
+    assert "3 of the last 7 tip days" in alarm and "2026-11-19 (card 2/6, close 1/2)" in alarm
+
+
+def test_listed_games_buckets_quoted_events_by_latest_tip(tmp_path: Path) -> None:
+    from engine_runtime import quotes
+
+    def q(eid: str, tip: str, at: str) -> quotes.Quote:
+        return quotes.Quote(at, "2026-11-19", eid, tip, "game_total", "over", "", 140.5, "draftkings",
+                            -110, -110, f"board_{at}", "board")
+
+    quotes.write_shard(tmp_path, "cbb", "2026-11-19",
+                       [q("e1", "2026-11-19T23:00:00Z", "2026-11-19T12:00:00Z"),
+                        q("e2", "2026-11-20T01:00:00Z", "2026-11-19T12:00:00Z")],
+                       pass_id="board_a", pass_kind="board")
+    quotes.write_shard(tmp_path, "cbb", "2026-11-19",  # e2 moved to the next ET night
+                       [q("e2", "2026-11-21T01:00:00Z", "2026-11-19T18:00:00Z")],
+                       pass_id="board_b", pass_kind="board")
+    assert audit.listed_games(tmp_path, "2026-11-21") == {"2026-11-19": {"e1"}, "2026-11-20": {"e2"}}
+    assert audit.listed_games(tmp_path, "2026-11-19") == {"2026-11-19": {"e1"}}
+
+
 def test_html_renders_to_pdf() -> None:
     pytest.importorskip("weasyprint")
     from cbb_engine.output import pdf

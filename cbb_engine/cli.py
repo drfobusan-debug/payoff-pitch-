@@ -631,6 +631,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
         fast=fast,
         checklist_lines=checks.splitlines(),
         alts=altlines.alts(alt_path, day.isoformat()),
+        listed=audit.listed_games(root, day.isoformat()),
     )
     text = audit_report.render_text(report)
     out_dir = data_dir() / "audit"
