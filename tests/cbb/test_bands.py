@@ -286,3 +286,10 @@ def test_a_larger_later_band_is_not_hidden_behind_a_smaller_one() -> None:
     rows += [_row(e, "game_ats", "away", 3.0, outcome="loss") for e in "abcdefghijk"]
     reads = {b.name: b for b in bands.read_bands(rows, ctx)}
     assert reads["away underdog ATS"].n == 11 and reads["away underdog ATS"].mirror_of == ""
+
+
+def test_over_and_under_at_different_totals_are_not_mirrors() -> None:
+    ctx = {e: bands.GameCtx(home=bands.Team(), away=bands.Team()) for e in "ab"}
+    rows = [r for e in "ab" for r in (_row(e, "game_total", "over", 140.5), _row(e, "game_total", "under", 141.5))]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert not any(b.mirror_of for b in reads.values() if "Over" in b.name)

@@ -292,12 +292,12 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
     spreads = card_home_spreads(rows)
     ctx = {eid: replace(c, ats_fav=favs.get(eid), home_spread=spreads.get(eid)) for eid, c in ctx.items()}
     out: list[BandRead] = []
-    seen: list[tuple[str, dict[tuple[str, str, str], str]]] = []
+    seen: list[tuple[str, dict[tuple[str, str, str], tuple[str, float | None]]]] = []
     for name, hit in BANDS:
         rs = [r for r in main if hit(r, ctx[r.event_id])]
         read = _read(name, rs)
         out.append(read)
-        sides = {(r.slate_date, r.event_id, r.market): r.side for r in rs}
+        sides = {(r.slate_date, r.event_id, r.market): (r.side, None if r.line is None else abs(r.line)) for r in rs}
         read.mirror_of = next((n for n, other in seen if len(other) >= len(sides) and _mirrors(other, sides)), "")
         if not read.mirror_of:
             seen.append((name, sides))
@@ -307,9 +307,13 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
     return out
 
 
-def _mirrors(a: Mapping[tuple[str, str, str], str], b: Mapping[tuple[str, str, str], str]) -> bool:
-    """The other side of ``MIRROR_SHARE`` of the larger band's games: its excess is the first band's, negated."""
-    flipped = sum(a[k] != side for k, side in b.items() if k in a)
+Sides = Mapping[tuple[str, str, str], tuple[str, float | None]]
+
+
+def _mirrors(a: Sides, b: Sides) -> bool:
+    """The other side, at the same number, of ``MIRROR_SHARE`` of the larger band's games: its excess is the
+    first band's, negated. Over 140.5 against Under 141 can both win, so a different line is no mirror."""
+    flipped = sum(k in a and a[k][0] != side and a[k][1] == line for k, (side, line) in b.items())
     return bool(a and b) and flipped >= MIRROR_SHARE * max(len(a), len(b))
 
 
