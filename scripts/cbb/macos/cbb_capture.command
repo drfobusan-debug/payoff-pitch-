@@ -3,4 +3,7 @@
 set -uo pipefail
 # shellcheck disable=SC1091
 . "$(dirname "$0")/_env.sh"
+if pmset -g batt 2>/dev/null | grep -q "Battery Power"; then
+    echo "[$(date)] capture tick on battery: a closed lid sleeps the Mac and misses the closes" >&2
+fi
 cbb-engine capture "$@"
