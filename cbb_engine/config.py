@@ -56,6 +56,9 @@ class Cadence:
     mid_window_h: float = 6.0
     close_first_min: int = 12  # one close per tip cluster, caught by the 5-min tick at ~T-10
     close_last_min: int = 3
+    # A tick that finds the engine stalled (Mac asleep) closes anything inside the audit's T-45 window.
+    close_catchup_min: int = 45
+    stall_min: int = 20
     watch: int = 5  # ESPN/RotoWire only; no credits
     horizon_hours: int = 30
 

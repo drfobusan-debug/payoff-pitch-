@@ -28,6 +28,8 @@ from datetime import date as Date
 from datetime import timedelta
 from pathlib import Path
 
+import pyarrow.parquet as pq
+
 from cbb_engine import history, pilot
 from cbb_engine.cadence import parse_utc
 from cbb_engine.config import SPORT
@@ -323,6 +325,31 @@ def _same_row(x: ledger.Row, r: ledger.Row) -> bool:
     )
 
 
+def listed_games(root: Path, through: str, torn: list[str] | None = None) -> dict[str, set[str]]:
+    """Per ET tip day up to ``through``, every event a book quoted (latest tip seen), from the quote shards.
+
+    A shard pyarrow can't read is skipped and its slate day appended to ``torn``, so the report can say
+    the listed counts near that day may be short."""
+    tips: dict[str, tuple[str, str]] = {}
+    for d in sorted(p for p in (root / "quotes" / SPORT).glob("*") if p.is_dir() and p.name <= through):
+        for shard in d.glob("*.parquet"):
+            try:
+                recs = pq.read_table(shard, columns=["event_id", "tip_utc", "captured_at"]).to_pylist()
+            except (OSError, ValueError):  # one torn shard must not block the audit
+                if torn is not None and d.name not in torn:
+                    torn.append(d.name)
+                continue
+            for rec in recs:
+                e, seen = str(rec["event_id"]), (str(rec["captured_at"]), str(rec["tip_utc"]))
+                if seen > tips.get(e, ("", "")):
+                    tips[e] = seen
+    out: dict[str, set[str]] = defaultdict(set)
+    for e, (_, tip) in tips.items():
+        if (tip_day := slate_date_of(tip)) and tip_day <= through:
+            out[tip_day].add(e)
+    return dict(out)
+
+
 def report(
     rows: list[ledger.Row], rungs: list[str], shards: list[quotes.Quote] | None = None
 ) -> dict[str, object]:
@@ -352,4 +379,4 @@ def render(rep: dict[str, object]) -> str:
     return json.dumps(rep, indent=2, default=str)
 
 
-__all__ = ["CLOSE_MAX_MIN", "LOOKBACK_DAYS", "MATCH_HOURS", "VOID_AFTER_DAYS", "grade", "pending_days", "outcome", "outcome_total", "pnl", "render", "report", "v_persist"]
+__all__ = ["CLOSE_MAX_MIN", "LOOKBACK_DAYS", "MATCH_HOURS", "VOID_AFTER_DAYS", "grade", "listed_games", "pending_days", "outcome", "outcome_total", "pnl", "render", "report", "v_persist"]

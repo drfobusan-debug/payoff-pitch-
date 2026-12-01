@@ -253,3 +253,70 @@ def test_a_band_picked_from_this_season_also_reads_from_its_clean_start() -> Non
     assert reads[bands.clean_start_name(name, start)].record == "0-1"
     assert reads["Power vs mid-major, Power fav 10-29.5: Under, from 2026-11-21 (clean start)"].n == 0
     assert "weak game (both Torvik rank > 200) favourite ATS, from" not in " ".join(reads)
+
+
+def test_away_underdog_is_read_as_the_mirror_of_home_favourite_and_chance_calls_are_printed() -> None:
+    ctx = {e: bands.GameCtx(home=bands.Team(), away=bands.Team()) for e in "abc"}
+    rows = []
+    for e in "abc":
+        rows += [_row(e, "game_ats", "home", -3.0), _row(e, "game_ats", "away", 3.0, outcome="loss")]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["home favourite ATS"].mirror_of == ""
+    assert reads["away underdog ATS"].verdict == "mirror of home favourite ATS"
+    assert reads["home underdog ATS"].mirror_of == ""  # empty: nothing to mirror
+    text = bands.render(list(reads.values()))
+    assert "0 independent band(s) at 150+ games: chance alone would call up to ~0.0 of them; 0 called" in text
+
+
+def test_expected_false_calls_counts_each_independent_band_once() -> None:
+    from engine_common.bands import FALSE_CALL, BandRead, expected_false_calls
+
+    def band(name: str, mirror: str = "") -> BandRead:
+        b = BandRead(name, mirror_of=mirror)
+        b.games = [0.0] * 150
+        return b
+
+    tested, chance, called = expected_false_calls([band("a"), band("b", mirror="mirror of a"), BandRead("c")])
+    assert (tested, called) == (1, 0) and chance == pytest.approx(FALSE_CALL) and 0.045 < FALSE_CALL < 0.046
+
+
+def test_the_larger_of_two_mirror_bands_stands_for_both() -> None:
+    ctx = {e: bands.GameCtx(home=bands.Team(), away=bands.Team()) for e in "abcdefghijk"}
+    rows = [_row(e, "game_ats", "home", -3.0) for e in "abcdefghij"]
+    rows += [_row(e, "game_ats", "away", 3.0, outcome="loss") for e in "abcdefghijk"]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["away underdog ATS"].n == 11 and reads["away underdog ATS"].mirror_of == ""
+    assert reads["home favourite ATS"].verdict == "mirror of away underdog ATS"
+
+
+def test_over_and_under_at_different_totals_are_not_mirrors() -> None:
+    ctx = {e: bands.GameCtx(home=bands.Team(), away=bands.Team()) for e in "ab"}
+    rows = [r for e in "ab" for r in (_row(e, "game_total", "over", 140.5), _row(e, "game_total", "under", 141.5))]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert not any(b.mirror_of for b in reads.values() if "Over" in b.name)
+
+
+def test_a_band_with_the_same_bets_as_an_earlier_one_is_no_separate_test() -> None:
+    ctx = {e: bands.GameCtx(home=bands.Team(), away=bands.Team()) for e in "ab"}
+    rows = [r for e in "ab" for r in (_row(e, "game_total", "over", 140.5), _row(e, "game_total", "under", 140.5))]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["non-conference Under"].mirror_of == ""
+    assert reads["every Under"].verdict == "same bets as non-conference Under"
+
+
+def test_shadows_point_at_a_kept_band_and_kept_bands_never_shadow_each_other() -> None:
+    from cbb_engine.bands import _mark_shadows, _shadow
+    from engine_common.bands import BandRead
+
+    def sides(side: str, games: str) -> dict[tuple[str, str, str], tuple[str, float | None]]:
+        return {("d", e, "game_total"): (side, 140.5) for e in games}
+
+    a = (BandRead("small under"), sides("under", "abcdefghijklmnopqrs"))
+    b = (BandRead("over"), sides("over", "abcdefghijklmnopqrst"))
+    c = (BandRead("big under"), sides("under", "abcdefghijklmnopqrstu"))
+    _mark_shadows([a, b, c])
+    assert c[0].mirror_of == ""
+    assert b[0].mirror_of == "mirror of big under"
+    assert a[0].mirror_of == "same bets as big under"
+    kept = [x for x in (a, b, c) if not x[0].mirror_of]
+    assert not any(_shadow(x[1], y[1]) for x in kept for y in kept if x is not y)

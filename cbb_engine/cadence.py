@@ -48,6 +48,27 @@ def close_due(tips: Mapping[str, datetime], now: datetime, cad: Cadence) -> list
     return sorted(e for e, t in tips.items() if lo <= t - now <= hi)
 
 
+def stalled(last_tick: datetime | None, now: datetime, cad: Cadence) -> bool:
+    """No pass of any kind for ``stall_min``: inside T-3h featured alone runs every 10, so the clock slipped."""
+    return last_tick is None or now - last_tick > timedelta(minutes=cad.stall_min)
+
+
+def catchup_close_due(
+    tips: Mapping[str, datetime],
+    taken: Iterable[str],
+    last_tick: datetime | None,
+    now: datetime,
+    cad: Cadence,
+) -> list[str]:
+    """After a stall, games with no close yet inside T-``close_catchup_min`` -> T-``close_last_min``:
+    the next tick may land after tip, and a T-40 close still grades (the audit keeps closes within 45)."""
+    if not stalled(last_tick, now, cad):
+        return []
+    lo, hi = timedelta(minutes=cad.close_last_min), timedelta(minutes=cad.close_catchup_min)
+    done = set(taken)
+    return sorted(e for e, t in tips.items() if e not in done and lo <= t - now <= hi)
+
+
 def due(last: datetime | None, interval_min: int, now: datetime) -> bool:
     return last is None or now - last >= timedelta(minutes=interval_min)
 
@@ -96,10 +117,12 @@ __all__ = [
     "UTC",
     "novig_cost",
     "board_interval",
+    "catchup_close_due",
     "close_due",
     "daily_budget",
     "due",
     "featured_due",
     "parse_utc",
+    "stalled",
     "slate_board_interval",
 ]

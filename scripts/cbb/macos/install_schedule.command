@@ -2,12 +2,13 @@
 # Install the CBB Phase-0 capture schedule on macOS (launchd). Local clock, Eastern assumed.
 #   * com.payoffpitch.cbb.capture -> every 5 min 09:00-23:55: `cbb-engine capture`, which
 #     runs only the passes the §5 cadence table says are due (board 60/30/15 by time-to-tip,
-#     featured every 10 min inside T-3h, close passes T-60..T-5 per game).
+#     featured every 10 min inside T-3h, close passes T-12..T-3 per game, T-45..T-3 after a stall).
 #   * com.payoffpitch.cbb.watch   -> every 5 min 11:00-23:55: ESPN + RotoWire, no credits.
 #   * com.payoffpitch.cbb.daily   -> 06:00: Torvik archive + yesterday's finals.
 #   * com.payoffpitch.cbb.card    -> 11:30 and 16:30: `cbb-engine price --email` (bet of record).
 #                                    then `cbb-engine screens --email` (team screens, once a day, graded only).
 #   * com.payoffpitch.cbb.audit   -> 03:00: `cbb-engine audit --email` on yesterday's rows.
+#   * com.payoffpitch.cbb.awake   -> 09:00: `caffeinate` to 23:59 (AC power, lid open; see docs/cbb/game_day_mac.md).
 # Idempotent. Remove with: launchctl unload ~/Library/LaunchAgents/com.payoffpitch.cbb.*.plist
 set -e
 cd "$(dirname "$0")/../../.." || exit 1
@@ -67,4 +68,8 @@ install_agent "com.payoffpitch.cbb.card" "$REPO/scripts/cbb/macos/cbb_card.comma
     </array>"
 install_agent "com.payoffpitch.cbb.audit" "$REPO/scripts/cbb/macos/cbb_audit.command" "    <key>StartCalendarInterval</key>
     <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>0</integer></dict>"
+# RunAtLoad covers a login or install after 09:00; before then the script exits at once.
+install_agent "com.payoffpitch.cbb.awake" "$REPO/scripts/cbb/macos/cbb_awake.command" "    <key>RunAtLoad</key><true/>
+    <key>StartCalendarInterval</key>
+    <dict><key>Hour</key><integer>${CBB_CAPTURE_FIRST_HOUR:-9}</integer><key>Minute</key><integer>0</integer></dict>"
 echo "Logs: $LOG_DIR/schedule.log. Credit ledger: ~/.engine_runtime/credits/ (observe-only until enforce: true)."

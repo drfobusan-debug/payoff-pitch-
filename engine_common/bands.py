@@ -26,6 +26,8 @@ MIN_N = (
     150  # 30 bands run at once: at 100 games one 2-SE draw a month is expected; 150 asks for more
 )
 CALL_SE = 2.0
+# Chance a band with no edge is called either way at CALL_SE (normal tails, before the halves check).
+FALSE_CALL = math.erfc(CALL_SE / math.sqrt(2))
 
 
 @dataclass
@@ -40,6 +42,7 @@ class BandRead:
     close_rois: list[float] = field(
         default_factory=list
     )  # close-implied ROI per bet with a timely close (promotion.close_roi)
+    mirror_of: str = ""  # e.g. "mirror of <band>": an earlier band holds these games, so not a separate test
 
     @property
     def _by_game(self) -> list[float]:
@@ -131,6 +134,8 @@ class BandRead:
 
     @property
     def verdict(self) -> str:
+        if self.mirror_of:
+            return self.mirror_of
         games = len(self._by_game)
         if games < MIN_N:
             return f"probation ({games}/{MIN_N} games)"
@@ -143,4 +148,11 @@ class BandRead:
         return "no edge"
 
 
-__all__ = ["CALL_SE", "MIN_N", "BandRead"]
+def expected_false_calls(reads: list[BandRead] | tuple[BandRead, ...]) -> tuple[int, float, int]:
+    """(bands read at ``MIN_N``+ games, mirrors counted once; calls expected by chance alone; calls made)."""
+    tested = [b for b in reads if not b.mirror_of and len(b._by_game) >= MIN_N]
+    called = sum(b.verdict not in ("no edge",) for b in tested)
+    return len(tested), len(tested) * FALSE_CALL, called
+
+
+__all__ = ["CALL_SE", "FALSE_CALL", "MIN_N", "BandRead", "expected_false_calls"]
