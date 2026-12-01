@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-01T18:10:30Z,2026-12-01,9624072633d6831ccec878409de3e7f8,ATL @ MIA,ml_move,home ml 0.522 -> 0.559,0.522,0.559
+2026-12-01T18:10:30Z,2026-12-01,9624072633d6831ccec878409de3e7f8,ATL @ MIA,spread_move,home spread -1.5 -> -3,-1.5,-3
