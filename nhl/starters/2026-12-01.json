@@ -1,0 +1,104 @@
+{
+  "ANA": {
+    "name": "Lukas Dostal",
+    "player_id": 8480843,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BOS": {
+    "name": "Jeremy Swayman",
+    "player_id": 8480280,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BUF": {
+    "name": "Colten Ellis",
+    "player_id": 8481551,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "CGY": {
+    "name": "Dustin Wolf",
+    "player_id": 8481692,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "COL": {
+    "name": "Mackenzie Blackwood",
+    "player_id": 8478406,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DAL": {
+    "name": "Jake Oettinger",
+    "player_id": 8479979,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "Daniil Tarasov",
+    "player_id": 8480193,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "EDM": {
+    "name": "Devon Levi",
+    "player_id": 8482221,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "FLA": {
+    "name": "Jacob Markstrom",
+    "player_id": 8474593,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "LAK": {
+    "name": "Darcy Kuemper",
+    "player_id": 8475311,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MIN": {
+    "name": "Jesper Wallstedt",
+    "player_id": 8482661,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NJD": {
+    "name": "Connor Hellebuyck",
+    "player_id": 8476945,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYI": {
+    "name": "Ilya Sorokin",
+    "player_id": 8478009,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SEA": {
+    "name": "Joey Daccord",
+    "player_id": 8478916,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SJS": {
+    "name": "Yaroslav Askarov",
+    "player_id": 8482137,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "VGK": {
+    "name": "Carter Hart",
+    "player_id": 8479394,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WSH": {
+    "name": "Logan Thompson",
+    "player_id": 8480313,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
