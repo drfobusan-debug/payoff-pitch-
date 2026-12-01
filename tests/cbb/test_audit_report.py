@@ -96,7 +96,7 @@ def test_capture_flags_listed_days_before_the_first_card() -> None:
 def test_capture_counts_a_rescheduled_card_on_its_new_tip_day() -> None:
     rows = [_row("2026-11-19", "a", clv=1.0)]
     cap = {c[0]: c for c in audit_report.capture(rows, {"2026-11-20": {"a"}}, DAY)}
-    assert cap["2026-11-19"][4] == "no card" and cap["2026-11-20"][1:] == ("1", "1", "1 (100%)", "ok")
+    assert "2026-11-19" not in cap and cap["2026-11-20"][1:] == ("1", "1", "1 (100%)", "ok")
 
 
 def test_listed_games_buckets_quoted_events_by_latest_tip(tmp_path: Path) -> None:
