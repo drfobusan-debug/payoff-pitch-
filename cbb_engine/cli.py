@@ -92,6 +92,12 @@ def _last_pass(manifest: list[dict[str, object]], kind: str) -> datetime | None:
     return max(held) if held else None
 
 
+def _last_tick(manifest: list[dict[str, object]]) -> datetime | None:
+    stamps = [cadence.parse_utc(str(m.get("captured_at", ""))) for m in manifest]
+    held = [s for s in stamps if s is not None]
+    return max(held) if held else None
+
+
 def _closes_taken(manifest: list[dict[str, object]]) -> set[str]:
     out: set[str] = set()
     for m in manifest:
@@ -203,6 +209,8 @@ def cmd_capture(args: argparse.Namespace) -> int:
 
     taken = _closes_taken(manifest)
     closing = {e for e in cadence.close_due(tips, now, cfg.cadence) if args.force or e not in taken}
+    catchup = set(cadence.catchup_close_due(tips, taken, _last_tick(manifest), now, cfg.cadence)) - closing
+    closing |= catchup
     if closing:
         ps = runner.start(SPORT, day.isoformat(), "close", root, started_at=at)
 
@@ -213,6 +221,7 @@ def cmd_capture(args: argparse.Namespace) -> int:
             shard(
                 "close", rows, p.pass_id,
                 event_ids=sorted({q.event_id for q in rows}), teams=capture.teams(evs),
+                catchup_ids=sorted(catchup),
             )
 
         ps.run("close", close)

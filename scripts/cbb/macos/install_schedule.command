@@ -2,7 +2,7 @@
 # Install the CBB Phase-0 capture schedule on macOS (launchd). Local clock, Eastern assumed.
 #   * com.payoffpitch.cbb.capture -> every 5 min 09:00-23:55: `cbb-engine capture`, which
 #     runs only the passes the §5 cadence table says are due (board 60/30/15 by time-to-tip,
-#     featured every 10 min inside T-3h, close passes T-60..T-5 per game).
+#     featured every 10 min inside T-3h, close passes T-12..T-3 per game, T-45..T-3 after a stall).
 #   * com.payoffpitch.cbb.watch   -> every 5 min 11:00-23:55: ESPN + RotoWire, no credits.
 #   * com.payoffpitch.cbb.daily   -> 06:00: Torvik archive + yesterday's finals.
 #   * com.payoffpitch.cbb.card    -> 11:30 and 16:30: `cbb-engine price --email` (bet of record).

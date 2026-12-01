@@ -184,3 +184,26 @@ def test_capture_tick_runs_only_due_passes(tmp_path: Path, monkeypatch: pytest.M
     assert fake.calls[5:] == ["events"]
     assert quotes.verify(tmp_path / "rt", "cbb", "2026-11-10") == []
     assert not (tmp_path / "rt" / "ledger").exists()
+
+
+def test_capture_after_a_stall_takes_a_catchup_close(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ENGINE_RUNTIME_DIR", str(tmp_path / "rt"))
+    monkeypatch.setenv("CBBE_DATA_DIR", str(tmp_path / "data"))
+    fake = FakeClient()
+    monkeypatch.setattr(cli, "_client", lambda cache_ttl=None: fake)
+    at = [datetime(2026, 11, 10, 23, 25, tzinfo=UTC)]  # T-35: the Mac just woke, nothing captured yet
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[override]
+            return cls.fromtimestamp(at[0].timestamp(), UTC)
+
+    monkeypatch.setattr(cli, "datetime", Clock)
+    assert cli.main(["capture", "--date", "2026-11-10"]) == 0
+    man = quotes.read_manifest(tmp_path / "rt", "cbb", "2026-11-10")
+    close = next(m for m in man if m["pass_kind"] == "close")
+    assert close["event_ids"] == ["ev1"] and close["catchup_ids"] == ["ev1"]
+    at[0] = datetime(2026, 11, 10, 23, 50, tzinfo=UTC)  # awake at T-10: the game already has its close
+    assert cli.main(["capture", "--date", "2026-11-10"]) == 0
+    man = quotes.read_manifest(tmp_path / "rt", "cbb", "2026-11-10")
+    assert [m["pass_kind"] for m in man].count("close") == 1
