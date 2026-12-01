@@ -583,12 +583,20 @@ def cmd_audit(args: argparse.Namespace) -> int:
     root = runtime_root()
     state.auto_pull(trees=("quotes", "ledger"))
     boards: dict[Date, list[espn.Game]] = {}
+    failed: set[Date] = set()  # a failed fetch is not an empty day: nothing voids on it
 
     def board(d: Date) -> list[espn.Game]:
         if args.offline:
+            failed.add(d)
             return []
         if d not in boards:
-            boards[d] = espn.ESPNClient().scoreboard(d, archive=data_dir())
+            payload = espn.ESPNClient().scoreboard_raw(d)
+            if payload is None:
+                failed.add(d)
+                boards[d] = []
+            else:
+                espn.archive_raw(data_dir(), d, payload)
+                boards[d] = espn.parse_scoreboard(payload)
         return boards[d]
 
     games = board(day)
@@ -613,7 +621,8 @@ def cmd_audit(args: argparse.Namespace) -> int:
             pass_id=ps.pass_id if d == day else f"{ps.pass_id}_re{d:%Y%m%d}",
             width=width,
             margin=margin,
-            void_unmatched=(day - d).days >= audit.VOID_AFTER_DAYS,
+            void_unmatched=(day - d).days >= audit.VOID_AFTER_DAYS
+            and not any(d + timedelta(days=k) in failed for k in (-1, 0, 1)),
         )
     voided = sorted({(capture.slate_date_of(r.tip_utc), r.event_id) for r in written if r.outcome == "void"})
     for tip_day, eid in voided:
