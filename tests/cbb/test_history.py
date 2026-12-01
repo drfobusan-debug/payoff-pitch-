@@ -9,6 +9,7 @@ import pytest
 
 from cbb_engine import history
 from cbb_engine.config import SPORT
+from cbb_engine.data import espn
 from engine_runtime import quotes
 from engine_runtime.odds_client import HIST_MULT
 
@@ -178,3 +179,9 @@ def test_scores_follow_the_callers_home_away_when_espn_lists_them_reversed() -> 
     assert history.match_final("Miami Hurricanes", "Florida Gators", games) == (77, 67)
     assert history.scores("Creighton Bluejays", "UMKC Kangaroos", games) == ((55, 85), (30, 40))
     assert history.scores("Kansas Jayhawks", "Creighton Bluejays", games) is None
+
+
+def test_gw_matches_george_washington_either_way_round() -> None:
+    g = espn.Game("1", "", "UAB Blazers", "George Washington Revolutionaries", "STATUS_FINAL", False, False, (40, 41), (38, 38))
+    hit = history.scores("UAB Blazers", "GW Revolutionaries", [g])
+    assert hit is not None and hit[0] == (76, 81)
