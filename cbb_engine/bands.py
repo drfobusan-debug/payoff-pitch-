@@ -285,6 +285,9 @@ def card_home_spreads(rows: Iterable[ledger.Row]) -> dict[str, float]:
     return {eid: sorted(v)[len(v) // 2] for eid, v in lines.items()}
 
 
+Sides = Mapping[tuple[str, str, str], tuple[str, float | None]]
+
+
 def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[BandRead]:
     rows = list(rows)
     main = [r for r in main_rows(rows) if r.event_id in ctx]
@@ -292,24 +295,23 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
     spreads = card_home_spreads(rows)
     ctx = {eid: replace(c, ats_fav=favs.get(eid), home_spread=spreads.get(eid)) for eid, c in ctx.items()}
     out: list[BandRead] = []
-    seen: list[tuple[str, dict[tuple[str, str, str], tuple[str, float | None]]]] = []
+    seen: list[tuple[BandRead, Sides]] = []
     for name, hit in BANDS:
         rs = [r for r in main if hit(r, ctx[r.event_id])]
         read = _read(name, rs)
         out.append(read)
         sides = {(r.slate_date, r.event_id, r.market): (r.side, None if r.line is None else abs(r.line)) for r in rs}
-        read.mirror_of = next(
-            (f"{kind} {n}" for n, other in seen if len(other) >= len(sides) and (kind := _shadow(other, sides))), ""
-        )
-        if not read.mirror_of:
-            seen.append((name, sides))
+        for other, other_sides in seen:
+            if not other.mirror_of and (kind := _shadow(other_sides, sides)):
+                # the larger band stands for both, whichever was read first
+                small, big = (other, read) if len(other_sides) < len(sides) else (read, other)
+                small.mirror_of = f"{kind} {big.name}"
+                break
+        seen.append((read, sides))
         if name in CLEAN_STARTS:
             start = CLEAN_STARTS[name]
             out.append(_read(clean_start_name(name, start), [r for r in rs if r.slate_date >= start]))
     return out
-
-
-Sides = Mapping[tuple[str, str, str], tuple[str, float | None]]
 
 
 def _shadow(a: Sides, b: Sides) -> str:
