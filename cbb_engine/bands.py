@@ -298,7 +298,7 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
         read = _read(name, rs)
         out.append(read)
         sides = {(r.slate_date, r.event_id, r.market): r.side for r in rs}
-        read.mirror_of = next((n for n, other in seen if _mirrors(other, sides)), "")
+        read.mirror_of = next((n for n, other in seen if len(other) >= len(sides) and _mirrors(other, sides)), "")
         if not read.mirror_of:
             seen.append((name, sides))
         if name in CLEAN_STARTS:

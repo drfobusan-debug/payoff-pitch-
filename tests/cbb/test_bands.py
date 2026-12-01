@@ -278,3 +278,11 @@ def test_expected_false_calls_counts_each_independent_band_once() -> None:
 
     tested, chance, called = expected_false_calls([band("a"), band("b", mirror="a"), BandRead("c")])
     assert (tested, called) == (1, 0) and chance == pytest.approx(FALSE_CALL) and 0.045 < FALSE_CALL < 0.046
+
+
+def test_a_larger_later_band_is_not_hidden_behind_a_smaller_one() -> None:
+    ctx = {e: bands.GameCtx(home=bands.Team(), away=bands.Team()) for e in "abcdefghijk"}
+    rows = [_row(e, "game_ats", "home", -3.0) for e in "abcdefghij"]
+    rows += [_row(e, "game_ats", "away", 3.0, outcome="loss") for e in "abcdefghijk"]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["away underdog ATS"].n == 11 and reads["away underdog ATS"].mirror_of == ""
