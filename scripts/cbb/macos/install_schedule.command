@@ -68,6 +68,8 @@ install_agent "com.payoffpitch.cbb.card" "$REPO/scripts/cbb/macos/cbb_card.comma
     </array>"
 install_agent "com.payoffpitch.cbb.audit" "$REPO/scripts/cbb/macos/cbb_audit.command" "    <key>StartCalendarInterval</key>
     <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>0</integer></dict>"
-install_agent "com.payoffpitch.cbb.awake" "$REPO/scripts/cbb/macos/cbb_awake.command" "    <key>StartCalendarInterval</key>
+# RunAtLoad covers a login or install after 09:00; before then the script exits at once.
+install_agent "com.payoffpitch.cbb.awake" "$REPO/scripts/cbb/macos/cbb_awake.command" "    <key>RunAtLoad</key><true/>
+    <key>StartCalendarInterval</key>
     <dict><key>Hour</key><integer>${CBB_CAPTURE_FIRST_HOUR:-9}</integer><key>Minute</key><integer>0</integer></dict>"
 echo "Logs: $LOG_DIR/schedule.log. Credit ledger: ~/.engine_runtime/credits/ (observe-only until enforce: true)."
