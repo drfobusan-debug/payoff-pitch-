@@ -19,7 +19,7 @@ from html import escape
 from typing import cast
 
 from cbb_engine import teamgroups
-from cbb_engine.bands import main_rows, one_slate_per_game
+from cbb_engine.bands import false_call_line, main_rows, one_slate_per_game
 from cbb_engine.data.capture import slate_date_of
 from engine_common import closecheck
 from engine_common.bands import MIN_N as BAND_MIN_N
@@ -352,11 +352,13 @@ def _findings(
         out.append(
             f"Promotion bar, {p['market']}: {p['status']} at n={p['n']} ({p['why_not'] or 'cleared'})."
         )
-    called = [b for b in reads if b.n >= BAND_MIN_N and b.verdict != "no edge"]
+    called = [b for b in reads if b.n >= BAND_MIN_N and not b.mirror_of and b.verdict != "no edge"]
     out += [
         f"Band {b.name}: {b.verdict} ({b.record}, excess {b.excess:+.1f}u ± {b.se:.1f})."
         for b in called
     ]
+    if reads:
+        out.append(f"Bands: {false_call_line(reads)}; a call is a lead to watch, not a bet.")
     return out
 
 

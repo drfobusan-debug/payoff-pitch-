@@ -253,3 +253,28 @@ def test_a_band_picked_from_this_season_also_reads_from_its_clean_start() -> Non
     assert reads[bands.clean_start_name(name, start)].record == "0-1"
     assert reads["Power vs mid-major, Power fav 10-29.5: Under, from 2026-11-21 (clean start)"].n == 0
     assert "weak game (both Torvik rank > 200) favourite ATS, from" not in " ".join(reads)
+
+
+def test_away_underdog_is_read_as_the_mirror_of_home_favourite_and_chance_calls_are_printed() -> None:
+    ctx = {e: bands.GameCtx(home=bands.Team(), away=bands.Team()) for e in "abc"}
+    rows = []
+    for e in "abc":
+        rows += [_row(e, "game_ats", "home", -3.0), _row(e, "game_ats", "away", 3.0, outcome="loss")]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["home favourite ATS"].mirror_of == ""
+    assert reads["away underdog ATS"].verdict == "mirror of home favourite ATS"
+    assert reads["home underdog ATS"].mirror_of == ""  # empty: nothing to mirror
+    text = bands.render(list(reads.values()))
+    assert "0 independent band(s) at 150+ games: chance alone would call up to ~0.0 of them; 0 called" in text
+
+
+def test_expected_false_calls_counts_each_independent_band_once() -> None:
+    from engine_common.bands import FALSE_CALL, BandRead, expected_false_calls
+
+    def band(name: str, mirror: str = "") -> BandRead:
+        b = BandRead(name, mirror_of=mirror)
+        b.games = [0.0] * 150
+        return b
+
+    tested, chance, called = expected_false_calls([band("a"), band("b", mirror="a"), BandRead("c")])
+    assert (tested, called) == (1, 0) and chance == pytest.approx(FALSE_CALL) and 0.045 < FALSE_CALL < 0.046
