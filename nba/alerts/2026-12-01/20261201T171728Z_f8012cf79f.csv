@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-01T17:17:28Z,2026-12-01,0afc051c7af2551d2155356da71536b6,NYK @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.2654212323427257, ""spread"": 8.0, ""total"": 221.0}","{""ml"": 0.2654212323427257, ""spread"": 8.0, ""total"": 221.25}"
