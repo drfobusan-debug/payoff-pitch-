@@ -93,6 +93,13 @@ def test_capture_flags_listed_days_before_the_first_card() -> None:
     assert [c[4] for c in cap] == ["no card (2 games listed)", "no card"]
 
 
+def test_capture_skips_rows_without_a_valid_tip() -> None:
+    bad = _row("2026-11-19", "a")
+    bad.tip_utc = "TBD"
+    cap = audit_report.capture([bad], {"": {"b"}, "2026-11-19": {"c"}}, DAY)
+    assert [c[0] for c in cap] == ["2026-11-19", "2026-11-20"]
+
+
 def test_capture_counts_a_rescheduled_card_on_its_new_tip_day() -> None:
     rows = [_row("2026-11-19", "a", clv=1.0)]
     cap = {c[0]: c for c in audit_report.capture(rows, {"2026-11-20": {"a"}}, DAY)}

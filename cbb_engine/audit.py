@@ -300,7 +300,7 @@ def listed_games(root: Path, through: str) -> dict[str, set[str]]:
                     tips[e] = seen
     out: dict[str, set[str]] = defaultdict(set)
     for e, (_, tip) in tips.items():
-        if (tip_day := slate_date_of(tip)) <= through:
+        if (tip_day := slate_date_of(tip)) and tip_day <= through:
             out[tip_day].add(e)
     return dict(out)
 
