@@ -276,9 +276,10 @@ def capture(
         carded[tip_day].add(r.event_id)
         if r.close_status == "pre_tip":
             closed[tip_day].add(r.event_id)
-    if not carded:
+    days = set(carded) | {k for k, v in listed.items() if v}
+    if not days:
         return []
-    first, last = Date.fromisoformat(min(carded)), day
+    first, last = Date.fromisoformat(min(days)), day
     out: list[tuple[str, ...]] = []
     d = first
     while d <= last:

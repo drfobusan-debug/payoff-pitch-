@@ -88,6 +88,11 @@ def test_capture_by_tip_day_flags_no_card_thin_card_and_missing_closes() -> None
     assert "3 of the last 7 tip days" in alarm and "2026-11-19 (card 2/6, close 1/2)" in alarm
 
 
+def test_capture_flags_listed_days_before_the_first_card() -> None:
+    cap = audit_report.capture([], {"2026-11-19": set("ab")}, DAY)
+    assert [c[4] for c in cap] == ["no card (2 games listed)", "no card"]
+
+
 def test_listed_games_buckets_quoted_events_by_latest_tip(tmp_path: Path) -> None:
     from engine_runtime import quotes
 
