@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-01T23:12:30Z,2026-12-01,3247d10b995acdf0f33dcc9a9a41b199,MEM @ PHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.6110922907358844, ""spread"": -4.0, ""total"": 225.5}","{""ml"": 0.6103735129125829, ""spread"": -4.0, ""total"": 225.5}"
+2026-12-01T23:12:30Z,2026-12-01,968478b41b6e76e76d67c222a52b2506,IND @ CLE,settled,line steady over the last 2 poll(s),"{""ml"": 0.5220230405438879, ""spread"": -1.5, ""total"": 235.25}","{""ml"": 0.5217391304347826, ""spread"": -1.5, ""total"": 235.0}"
