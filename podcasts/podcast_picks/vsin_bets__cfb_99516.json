@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99516",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "e7cb7f90fd041f579b739eb4195613245cfd26aa",
+ "picks": [
+  {
+   "pick_id": "d8ac16670436",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99516",
+   "episode_title": "Jacksonville State vs. Liberty CUSA Championship Game Prediction and Preview",
+   "published": "2026-12-01T00:22:10+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Jacksonville State",
+   "opponent": "Liberty",
+   "side": null,
+   "line": 13.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Jacksonville State +13.5",
+   "reason": "https://vsin.com/college-football/jacksonville-state-vs-liberty-cusa-championship-game-prediction-and-preview/",
+   "description": "Jacksonville State +13.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
