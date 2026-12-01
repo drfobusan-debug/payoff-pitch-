@@ -23,7 +23,7 @@ from cbb_engine.audit import pnl
 from cbb_engine.data import capture, espn
 from cbb_engine.data.vsin_splits import Public
 from cbb_engine.output import teamstats
-from engine_common.bands import BandRead
+from engine_common.bands import MIN_N, BandRead, expected_false_calls
 from engine_common.promotion import close_roi
 from engine_runtime import ledger, quotes
 
@@ -36,6 +36,7 @@ MID_MAJOR_BIG = 9.0
 PVM_SPREAD = (10.0, 29.5)  # points a Power favourite lays a mid-major
 LONG_SHOT = 0.25
 HEAVY_FAV = 0.85
+MIRROR_SHARE = 0.9  # two bands of one market sharing this much of their games are one test seen from both sides
 MOVE_PTS = 1.0
 REST_LOOKBACK = 10
 SHOOT_MIN_GAMES = 10
@@ -284,6 +285,9 @@ def card_home_spreads(rows: Iterable[ledger.Row]) -> dict[str, float]:
     return {eid: sorted(v)[len(v) // 2] for eid, v in lines.items()}
 
 
+Sides = Mapping[tuple[str, str, str], tuple[str, float | None]]
+
+
 def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[BandRead]:
     rows = list(rows)
     main = [r for r in main_rows(rows) if r.event_id in ctx]
@@ -291,13 +295,50 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
     spreads = card_home_spreads(rows)
     ctx = {eid: replace(c, ats_fav=favs.get(eid), home_spread=spreads.get(eid)) for eid, c in ctx.items()}
     out: list[BandRead] = []
+    seen: list[tuple[BandRead, Sides]] = []
     for name, hit in BANDS:
         rs = [r for r in main if hit(r, ctx[r.event_id])]
-        out.append(_read(name, rs))
+        read = _read(name, rs)
+        out.append(read)
+        seen.append((read, {(r.slate_date, r.event_id, r.market): (r.side, None if r.line is None else abs(r.line)) for r in rs}))
         if name in CLEAN_STARTS:
             start = CLEAN_STARTS[name]
             out.append(_read(clean_start_name(name, start), [r for r in rs if r.slate_date >= start]))
+    _mark_shadows(seen)
     return out
+
+
+def _mark_shadows(bands: list[tuple[BandRead, Sides]]) -> None:
+    """Largest first, each band is a test of its own unless it shadows one already kept, which stays kept:
+    every marked band points at a kept band at least as large, and no two kept bands shadow each other."""
+    kept: list[tuple[BandRead, Sides]] = []
+    for read, sides in sorted(bands, key=lambda b: -len(b[1])):
+        read.mirror_of = next((f"{kind} {k.name}" for k, k_sides in kept if (kind := _shadow(k_sides, sides))), "")
+        if not read.mirror_of:
+            kept.append((read, sides))
+
+
+def _shadow(a: Sides, b: Sides) -> str:
+    """``b`` is no separate test when ``MIRROR_SHARE`` of the larger band's games are the same bets ("same bets
+    as") or the other side at the same number ("mirror of": the excess negated). Over 140.5 against Under 141
+    can both win, so a different line is no mirror."""
+    if not (a and b):
+        return ""
+    bar = MIRROR_SHARE * max(len(a), len(b))
+    if sum(a.get(k) == v for k, v in b.items()) >= bar:
+        return "same bets as"
+    if sum(k in a and a[k][0] != side and a[k][1] == line for k, (side, line) in b.items()) >= bar:
+        return "mirror of"
+    return ""
+
+
+def false_call_line(reads: Sequence[BandRead]) -> str:
+    """How many calls chance alone would make across the independent bands (clean starts and mirrors left out)."""
+    tested, chance, called = expected_false_calls([b for b in reads if "(clean start)" not in b.name])
+    return (
+        f"{tested} independent band(s) at {MIN_N}+ games: chance alone would call up to ~{chance:.1f} of them; "
+        f"{called} called"
+    )
 
 
 def _read(name: str, rs: Sequence[ledger.Row]) -> BandRead:
@@ -328,6 +369,7 @@ def render(reads: Sequence[BandRead]) -> str:
             f"  {b.name:<48} n={b.n:<5} {b.record:<9} {b.units:+7.1f}u roi {100 * b.roi:+6.1f}%"
             f"  excess {b.excess:+6.1f} ± {b.se:4.1f}  halves {h1:+5.1f}/{h2:+5.1f}  {b.price_read}  {b.verdict}"
         )
+    lines.append(f"  {false_call_line(reads)}")
     return "\n".join(lines)
 
 
