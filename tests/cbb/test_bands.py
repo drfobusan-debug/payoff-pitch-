@@ -302,3 +302,21 @@ def test_a_band_with_the_same_bets_as_an_earlier_one_is_no_separate_test() -> No
     reads = {b.name: b for b in bands.read_bands(rows, ctx)}
     assert reads["non-conference Under"].mirror_of == ""
     assert reads["every Under"].verdict == "same bets as non-conference Under"
+
+
+def test_shadows_point_at_a_kept_band_and_kept_bands_never_shadow_each_other() -> None:
+    from cbb_engine.bands import _mark_shadows, _shadow
+    from engine_common.bands import BandRead
+
+    def sides(side: str, games: str) -> dict[tuple[str, str, str], tuple[str, float | None]]:
+        return {("d", e, "game_total"): (side, 140.5) for e in games}
+
+    a = (BandRead("small under"), sides("under", "abcdefghijklmnopqrs"))
+    b = (BandRead("over"), sides("over", "abcdefghijklmnopqrst"))
+    c = (BandRead("big under"), sides("under", "abcdefghijklmnopqrstu"))
+    _mark_shadows([a, b, c])
+    assert c[0].mirror_of == ""
+    assert b[0].mirror_of == "mirror of big under"
+    assert a[0].mirror_of == "same bets as big under"
+    kept = [x for x in (a, b, c) if not x[0].mirror_of]
+    assert not any(_shadow(x[1], y[1]) for x in kept for y in kept if x is not y)

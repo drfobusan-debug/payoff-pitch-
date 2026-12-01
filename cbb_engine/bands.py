@@ -300,18 +300,22 @@ def read_bands(rows: Iterable[ledger.Row], ctx: Mapping[str, GameCtx]) -> list[B
         rs = [r for r in main if hit(r, ctx[r.event_id])]
         read = _read(name, rs)
         out.append(read)
-        sides = {(r.slate_date, r.event_id, r.market): (r.side, None if r.line is None else abs(r.line)) for r in rs}
-        for other, other_sides in seen:
-            if not other.mirror_of and (kind := _shadow(other_sides, sides)):
-                # the larger band stands for both, whichever was read first
-                small, big = (other, read) if len(other_sides) < len(sides) else (read, other)
-                small.mirror_of = f"{kind} {big.name}"
-                break
-        seen.append((read, sides))
+        seen.append((read, {(r.slate_date, r.event_id, r.market): (r.side, None if r.line is None else abs(r.line)) for r in rs}))
         if name in CLEAN_STARTS:
             start = CLEAN_STARTS[name]
             out.append(_read(clean_start_name(name, start), [r for r in rs if r.slate_date >= start]))
+    _mark_shadows(seen)
     return out
+
+
+def _mark_shadows(bands: list[tuple[BandRead, Sides]]) -> None:
+    """Largest first, each band is a test of its own unless it shadows one already kept, which stays kept:
+    every marked band points at a kept band at least as large, and no two kept bands shadow each other."""
+    kept: list[tuple[BandRead, Sides]] = []
+    for read, sides in sorted(bands, key=lambda b: -len(b[1])):
+        read.mirror_of = next((f"{kind} {k.name}" for k, k_sides in kept if (kind := _shadow(k_sides, sides))), "")
+        if not read.mirror_of:
+            kept.append((read, sides))
 
 
 def _shadow(a: Sides, b: Sides) -> str:
