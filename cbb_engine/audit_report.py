@@ -418,6 +418,7 @@ def build(
     recent: int = 7,
     alts: Sequence[alt_rt.Alt] = (),
     listed: Mapping[str, set[str]] | None = None,
+    torn: Sequence[str] = (),
 ) -> Report:
     season = [r for d, rs in sorted(rows_by_day.items()) if d <= day.isoformat() for r in rs]
     start = (day - timedelta(days=recent - 1)).isoformat()
@@ -551,6 +552,12 @@ def build(
             1,
             f"Capture outage on {len(outages)} of the last {recent} tip days: {'; '.join(outages)}. "
             "Games without a card or close are missing from every result below.",
+        )
+    if torn:
+        findings.insert(
+            1,
+            f"Quote shard(s) unreadable for slate day(s) {', '.join(sorted(torn))}: games listed near those "
+            "days may be short, so a capture alarm there can read 'ok' when it isn't.",
         )
     findings += [
         f"Team group {g.group} ({g.market}): {g.verdict} (n={g.games} games)."

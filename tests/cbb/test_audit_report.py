@@ -123,7 +123,10 @@ def test_listed_games_buckets_quoted_events_by_latest_tip(tmp_path: Path) -> Non
     assert audit.listed_games(tmp_path, "2026-11-21") == {"2026-11-19": {"e1"}, "2026-11-20": {"e2"}}
     assert audit.listed_games(tmp_path, "2026-11-19") == {"2026-11-19": {"e1"}}
     (tmp_path / "quotes" / "cbb" / "2026-11-19" / "torn.parquet").write_bytes(b"PAR1 truncated")
-    assert audit.listed_games(tmp_path, "2026-11-19") == {"2026-11-19": {"e1"}}
+    torn: list[str] = []
+    assert audit.listed_games(tmp_path, "2026-11-19", torn) == {"2026-11-19": {"e1"}} and torn == ["2026-11-19"]
+    rep = audit_report.build({}, Date(2026, 11, 20), listed={}, torn=torn)
+    assert any(f.startswith("Quote shard(s) unreadable for slate day(s) 2026-11-19") for f in rep.findings)
 
 
 def test_html_renders_to_pdf() -> None:

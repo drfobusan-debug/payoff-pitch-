@@ -285,14 +285,19 @@ def _same_row(x: ledger.Row, r: ledger.Row) -> bool:
     )
 
 
-def listed_games(root: Path, through: str) -> dict[str, set[str]]:
-    """Per ET tip day up to ``through``, every event a book quoted (latest tip seen), from the quote shards."""
+def listed_games(root: Path, through: str, torn: list[str] | None = None) -> dict[str, set[str]]:
+    """Per ET tip day up to ``through``, every event a book quoted (latest tip seen), from the quote shards.
+
+    A shard pyarrow can't read is skipped and its slate day appended to ``torn``, so the report can say
+    the listed counts near that day may be short."""
     tips: dict[str, tuple[str, str]] = {}
     for d in sorted(p for p in (root / "quotes" / SPORT).glob("*") if p.is_dir() and p.name <= through):
         for shard in d.glob("*.parquet"):
             try:
                 recs = pq.read_table(shard, columns=["event_id", "tip_utc", "captured_at"]).to_pylist()
             except (OSError, ValueError):  # one torn shard must not block the audit
+                if torn is not None and d.name not in torn:
+                    torn.append(d.name)
                 continue
             for rec in recs:
                 e, seen = str(rec["event_id"]), (str(rec["captured_at"]), str(rec["tip_utc"]))
