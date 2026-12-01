@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-01T23:22:31Z,2026-12-01,0afc051c7af2551d2155356da71536b6,NYK @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.26625762956340804, ""spread"": 8.0, ""total"": 221.0}","{""ml"": 0.26625762956340804, ""spread"": 8.0, ""total"": 221.0}"
+2026-12-01T23:22:31Z,2026-12-01,968478b41b6e76e76d67c222a52b2506,IND @ CLE,settled,line steady over the last 2 poll(s),"{""ml"": 0.5234496004543816, ""spread"": -1.5, ""total"": 235.0}","{""ml"": 0.5288138014707565, ""spread"": -1.5, ""total"": 235.0}"
