@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-01T16:57:29Z,2026-12-01,53f52d3ce935c2d20ea97b9fa1ee197d,TOR @ HOU,settled,line steady over the last 2 poll(s),"{""ml"": 0.6581196581196581, ""spread"": -6.0, ""total"": 213.5}","{""ml"": 0.6583466272388883, ""spread"": -6.0, ""total"": 213.5}"
