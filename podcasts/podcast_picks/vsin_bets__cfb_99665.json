@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99665",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "dec49932e253c9b17762c9def0f31a50fcfb2a06",
+ "picks": [
+  {
+   "pick_id": "78232719913a",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99665",
+   "episode_title": "North Dakota State vs. New Mexico Mountain West Championship Game Prediction and Preview",
+   "published": "2026-12-01T21:03:03+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "New Mexico",
+   "opponent": "North Dakota State",
+   "side": null,
+   "line": -7.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "New Mexico -7",
+   "reason": "https://vsin.com/college-football/north-dakota-state-vs-new-mexico-mountain-west-championship-game-prediction-and-preview/",
+   "description": "New Mexico -7",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

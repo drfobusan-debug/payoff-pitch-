@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99582",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "3d3ba8b84c16fdd392d1c3a2045d1a9fb707aa6c",
+ "picks": [
+  {
+   "pick_id": "e50365f3dabb",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99582",
+   "episode_title": "San Diego State vs. Boise State Pac-12 Championship Game Prediction and Preview",
+   "published": "2026-12-01T16:52:52+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Boise State",
+   "opponent": "San Diego State",
+   "side": null,
+   "line": -17.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Boise State -17",
+   "reason": "https://vsin.com/college-football/san-diego-state-vs-boise-state-pac-12-championship-game-prediction-and-preview/",
+   "description": "Boise State -17",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
