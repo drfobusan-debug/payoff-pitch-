@@ -10,11 +10,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-01T19:52:25+00:00",
   "text": "Under 6.5 (-110) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
+  "close_consensus": 0.5,
+  "clv": -0.023809523809523836,
+  "graded_at": "2026-12-02T14:30:53Z"
  }
 ]
