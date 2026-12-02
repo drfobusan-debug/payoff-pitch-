@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99722",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "7fb07b8c92a0ff6dc98375248f51f8b5166ab59a",
+ "picks": [
+  {
+   "pick_id": "1a8335b479e1",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-99722",
+   "episode_title": "Vanderbilt vs. Notre Dame Basketball Prediction: Wednesday, December 2, 2026",
+   "published": "2026-12-02T02:31:33+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Notre Dame",
+   "opponent": "Vanderbilt",
+   "side": null,
+   "line": 7.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Notre Dame +7.5",
+   "reason": "https://vsin.com/college-basketball/vanderbilt-vs-notre-dame-basketball-prediction-wednesday-december-2-2026/",
+   "description": "Notre Dame +7.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
