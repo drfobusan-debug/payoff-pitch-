@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-02T18:15:30Z,2026-12-02,f25c768a00d5a173b1e5e22a7176427c,TOR @ SAS,spread_move,home spread -13.5 -> -14.5,-13.5,-14.5
+2026-12-02T18:15:30Z,2026-12-02,553f927b33101f213f02080af0b0aa8f,DEN @ PHI,injury,PHI LeBron James: not listed -> Day-To-Day,,Day-To-Day
+2026-12-02T18:15:30Z,2026-12-02,553f927b33101f213f02080af0b0aa8f,DEN @ PHI,injury,PHI Joel Embiid: not listed -> Out,,Out
+2026-12-02T18:15:30Z,2026-12-02,553f927b33101f213f02080af0b0aa8f,DEN @ PHI,injury,PHI Dominick Barlow: not listed -> Out,,Out
