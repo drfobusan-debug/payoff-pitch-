@@ -179,12 +179,34 @@ def test_exploratory_inside_shooting_band_takes_only_the_underdog() -> None:
     assert (band.n, band.record) == (1, "1-0")  # e's away dog; f's inside team is the favourite; g has no 3P gap
 
 
+def test_three_luck_scores_made_and_allowed_threes_against_the_league_rate() -> None:
+    def g(d: int, team: str, own: tuple[float, float], opp: tuple[float, float]) -> bands.LogGame:
+        return bands.LogGame(Date(2025, 1, d), team, 70, 70, 70, (10.0, 20.0), own, (10.0, 20.0), opp)
+
+    logs = [g(d, "A", (8.0, 20.0), (4.0, 20.0)) for d in range(1, 6)] + [g(d, "B", (4.0, 20.0), (8.0, 20.0)) for d in range(1, 6)]
+    assert bands.three_luck(logs, Date(2025, 1, 5)) == {}  # four games before the day
+    luck = bands.three_luck(logs, Date(2025, 1, 6))  # league 3P% pools both teams' threes: 60 of 200
+    assert luck["A"] == pytest.approx(3 * ((8 - 6) - (4 - 6))) and luck["B"] == pytest.approx(-12.0)
+
+
+def test_colder_three_luck_band_takes_the_side_four_points_colder() -> None:
+    ctx = {"e": bands.GameCtx(home=bands.Team(luck3=3.0), away=bands.Team(luck3=-1.5)),
+           "f": bands.GameCtx(home=bands.Team(luck3=1.0), away=bands.Team(luck3=-2.9)),
+           "g": bands.GameCtx(home=bands.Team(luck3=-5.0), away=bands.Team())}
+    rows = [_row("e", "game_ats", "home", -4.0, outcome="loss"), _row("e", "game_ats", "away", 4.0),
+            _row("f", "game_ats", "home", -4.0), _row("f", "game_ats", "away", 4.0, outcome="loss"),
+            _row("g", "game_ats", "home", -4.0)]
+    band = {b.name: b for b in bands.read_bands(rows, ctx)}["colder 3-pt luck side (gap 4+ pts/game) ATS"]
+    assert (band.n, band.record) == (1, "1-0")  # e's away side; f's gap is 3.9; g's away has no luck yet
+
+
 def test_context_carries_shooting_gaps() -> None:
     board = [_game("Kentucky Wildcats", "Toledo Rockets")]
     logs = [_shot_game(Date(2025, 1, d), "Kentucky", (12.0, 20.0), (4.0, 20.0)) for d in range(1, 11)]
     ctx = bands.context({"e": ("Kentucky Wildcats", "Toledo Rockets")}, Date(2025, 1, 12), {Date(2025, 1, 12): board},
                         logs, {"Kentucky": "SEC", "Toledo": "MAC"})["e"]
     assert ctx.home.two == pytest.approx(0.1) and ctx.away.two is None
+    assert ctx.home.luck3 == pytest.approx(3 * (0 - (5 - 3))) and ctx.away.luck3 is None  # league 3P% is 4 of 20
 
 
 def test_books_disagreeing_on_the_favourite_give_the_game_one_underdog() -> None:

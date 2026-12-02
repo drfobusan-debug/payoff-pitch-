@@ -7,7 +7,8 @@ was known before tip: the AP rank on the day's ESPN scoreboard, Torvik's rank an
 adjusted-tempo third from the ``team_results`` table archived on or before the
 slate, whether each team's last logged game (dated before the slate) was a loss,
 days since its previous game, the first line captured that day, and each team's
-season-to-date 2P% and 3P% gaps (made less allowed) once it has ``SHOOT_MIN_GAMES`` logged.
+season-to-date 2P% and 3P% gaps (made less allowed) once it has ``SHOOT_MIN_GAMES`` logged, and
+its 3-point luck once it has ``LUCK_MIN_GAMES``.
 """
 
 from __future__ import annotations
@@ -40,6 +41,8 @@ MIRROR_SHARE = 0.9  # two bands of one market sharing this much of their games a
 MOVE_PTS = 1.0
 REST_LOOKBACK = 10
 SHOOT_MIN_GAMES = 10
+LUCK_MIN_GAMES = 5
+LUCK_GAP = 4.0  # points per game of 3-point luck between the two teams
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,7 @@ class Team:
     pace: str | None = None  # "slow" / "mid" / "fast": season-to-date tempo third
     two: float | None = None  # 2P% made less 2P% allowed, season to date (None under SHOOT_MIN_GAMES)
     three: float | None = None  # 3P% made less 3P% allowed, same window
+    luck3: float | None = None  # points per game of margin from 3P% made and allowed vs league 3P%, season to date
 
 
 @dataclass(frozen=True)
@@ -127,6 +131,12 @@ def _inside_not_outside(r: ledger.Row, c: GameCtx) -> bool:
     return me.two > them.two and me.three < them.three  # type: ignore[operator]
 
 
+def _colder_from_three(r: ledger.Row, c: GameCtx) -> bool:
+    """This side's 3-point luck trails the opponent's by ``LUCK_GAP`` or more points per game."""
+    me, them = _me(r, c).luck3, _them(r, c).luck3
+    return me is not None and them is not None and them - me >= LUCK_GAP
+
+
 def _neutral_dog(r: ledger.Row, c: GameCtx, pts: float) -> bool:
     """The underdog's spread row on a neutral court, getting ``pts`` or more."""
     return _ats(r) and c.neutral and not _fav(r, c) and r.line is not None and r.line >= pts
@@ -192,6 +202,7 @@ BANDS: tuple[tuple[str, Pred], ...] = (
     ("Power vs mid-major, Power fav 10-29.5: Under",
         lambda r, c: r.market == "game_total" and r.side == "under" and _power_fav_of_mid_major(c)),
     ("exploratory: underdog better 2P%, worse 3P% (10+ games) ATS", lambda r, c: _ats(r) and not _fav(r, c) and _inside_not_outside(r, c)),
+    ("colder 3-pt luck side (gap 4+ pts/game) ATS", lambda r, c: _ats(r) and _colder_from_three(r, c)),
 )
 
 
@@ -422,6 +433,28 @@ def shooting(logs: Sequence[LogGame], before: Date) -> dict[str, tuple[float, fl
     return out
 
 
+def three_luck(logs: Sequence[LogGame], before: Date) -> dict[str, float]:
+    """Per Torvik team with ``LUCK_MIN_GAMES`` logged before ``before``: points per game its margin gained from
+    3P% made above, and 3P% allowed below, the league's pooled 3P% over the same games. Teams' 3P% barely
+    carries forward (about 15% of a November gap lasts), so this is mostly luck."""
+    acc: dict[str, list[float]] = defaultdict(lambda: [0.0] * 5)
+    for g in logs:
+        if g.day < before:
+            a = acc[g.team]
+            a[0] += 1
+            for i, v in enumerate((*g.three, *g.opp_three), 1):
+                a[i] += v
+    made, tried = sum(a[1] for a in acc.values()), sum(a[2] for a in acc.values())
+    if not tried:
+        return {}
+    lg = made / tried
+    return {
+        t: 3 * ((m3 - lg * a3) - (om3 - lg * oa3)) / n
+        for t, (n, m3, a3, om3, oa3) in acc.items()
+        if n >= LUCK_MIN_GAMES and a3 and oa3
+    }
+
+
 def last_results(logs: Sequence[LogGame], before: Date) -> dict[str, bool]:
     """Per Torvik team, whether its last logged game dated before ``before`` was a loss."""
     last: dict[str, LogGame] = {}
@@ -514,6 +547,7 @@ def context(
     rank, so nothing here is computed from the logs' margins."""
     last = last_results(logs, day)
     shoot = shooting(logs, day)
+    luck = three_luck(logs, day)
     thirds = tempo or {}
     tv_rank = ranks or {}
     tv = sorted(set(last) | set(confs) | set(thirds) | set(tv_rank))
@@ -528,7 +562,7 @@ def context(
         two, three = shoot.get(t, (None, None)) if t else (None, None)
         return Team(ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
-                    two=two, three=three)
+                    two=two, three=three, luck3=luck.get(t) if t else None)
 
     for eid, (home, away) in teams.items():
         hit = history.match_oriented(home, away, games)
