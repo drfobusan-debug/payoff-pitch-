@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-02T19:44:32Z,2026-12-02,d89cd439ff435e1db83d44923cf86a8b,IND @ ATL,settled,line steady over the last 4 poll(s),"{""ml"": 0.672452207440618, ""spread"": -6.0, ""total"": 227.0}","{""ml"": 0.672452207440618, ""spread"": -6.0, ""total"": 227.5}"
