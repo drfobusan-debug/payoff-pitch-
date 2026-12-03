@@ -9,7 +9,7 @@
     "name": "Pyotr Kochetkov",
     "player_id": 8481611,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "CBJ": {
     "name": "Jet Greaves",
@@ -27,7 +27,7 @@
     "name": "Spencer Knight",
     "player_id": 8481519,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "COL": {
     "name": "Scott Wedgewood",
@@ -36,10 +36,10 @@
     "status": "confirmed"
   },
   "DAL": {
-    "name": "Jake Oettinger",
-    "player_id": 8479979,
+    "name": "Casey DeSmith",
+    "player_id": 8479193,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "DET": {
     "name": "Daniil Tarasov",
@@ -132,10 +132,10 @@
     "status": "probable"
   },
   "VGK": {
-    "name": "Carter Hart",
-    "player_id": 8479394,
+    "name": "Adin Hill",
+    "player_id": 8478499,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "WSH": {
     "name": "Logan Thompson",
