@@ -2,7 +2,7 @@
  "episode_guid": "vsin-99763",
  "model": "rules",
  "prompt_version": "vsin-rules-1",
- "transcript_sha": "8f679962a61ea927525e4011652c6ec7725ed493",
+ "transcript_sha": "63d709f563c6c99e24c8da75531f32e0dfcf1f36",
  "picks": [
   {
    "pick_id": "bc03e710434f",
@@ -11,7 +11,7 @@
    "host": "Zachary Cohen",
    "episode_guid": "vsin-99763",
    "episode_title": "Chiefs vs. Rams Predictions: Week 13 Thursday Night Football odds, picks, and player props",
-   "published": "2026-12-02T05:18:26+00:00",
+   "published": "2026-12-03T01:32:26+00:00",
    "kind": "official",
    "market": "game_ml",
    "team": "Rams",
@@ -35,7 +35,7 @@
    "host": "Zachary Cohen",
    "episode_guid": "vsin-99763",
    "episode_title": "Chiefs vs. Rams Predictions: Week 13 Thursday Night Football odds, picks, and player props",
-   "published": "2026-12-02T05:18:26+00:00",
+   "published": "2026-12-03T01:32:26+00:00",
    "kind": "official",
    "market": "other",
    "team": null,

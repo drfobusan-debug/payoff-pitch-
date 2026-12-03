@@ -1,0 +1,50 @@
+{
+ "episode_guid": "d9f81808-e17f-456b-959e-93672480c031",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "646855b3e5802f82c06c3342452968056fc57d33",
+ "picks": [],
+ "rejected": [
+  {
+   "league": "nba",
+   "kind": "official",
+   "host": "Lonte Smith",
+   "team": "Heat",
+   "opponent": "Wizards",
+   "market": "game_ats",
+   "side": null,
+   "line": 10.5,
+   "price": null,
+   "units": null,
+   "stamp": "[15:25]",
+   "quote": "I'm going to let it in and a half with the heat for the lock.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "The Heat are expected to dominate the Wizards, who are struggling.",
+   "description": "Heat -10.5",
+   "why": "bad stamp"
+  },
+  {
+   "league": "nba",
+   "kind": "official",
+   "host": "Scott Reichel",
+   "team": "Bulls",
+   "opponent": "Cavaliers",
+   "market": "game_ml",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "[15:30]",
+   "quote": "I'm gonna hit the Bulls on the money line to get it done against the Cavs.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "The Bulls are on a winning streak and the Cavaliers are struggling on the road.",
+   "description": "Bulls moneyline",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "nba"
+ ]
+}
