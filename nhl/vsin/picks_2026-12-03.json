@@ -1,0 +1,38 @@
+[
+ {
+  "slate_date": "2026-12-03",
+  "matchup": "FLA @ TOR",
+  "market": "game_total",
+  "side": "over",
+  "line": 6.0,
+  "american": -125,
+  "stake": 1.0,
+  "host": "Jonathan Davis",
+  "stamp": "2026-12-03T19:30:35+00:00",
+  "text": "Florida/Toronto Over 6 (-125) - 1 unit",
+  "outcome": null,
+  "pnl_flat": null,
+  "pnl_stake": null,
+  "close_consensus": null,
+  "clv": null,
+  "graded_at": ""
+ },
+ {
+  "slate_date": "2026-12-03",
+  "matchup": "NJD @ OTT",
+  "market": "game_ml",
+  "side": "OTT",
+  "line": null,
+  "american": -135,
+  "stake": 1.0,
+  "host": "Jonathan Davis",
+  "stamp": "2026-12-03T19:30:35+00:00",
+  "text": "Ottawa Senators ML (-135) - 1 unit",
+  "outcome": null,
+  "pnl_flat": null,
+  "pnl_stake": null,
+  "close_consensus": null,
+  "clv": null,
+  "graded_at": ""
+ }
+]
