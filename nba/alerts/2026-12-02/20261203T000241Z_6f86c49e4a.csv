@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-03T00:02:41Z,2026-12-02,4e780cd917acc3de4a557ee4e415de25,NYK @ MIL,settled,line steady over the last 2 poll(s),"{""ml"": 0.3418803418803419, ""spread"": 5.5, ""total"": 220.5}","{""ml"": 0.3483159633363445, ""spread"": 5.5, ""total"": 220.5}"
+2026-12-03T00:02:41Z,2026-12-02,f25c768a00d5a173b1e5e22a7176427c,TOR @ SAS,settled,line steady over the last 2 poll(s),"{""ml"": 0.8741992351524489, ""spread"": -16.5, ""total"": 213.0}","{""ml"": 0.8755444059891453, ""spread"": -16.5, ""total"": 213.0}"
