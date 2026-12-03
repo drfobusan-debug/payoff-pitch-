@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-99941",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "0dcd2ff60bba6201faa461c0af78c85ffbd0c2f7",
+ "picks": [
+  {
+   "pick_id": "e0f372a178df",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-99941",
+   "episode_title": "Texas Tech vs. Utah Big 12 Championship Game Prediction and Preview",
+   "published": "2026-12-03T01:00:24+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Utah",
+   "opponent": "Texas Tech",
+   "side": null,
+   "line": -2.5,
+   "price": -106.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Utah -2.5 (-106)",
+   "reason": "https://vsin.com/college-football/texas-tech-vs-utah-big-12-championship-game-prediction-and-preview/",
+   "description": "Utah -2.5 (-106)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

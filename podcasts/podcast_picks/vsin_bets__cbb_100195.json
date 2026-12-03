@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100195",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "c6932f1a7c1f335dbc52b0fd0cd5f8a79c1f469a",
+ "picks": [
+  {
+   "pick_id": "c21650f9cf65",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-100195",
+   "episode_title": "Wright State vs. Milwaukee Basketball Prediction: Thursday, December 3, 2026",
+   "published": "2026-12-03T00:14:14+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Wright State",
+   "opponent": "Milwaukee",
+   "side": "over",
+   "line": 148.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 148.5",
+   "reason": "https://vsin.com/college-basketball/wright-state-vs-milwaukee-basketball-prediction-thursday-december-3-2026/",
+   "description": "Over 148.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

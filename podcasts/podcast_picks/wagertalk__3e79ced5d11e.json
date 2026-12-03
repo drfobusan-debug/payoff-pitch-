@@ -1,0 +1,80 @@
+{
+ "episode_guid": "https://api.spreaker.com/episode/76778485",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "04ac907aea4e22fb2087e22f161217c42e1b5223",
+ "picks": [
+  {
+   "pick_id": "16da2a4988fe",
+   "show": "wagertalk",
+   "show_name": "WagerTalk",
+   "host": "Brian",
+   "episode_guid": "https://api.spreaker.com/episode/76778485",
+   "episode_title": "PuckTime | NHL Picks Today: Wednesday Best Bets, Hockey Picks & Odds | 12/2",
+   "published": "2026-12-02T12:05:06-05:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "St. Louis Blues",
+   "opponent": "Pittsburgh Penguins",
+   "side": null,
+   "line": -140.0,
+   "price": null,
+   "units": null,
+   "seconds": 1186,
+   "quote": "I like St. Louis in this game and we're going to go at a decent number here in the one, I believe it's 140 range.",
+   "reason": "St. Louis is playing well and has had more rest compared to Pittsburgh.",
+   "description": "St. Louis -140",
+   "league": "nhl",
+   "edge": "St. Louis has won five out of the last seven and has a nice edge in rest.",
+   "fair_line": null
+  }
+ ],
+ "rejected": [
+  {
+   "league": "nhl",
+   "kind": "official",
+   "host": null,
+   "team": "Montreal Canadiens",
+   "opponent": "Tampa Bay",
+   "market": "game_ml",
+   "side": null,
+   "line": -135,
+   "price": null,
+   "units": null,
+   "stamp": "[23:25]",
+   "quote": "I'm going to take the Canadians minus 135 and hope they get the job done.",
+   "edge": "Tampa Bay has too many injuries right now.",
+   "fair_line": null,
+   "reason": "Montreal is facing a depleted Tampa Bay team with multiple injuries.",
+   "description": "Montreal Canadiens -135",
+   "why": "bad stamp"
+  },
+  {
+   "league": "nhl",
+   "kind": "official",
+   "host": null,
+   "team": "Winnipeg Jets",
+   "opponent": "Utah",
+   "market": "game_ml",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "[32:34]",
+   "quote": "I like Winnipeg in this game.",
+   "edge": "Winnipeg is the better team despite recent losses and Utah's injuries.",
+   "fair_line": null,
+   "reason": "Winnipeg has been performing well on the puck line and has a good matchup against Utah.",
+   "description": "Winnipeg Jets to win",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "cfb",
+  "nfl",
+  "mlb",
+  "nba",
+  "cbb",
+  "nhl"
+ ]
+}

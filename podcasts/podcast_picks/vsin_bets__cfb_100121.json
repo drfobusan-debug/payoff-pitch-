@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100121",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "c5843a5befd5411c9b68c647043661cafdea8646",
+ "picks": [
+  {
+   "pick_id": "3423867fa9d0",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-100121",
+   "episode_title": "Toledo vs. Buffalo MAC Championship Game Prediction and Preview",
+   "published": "2026-12-03T00:30:45+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Toledo",
+   "opponent": "Buffalo",
+   "side": null,
+   "line": -7.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Toledo -7.5",
+   "reason": "https://vsin.com/college-football/toledo-vs-buffalo-mac-championship-game-prediction-and-preview/",
+   "description": "Toledo -7.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

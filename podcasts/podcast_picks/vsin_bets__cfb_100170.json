@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100170",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "b22bee7635b0d1e5e024aafb84ab192f612b02a7",
+ "picks": [
+  {
+   "pick_id": "9220d9e1b409",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-100170",
+   "episode_title": "UCLA vs. Indiana Big Ten Championship Game Prediction and Preview",
+   "published": "2026-12-02T21:27:05+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "UCLA",
+   "opponent": "Indiana",
+   "side": "under",
+   "line": 38.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 38.5",
+   "reason": "https://vsin.com/college-football/ucla-vs-indiana-big-ten-championship-game-prediction-and-preview/",
+   "description": "Under 38.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
