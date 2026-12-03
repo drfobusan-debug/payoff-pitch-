@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-03T00:18:32Z,2026-12-02,f25c768a00d5a173b1e5e22a7176427c,TOR @ SAS,settled,line steady over the last 3 poll(s),"{""ml"": 0.876055354535644, ""spread"": -16.5, ""total"": 212.75}","{""ml"": 0.8755444059891453, ""spread"": -16.0, ""total"": 212.75}"
