@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-03T21:20:29Z,2026-12-03,3501807d08043d51846c1b0560635af4,CLE @ CHI,total_move,total 237 -> 235.5,237,235.5
+2026-12-03T21:20:29Z,2026-12-03,c2d0bca6e7481862bbe33b6af92850ed,UTA @ POR,injury,POR Robert Williams III: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-03T21:20:29Z,2026-12-03,c2d0bca6e7481862bbe33b6af92850ed,UTA @ POR,injury,POR Chris Youngblood: Out -> cleared,Out,

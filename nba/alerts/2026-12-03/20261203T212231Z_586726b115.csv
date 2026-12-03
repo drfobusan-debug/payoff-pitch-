@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-03T21:22:31Z,2026-12-03,3501807d08043d51846c1b0560635af4,CLE @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.38499897369024766, ""spread"": 4.25, ""total"": 235.5}","{""ml"": 0.38499897369024766, ""spread"": 4.25, ""total"": 235.5}"
+2026-12-03T21:22:31Z,2026-12-03,c2d0bca6e7481862bbe33b6af92850ed,UTA @ POR,settled,line steady over the last 2 poll(s),"{""ml"": 0.7816333607872037, ""spread"": -10.5, ""total"": 225.5}","{""ml"": 0.7816333607872037, ""spread"": -10.5, ""total"": 225.5}"
