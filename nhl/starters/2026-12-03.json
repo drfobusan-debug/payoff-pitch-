@@ -1,0 +1,146 @@
+{
+  "BUF": {
+    "name": "Ukko-Pekka Luukkonen",
+    "player_id": 8480045,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CAR": {
+    "name": "Pyotr Kochetkov",
+    "player_id": 8481611,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CBJ": {
+    "name": "Cam Talbot",
+    "player_id": 8475660,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CGY": {
+    "name": "Dustin Wolf",
+    "player_id": 8481692,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CHI": {
+    "name": "Spencer Knight",
+    "player_id": 8481519,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "COL": {
+    "name": "Mackenzie Blackwood",
+    "player_id": 8478406,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DAL": {
+    "name": "Jake Oettinger",
+    "player_id": 8479979,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "Daniil Tarasov",
+    "player_id": 8480193,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "EDM": {
+    "name": "Devon Levi",
+    "player_id": 8482221,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "FLA": {
+    "name": "Jacob Markstrom",
+    "player_id": 8474593,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "LAK": {
+    "name": "Darcy Kuemper",
+    "player_id": 8475311,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MIN": {
+    "name": "Jesper Wallstedt",
+    "player_id": 8482661,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NJD": {
+    "name": "Connor Hellebuyck",
+    "player_id": 8476945,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NSH": {
+    "name": "Juuse Saros",
+    "player_id": 8477424,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYI": {
+    "name": "Ilya Sorokin",
+    "player_id": 8478009,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYR": {
+    "name": "Dylan Garand",
+    "player_id": 8482193,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "OTT": {
+    "name": "Linus Ullmark",
+    "player_id": 8476999,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PHI": {
+    "name": "Dan Vladar",
+    "player_id": 8478435,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SEA": {
+    "name": "Joey Daccord",
+    "player_id": 8478916,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SJS": {
+    "name": "Yaroslav Askarov",
+    "player_id": 8482137,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TOR": {
+    "name": "Sergei Bobrovsky",
+    "player_id": 8475683,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "UTA": {
+    "name": "Sebastian Cossa",
+    "player_id": 8482657,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "VGK": {
+    "name": "Carter Hart",
+    "player_id": 8479394,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WSH": {
+    "name": "Logan Thompson",
+    "player_id": 8480313,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
