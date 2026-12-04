@@ -118,3 +118,50 @@ def test_the_shell_callers_pass_regen_regression_what_it_parses() -> None:
         args = cr.parse_args(argv)
         assert args.date == "2026-09-09"
         assert args.statcast == "statcast.pkl"
+
+
+def _cfb_icon(root: Path, *, writes: bool) -> tuple[Path, dict[str, str]]:
+    """The CFB icon in a fake checkout whose ``cfb-engine`` prices nothing or one workbook."""
+    repo = _fake_checkout(root)
+    name = "run_cfb_week.command"
+    shutil.copy(SCRIPTS / name, repo / "scripts" / "macos" / name)
+    out, fake = root / "out", root / "fakebin"
+    out.mkdir()
+    fake.mkdir()
+    (out / "PayoffPitch_CFB_2026-11-28.xlsx").write_text("old")
+    day = 'day=""; for a in "$@"; do [ "$p" = --date ] && day=$a; p=$a; done\n'
+    write = f'echo new > "{out}/PayoffPitch_CFB_$day.xlsx"\n' if writes else ""
+    (fake / "cfb-engine").write_text("#!/bin/bash\n" + day + write)
+    (fake / "open").write_text(f'#!/bin/bash\necho "$1" > "{root}/opened"\n')
+    for f in fake.iterdir():
+        f.chmod(0o755)
+    env = dict(os.environ, HOME=str(root), PATH=f"{fake}:/usr/bin:/bin", CFBE_OUTPUT_DIR=str(out))
+    return repo / "scripts" / "macos" / name, env
+
+
+def test_the_cfb_icon_never_opens_an_older_slate_workbook(tmp_path: Path) -> None:
+    """A rejected odds key prices nothing; opening Nov 28's sheet made that look like a send."""
+    script, env = _cfb_icon(tmp_path, writes=False)
+    proc = subprocess.run(
+        ["bash", str(script), "--date", "2026-12-04"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+    )
+    assert proc.returncode == 1
+    assert "Nothing was priced for 2026-12-04" in proc.stderr
+    assert not (tmp_path / "opened").exists()
+
+
+def test_the_cfb_icon_opens_the_workbook_it_just_wrote(tmp_path: Path) -> None:
+    script, env = _cfb_icon(tmp_path, writes=True)
+    proc = subprocess.run(
+        ["bash", str(script), "--date", "2026-12-04"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert (tmp_path / "opened").read_text().strip().endswith("PayoffPitch_CFB_2026-12-04.xlsx")

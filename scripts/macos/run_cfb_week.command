@@ -66,11 +66,23 @@ fi
 
 # Price the day, save predictions, write the workbook, then build and email the
 # article PDF + MP3 with the workbook attached. Emails unless --no-email.
+# Open only the workbook this run wrote for its slate, never an older one.
+day=$(TZ=America/New_York date +%F)
+prev=""
+for arg in "$@"; do
+    case $prev in --date) day=$arg ;; esac
+    case $arg in --date=*) day=${arg#--date=} ;; esac
+    prev=$arg
+done
+started=$(mktemp)
 cfb-engine run "$@"
 
-xlsx=$(ls -t "$OUT"/PayoffPitch_CFB_*.xlsx 2>/dev/null | head -1)
-if [ -z "$xlsx" ]; then
-    echo "No workbook produced: nothing was priced today." >&2
+xlsx="$OUT/PayoffPitch_CFB_$day.xlsx"
+if [ ! -f "$xlsx" ] || [ ! "$xlsx" -nt "$started" ]; then
+    rm -f "$started"
+    echo "Nothing was priced for $day, so no workbook or email." >&2
+    echo "If the log above says 'Odds API request failed ... 401', the odds key is bad." >&2
     exit 1
 fi
+rm -f "$started"
 open "$xlsx"
