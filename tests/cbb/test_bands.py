@@ -342,3 +342,30 @@ def test_shadows_point_at_a_kept_band_and_kept_bands_never_shadow_each_other() -
     assert a[0].mirror_of == "same bets as big under"
     kept = [x for x in (a, b, c) if not x[0].mirror_of]
     assert not any(_shadow(x[1], y[1]) for x in kept for y in kept if x is not y)
+
+
+def test_three_heat_ranks_own_threes_and_attempt_rate() -> None:
+    def g(d: int, team: str, two_a: float, three: tuple[float, float]) -> bands.LogGame:
+        return bands.LogGame(Date(2025, 1, d), team, 70, 70, 70, (10.0, two_a), three, (10.0, 20.0), (6.0, 20.0))
+
+    spec = {"A": (40.0, (8.0, 10.0)), "B": (30.0, (6.0, 20.0)), "C": (15.0, (9.0, 30.0)),
+            "D": (30.0, (4.0, 20.0)), "E": (20.0, (6.0, 30.0))}
+    logs = [g(d, t, a2, three) for t, (a2, three) in spec.items() for d in range(1, 6)]
+    assert bands.three_heat(logs, Date(2025, 1, 5)) == {}  # four games before the day
+    heat = bands.three_heat(logs, Date(2025, 1, 6))  # league 3P%: 33 of 110; A makes 8 of 10 on a 20% 3PA rate
+    assert heat["A"] == (True, "low")
+    assert [heat[t][0] for t in "BCDE"] == [False] * 4 and heat["C"][1] == "high"
+
+
+def test_hot_three_volume_bands() -> None:
+    hot_low, hot_high, cold = bands.Team(hot3=True, vol3="low"), bands.Team(hot3=True, vol3="high"), bands.Team(hot3=False, vol3="low")
+    ctx = {"e": bands.GameCtx(home=hot_low, away=cold), "f": bands.GameCtx(home=hot_high, away=cold),
+           "g": bands.GameCtx(home=hot_low, away=hot_low)}
+    rows = [_row("e", "game_ats", "home", -4.0, outcome="loss"), _row("e", "game_ats", "away", 4.0),
+            _row("f", "game_ats", "home", -4.0), _row("f", "game_ats", "away", 4.0, outcome="loss"),
+            _row("f", "game_total", "over", 150.0), _row("e", "game_total", "over", 150.0, outcome="loss"),
+            _row("g", "game_ats", "home", -4.0), _row("g", "game_ats", "away", 4.0, outcome="loss")]
+    read = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert (read["fade a hot 3-pt team on a low 3PA rate ATS"].n, read["fade a hot 3-pt team on a low 3PA rate ATS"].record) == (1, "1-0")  # g: both hot
+    assert (read["hot 3-pt team on a high 3PA rate ATS"].n, read["hot 3-pt team on a high 3PA rate ATS"].record) == (1, "1-0")
+    assert (read["hot 3-pt team on a high 3PA rate: Over"].n, read["hot 3-pt team on a high 3PA rate: Over"].record) == (1, "1-0")
