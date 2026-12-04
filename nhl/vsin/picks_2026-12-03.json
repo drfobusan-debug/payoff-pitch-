@@ -10,12 +10,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-03T19:30:35+00:00",
   "text": "Florida/Toronto Over 6 (-125) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
+  "close_consensus": 0.5315065461485613,
+  "clv": -0.02404900940699428,
+  "graded_at": "2026-12-04T14:30:57Z"
  },
  {
   "slate_date": "2026-12-03",
@@ -28,11 +28,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-03T19:30:35+00:00",
   "text": "Ottawa Senators ML (-135) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
+  "close_consensus": 0.5654888505295388,
+  "clv": -0.008979234576844242,
+  "graded_at": "2026-12-04T14:30:57Z"
  }
 ]
