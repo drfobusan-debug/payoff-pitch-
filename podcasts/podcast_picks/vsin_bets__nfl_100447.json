@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100447",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "038aff77401c590dabddd522b782d8e57429aa44",
+ "picks": [
+  {
+   "pick_id": "428a9d4bef60",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-100447",
+   "episode_title": "NFL Survivor Pool Week 13 Picks",
+   "published": "2026-12-03T18:01:25+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Lions",
+   "reason": "https://vsin.com/nfl/nfl-survivor-pool-week-13-picks/",
+   "description": "Lions",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
