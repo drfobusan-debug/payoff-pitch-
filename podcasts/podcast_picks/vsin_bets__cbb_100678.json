@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100678",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "49c35bc1b2790f0c52835a2f75ac51725b8c2688",
+ "picks": [
+  {
+   "pick_id": "bc97128a3a2c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-100678",
+   "episode_title": "College Basketball Picks for Friday, December 4 from Adam Burke",
+   "published": "2026-12-04T18:22:38+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Mount St Mary",
+   "opponent": null,
+   "side": null,
+   "line": 2.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Mount St. Mary's +2",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-friday-december-4-from-adam-burke/",
+   "description": "Mount St. Mary's +2",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
