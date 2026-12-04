@@ -31,6 +31,7 @@ from cbb_engine import (
     checklist,
     email,
     history,
+    pace,
     pilot,
     podcast,
     state,
@@ -462,15 +463,15 @@ def _called_by_day(
 
 def _team_groups(
     root: Path, season: list[ledger.Row], day: Date
-) -> tuple[list[teamgroups.GroupRead] | None, list[faststart.Read] | None]:
-    """Closing-line accuracy by tempo and conference pairing, and the first-half fast-start study,
-    one row per finished game with a timely close."""
+) -> tuple[list[teamgroups.GroupRead] | None, list[faststart.Read] | None, list[pace.Week] | None]:
+    """Closing-line accuracy by tempo and conference pairing, the first-half fast-start study and the
+    weekly league pace table, one row per finished game with a timely close."""
     try:
         ctx, boards = _season_ctx(root, season, day)
         by_day = _called_by_day(root, season, boards)
     except Exception:
         log.warning("CBB team groups failed; the audit goes out without them", exc_info=True)
-        return None, None
+        return None, None, None
     groups: list[teamgroups.GroupRead] | None
     try:
         groups = teamgroups.read(season, ctx, {e: c for cs in by_day.values() for e, c in cs.items()})
@@ -484,7 +485,21 @@ def _team_groups(
         if c.total is not None and c.h1_points is not None
     ]
     half = faststart.read("half", obs)
-    return groups, [half] if half else []
+    return groups, [half] if half else [], _pace_weeks(day, by_day)
+
+
+def _pace_weeks(day: Date, by_day: Mapping[Date, Mapping[str, teamgroups.Called]]) -> list[pace.Week] | None:
+    try:
+        logs = bands.parse_logs(teamstats.read_logs(torvik.as_of(data_dir(), "game_logs", day).path))
+        seen: dict[str, tuple[Date, float, float]] = {}
+        for d, cs in sorted(by_day.items()):
+            for e, c in cs.items():
+                if c.total is not None and e not in seen:
+                    seen[e] = (d, c.total, float(c.points))
+        return pace.weekly(logs, seen.values())
+    except Exception:
+        log.warning("CBB pace table failed; the audit goes out without it", exc_info=True)
+        return None
 
 
 def _slate(root: Path, day: Date) -> tuple[list[ledger.Row], dict[str, tuple[str, str]]]:
@@ -664,7 +679,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
     }
     season = [r for rs in by_day.values() for r in rs]
     reads = _season_bands(root, season, day)
-    groups, fast = _team_groups(root, season, day)
+    groups, fast, pace_weeks = _team_groups(root, season, day)
     rep["v_promotion"] = views.v_promotion(season)
     rep["v_bands"] = bands.render(reads).splitlines() if reads is not None else ["bands unavailable (see log)"]
     if args.time_travel:
@@ -678,6 +693,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
         bands=reads,
         groups=groups,
         fast=fast,
+        pace_weeks=pace_weeks,
         checklist_lines=checks.splitlines(),
         alts=altlines.alts(alt_path, day.isoformat()),
         listed=audit.listed_games(root, day.isoformat(), torn),

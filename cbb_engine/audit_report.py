@@ -18,7 +18,7 @@ from datetime import timedelta
 from html import escape
 from typing import cast
 
-from cbb_engine import teamgroups
+from cbb_engine import pace, teamgroups
 from cbb_engine.bands import false_call_line, main_rows, one_slate_per_game
 from cbb_engine.data.capture import slate_date_of
 from engine_common import closecheck
@@ -416,6 +416,7 @@ def build(
     bands: Sequence[BandRead] | None = None,
     groups: Sequence[teamgroups.GroupRead] | None = None,
     fast: Sequence[faststart.Read] | None = None,
+    pace_weeks: Sequence[pace.Week] | None = None,
     checklist_lines: Sequence[str] = (),
     recent: int = 7,
     alts: Sequence[alt_rt.Alt] = (),
@@ -504,6 +505,14 @@ def build(
             ("" if fast is not None else "fast-start study unavailable (see log). ")
             + ("" if fast else f"needs {faststart.MIN_PRIOR}+ earlier games first. ")
             + faststart.NOTE,
+        )
+    )
+    s_sec.tables.append(
+        Table(
+            "League pace and shooting by week vs the closing total (graded only)",
+            pace.HEAD,
+            pace.table(pace_weeks or []),
+            ("" if pace_weeks is not None else "pace table unavailable (see log). ") + pace.NOTE,
         )
     )
     gates = [g for g in views.v_gate(season) if int(g["n"]) > 0]  # type: ignore[call-overload]
