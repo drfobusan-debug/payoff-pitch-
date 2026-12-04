@@ -1,210 +1,210 @@
 {
   "Jacksonville S @ Liberty|game_ats|Jacksonville S": {
-    "american": -104.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": -102.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-04T23:00:00Z",
-    "line": 12.5,
-    "no_vig_prob": 0.5048543689320388
+    "line": 11.5,
+    "no_vig_prob": 0.4976085708819591
   },
   "Jacksonville S @ Liberty|game_ats|Liberty": {
-    "american": 100.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": -104.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-04T23:00:00Z",
-    "line": -12.5,
-    "no_vig_prob": 0.49514563106796117
+    "line": -11.5,
+    "no_vig_prob": 0.5023914291180409
   },
   "Jacksonville S @ Liberty|game_ml|Jacksonville S": {
-    "american": 441.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": 426.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-04T23:00:00Z",
     "line": null,
-    "no_vig_prob": 0.18392568872892798
+    "no_vig_prob": 0.18911719673082436
   },
   "Jacksonville S @ Liberty|game_ml|Liberty": {
-    "american": -456.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": -441.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-04T23:00:00Z",
     "line": null,
-    "no_vig_prob": 0.8160743112710721
+    "no_vig_prob": 0.8108828032691757
   },
   "Jacksonville S @ Liberty|game_total|Over": {
-    "american": 108.0,
-    "captured_at": "2026-12-04T08:22:41Z",
-    "kickoff_utc": "2026-12-04T23:00:00Z",
-    "line": 51.5,
-    "no_vig_prob": 0.4775052050330406
-  },
-  "Jacksonville S @ Liberty|game_total|Under": {
     "american": -111.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-04T23:00:00Z",
-    "line": 51.5,
+    "line": 50.5,
     "no_vig_prob": 0.5224947949669593
   },
+  "Jacksonville S @ Liberty|game_total|Under": {
+    "american": 108.0,
+    "captured_at": "2026-12-04T14:02:03Z",
+    "kickoff_utc": "2026-12-04T23:00:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.4775052050330406
+  },
   "Louisiana Tech @ Georgia Southe|game_ats|Georgia Southe": {
-    "american": 111.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": 108.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T00:00:00Z",
     "line": -3.5,
-    "no_vig_prob": 0.47183394989256366
+    "no_vig_prob": 0.4775052050330406
   },
   "Louisiana Tech @ Georgia Southe|game_ats|Louisiana Tech": {
-    "american": -113.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": -111.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T00:00:00Z",
     "line": 3.5,
-    "no_vig_prob": 0.5281660501074364
+    "no_vig_prob": 0.5224947949669593
   },
   "Louisiana Tech @ Georgia Southe|game_ml|Georgia Southe": {
-    "american": -147.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": -160.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T00:00:00Z",
     "line": null,
-    "no_vig_prob": 0.5921938977677982
+    "no_vig_prob": 0.6117084826762246
   },
   "Louisiana Tech @ Georgia Southe|game_ml|Louisiana Tech": {
-    "american": 144.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": 156.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T00:00:00Z",
     "line": null,
-    "no_vig_prob": 0.4078061022322019
+    "no_vig_prob": 0.38829151732377537
   },
   "Louisiana Tech @ Georgia Southe|game_total|Over": {
     "american": 100.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T00:00:00Z",
     "line": 51.5,
     "no_vig_prob": 0.4975369458128079
   },
   "Louisiana Tech @ Georgia Southe|game_total|Under": {
     "american": -102.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T00:00:00Z",
     "line": 51.5,
     "no_vig_prob": 0.5024630541871922
   },
   "North Dakota S @ New Mexico|game_ats|New Mexico": {
-    "american": -106.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": -108.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T02:00:00Z",
     "line": -9.5,
-    "no_vig_prob": 0.5121258052292534
+    "no_vig_prob": 0.5168184352350864
   },
   "North Dakota S @ New Mexico|game_ats|North Dakota S": {
-    "american": 104.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": 106.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T02:00:00Z",
     "line": 9.5,
-    "no_vig_prob": 0.48787419477074645
+    "no_vig_prob": 0.48318156476491353
   },
   "North Dakota S @ New Mexico|game_ml|New Mexico": {
     "american": -317.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T02:00:00Z",
     "line": null,
     "no_vig_prob": 0.7561916789447837
   },
   "North Dakota S @ New Mexico|game_ml|North Dakota S": {
     "american": 308.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T02:00:00Z",
     "line": null,
     "no_vig_prob": 0.24380832105521644
   },
   "North Dakota S @ New Mexico|game_total|Over": {
     "american": 100.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T02:00:00Z",
     "line": 39.5,
     "no_vig_prob": 0.4975369458128079
   },
   "North Dakota S @ New Mexico|game_total|Under": {
     "american": -102.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T02:00:00Z",
     "line": 39.5,
     "no_vig_prob": 0.5024630541871922
   },
   "San Diego Stat @ Boise State|game_ats|Boise State": {
     "american": 102.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": -17.5,
     "no_vig_prob": 0.49265842349304484
   },
   "San Diego Stat @ Boise State|game_ats|San Diego Stat": {
     "american": -104.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": 17.5,
     "no_vig_prob": 0.5073415765069552
   },
   "San Diego Stat @ Boise State|game_ml|Boise State": {
     "american": -700.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": null,
     "no_vig_prob": 0.8706129710496523
   },
   "San Diego Stat @ Boise State|game_ml|San Diego Stat": {
     "american": 669.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": null,
     "no_vig_prob": 0.12938702895034773
   },
   "San Diego Stat @ Boise State|game_total|Over": {
     "american": 102.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": 57.5,
     "no_vig_prob": 0.49265842349304484
   },
   "San Diego Stat @ Boise State|game_total|Under": {
     "american": -104.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": 57.5,
     "no_vig_prob": 0.5073415765069552
   },
   "Texas Tech @ Utah|game_ats|Texas Tech": {
-    "american": 100.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": 102.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": 2.5,
-    "no_vig_prob": 0.4975369458128079
+    "no_vig_prob": 0.49265842349304484
   },
   "Texas Tech @ Utah|game_ats|Utah": {
-    "american": -102.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "american": -104.0,
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": -2.5,
-    "no_vig_prob": 0.5024630541871922
+    "no_vig_prob": 0.5073415765069552
   },
   "Texas Tech @ Utah|game_ml|Texas Tech": {
     "american": 122.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": null,
     "no_vig_prob": 0.4477611940298507
   },
   "Texas Tech @ Utah|game_ml|Utah": {
     "american": -125.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": null,
     "no_vig_prob": 0.5522388059701492
   },
   "Texas Tech @ Utah|game_total|Over": {
     "american": 102.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": 61.5,
     "no_vig_prob": 0.49265842349304484
   },
   "Texas Tech @ Utah|game_total|Under": {
     "american": -104.0,
-    "captured_at": "2026-12-04T08:22:41Z",
+    "captured_at": "2026-12-04T14:02:03Z",
     "kickoff_utc": "2026-12-05T01:00:00Z",
     "line": 61.5,
     "no_vig_prob": 0.5073415765069552
