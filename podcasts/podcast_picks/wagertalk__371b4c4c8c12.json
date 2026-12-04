@@ -1,0 +1,41 @@
+{
+ "episode_guid": "https://api.spreaker.com/episode/76861156",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "0505eaf7d4f3d5ea1a2cd85497fa99e9791d608a",
+ "picks": [
+  {
+   "pick_id": "8902b22b2b88",
+   "show": "wagertalk",
+   "show_name": "WagerTalk",
+   "host": "Ski",
+   "episode_guid": "https://api.spreaker.com/episode/76861156",
+   "episode_title": "Profit Picks | NBA Picks Today: Friday Best Bets & Betting Odds | 12/4",
+   "published": "2026-12-04T14:33:40-05:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Hawks",
+   "opponent": "Sixers",
+   "side": null,
+   "line": 1.5,
+   "price": null,
+   "units": null,
+   "seconds": 721,
+   "quote": "I believe the Hawks are the right side tonight plus the one and a half points",
+   "reason": "The Hawks have been performing well and have the advantage of playing at home.",
+   "description": "Hawks +1.5",
+   "league": "nba",
+   "edge": "Hawks have been playing well lately and have home court advantage in a competitive matchup.",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb",
+  "nfl",
+  "mlb",
+  "nba",
+  "cbb",
+  "nhl"
+ ]
+}

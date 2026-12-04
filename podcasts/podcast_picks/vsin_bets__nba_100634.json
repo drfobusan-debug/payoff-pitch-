@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100634",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "55fbf960b6fc70f52c50a32d07736c9ff81b09f4",
+ "picks": [
+  {
+   "pick_id": "2fa3376ac390",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100634",
+   "episode_title": "76ers vs. Hawks Prediction: NBA Cup Odds, Picks and Best Bets",
+   "published": "2026-12-04T16:04:20+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -120.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "76ers ML (-120 - 1.5 units)",
+   "reason": "https://vsin.com/nba/76ers-vs-hawks-prediction-nba-cup-odds-picks-and-best-bets/",
+   "description": "76ers ML (-120 - 1.5 units)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}
