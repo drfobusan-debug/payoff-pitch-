@@ -1,0 +1,212 @@
+{
+  "Jacksonville S @ Liberty|game_ats|Jacksonville S": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 12.5,
+    "no_vig_prob": 0.501082655194503
+  },
+  "Jacksonville S @ Liberty|game_ats|Liberty": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -12.5,
+    "no_vig_prob": 0.49891734480549704
+  },
+  "Jacksonville S @ Liberty|game_ml|Jacksonville S": {
+    "american": 430.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.19456153033933052
+  },
+  "Jacksonville S @ Liberty|game_ml|Liberty": {
+    "american": -500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8054384696606695
+  },
+  "Jacksonville S @ Liberty|game_total|Over": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.0,
+    "no_vig_prob": 0.5056102665504982
+  },
+  "Jacksonville S @ Liberty|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.0,
+    "no_vig_prob": 0.4943897334495017
+  },
+  "Louisiana Tech @ Georgia Southe|game_ats|Georgia Southe": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.5075919321900698
+  },
+  "Louisiana Tech @ Georgia Southe|game_ats|Louisiana Tech": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.49240806780993024
+  },
+  "Louisiana Tech @ Georgia Southe|game_ml|Georgia Southe": {
+    "american": -159.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5932779506127708
+  },
+  "Louisiana Tech @ Georgia Southe|game_ml|Louisiana Tech": {
+    "american": 140.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.40672204938722933
+  },
+  "Louisiana Tech @ Georgia Southe|game_total|Over": {
+    "american": -112.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.5091854123447369
+  },
+  "Louisiana Tech @ Georgia Southe|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.49081458765526315
+  },
+  "North Dakota S @ New Mexico|game_ats|New Mexico": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -9.5,
+    "no_vig_prob": 0.5051851658515673
+  },
+  "North Dakota S @ New Mexico|game_ats|North Dakota S": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 9.5,
+    "no_vig_prob": 0.4948148341484327
+  },
+  "North Dakota S @ New Mexico|game_ml|New Mexico": {
+    "american": -340.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7474680814909236
+  },
+  "North Dakota S @ New Mexico|game_ml|North Dakota S": {
+    "american": 300.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2525319185090766
+  },
+  "North Dakota S @ New Mexico|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 39.5,
+    "no_vig_prob": 0.502015826982469
+  },
+  "North Dakota S @ New Mexico|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 39.5,
+    "no_vig_prob": 0.4979841730175309
+  },
+  "San Diego Stat @ Boise State|game_ats|Boise State": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -17.5,
+    "no_vig_prob": 0.495671554343448
+  },
+  "San Diego Stat @ Boise State|game_ats|San Diego Stat": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 17.5,
+    "no_vig_prob": 0.504328445656552
+  },
+  "San Diego Stat @ Boise State|game_ml|Boise State": {
+    "american": -750.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8561844464912901
+  },
+  "San Diego Stat @ Boise State|game_ml|San Diego Stat": {
+    "american": 625.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.14381555350870992
+  },
+  "San Diego Stat @ Boise State|game_total|Over": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.5,
+    "no_vig_prob": 0.5000067481118106
+  },
+  "San Diego Stat @ Boise State|game_total|Under": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.5,
+    "no_vig_prob": 0.49999325188818955
+  },
+  "Texas Tech @ Utah|game_ats|Texas Tech": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.4927002362151027
+  },
+  "Texas Tech @ Utah|game_ats|Utah": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.5072997637848973
+  },
+  "Texas Tech @ Utah|game_ml|Texas Tech": {
+    "american": 119.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.44936919794506436
+  },
+  "Texas Tech @ Utah|game_ml|Utah": {
+    "american": -125.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5506308020549358
+  },
+  "Texas Tech @ Utah|game_total|Over": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 61.5,
+    "no_vig_prob": 0.5021370542645377
+  },
+  "Texas Tech @ Utah|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 61.5,
+    "no_vig_prob": 0.49786294573546225
+  }
+}
