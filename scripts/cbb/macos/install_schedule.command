@@ -9,6 +9,8 @@
 #                                    then `cbb-engine screens --email` (team screens, once a day, graded only).
 #   * com.payoffpitch.cbb.audit   -> 03:00: `cbb-engine audit --email` on yesterday's rows.
 #   * com.payoffpitch.cbb.awake   -> 09:00: `caffeinate` to 23:59 (AC power, lid open; see docs/cbb/game_day_mac.md).
+# The audit, daily and card jobs first fast-forward `main` (scripts/cbb/macos/_pull.sh), so merged
+# code reaches the next run without a hand `git pull`.
 # Idempotent. Remove with: launchctl unload ~/Library/LaunchAgents/com.payoffpitch.cbb.*.plist
 set -e
 cd "$(dirname "$0")/../../.." || exit 1

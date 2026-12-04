@@ -4,6 +4,9 @@
 set -uo pipefail
 # shellcheck disable=SC1091
 . "$(dirname "$0")/_env.sh"
+# shellcheck disable=SC1091
+. "$(dirname "$0")/_pull.sh"
+pull_latest
 # New podcast episodes first, so the card prints this morning's picks (display only);
 # the feed read stops after PODCAST_MAX_SECONDS so a stalled read never holds the card back.
 cbb-engine podcast --max-seconds "${PODCAST_MAX_SECONDS:-3600}" || echo "podcast read failed; the card prints without new picks" >&2
