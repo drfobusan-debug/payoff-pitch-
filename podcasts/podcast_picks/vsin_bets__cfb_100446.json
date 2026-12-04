@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-100446",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "4a83879251730ffe078d1ca7391b7ba4f22ee4d8",
+ "picks": [
+  {
+   "pick_id": "25711d642be4",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100446",
+   "episode_title": "Wake Forest vs. Miami ACC Championship Game Prediction and Preview",
+   "published": "2026-12-04T01:11:00+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Wake Forest",
+   "opponent": "Miami",
+   "side": null,
+   "line": 3.5,
+   "price": -115.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "Wake Forest +3.5 (-115 - 1.5 units)",
+   "reason": "https://vsin.com/college-football/wake-forest-vs-miami-acc-championship-game-prediction-and-preview/",
+   "description": "Wake Forest +3.5 (-115 - 1.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "e10ae97488f9",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100446",
+   "episode_title": "Wake Forest vs. Miami ACC Championship Game Prediction and Preview",
+   "published": "2026-12-04T01:11:00+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Wake Forest",
+   "opponent": "Miami",
+   "side": null,
+   "line": null,
+   "price": 140.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Wake Forest ML (+140 - 0.5 units)",
+   "reason": "https://vsin.com/college-football/wake-forest-vs-miami-acc-championship-game-prediction-and-preview/",
+   "description": "Wake Forest ML (+140 - 0.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

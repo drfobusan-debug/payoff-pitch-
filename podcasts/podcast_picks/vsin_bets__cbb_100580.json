@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100580",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "9bc3e490021ad079624c9e461fbd5d7a4f9f0f54",
+ "picks": [
+  {
+   "pick_id": "73321b082ae2",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-100580",
+   "episode_title": "UConn vs. Illinois Basketball Prediction: Friday, December 4, 2026",
+   "published": "2026-12-04T01:25:44+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Illinois",
+   "opponent": "UConn",
+   "side": null,
+   "line": -5.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Illinois -5.5",
+   "reason": "https://vsin.com/college-basketball/uconn-vs-illinois-basketball-prediction-friday-december-4-2026/",
+   "description": "Illinois -5.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

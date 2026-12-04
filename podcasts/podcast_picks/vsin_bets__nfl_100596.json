@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-100596",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "b83bec4fac0967b3cc54072f96c18aaefeee4882",
+ "picks": [
+  {
+   "pick_id": "5881c427653f",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100596",
+   "episode_title": "Expert NFL Picks: Week 13 best bets, predictions, and player props from Zachary Cohen",
+   "published": "2026-12-04T05:59:13+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Washington Commanders",
+   "opponent": "Tennessee Titans",
+   "side": "over",
+   "line": 42.5,
+   "price": -114.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 42.5 (-114)",
+   "reason": "https://vsin.com/nfl/expert-nfl-picks-week-13-best-bets-predictions-and-player-props-from-zachary-cohen/",
+   "description": "Over 42.5 (-114)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "5e71891e5716",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100596",
+   "episode_title": "Expert NFL Picks: Week 13 best bets, predictions, and player props from Zachary Cohen",
+   "published": "2026-12-04T05:59:13+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": 155.0,
+   "units": null,
+   "seconds": 1,
+   "quote": "Milton Over 1.5 Passing TDs (+155)",
+   "reason": "https://vsin.com/nfl/expert-nfl-picks-week-13-best-bets-predictions-and-player-props-from-zachary-cohen/",
+   "description": "Milton Over 1.5 Passing TDs (+155)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

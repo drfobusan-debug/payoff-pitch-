@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100507",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "77ef0f56dd03bae8f2e9a73c2a386ecc10c667ea",
+ "picks": [
+  {
+   "pick_id": "2b2bb2c07144",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100507",
+   "episode_title": "Texas vs. Georgia SEC Championship Game Prediction and Preview",
+   "published": "2026-12-04T01:11:00+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Texas",
+   "opponent": "Georgia",
+   "side": "under",
+   "line": 44.0,
+   "price": -110.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 44 (-110)",
+   "reason": "https://vsin.com/college-football/texas-vs-georgia-sec-championship-game-prediction-and-preview/",
+   "description": "Under 44 (-110)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
