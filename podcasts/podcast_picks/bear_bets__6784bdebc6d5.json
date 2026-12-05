@@ -1,0 +1,75 @@
+{
+ "episode_guid": "5ed4da56-f026-11f1-87c2-73f5ba133d01",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "e1ab4afeed5ed0b08cf9a64cdd60e3abac2d2a73",
+ "picks": [
+  {
+   "pick_id": "797f85c7ba17",
+   "show": "bear_bets",
+   "show_name": "Bear Bets (FOX Sports)",
+   "host": "Sammy Panayotovich",
+   "episode_guid": "5ed4da56-f026-11f1-87c2-73f5ba133d01",
+   "episode_title": "Michigan Coaching Search: Who Replaces Kyle Whittingham After UCLA\u2019s Huge Move?",
+   "published": "2026-12-04T21:30:00-05:00",
+   "kind": "lean",
+   "market": "game_ml",
+   "team": "Texas Tech",
+   "opponent": "Utah",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 2414,
+   "quote": "Well, respected money is on the dog here, Bruce.",
+   "reason": "Sharp money is backing Texas Tech against Utah's undefeated record.",
+   "description": "Texas Tech moneyline",
+   "league": "cfb",
+   "edge": "The market is pushing against Utah's undefeated resume.",
+   "fair_line": null
+  }
+ ],
+ "rejected": [
+  {
+   "league": "cfb",
+   "kind": "lean",
+   "host": null,
+   "team": "Texas Tech",
+   "opponent": "Utah",
+   "market": "game_ml",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "[18:30]",
+   "quote": "I kind of lean Texas Tech here. I think the Red Raiders have an opportunity to prove people wrong",
+   "edge": "Texas Tech has the lowest strength of schedule among playoff contenders and has benefited from a favorable schedule draw.",
+   "fair_line": null,
+   "reason": "Texas Tech has a chance to upset Utah and prove their worth despite a weak schedule.",
+   "description": "Lean on Texas Tech to win against Utah.",
+   "why": "bad stamp"
+  },
+  {
+   "league": "cfb",
+   "kind": "official",
+   "host": null,
+   "team": "Miami",
+   "opponent": null,
+   "market": "other",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "[07:26]",
+   "quote": "I think Miami is going to score at least 30, 31 points in this game. That's the way I am betting it, Miami team total.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "Miami's offense is trending up and they have key players returning.",
+   "description": "Bet on Miami team total over 30 points.",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "cfb"
+ ]
+}

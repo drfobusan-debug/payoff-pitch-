@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100742",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "f5daa7edae35e319a3d9a6b7c7a75233cf843f0c",
+ "picks": [
+  {
+   "pick_id": "66778f8c97a0",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100742",
+   "episode_title": "Celtics vs. Pistons Prediction: NBA Cup Odds, Picks and Best Bets",
+   "published": "2026-12-05T03:57:31+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Celtics",
+   "opponent": "Pistons",
+   "side": null,
+   "line": -4.0,
+   "price": -110.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Celtics -4 (-110)",
+   "reason": "https://vsin.com/nba/celtics-vs-pistons-prediction-nba-cup-odds-picks-and-best-bets/",
+   "description": "Celtics -4 (-110)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}
