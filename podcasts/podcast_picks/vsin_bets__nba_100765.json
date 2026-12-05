@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-100765",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "9a3eacb7506e0e1e9c38faf674ee71a77b25ba87",
+ "picks": [
+  {
+   "pick_id": "0d50e2ffa576",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100765",
+   "episode_title": "Grizzlies vs. Trail Blazers Prediction: NBA Cup Odds, Picks and Best Bets",
+   "published": "2026-12-05T17:56:31+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Grizzlies",
+   "opponent": "Blazers",
+   "side": null,
+   "line": 5.5,
+   "price": -117.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "Grizzlies +5.5 (-117 - 1.5 units)",
+   "reason": "https://vsin.com/nba/grizzlies-vs-trail-blazers-prediction-nba-cup-odds-picks-and-best-bets/",
+   "description": "Grizzlies +5.5 (-117 - 1.5 units)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "7c06cb2fde4d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100765",
+   "episode_title": "Grizzlies vs. Trail Blazers Prediction: NBA Cup Odds, Picks and Best Bets",
+   "published": "2026-12-05T17:56:31+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Grizzlies",
+   "opponent": "Blazers",
+   "side": null,
+   "line": null,
+   "price": 180.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Grizzlies ML (+180 - 0.5 units)",
+   "reason": "https://vsin.com/nba/grizzlies-vs-trail-blazers-prediction-nba-cup-odds-picks-and-best-bets/",
+   "description": "Grizzlies ML (+180 - 0.5 units)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}
