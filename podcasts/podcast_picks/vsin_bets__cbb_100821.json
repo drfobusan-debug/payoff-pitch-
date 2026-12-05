@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-100821",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "e4e02dceaef214c5d6705517420154a8abfa52fb",
+ "picks": [
+  {
+   "pick_id": "99a360de2db6",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-100821",
+   "episode_title": "College Basketball Picks for Saturday, December 5 from Adam Burke",
+   "published": "2026-12-05T19:15:28+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "UMass Lowell",
+   "opponent": "Boston College Eagles",
+   "side": null,
+   "line": 17.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "UMass Lowell +17.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-saturday-december-5-from-adam-burke/",
+   "description": "UMass Lowell +17.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "c1b1370aceb8",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-100821",
+   "episode_title": "College Basketball Picks for Saturday, December 5 from Adam Burke",
+   "published": "2026-12-05T19:15:28+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Florida Gulf Coast Eagles",
+   "opponent": "Pepperdine Waves",
+   "side": "over",
+   "line": 149.0,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Over 149",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-saturday-december-5-from-adam-burke/",
+   "description": "Over 149",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
