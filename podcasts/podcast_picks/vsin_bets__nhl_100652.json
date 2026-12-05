@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-100652",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "fa562589ad22a9165f7f7d16d347e75d45d62e90",
+ "picks": [
+  {
+   "pick_id": "0d0d3558764b",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Jonathan Davis",
+   "episode_guid": "vsin-100652",
+   "episode_title": "NHL Predictions: Expert Picks on Friday, December 4",
+   "published": "2026-12-04T17:13:21+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": 175.0,
+   "units": 2.0,
+   "seconds": 0,
+   "quote": "Bo Horvat 2+ shots/1+ assist (+175) - 2 units",
+   "reason": "https://vsin.com/nhl/nhl-predictions-expert-picks-on-friday-december-4/",
+   "description": "Bo Horvat 2+ shots/1+ assist (+175) - 2 units",
+   "league": "nhl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "07419f8d1871",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Jonathan Davis",
+   "episode_guid": "vsin-100652",
+   "episode_title": "NHL Predictions: Expert Picks on Friday, December 4",
+   "published": "2026-12-04T17:13:21+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -109.0,
+   "units": 4.0,
+   "seconds": 1,
+   "quote": "Horvat 2+ shots/Blues in Regulation (-109) - 4 units",
+   "reason": "https://vsin.com/nhl/nhl-predictions-expert-picks-on-friday-december-4/",
+   "description": "Horvat 2+ shots/Blues in Regulation (-109) - 4 units",
+   "league": "nhl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nhl"
+ ]
+}
