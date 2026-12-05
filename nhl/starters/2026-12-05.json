@@ -66,10 +66,10 @@
     "status": "confirmed"
   },
   "NJD": {
-    "name": "Connor Hellebuyck",
-    "player_id": 8476945,
+    "name": "Jake Allen",
+    "player_id": 8474596,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "NSH": {
     "name": "Juuse Saros",
@@ -99,7 +99,7 @@
     "name": "Arturs Silovs",
     "player_id": 8481668,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "TBL": {
     "name": "Andrei Vasilevskiy",
@@ -141,6 +141,6 @@
     "name": "Logan Thompson",
     "player_id": 8480313,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   }
 }
