@@ -6,8 +6,8 @@
     "status": "confirmed"
   },
   "CAR": {
-    "name": "Pyotr Kochetkov",
-    "player_id": 8481611,
+    "name": "Brandon Bussi",
+    "player_id": 8483548,
     "source": "rotowire",
     "status": "probable"
   },
@@ -42,10 +42,10 @@
     "status": "confirmed"
   },
   "FLA": {
-    "name": "Jacob Markstrom",
-    "player_id": 8474593,
+    "name": "Akira Schmid",
+    "player_id": 8481033,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "LAK": {
     "name": "Anton Forsberg",
@@ -87,7 +87,7 @@
     "name": "Linus Ullmark",
     "player_id": 8476999,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "PHI": {
     "name": "Dan Vladar",
