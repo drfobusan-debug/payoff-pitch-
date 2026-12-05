@@ -85,45 +85,45 @@
   },
   "North Dakota S @ New Mexico|game_ats|New Mexico": {
     "american": -106.0,
-    "captured_at": "2026-12-05T00:45:53Z",
-    "kickoff_utc": "2026-12-05T02:00:00Z",
+    "captured_at": "2026-12-05T01:45:54Z",
+    "kickoff_utc": "2026-12-05T02:10:00Z",
     "line": -9.5,
-    "no_vig_prob": 0.4992742607664695
+    "no_vig_prob": 0.4989888751656777
   },
   "North Dakota S @ New Mexico|game_ats|North Dakota S": {
     "american": -105.0,
-    "captured_at": "2026-12-05T00:45:53Z",
-    "kickoff_utc": "2026-12-05T02:00:00Z",
+    "captured_at": "2026-12-05T01:45:54Z",
+    "kickoff_utc": "2026-12-05T02:10:00Z",
     "line": 9.5,
-    "no_vig_prob": 0.5007257392335304
+    "no_vig_prob": 0.5010111248343223
   },
   "North Dakota S @ New Mexico|game_ml|New Mexico": {
     "american": -340.0,
-    "captured_at": "2026-12-05T00:45:53Z",
-    "kickoff_utc": "2026-12-05T02:00:00Z",
+    "captured_at": "2026-12-05T01:45:54Z",
+    "kickoff_utc": "2026-12-05T02:10:00Z",
     "line": null,
-    "no_vig_prob": 0.7469848522089901
+    "no_vig_prob": 0.7474015278044196
   },
   "North Dakota S @ New Mexico|game_ml|North Dakota S": {
     "american": 310.0,
-    "captured_at": "2026-12-05T00:45:53Z",
-    "kickoff_utc": "2026-12-05T02:00:00Z",
+    "captured_at": "2026-12-05T01:45:54Z",
+    "kickoff_utc": "2026-12-05T02:10:00Z",
     "line": null,
-    "no_vig_prob": 0.2530151477910099
+    "no_vig_prob": 0.2525984721955805
   },
   "North Dakota S @ New Mexico|game_total|Over": {
-    "american": -105.0,
-    "captured_at": "2026-12-05T00:45:53Z",
-    "kickoff_utc": "2026-12-05T02:00:00Z",
+    "american": -103.0,
+    "captured_at": "2026-12-05T01:45:54Z",
+    "kickoff_utc": "2026-12-05T02:10:00Z",
     "line": 37.5,
-    "no_vig_prob": 0.4930666521827001
+    "no_vig_prob": 0.4920353552787512
   },
   "North Dakota S @ New Mexico|game_total|Under": {
     "american": -110.0,
-    "captured_at": "2026-12-05T00:45:53Z",
-    "kickoff_utc": "2026-12-05T02:00:00Z",
+    "captured_at": "2026-12-05T01:45:54Z",
+    "kickoff_utc": "2026-12-05T02:10:00Z",
     "line": 37.5,
-    "no_vig_prob": 0.5069333478172998
+    "no_vig_prob": 0.5079646447212488
   },
   "San Diego Stat @ Boise State|game_ats|Boise State": {
     "american": -101.0,
