@@ -10,12 +10,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-05T18:44:27+00:00",
   "text": "Winnipeg/Vegas Over 6 (-134) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": ""
+  "graded_at": "2026-12-06T14:30:48Z"
  },
  {
   "slate_date": "2026-12-05",
@@ -28,12 +28,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-05T18:44:27+00:00",
   "text": "Over 6 (-115) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
+  "close_consensus": 0.5,
+  "clv": -0.03488372093023251,
+  "graded_at": "2026-12-06T14:30:48Z"
  },
  {
   "slate_date": "2026-12-05",
@@ -46,11 +46,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-05T18:44:27+00:00",
   "text": "Over 6 (-124) - 2 units",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -2.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": ""
+  "graded_at": "2026-12-06T14:30:48Z"
  }
 ]
