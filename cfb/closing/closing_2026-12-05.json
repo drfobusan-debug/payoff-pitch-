@@ -1,45 +1,45 @@
 {
   "North Texas @ UTSA|game_ats|North Texas": {
-    "american": -108.0,
-    "captured_at": "2026-12-05T20:45:47Z",
+    "american": -106.0,
+    "captured_at": "2026-12-06T00:45:47Z",
     "kickoff_utc": "2026-12-06T01:00:00Z",
     "line": 4.5,
-    "no_vig_prob": 0.5009728293433476
+    "no_vig_prob": 0.503141708005311
   },
   "North Texas @ UTSA|game_ats|UTSA": {
     "american": -104.0,
-    "captured_at": "2026-12-05T20:45:47Z",
+    "captured_at": "2026-12-06T00:45:47Z",
     "kickoff_utc": "2026-12-06T01:00:00Z",
     "line": -4.5,
-    "no_vig_prob": 0.49902717065665236
+    "no_vig_prob": 0.49685829199468895
   },
   "North Texas @ UTSA|game_ml|North Texas": {
-    "american": 175.0,
-    "captured_at": "2026-12-05T20:45:47Z",
+    "american": 185.0,
+    "captured_at": "2026-12-06T00:45:47Z",
     "kickoff_utc": "2026-12-06T01:00:00Z",
     "line": null,
-    "no_vig_prob": 0.3584772625729909
+    "no_vig_prob": 0.35670851538086784
   },
   "North Texas @ UTSA|game_ml|UTSA": {
-    "american": -195.0,
-    "captured_at": "2026-12-05T20:45:47Z",
+    "american": -188.0,
+    "captured_at": "2026-12-06T00:45:47Z",
     "kickoff_utc": "2026-12-06T01:00:00Z",
     "line": null,
-    "no_vig_prob": 0.641522737427009
+    "no_vig_prob": 0.6432914846191322
   },
   "North Texas @ UTSA|game_total|Over": {
     "american": -110.0,
-    "captured_at": "2026-12-05T20:45:47Z",
+    "captured_at": "2026-12-06T00:45:47Z",
     "kickoff_utc": "2026-12-06T01:00:00Z",
     "line": 57.5,
-    "no_vig_prob": 0.5063651168646519
+    "no_vig_prob": 0.5065051719966152
   },
   "North Texas @ UTSA|game_total|Under": {
-    "american": -103.0,
-    "captured_at": "2026-12-05T20:45:47Z",
+    "american": -105.0,
+    "captured_at": "2026-12-06T00:45:47Z",
     "kickoff_utc": "2026-12-06T01:00:00Z",
     "line": 57.5,
-    "no_vig_prob": 0.4936348831353481
+    "no_vig_prob": 0.4934948280033848
   },
   "Texas @ Georgia|game_ats|Georgia": {
     "american": -103.0,
@@ -126,46 +126,46 @@
     "no_vig_prob": 0.5038701027494071
   },
   "UCLA @ Indiana|game_ats|Indiana": {
-    "american": -109.0,
-    "captured_at": "2026-12-05T20:45:47Z",
-    "kickoff_utc": "2026-12-06T01:00:00Z",
+    "american": 100.0,
+    "captured_at": "2026-12-06T00:45:47Z",
+    "kickoff_utc": "2026-12-06T01:10:00Z",
     "line": -14.0,
-    "no_vig_prob": 0.503498139605815
+    "no_vig_prob": 0.49745422445629167
   },
   "UCLA @ Indiana|game_ats|UCLA": {
-    "american": -102.0,
-    "captured_at": "2026-12-05T20:45:47Z",
-    "kickoff_utc": "2026-12-06T01:00:00Z",
+    "american": -105.0,
+    "captured_at": "2026-12-06T00:45:47Z",
+    "kickoff_utc": "2026-12-06T01:10:00Z",
     "line": 14.0,
-    "no_vig_prob": 0.49650186039418504
+    "no_vig_prob": 0.5025457755437083
   },
   "UCLA @ Indiana|game_ml|Indiana": {
-    "american": -636.0,
-    "captured_at": "2026-12-05T20:45:47Z",
-    "kickoff_utc": "2026-12-06T01:00:00Z",
+    "american": -600.0,
+    "captured_at": "2026-12-06T00:45:47Z",
+    "kickoff_utc": "2026-12-06T01:10:00Z",
     "line": null,
-    "no_vig_prob": 0.8350791710628249
+    "no_vig_prob": 0.831883389965706
   },
   "UCLA @ Indiana|game_ml|UCLA": {
-    "american": 525.0,
-    "captured_at": "2026-12-05T20:45:47Z",
-    "kickoff_utc": "2026-12-06T01:00:00Z",
+    "american": 500.0,
+    "captured_at": "2026-12-06T00:45:47Z",
+    "kickoff_utc": "2026-12-06T01:10:00Z",
     "line": null,
-    "no_vig_prob": 0.16492082893717508
+    "no_vig_prob": 0.16811661003429412
   },
   "UCLA @ Indiana|game_total|Over": {
-    "american": -103.0,
-    "captured_at": "2026-12-05T20:45:47Z",
-    "kickoff_utc": "2026-12-06T01:00:00Z",
-    "line": 40.0,
-    "no_vig_prob": 0.4953779853076648
+    "american": 100.0,
+    "captured_at": "2026-12-06T00:45:47Z",
+    "kickoff_utc": "2026-12-06T01:10:00Z",
+    "line": 41.5,
+    "no_vig_prob": 0.4837597036886316
   },
   "UCLA @ Indiana|game_total|Under": {
-    "american": -110.0,
-    "captured_at": "2026-12-05T20:45:47Z",
-    "kickoff_utc": "2026-12-06T01:00:00Z",
-    "line": 40.0,
-    "no_vig_prob": 0.5046220146923353
+    "american": -114.0,
+    "captured_at": "2026-12-06T00:45:47Z",
+    "kickoff_utc": "2026-12-06T01:10:00Z",
+    "line": 41.5,
+    "no_vig_prob": 0.5162402963113685
   },
   "Wake Forest @ Miami|game_ats|Miami": {
     "american": -108.0,
