@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100846",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "633428676f58f555c28c914ed8eea4c17c25fbda",
+ "picks": [
+  {
+   "pick_id": "b65f1dd84646",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100846",
+   "episode_title": "Texans vs. Steelers Predictions: Week 13 Sunday Night Football odds, picks, and player props",
+   "published": "2026-12-05T23:47:27+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Texans",
+   "opponent": "Steelers",
+   "side": null,
+   "line": null,
+   "price": -127.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Texans ML (-127)",
+   "reason": "https://vsin.com/nfl/texans-vs-steelers-predictions-week-13-sunday-night-football-odds-picks-and-player-props/",
+   "description": "Texans ML (-127)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

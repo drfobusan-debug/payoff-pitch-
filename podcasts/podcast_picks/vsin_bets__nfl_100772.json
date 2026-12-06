@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-100772",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "4f9f6098b5edb049df097db913b4f184a4d853c9",
+ "picks": [
+  {
+   "pick_id": "b739dad7a34b",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Wes Reynolds",
+   "episode_guid": "vsin-100772",
+   "episode_title": "Wes Reynolds: NFL Week 13 Best Bets",
+   "published": "2026-12-05T23:34:01+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Tennessee Titans",
+   "opponent": "Washington Commanders",
+   "side": null,
+   "line": 3.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Tennessee Titans +3.5 vs. Washington Commanders",
+   "reason": "https://vsin.com/nfl/wes-reynolds-nfl-week-13-best-bets-and-predictions/",
+   "description": "Tennessee Titans +3.5 vs. Washington Commanders",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "c3ccb1397c6d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Wes Reynolds",
+   "episode_guid": "vsin-100772",
+   "episode_title": "Wes Reynolds: NFL Week 13 Best Bets",
+   "published": "2026-12-05T23:34:01+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Arizona Cardinals",
+   "opponent": "Philadelphia Eagles",
+   "side": null,
+   "line": 4.5,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Arizona Cardinals +4.5 at Philadelphia Eagles",
+   "reason": "https://vsin.com/nfl/wes-reynolds-nfl-week-13-best-bets-and-predictions/",
+   "description": "Arizona Cardinals +4.5 at Philadelphia Eagles",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
