@@ -15,7 +15,7 @@
   "pnl_stake": -1.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": "2026-12-06T16:42:12Z"
+  "graded_at": "2026-12-06T22:02:18Z"
  },
  {
   "slate_date": "2026-12-05",
@@ -33,7 +33,7 @@
   "pnl_stake": -1.0,
   "close_consensus": 0.5,
   "clv": -0.03488372093023251,
-  "graded_at": "2026-12-06T16:42:12Z"
+  "graded_at": "2026-12-06T22:02:18Z"
  },
  {
   "slate_date": "2026-12-05",
@@ -51,6 +51,6 @@
   "pnl_stake": -2.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": "2026-12-06T16:42:12Z"
+  "graded_at": "2026-12-06T22:02:18Z"
  }
 ]
