@@ -1,0 +1,44 @@
+{
+  "Navy @ Army|game_ats|Army": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -1.0,
+    "no_vig_prob": 0.4973174523817028
+  },
+  "Navy @ Army|game_ats|Navy": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 1.0,
+    "no_vig_prob": 0.5026825476182972
+  },
+  "Navy @ Army|game_ml|Army": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5077767666078076
+  },
+  "Navy @ Army|game_ml|Navy": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4922232333921925
+  },
+  "Navy @ Army|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 38.5,
+    "no_vig_prob": 0.4980650154798762
+  },
+  "Navy @ Army|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 38.5,
+    "no_vig_prob": 0.5019349845201239
+  }
+}
