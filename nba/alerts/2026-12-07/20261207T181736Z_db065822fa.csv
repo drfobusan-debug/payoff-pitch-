@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-07T18:17:36Z,2026-12-07,47d21aa0e127c074ea66dd811163731b,BKN @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.5927983025461807, ""spread"": -3.5, ""total"": 228.5}","{""ml"": 0.5927983025461807, ""spread"": -3.5, ""total"": 228.5}"
