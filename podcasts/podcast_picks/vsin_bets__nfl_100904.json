@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-100904",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "3c0319ccf000ac39c0c3abd318f0fa95ec3240b2",
+ "picks": [
+  {
+   "pick_id": "ea81e7b5f1f7",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-100904",
+   "episode_title": "Cowboys vs. Seahawks Predictions: Week 13 Monday Night Football odds, picks, and player props",
+   "published": "2026-12-06T19:34:42+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Cowboys",
+   "opponent": "Seahawks",
+   "side": null,
+   "line": 7.0,
+   "price": -112.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Cowboys +7 (-112)",
+   "reason": "https://vsin.com/nfl/cowboys-vs-seahawks-predictions-week-13-monday-night-football-odds-picks-and-player-props/",
+   "description": "Cowboys +7 (-112)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
