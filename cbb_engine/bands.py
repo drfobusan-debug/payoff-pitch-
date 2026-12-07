@@ -32,6 +32,7 @@ from engine_runtime import ledger, quotes
 MAIN = ("game_ats", "game_total", "game_ml")
 POWER = frozenset({"ACC", "B10", "B12", "SEC", "BE"})
 WEAK_RANK = 200
+MID_RANK = 100
 SLOW_SHARE = 1 / 3
 BIG_SPREAD = 15.0
 MID_MAJOR_BIG = 9.0
@@ -124,6 +125,10 @@ def _weak(c: GameCtx) -> bool:
     return all(t.net_rank is not None and t.net_rank > WEAK_RANK for t in (c.home, c.away))
 
 
+def _mid_tier(c: GameCtx) -> bool:
+    return all(t.net_rank is not None and MID_RANK < t.net_rank <= WEAK_RANK for t in (c.home, c.away))
+
+
 def _both_off_loss(c: GameCtx) -> bool:
     return bool(c.home.off_loss and c.away.off_loss)
 
@@ -202,6 +207,8 @@ BANDS: tuple[tuple[str, Pred], ...] = (
     ("a team on a back-to-back: Under", lambda r, c: r.market == "game_total" and r.side == "under" and (_b2b(c.home) or _b2b(c.away))),
     ("weak game (both Torvik rank > 200) favourite ATS", lambda r, c: _ats(r) and _weak(c) and _fav(r, c)),
     ("weak game (both Torvik rank > 200) underdog ATS", lambda r, c: _ats(r) and _weak(c) and not _fav(r, c)),
+    ("mid tier (both Torvik rank 101-200) favourite ATS", lambda r, c: _ats(r) and _mid_tier(c) and _fav(r, c)),
+    ("mid tier (both Torvik rank 101-200) underdog ATS", lambda r, c: _ats(r) and _mid_tier(c) and not _fav(r, c)),
     ("bounce back: side off a loss ATS", lambda r, c: _ats(r) and bool(_me(r, c).off_loss) and not _them(r, c).off_loss),
     ("bounce back: both off a loss, favourite ATS", lambda r, c: _ats(r) and _both_off_loss(c) and _fav(r, c)),
     ("bounce back: both off a loss, underdog ATS", lambda r, c: _ats(r) and _both_off_loss(c) and not _fav(r, c)),
@@ -233,6 +240,7 @@ BANDS: tuple[tuple[str, Pred], ...] = (
 CLEAN_STARTS: Mapping[str, str] = {
     "Power vs mid-major, Power fav 10-29.5: Under": "2026-11-21",
     "weak game (both Torvik rank > 200) underdog ATS": "2026-11-30",
+    "mid tier (both Torvik rank 101-200) favourite ATS": "2026-12-07",
     "fade a hot 3-pt team on a low 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate: Over": "2026-12-04",

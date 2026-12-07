@@ -189,6 +189,22 @@ def test_three_luck_scores_made_and_allowed_threes_against_the_league_rate() -> 
     assert luck["A"] == pytest.approx(3 * ((8 - 6) - (4 - 6))) and luck["B"] == pytest.approx(-12.0)
 
 
+def test_mid_tier_bands_take_games_with_both_ranks_101_to_200() -> None:
+    ctx = {"a": bands.GameCtx(home=bands.Team(net_rank=101), away=bands.Team(net_rank=200)),  # in
+           "b": bands.GameCtx(home=bands.Team(net_rank=100), away=bands.Team(net_rank=150)),  # top-100 side: out
+           "c": bands.GameCtx(home=bands.Team(net_rank=150), away=bands.Team(net_rank=201)),  # 200+ side: out
+           "d": bands.GameCtx(home=bands.Team(net_rank=150), away=bands.Team())}  # no rank: out
+    rows = []
+    for eid in ctx:
+        rows += [_row(eid, "game_ats", "home", -4.0), _row(eid, "game_ats", "away", 4.0, outcome="loss")]
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["mid tier (both Torvik rank 101-200) favourite ATS"].record == "1-0"
+    assert reads["mid tier (both Torvik rank 101-200) underdog ATS"].record == "0-1"
+    assert reads["mid tier (both Torvik rank 101-200) underdog ATS"].mirror_of.startswith("mirror of")
+    start = bands.CLEAN_STARTS["mid tier (both Torvik rank 101-200) favourite ATS"]
+    assert reads[bands.clean_start_name("mid tier (both Torvik rank 101-200) favourite ATS", start)].n == 0
+
+
 def test_colder_three_luck_band_takes_the_side_four_points_colder() -> None:
     ctx = {"e": bands.GameCtx(home=bands.Team(luck3=3.0), away=bands.Team(luck3=-1.5)),
            "f": bands.GameCtx(home=bands.Team(luck3=1.0), away=bands.Team(luck3=-2.9)),
