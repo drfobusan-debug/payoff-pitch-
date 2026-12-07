@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-101037",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "e63649b857a7b3127900d60324aa835f38dbd00d",
+ "picks": [
+  {
+   "pick_id": "7cd1ac7c854c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101037",
+   "episode_title": "College Basketball Picks for Monday, December 7 from Adam Burke",
+   "published": "2026-12-07T16:05:25+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Fairleigh Dickinson",
+   "opponent": "Fordham Rams",
+   "side": null,
+   "line": 17.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Fairleigh Dickinson +17",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-monday-december-7-from-adam-burke/",
+   "description": "Fairleigh Dickinson +17",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "d53f12b98c27",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101037",
+   "episode_title": "College Basketball Picks for Monday, December 7 from Adam Burke",
+   "published": "2026-12-07T16:05:25+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "McNeese",
+   "opponent": "Incarnate Word Cardinals",
+   "side": null,
+   "line": -17.5,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "McNeese -17.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-monday-december-7-from-adam-burke/",
+   "description": "McNeese -17.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
