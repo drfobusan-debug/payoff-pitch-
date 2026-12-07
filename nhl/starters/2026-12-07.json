@@ -15,7 +15,7 @@
     "name": "Connor Hellebuyck",
     "player_id": 8476945,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "NYI": {
     "name": "Ilya Sorokin",
@@ -24,16 +24,16 @@
     "status": "probable"
   },
   "NYR": {
-    "name": "Dylan Garand",
-    "player_id": 8482193,
+    "name": "Joonas Korpisalo",
+    "player_id": 8476914,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "TBL": {
     "name": "Andrei Vasilevskiy",
     "player_id": 8476883,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "WSH": {
     "name": "Logan Thompson",
