@@ -5,7 +5,7 @@ games, 2 SE past what the market expects at the card's price, with both halves
 agreeing. Nothing here touches pricing, gates or tiers. A row's context is what
 was known before tip: the AP rank on the day's ESPN scoreboard, Torvik's rank and
 adjusted-tempo third from the ``team_results`` table archived on or before the
-slate, whether each team's last logged game (dated before the slate) was a loss,
+slate (and the game's expected possessions from both teams' adjusted tempos), whether each team's last logged game (dated before the slate) was a loss,
 days since its previous game, the first line captured that day, and each team's
 season-to-date 2P% and 3P% gaps (made less allowed) once it has ``SHOOT_MIN_GAMES`` logged, and
 its 3-point luck once it has ``LUCK_MIN_GAMES``, and from the same window whether its own threes run hot
@@ -34,6 +34,8 @@ POWER = frozenset({"ACC", "B10", "B12", "SEC", "BE"})
 WEAK_RANK = 200
 MID_RANK = 100
 SLOW_SHARE = 1 / 3
+SLOW_GAME_POSS = 68.4  # slowest third of this season's favourites by expected possessions, to 12/06
+HOOK_SEVEN = (7.0, 7.5)  # points a home favourite lays
 BIG_SPREAD = 15.0
 MID_MAJOR_BIG = 9.0
 PVM_SPREAD = (10.0, 29.5)  # points a Power favourite lays a mid-major
@@ -58,6 +60,7 @@ class Team:
     power: bool | None = None
     rest: int | None = None  # days since the previous game
     pace: str | None = None  # "slow" / "mid" / "fast": season-to-date tempo third
+    adjt: float | None = None  # Torvik adjusted tempo as of the day
     two: float | None = None  # 2P% made less 2P% allowed, season to date (None under SHOOT_MIN_GAMES)
     three: float | None = None  # 3P% made less 3P% allowed, same window
     luck3: float | None = None  # points per game of margin from 3P% made and allowed vs league 3P%, season to date
@@ -75,6 +78,7 @@ class GameCtx:
     public: Mapping[tuple[str, str], Public] = field(default_factory=dict)  # (market, side) -> VSiN shares before tip
     ats_fav: str | None = None  # the game's spread favourite across both sides' main rows (set by read_bands)
     home_spread: float | None = None  # median home line on the card's spread rows, graded or not (set by read_bands)
+    poss: float | None = None  # expected possessions: home adjusted tempo x away / the table's mean, as of the day
 
 
 Pred = Callable[[ledger.Row, GameCtx], bool]
@@ -127,6 +131,14 @@ def _weak(c: GameCtx) -> bool:
 
 def _mid_tier(c: GameCtx) -> bool:
     return all(t.net_rank is not None and MID_RANK < t.net_rank <= WEAK_RANK for t in (c.home, c.away))
+
+
+def _slow_game(c: GameCtx) -> bool:
+    return c.poss is not None and c.poss < SLOW_GAME_POSS
+
+
+def _hook_seven(r: ledger.Row) -> bool:
+    return r.line is not None and HOOK_SEVEN[0] <= abs(r.line) <= HOOK_SEVEN[1]
 
 
 def _both_off_loss(c: GameCtx) -> bool:
@@ -209,6 +221,12 @@ BANDS: tuple[tuple[str, Pred], ...] = (
     ("weak game (both Torvik rank > 200) underdog ATS", lambda r, c: _ats(r) and _weak(c) and not _fav(r, c)),
     ("mid tier (both Torvik rank 101-200) favourite ATS", lambda r, c: _ats(r) and _mid_tier(c) and _fav(r, c)),
     ("mid tier (both Torvik rank 101-200) underdog ATS", lambda r, c: _ats(r) and _mid_tier(c) and not _fav(r, c)),
+    ("slow game (< 68.4 expected possessions) away favourite ATS",
+        lambda r, c: _ats(r) and r.side == "away" and _slow_game(c) and _fav(r, c)),
+    ("slow game (< 68.4 expected possessions) home underdog ATS",
+        lambda r, c: _ats(r) and r.side == "home" and _slow_game(c) and not _fav(r, c)),
+    ("home favourite of 7-7.5 ATS", lambda r, c: _ats(r) and r.side == "home" and _hook_seven(r) and _fav(r, c)),
+    ("away underdog of 7-7.5 ATS", lambda r, c: _ats(r) and r.side == "away" and _hook_seven(r) and not _fav(r, c)),
     ("bounce back: side off a loss ATS", lambda r, c: _ats(r) and bool(_me(r, c).off_loss) and not _them(r, c).off_loss),
     ("bounce back: both off a loss, favourite ATS", lambda r, c: _ats(r) and _both_off_loss(c) and _fav(r, c)),
     ("bounce back: both off a loss, underdog ATS", lambda r, c: _ats(r) and _both_off_loss(c) and not _fav(r, c)),
@@ -241,6 +259,8 @@ CLEAN_STARTS: Mapping[str, str] = {
     "Power vs mid-major, Power fav 10-29.5: Under": "2026-11-21",
     "weak game (both Torvik rank > 200) underdog ATS": "2026-11-30",
     "mid tier (both Torvik rank 101-200) favourite ATS": "2026-12-07",
+    "slow game (< 68.4 expected possessions) away favourite ATS": "2026-12-07",
+    "home favourite of 7-7.5 ATS": "2026-12-07",
     "fade a hot 3-pt team on a low 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate: Over": "2026-12-04",
@@ -522,14 +542,20 @@ def last_results(logs: Sequence[LogGame], before: Date) -> dict[str, bool]:
     return {t: g.pts < g.opp_pts for t, g in last.items()}
 
 
-def tempo_thirds(results: Iterable[Mapping[str, str]]) -> dict[str, str]:
-    """Torvik adjusted tempo (``adjt``, team_results) cut into thirds: "slow" / "mid" / "fast"."""
+def adj_tempo(results: Iterable[Mapping[str, str]]) -> dict[str, float]:
+    """Torvik adjusted tempo (``adjt``, team_results) per team; unreadable rows left out."""
     pace: dict[str, float] = {}
     for r in results:
         try:
             pace[r.get("team", "")] = float(r.get("adjt", ""))
         except ValueError:
             continue
+    return pace
+
+
+def tempo_thirds(results: Iterable[Mapping[str, str]]) -> dict[str, str]:
+    """Torvik adjusted tempo (``adjt``, team_results) cut into thirds: "slow" / "mid" / "fast"."""
+    pace = adj_tempo(results)
     ranked = sorted(pace, key=lambda t: pace[t])
     n = len(ranked)
     return {
@@ -596,11 +622,12 @@ def context(
     tempo: Mapping[str, str] | None = None,
     ranks: Mapping[str, int] | None = None,
     public: Mapping[str, Mapping[tuple[str, str], Public]] | None = None,
+    adjt: Mapping[str, float] | None = None,
 ) -> dict[str, GameCtx]:
     """Pre-tip context per event from the day's ESPN board (AP rank, venue, conference flag),
     earlier boards (rest), Torvik logs before ``day`` (last game a loss), conference membership,
     ``tempo`` (each Torvik team's adjusted-tempo third as of ``day``) and ``ranks`` (Torvik's rank
-    archived on or before ``day``) and ``public`` (each event's VSiN ticket/handle shares from the
+    archived on or before ``day``), ``adjt`` (each Torvik team's adjusted tempo, same table) and ``public`` (each event's VSiN ticket/handle shares from the
     last capture before its tip). A season-to-date rank from one or two logged games is not a
     rank, so nothing here is computed from the logs' margins."""
     last = last_results(logs, day)
@@ -609,7 +636,9 @@ def context(
     heat = three_heat(logs, day)
     thirds = tempo or {}
     tv_rank = ranks or {}
-    tv = sorted(set(last) | set(confs) | set(thirds) | set(tv_rank))
+    pace_of = adjt or {}
+    mean_pace = sum(pace_of.values()) / len(pace_of) if pace_of else None
+    tv = sorted(set(last) | set(confs) | set(thirds) | set(tv_rank) | set(pace_of))
     games = boards.get(day, ())
     out: dict[str, GameCtx] = {}
 
@@ -620,7 +649,7 @@ def context(
         rest = rest_days(espn_name, day, boards) if espn_name else None
         two, three = shoot.get(t, (None, None)) if t else (None, None)
         hot3, vol3 = heat.get(t, (None, None)) if t else (None, None)
-        return Team(ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
+        return Team(adjt=pace_of.get(t) if t else None, ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
                     two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3)
 
@@ -629,19 +658,21 @@ def context(
         g, swapped = hit if hit else (None, False)
         h_name, a_name = (g.away, g.home) if g and swapped else (g.home, g.away) if g else (None, None)
         h_rank, a_rank = (g.away_rank, g.home_rank) if g and swapped else (g.home_rank, g.away_rank) if g else (None, None)
+        h_team, a_team = team(home, h_name, h_rank), team(away, a_name, a_rank)
         out[eid] = GameCtx(
-            home=team(home, h_name, h_rank),
-            away=team(away, a_name, a_rank),
+            home=h_team,
+            away=a_team,
             neutral=bool(g and g.neutral),
             conference=bool(g and g.conference_game),
             opener=dict((opener or {}).get(eid, {})),
             public=dict((public or {}).get(eid, {})),
+            poss=h_team.adjt * a_team.adjt / mean_pace if mean_pace and h_team.adjt and a_team.adjt else None,
         )
     return out
 
 
 __all__ = [
-    "BANDS", "GameCtx", "LogGame", "Team", "context", "main_lines", "main_rows", "market_expected", "one_slate_per_game",
+    "BANDS", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "main_lines", "main_rows", "market_expected", "one_slate_per_game",
     "ats_favourites", "last_results", "openers", "parse_logs", "read_bands", "render", "rest_days", "shooting", "tempo_thirds", "three_heat", "tip_day",
     "torvik_ranks",
 ]
