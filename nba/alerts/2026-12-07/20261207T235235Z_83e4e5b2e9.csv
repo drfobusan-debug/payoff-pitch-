@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-07T23:52:35Z,2026-12-07,59ebce97464775b69a51777d9647b2e8,CHA @ TOR,settled,line steady over the last 2 poll(s),"{""ml"": 0.6632610616743234, ""spread"": -5.5, ""total"": 207.5}","{""ml"": 0.6636481241914618, ""spread"": -5.5, ""total"": 207.5}"
+2026-12-07T23:52:35Z,2026-12-07,940d19d7badf9ce2d7ed05d9a8554024,MIA @ IND,settled,line steady over the last 2 poll(s),"{""ml"": 0.5941412280991158, ""spread"": -3.5, ""total"": 232.5}","{""ml"": 0.5941412280991158, ""spread"": -3.5, ""total"": 232.5}"
+2026-12-07T23:52:35Z,2026-12-07,a7a7abf6dcc5b365e26e34e4205f08db,GSW @ NOP,settled,line steady over the last 2 poll(s),"{""ml"": 0.43795620437956206, ""spread"": 2.5, ""total"": 234.0}","{""ml"": 0.43795620437956206, ""spread"": 2.5, ""total"": 234.0}"
