@@ -205,6 +205,46 @@ def test_mid_tier_bands_take_games_with_both_ranks_101_to_200() -> None:
     assert reads[bands.clean_start_name("mid tier (both Torvik rank 101-200) favourite ATS", start)].n == 0
 
 
+def test_context_reads_expected_possessions_from_both_adjusted_tempos() -> None:
+    board = [_game("Kentucky Wildcats", "Toledo Rockets")]
+    adjt = {"Kentucky": 60.0, "Toledo": 70.0, "Duke": 80.0}  # table mean 70
+    ctx = bands.context({"e": ("Kentucky Wildcats", "Toledo Rockets"), "f": ("Kentucky Wildcats", "Nowhere Owls")},
+                        Date(2025, 1, 10), {Date(2025, 1, 10): board}, [], {}, adjt=adjt)
+    assert (ctx["e"].home.adjt, ctx["e"].away.adjt) == (60.0, 70.0)
+    assert ctx["e"].poss == 60.0
+    assert ctx["f"].poss is None  # one side has no tempo
+    assert bands.adj_tempo([{"team": "A", "adjt": "66.5"}, {"team": "B", "adjt": ""}]) == {"A": 66.5}
+
+
+def test_slow_game_away_favourite_bands_take_games_under_the_possession_cut() -> None:
+    ctx = {"a": bands.GameCtx(poss=68.3), "b": bands.GameCtx(poss=68.4), "c": bands.GameCtx()}
+    rows = []
+    for eid in ctx:
+        rows += [_row(eid, "game_ats", "away", -6.0, outcome="loss"), _row(eid, "game_ats", "home", 6.0)]
+    rows += [_row("d", "game_ats", "home", -6.0), _row("d", "game_ats", "away", 6.0, outcome="loss")]
+    ctx["d"] = bands.GameCtx(poss=60.0)  # slow, but the favourite is at home
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["slow game (< 68.4 expected possessions) away favourite ATS"].record == "0-1"
+    assert reads["slow game (< 68.4 expected possessions) home underdog ATS"].record == "1-0"
+    assert reads["slow game (< 68.4 expected possessions) home underdog ATS"].mirror_of.startswith("mirror of")
+    start = bands.CLEAN_STARTS["slow game (< 68.4 expected possessions) away favourite ATS"]
+    assert reads[bands.clean_start_name("slow game (< 68.4 expected possessions) away favourite ATS", start)].n == 0
+
+
+def test_home_favourite_of_seven_bands_take_lines_7_to_7_5() -> None:
+    ctx = {e: bands.GameCtx() for e in "abcde"}
+    rows = []
+    for eid, line in (("a", -7.0), ("b", -7.5), ("c", -6.5), ("d", -8.0)):
+        rows += [_row(eid, "game_ats", "home", line, outcome="loss"), _row(eid, "game_ats", "away", -line)]
+    rows += [_row("e", "game_ats", "away", -7.5), _row("e", "game_ats", "home", 7.5, outcome="loss")]  # away favourite
+    reads = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert reads["home favourite of 7-7.5 ATS"].record == "0-2"
+    assert reads["away underdog of 7-7.5 ATS"].record == "2-0"
+    assert reads["away underdog of 7-7.5 ATS"].mirror_of.startswith("mirror of")
+    start = bands.CLEAN_STARTS["home favourite of 7-7.5 ATS"]
+    assert reads[bands.clean_start_name("home favourite of 7-7.5 ATS", start)].n == 0
+
+
 def test_colder_three_luck_band_takes_the_side_four_points_colder() -> None:
     ctx = {"e": bands.GameCtx(home=bands.Team(luck3=3.0), away=bands.Team(luck3=-1.5)),
            "f": bands.GameCtx(home=bands.Team(luck3=1.0), away=bands.Team(luck3=-2.9)),
