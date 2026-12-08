@@ -811,7 +811,8 @@ def _screen_reads(root: Path, day: Date) -> list[BandRead] | None:
         names = sorted(rank_on(day.isoformat()))
         if not names:
             return None
-        return teamscreen.season_reads(teamscreen.forward(_screen_games(root, rows, teams, names), rank_on))
+        games = [g for g in _screen_games(root, rows, teams, names) if g.day <= day.isoformat()]
+        return teamscreen.season_reads(teamscreen.forward(games, rank_on))
     except Exception:
         log.warning("CBB team-screen record failed; the audit goes out without it", exc_info=True)
         return None
