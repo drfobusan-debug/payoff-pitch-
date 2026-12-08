@@ -15,7 +15,7 @@ import logging
 import os
 import re
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date as Date
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -692,6 +692,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
         by_day,
         day,
         bands=reads,
+        screens=_screen_reads(root, day),
         groups=groups,
         fast=fast,
         pace_weeks=pace_weeks,
@@ -773,6 +774,50 @@ def _band_watches(
         return None
 
 
+def _screen_season(
+    root: Path, day: Date, *, through: bool
+) -> tuple[list[ledger.Row], dict[str, tuple[str, str]], Callable[[str], dict[str, int]]]:
+    """The season's ledger rows before ``day`` (through it with ``through``), every card's teams, and
+    Torvik ranks as of any day."""
+    season = torvik.season_of(day)
+    days = sorted(
+        p.name
+        for p in (root / "ledger" / SPORT).glob("*")
+        if p.is_dir()
+        and (p.name <= day.isoformat() if through else p.name < day.isoformat())
+        and torvik.season_of(Date.fromisoformat(p.name)) == season
+    )
+    rows = [r for d in days for r in ledger.record(root, SPORT, d).values()]
+    teams: dict[str, tuple[str, str]] = {}
+    for d in sorted({*days, day.isoformat()}):
+        for eid, tm in _manifest_teams(root, Date.fromisoformat(d)).items():
+            teams.setdefault(eid, tm)
+    ranks: dict[str, dict[str, int]] = {}
+
+    def rank_on(d: str) -> dict[str, int]:
+        if d not in ranks:
+            path = torvik.as_of(data_dir(), "team_results", Date.fromisoformat(d)).path
+            table = torvik.read_csv(path) if path else []
+            ranks[d] = {t["team"]: int(t["rank"]) for t in table if t.get("team") and str(t.get("rank", "")).isdigit()}
+        return ranks[d]
+
+    return rows, teams, rank_on
+
+
+def _screen_reads(root: Path, day: Date) -> list[BandRead] | None:
+    """Each team screen's forward record through ``day`` against the no-vig baseline, then all pooled."""
+    try:
+        rows, teams, rank_on = _screen_season(root, day, through=True)
+        names = sorted(rank_on(day.isoformat()))
+        if not names:
+            return None
+        games = [g for g in _screen_games(root, rows, teams, names) if g.day <= day.isoformat()]
+        return teamscreen.season_reads(teamscreen.forward(games, rank_on))
+    except Exception:
+        log.warning("CBB team-screen record failed; the audit goes out without it", exc_info=True)
+        return None
+
+
 def cmd_screens(args: argparse.Namespace) -> int:
     """The team screens (spread / moneyline / total, best and worst, SOS-adjusted): the day's
     monitored games and each screen's record since it started. Graded only; prices nothing."""
@@ -790,26 +835,7 @@ def cmd_screens(args: argparse.Namespace) -> int:
     if not today and not args.force:
         print(f"{day}: no card yet; team screens wait for it")
         return 0
-    season = torvik.season_of(day)
-    days = sorted(
-        p.name
-        for p in (root / "ledger" / SPORT).glob("*")
-        if p.is_dir() and p.name < day.isoformat() and torvik.season_of(Date.fromisoformat(p.name)) == season
-    )
-    rows = [r for d in days for r in ledger.record(root, SPORT, d).values()]
-    teams: dict[str, tuple[str, str]] = {}
-    for d in [*days, day.isoformat()]:
-        for eid, tm in _manifest_teams(root, Date.fromisoformat(d)).items():
-            teams.setdefault(eid, tm)
-    ranks: dict[str, dict[str, int]] = {}
-
-    def rank_on(d: str) -> dict[str, int]:
-        if d not in ranks:
-            path = torvik.as_of(data_dir(), "team_results", Date.fromisoformat(d)).path
-            table = torvik.read_csv(path) if path else []
-            ranks[d] = {t["team"]: int(t["rank"]) for t in table if t.get("team") and str(t.get("rank", "")).isdigit()}
-        return ranks[d]
-
+    rows, teams, rank_on = _screen_season(root, day, through=False)
     rank = rank_on(day.isoformat())
     names = sorted(rank)
     if not names:

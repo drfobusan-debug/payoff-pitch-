@@ -24,6 +24,7 @@ class Watch:
     home: str
     away: str
     night: bool
+    dk: ledger.Row | None = None
 
 
 def tonight(
@@ -36,6 +37,7 @@ def tonight(
     """Each card side for ``day``'s evening that a band with a graded season record takes."""
     rows = list(rows)
     quotes = {k: r for k, r in teamscreen.card_rows(rows).items() if k[1] in bands.MAIN}
+    dks = teamscreen.dk_rows(rows, quotes)
     favs = bands.ats_favourites(quotes.values())
     spreads = bands.card_home_spreads(rows)
     by_name = {b.name: b for b in reads}
@@ -44,13 +46,13 @@ def tonight(
         read = by_name.get(name)
         if read is None or not read.n:
             continue
-        for (eid, _, _), r in sorted(quotes.items(), key=lambda kv: (kv[1].tip_utc, kv[0])):
+        for (eid, market, side), r in sorted(quotes.items(), key=lambda kv: (kv[1].tip_utc, kv[0])):
             when = teamscreen.evening(r.tip_utc)
             if when is None or when[0] != day or eid not in ctx or eid not in teams:
                 continue
             c = replace(ctx[eid], ats_fav=favs.get(eid), home_spread=spreads.get(eid))
             if hit(r, c):
-                out.append(Watch(name, read, r, teams[eid][0], teams[eid][1], when[1]))
+                out.append(Watch(name, read, r, teams[eid][0], teams[eid][1], when[1], dks.get((eid, market, side))))
     return out
 
 
@@ -100,7 +102,8 @@ def render_text(watches: Sequence[Watch]) -> str:
                 lines.append(f"    {w.band} ({_season(w.read)})")
             lines.append(
                 f"      {teamscreen._tip_et(w.row.tip_utc):>8}{' *' if w.night else '  '} {w.away} @ {w.home}:"
-                f" {_side(w)} ({_price(w.row)})"
+                f" {_side(w)} ({_price(w.row)}; DK {teamscreen.dk_label(w.dk, w.row)};"
+                f" fair {teamscreen.fair_label(w.row.p_fair)})"
             )
     return "\n".join(lines)
 
@@ -113,13 +116,14 @@ def render_html(watches: Sequence[Watch]) -> str:
             parts.append("<p>No games today.</p>")
             continue
         parts.append("<table><tr><th>Band</th><th>Season</th><th>Tip (ET)</th><th>Night</th><th>Game</th>"
-                     "<th>Side</th><th>Price</th></tr>")
+                     "<th>Side</th><th>Price</th><th>DK</th><th>No-vig fair</th></tr>")
         for w in ws:
             parts.append(
                 f"<tr><td>{escape(w.band)}</td><td>{escape(_season(w.read))}</td>"
                 f"<td>{teamscreen._tip_et(w.row.tip_utc)}</td><td>{'yes' if w.night else ''}</td>"
                 f"<td>{escape(w.away)} @ {escape(w.home)}</td><td>{escape(_side(w))}</td>"
-                f"<td>{escape(_price(w.row))}</td></tr>"
+                f"<td>{escape(_price(w.row))}</td><td>{escape(teamscreen.dk_label(w.dk, w.row))}</td>"
+                f"<td>{teamscreen.fair_label(w.row.p_fair)}</td></tr>"
             )
         parts.append("</table>")
     return "".join(parts)

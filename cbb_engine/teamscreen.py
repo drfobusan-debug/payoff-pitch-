@@ -19,7 +19,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from statistics import mean
 
+from cbb_engine.bands import market_expected
 from cbb_engine.data.capture import ET
+from engine_common.bands import BandRead
 from engine_runtime import ledger
 
 Z_BAR = 1.5
@@ -32,6 +34,8 @@ TIERS = ((50, "top 50"), (100, "51-100"), (200, "101-200"))
 
 MARKETS = ("game_ats", "game_ml", "game_total")
 TOP = 10
+DK = "draftkings"
+ALL_SCREENS = "all six screens"
 
 
 @dataclass(frozen=True)
@@ -104,6 +108,8 @@ class Pick:
     line: float | None
     american: float | None
     book: str
+    dk: ledger.Row | None = None
+    p_fair: float | None = None
 
 
 @dataclass(frozen=True)
@@ -115,6 +121,7 @@ class Graded:
     night: bool
     outcome: str
     pnl: float
+    expected: float = 0.0  # what the bet makes at its price if the side wins at its no-vig chance
 
 
 def evening(tip_utc: str) -> tuple[str, bool] | None:
@@ -259,6 +266,40 @@ def card_rows(rows: Iterable[ledger.Row]) -> dict[tuple[str, str, str], ledger.R
     return out
 
 
+def dk_rows(rows: Iterable[ledger.Row], card: Mapping[tuple[str, str, str], ledger.Row]) -> dict[tuple[str, str, str], ledger.Row]:
+    """DraftKings' quote per (event, market, side): at the card's line when DK has it, else DK's
+    most-quoted line; the median price."""
+    groups: dict[tuple[str, str, str], list[ledger.Row]] = defaultdict(list)
+    for r in rows:
+        if r.bet_of_record and r.market in MARKETS and r.american is not None and r.book == DK:
+            groups[(r.event_id, r.market, r.side)].append(r)
+    out: dict[tuple[str, str, str], ledger.Row] = {}
+    for k, rs in groups.items():
+        by_line: dict[float | None, list[ledger.Row]] = defaultdict(list)
+        for r in rs:
+            by_line[r.line].append(r)
+        c = card.get(k)
+        top = by_line[c.line] if c is not None and c.line in by_line else max(by_line.values(), key=len)
+        pick = sorted(top, key=lambda r: r.american or 0.0)
+        out[k] = pick[len(pick) // 2]
+    return out
+
+
+def dk_label(dk: ledger.Row | None, card: ledger.Row | Pick) -> str:
+    """DK's price, with its line when DK is not on the card's line; '-' when DK has no quote."""
+    if dk is None or dk.american is None:
+        return "-"
+    price = f"{dk.american:+.0f}"
+    if dk.line is None or dk.line == card.line:
+        return price
+    line = f"{dk.line:+g}" if dk.market == "game_ats" else f"{dk.line:g}"
+    return f"{line} {price}"
+
+
+def fair_label(p: float | None) -> str:
+    return "-" if p is None else f"{p:.1%}"
+
+
 def picks(
     day: str,
     rows: Iterable[ledger.Row],
@@ -267,7 +308,9 @@ def picks(
 ) -> list[Pick]:
     """The day's games with a flagged team, and the side each screen monitors. ``teams`` maps
     event id to (home, away) Torvik names."""
+    rows = list(rows)
     quotes = card_rows(rows)
+    dks = dk_rows(rows, quotes)
     events = {(eid, r.tip_utc) for (eid, _, _), r in quotes.items()}
     out: list[Pick] = []
     for eid, tip in sorted(events, key=lambda e: (e[1], e[0])):
@@ -284,7 +327,8 @@ def picks(
                 if q is None or any(p.screen == screen and p.event_id == eid and p.side == side for p in out):
                     continue
                 out.append(
-                    Pick(screen, flag[team], eid, tip, when[1], home, away, side, q.line, q.american, q.book)
+                    Pick(screen, flag[team], eid, tip, when[1], home, away, side, q.line, q.american, q.book,
+                         dks.get((eid, screen.market, side)), q.p_fair)
                 )
     return out
 
@@ -316,8 +360,32 @@ def forward(
                         r = g.rows.get((market, side))
                         if r is None or r.outcome not in ("win", "loss", "push"):
                             continue
-                        out.append(Graded(screen, day, team, g.event_id, g.night, r.outcome, r.pnl or 0.0))
+                        out.append(
+                            Graded(screen, day, team, g.event_id, g.night, r.outcome, r.pnl or 0.0, market_expected(r))
+                        )
     return out
+
+
+def season_reads(graded: Sequence[Graded]) -> list[BandRead]:
+    """Each screen's forward record as a band read against the no-vig baseline (what the bets make
+    with no edge at all), then every screen pooled. A game in two screens is one game in the pool."""
+
+    def band(name: str, gs: Sequence[Graded]) -> BandRead:
+        gs = sorted(gs, key=lambda g: (g.day, g.event_id))
+        games: dict[tuple[str, str], list[float]] = {}
+        for g in gs:
+            games.setdefault((g.day, g.event_id), [0.0, 0.0])
+            games[(g.day, g.event_id)][0] += g.pnl
+            games[(g.day, g.event_id)][1] += g.expected
+        return BandRead(
+            name,
+            [g.pnl for g in gs],
+            [v[0] for v in games.values()],
+            [g.expected for g in gs],
+            [v[1] for v in games.values()],
+        )
+
+    return [band(s.name, [g for g in graded if g.screen == s]) for s in SCREENS] + [band(ALL_SCREENS, graded)]
 
 
 def _american(a: float | None) -> str:
@@ -402,7 +470,8 @@ def render_text(rep: Report) -> str:
             for p in mine:
                 lines.append(
                     f"    {_tip_et(p.tip_utc):>8}{' *' if p.night else '  '} {p.away} @ {p.home}: "
-                    f"{_side_label(p)} ({_american(p.american)}, {p.book})  [{p.team.team} "
+                    f"{_side_label(p)} ({_american(p.american)}, {p.book}; DK {dk_label(p.dk, p)};"
+                    f" fair {fair_label(p.p_fair)})  [{p.team.team} "
                     f"{_metric(screen, p.team)}, z {p.team.z:+.1f}, n {p.team.n}]"
                 )
         else:
@@ -453,12 +522,13 @@ def render_html(rep: Report, extra: str = "") -> str:
         mine = [p for p in rep.picks if p.screen == screen]
         if mine:
             parts.append("<table><tr><th>Tip (ET)</th><th>Night</th><th>Game</th><th>Monitored side</th>"
-                         "<th>Price</th><th>Flagged team</th><th>Adjusted</th><th>z</th><th>n</th></tr>")
+                         "<th>Price</th><th>DK</th><th>No-vig fair</th><th>Flagged team</th><th>Adjusted</th><th>z</th><th>n</th></tr>")
             for p in mine:
                 parts.append(
                     f"<tr><td>{_tip_et(p.tip_utc)}</td><td>{'yes' if p.night else ''}</td>"
                     f"<td>{escape(p.away)} @ {escape(p.home)}</td><td>{escape(_side_label(p))}</td>"
-                    f"<td>{_american(p.american)} {escape(p.book)}</td><td>{escape(p.team.team)}</td>"
+                    f"<td>{_american(p.american)} {escape(p.book)}</td><td>{escape(dk_label(p.dk, p))}</td>"
+                    f"<td>{fair_label(p.p_fair)}</td><td>{escape(p.team.team)}</td>"
                     f"<td>{escape(_metric(screen, p.team))}</td><td>{p.team.z:+.1f}</td><td>{p.team.n}</td></tr>"
                 )
             parts.append("</table>")
@@ -479,6 +549,8 @@ def render_html(rep: Report, extra: str = "") -> str:
 
 
 __all__ = [
+    "ALL_SCREENS",
+    "DK",
     "GameResult",
     "Graded",
     "MARKETS",
@@ -488,8 +560,11 @@ __all__ = [
     "Screen",
     "TeamRead",
     "Z_BAR",
+    "dk_label",
+    "dk_rows",
     "evening",
     "expected_by_chance",
+    "fair_label",
     "flagged",
     "forward",
     "picks",
@@ -497,6 +572,7 @@ __all__ = [
     "read",
     "render_html",
     "render_text",
+    "season_reads",
     "tier",
     "top",
 ]

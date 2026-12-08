@@ -18,7 +18,7 @@ from datetime import timedelta
 from html import escape
 from typing import cast
 
-from cbb_engine import pace, teamgroups
+from cbb_engine import pace, teamgroups, teamscreen
 from cbb_engine.bands import false_call_line, main_rows, one_slate_per_game
 from cbb_engine.data.capture import slate_date_of
 from engine_common import closecheck
@@ -414,6 +414,7 @@ def build(
     day: Date,
     *,
     bands: Sequence[BandRead] | None = None,
+    screens: Sequence[BandRead] | None = None,
     groups: Sequence[teamgroups.GroupRead] | None = None,
     fast: Sequence[faststart.Read] | None = None,
     pace_weeks: Sequence[pace.Week] | None = None,
@@ -485,6 +486,31 @@ def build(
                 if b.n
             ],
             "" if reads else "bands unavailable (see log)",
+        )
+    )
+    s_sec.tables.append(
+        Table(
+            f"Team screens since {teamscreen.START} vs the no-edge baseline (graded only, flat 1u per monitored side)",
+            ("screen", "n", "W-L", "units", "ROI", "no-edge units", "excess vs no-vig", "halves", "verdict"),
+            [
+                (
+                    b.name,
+                    str(b.n),
+                    b.record,
+                    f"{b.units:+.1f}",
+                    f"{b.roi:+.1%}",
+                    f"{b.market_units:+.1f}",
+                    f"{b.excess:+.1f} ± {b.se:.1f}" if b.n > 1 else "-",
+                    f"{b.halves[0]:+.1f} / {b.halves[1]:+.1f}",
+                    b.verdict,
+                )
+                for b in screens or []
+            ],
+            ("" if screens is not None else "team-screen record unavailable (see log). ")
+            + "No-edge units = what the same bets make at their prices if every side wins at its no-vig chance "
+            "(luck alone; the vig makes it negative). Excess = units less that, ± 1 SE over per-game sums. "
+            f"'{teamscreen.ALL_SCREENS}' pools every screen; a game in two screens counts once in its SE, "
+            "and the six screens are not independent tests.",
         )
     )
     s_sec.tables.append(
@@ -575,6 +601,13 @@ def build(
         for g in groups or []
         if g.dimension != "all" and g.games >= BAND_MIN_N and g.verdict != "no difference"
     ]
+    pooled = next((b for b in screens or [] if b.name == teamscreen.ALL_SCREENS and b.n), None)
+    if pooled is not None:
+        findings.append(
+            f"Team screens pooled since {teamscreen.START}: {pooled.record}, {pooled.units:+.1f}u vs "
+            f"{pooled.market_units:+.1f}u expected from luck alone (excess {pooled.excess:+.1f} ± {pooled.se:.1f}u): "
+            f"{pooled.verdict}."
+        )
     sections = [w_sec, s_sec]
     if checklist_lines:
         sections.append(Section("Go/no-go checklist", list(checklist_lines)))

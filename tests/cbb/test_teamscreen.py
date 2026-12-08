@@ -6,8 +6,8 @@ from engine_runtime import ledger
 
 
 def _row(eid: str, market: str, side: str, line: float | None, outcome: str, *, day: str = "2026-11-20",
-         tip: str = "2026-11-21T00:00:00Z", american: float = -110, p: float = 0.5) -> ledger.Row:
-    r = ledger.Row(slate_date=day, event_id=eid, tip_utc=tip, market=market, side=side, line=line, book="dk",
+         tip: str = "2026-11-21T00:00:00Z", american: float = -110, p: float = 0.5, book: str = "dk") -> ledger.Row:
+    r = ledger.Row(slate_date=day, event_id=eid, tip_utc=tip, market=market, side=side, line=line, book=book,
                    pass_id="p", pass_kind="featured", bet_of_record=True, status="live", american=american, p_fair=p)
     r.outcome = outcome
     r.pnl = audit.pnl(r, outcome)
@@ -138,3 +138,44 @@ def test_top_ten_lists_each_screen_with_todays_teams_in_bold() -> None:
     assert "<td><b>Hot</b></td>" in html and "<td>Cold</td>" in html
     text = teamscreen.render_text(rep)
     assert "► 1. Hot:" in text and "  1. Cold:" in text
+
+
+def test_each_pick_carries_the_dk_price_and_the_no_vig_fair() -> None:
+    games = _season()
+    reads = {m: teamscreen.read(games, m, {}, "2026-11-30") for m in teamscreen.MARKETS}
+    flags = {SCREENS[0]: teamscreen.flagged(reads["game_ats"], SCREENS[0], 1.5)}
+    tip = "2026-12-01T01:00:00Z"
+    today = [
+        _row("t1", "game_ats", "home", -3.5, "", day="2026-11-30", tip=tip, american=-108, p=0.512, book="betmgm"),
+        _row("t1", "game_ats", "home", -3.5, "", day="2026-11-30", tip=tip, american=-110, p=0.512, book="fanduel"),
+        _row("t1", "game_ats", "home", -3.5, "", day="2026-11-30", tip=tip, american=-112, p=0.512, book="draftkings"),
+        _row("t1", "game_ats", "home", -4.0, "", day="2026-11-30", tip=tip, american=-102, p=0.49, book="draftkings"),
+        _row("t2", "game_ats", "home", -1.5, "", day="2026-11-30", tip=tip, american=-105, p=0.5, book="betmgm"),
+        _row("t2", "game_ats", "home", -1.5, "", day="2026-11-30", tip=tip, american=-115, p=0.5, book="fanduel"),
+        _row("t2", "game_ats", "home", -2.5, "", day="2026-11-30", tip=tip, american=+100, p=0.47, book="draftkings"),
+    ]
+    teams = {"t1": ("Hot", "Opp1"), "t2": ("Hot", "Opp2")}
+    by_event = {p.event_id: p for p in teamscreen.picks("2026-11-30", today, teams, flags)}
+    # DK at the card's line: just its price. DK only on another line: the line too. Fair is the card line's no-vig.
+    assert teamscreen.dk_label(by_event["t1"].dk, by_event["t1"]) == "-112"
+    assert teamscreen.dk_label(by_event["t2"].dk, by_event["t2"]) == "-2.5 +100"
+    assert teamscreen.fair_label(by_event["t1"].p_fair) == "51.2%"
+    assert teamscreen.dk_label(None, by_event["t1"]) == "-" and teamscreen.fair_label(None) == "-"
+    rep = teamscreen.Report("2026-11-30", 1.5, reads, flags, list(by_event.values()), [])
+    assert "DK -112; fair 51.2%" in teamscreen.render_text(rep)
+    html = teamscreen.render_html(rep)
+    assert "<th>DK</th><th>No-vig fair</th>" in html and "<td>-2.5 +100</td><td>50.0%</td>" in html
+
+
+def test_season_reads_set_each_screen_and_the_pool_against_the_no_vig_baseline() -> None:
+    games = _season() + [_game("f1", "2026-11-30", "Hot", "Cold", 80, 70, 0.0, 140.0)]
+    reads = {b.name: b for b in teamscreen.season_reads(teamscreen.forward(games, lambda d: {}, start="2026-11-30"))}
+    assert list(reads) == [s.name for s in SCREENS] + [teamscreen.ALL_SCREENS]
+    best, worst, pooled = reads[SCREENS[0].name], reads[SCREENS[1].name], reads[teamscreen.ALL_SCREENS]
+    # Back Hot and fade Cold are the same side of one game: two bets, one game in the pool.
+    assert best.record == worst.record == "1-0"
+    assert pooled.n == sum(b.n for n, b in reads.items() if n != teamscreen.ALL_SCREENS)
+    assert len(pooled.games) < pooled.n
+    # A -110 side at a 50% no-vig chance expects to lose the vig.
+    assert abs(best.market_units - (0.5 * 100 / 110 - 0.5)) < 1e-9
+    assert abs(best.excess - (100 / 110 - best.market_units)) < 1e-9
