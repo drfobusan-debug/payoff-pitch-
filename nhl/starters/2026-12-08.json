@@ -75,19 +75,19 @@
     "name": "Linus Ullmark",
     "player_id": 8476999,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "PHI": {
     "name": "Joseph Woll",
     "player_id": 8479361,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "PIT": {
-    "name": "Arturs Silovs",
-    "player_id": 8481668,
+    "name": "Sergei Murashov",
+    "player_id": 8483703,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "SEA": {
     "name": "Nikke Kokko",
