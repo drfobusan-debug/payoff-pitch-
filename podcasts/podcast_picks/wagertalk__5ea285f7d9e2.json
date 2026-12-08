@@ -1,0 +1,36 @@
+{
+ "episode_guid": "https://api.spreaker.com/episode/76929989",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "08cd1e481d07d3b0b728398ae82fb935dfb028d0",
+ "picks": [],
+ "rejected": [
+  {
+   "league": "nba",
+   "kind": "official",
+   "host": "Teddy Covers",
+   "team": "Celtics",
+   "opponent": "Hawks",
+   "market": "game_ats",
+   "side": null,
+   "line": -2.5,
+   "price": null,
+   "units": null,
+   "stamp": "[03:10]",
+   "quote": "I played Celtics first half minus two and a half... really good first half road team... really bad first half home team",
+   "edge": "Celtics are 10-4 against the spread on the road in the first half, while Hawks are 2-8 at home.",
+   "fair_line": null,
+   "reason": "The Celtics have been strong in the first half on the road, while the Hawks struggle at home.",
+   "description": "Celtics first half -2.5",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "cfb",
+  "nfl",
+  "mlb",
+  "nba",
+  "cbb",
+  "nhl"
+ ]
+}

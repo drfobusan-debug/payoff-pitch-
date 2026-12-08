@@ -1,0 +1,81 @@
+{
+ "episode_guid": "Yq2Ek9YK9QqsSnoMRPBY9xYcgW7dZGZQ",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "fd7aa83572e531a6478714afd432a73746b38ef9",
+ "picks": [
+  {
+   "pick_id": "b163ea5ecf11",
+   "show": "schwartz",
+   "show_name": "Schwartz Football Show",
+   "host": "Mitchell Schwartz",
+   "episode_guid": "Yq2Ek9YK9QqsSnoMRPBY9xYcgW7dZGZQ",
+   "episode_title": "Chiefs Finally Beat a Good Team, Josh Allen's Regression & Cowboys Disaster",
+   "published": "2026-12-08T16:34:34-05:00",
+   "kind": "official",
+   "market": "other",
+   "team": "Seahawks",
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 2369,
+   "quote": "I think it's gotta be Seattle of those three. I think we'll make that wager.",
+   "reason": "Mitchell is confident in Seattle's chances to make the playoffs over other teams.",
+   "description": "Seattle to make the playoffs at -105.",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "d8a69f6c6587",
+   "show": "schwartz",
+   "show_name": "Schwartz Football Show",
+   "host": "Geoff Schwartz",
+   "episode_guid": "Yq2Ek9YK9QqsSnoMRPBY9xYcgW7dZGZQ",
+   "episode_title": "Chiefs Finally Beat a Good Team, Josh Allen's Regression & Cowboys Disaster",
+   "published": "2026-12-08T16:34:34-05:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Seattle",
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 2369,
+   "quote": "I think it's gotta be Seattle of those three. I think we'll make that wager.",
+   "reason": "Geoff believes Seattle is the best option among the teams discussed.",
+   "description": "Seattle to win",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [
+  {
+   "league": "nfl",
+   "kind": "official",
+   "host": "Geoff Schwartz",
+   "team": "Chiefs",
+   "opponent": "Bengals",
+   "market": "game_ml",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "[19:36]",
+   "quote": "I'm picking the Chiefs.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "The Chiefs have shown they can beat a good team and are expected to perform well moving forward.",
+   "description": "Chiefs to win against the Bengals.",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "nfl",
+  "cfb"
+ ]
+}
