@@ -1,0 +1,56 @@
+{
+ "episode_guid": "5bfb3666-fc66-4ead-9f96-27f6644a6e79",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "bcad7e2a581689e06e7c8d6a144f83aadb2b61f2",
+ "picks": [
+  {
+   "pick_id": "55708d26aa96",
+   "show": "duncd_on",
+   "show_name": "Dunc'd On Basketball",
+   "host": "Danny Leroux",
+   "episode_guid": "5bfb3666-fc66-4ead-9f96-27f6644a6e79",
+   "episode_title": "How Good Are Flagg, Victor, and Harper Already? And Why the NBA Looks Different",
+   "published": "2026-12-07T21:00:00-05:00",
+   "kind": "lean",
+   "market": "other",
+   "team": "Spurs",
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 2341,
+   "quote": "I think he'll be there next year.",
+   "reason": "Danny agrees with Nate that Harper could reach all-star status next year.",
+   "description": "Dylan Harper to be an all-star next year.",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [
+  {
+   "league": "nba",
+   "kind": "lean",
+   "host": "Nate Duncan",
+   "team": "Spurs",
+   "opponent": null,
+   "market": "other",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "34:02",
+   "quote": "I think if he's not if I don't believe he's where you're saying is right now I think he'll be there next year.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "Nate believes Dylan Harper has the potential to reach all-star level next year.",
+   "description": "Dylan Harper to be an all-star next year.",
+   "why": "quote not in transcript near stamp"
+  }
+ ],
+ "leagues": [
+  "nba"
+ ]
+}

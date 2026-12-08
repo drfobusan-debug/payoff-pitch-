@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-101109",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "c2bf430d074f1e1e135e78f4f055edf8e41bbc57",
+ "picks": [
+  {
+   "pick_id": "43102f05dfd0",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-101109",
+   "episode_title": "Spurs vs. Grizzlies Prediction: NBA Cup Odds, Picks and Best Bets",
+   "published": "2026-12-08T06:01:35+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Spurs",
+   "opponent": "Grizzlies",
+   "side": "over",
+   "line": 218.5,
+   "price": -113.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 218.5 (-113)",
+   "reason": "https://vsin.com/nba/spurs-vs-grizzlies-prediction-nba-cup-odds-picks-and-best-bets/",
+   "description": "Over 218.5 (-113)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-101091",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "112961660c0e1403d1d152e669772ce784003135",
+ "picks": [
+  {
+   "pick_id": "c826f0bcecae",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-101091",
+   "episode_title": "Celtics vs. Hawks Prediction: NBA Cup Odds, Picks and Best Bets",
+   "published": "2026-12-08T06:01:45+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Hawks",
+   "opponent": "Celtics",
+   "side": null,
+   "line": 5.5,
+   "price": -110.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Hawks +5.5 (-110)",
+   "reason": "https://vsin.com/nba/celtics-vs-hawks-prediction-nba-cup-odds-picks-and-best-bets/",
+   "description": "Hawks +5.5 (-110)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}
