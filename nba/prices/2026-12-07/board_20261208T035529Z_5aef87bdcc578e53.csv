@@ -1,0 +1,23 @@
+captured_at,game_date,matchup,event_id,market,side,entity,line,book,american,opposite_american,source
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,GSW,,,fanduel,-196,152,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,NOP,,,fanduel,152,-196,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,GSW,,,fanatics,-1300,700,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,NOP,,,fanatics,700,-1300,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,GSW,,,williamhill_us,-575,360,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,NOP,,,williamhill_us,360,-575,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ats,GSW,,-1.5,williamhill_us,130,-185,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ats,NOP,,1.5,williamhill_us,-185,130,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_total,over,,245.5,williamhill_us,-112,-120,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_total,under,,245.5,williamhill_us,-120,-112,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,GSW,,,draftkings,-750,475,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,NOP,,,draftkings,475,-750,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ats,GSW,,1.5,draftkings,-3000,950,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ats,NOP,,-1.5,draftkings,950,-3000,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_total,over,,239.5,draftkings,350,-500,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_total,under,,239.5,draftkings,-500,350,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ats,GSW,,-0.5,betmgm,-125,-105,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ats,NOP,,0.5,betmgm,-105,-125,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_total,over,,241.5,betmgm,-112,-118,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_total,under,,241.5,betmgm,-118,-112,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,GSW,,,bovada,-200,150,oddsapi
+2026-12-08T03:55:29Z,2026-12-07,GSW @ NOP,a7a7abf6dcc5b365e26e34e4205f08db,game_ml,NOP,,,bovada,150,-200,oddsapi
