@@ -51,3 +51,14 @@ def test_render_puts_each_split_in_its_own_table() -> None:
 
 def test_an_empty_split_says_no_games() -> None:
     assert bandwatch.render_text([]).count("no games") == 2
+
+
+def test_each_band_row_shows_the_dk_price_and_the_no_vig_fair() -> None:
+    ctx = {e: bands.GameCtx() for e in TEAMS}
+    rows = [*_rows(), ledger.Row(slate_date="2026-12-01", event_id="g1", tip_utc="2026-12-02T00:00:00Z",
+                                 market="game_ats", side="away", line=7.0, book="draftkings", pass_id="p",
+                                 pass_kind="featured", bet_of_record=True, status="live", american=-125, p_fair=0.52)]
+    ws = bandwatch.tonight("2026-12-01", rows, TEAMS, ctx, READS)
+    assert "Montana +6.5 (-110 dk; DK +7 -125; fair 50.0%)" in bandwatch.render_text(ws)
+    html = bandwatch.render_html(ws)
+    assert "<th>DK</th><th>No-vig fair</th>" in html and "<td>-</td><td>50.0%</td>" in html

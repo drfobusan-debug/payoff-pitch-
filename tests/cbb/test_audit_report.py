@@ -188,3 +188,16 @@ def test_coverage_counts_ungraded_games_that_tip_on_a_later_slate() -> None:
     later.tip_utc = "2026-11-07T00:00:00Z"  # Nov 6, 7 pm ET: priced in advance, graded on its own day
     ((_, n, graded, tips_later, *_),) = audit_report.coverage([today, later, missed])
     assert (n, graded, tips_later) == ("3", "1", "1")  # the third row is a real miss
+
+
+def test_build_lists_the_team_screens_against_the_no_edge_baseline() -> None:
+    from cbb_engine import teamscreen
+    from engine_common.bands import BandRead
+
+    pooled = BandRead(teamscreen.ALL_SCREENS, [0.91, -1.0, -1.0], [0.91, -2.0], [-0.03, -0.03, -0.03], [-0.03, -0.06])
+    rep = audit_report.build(_ledger(), DAY, screens=[pooled])
+    table = next(t for s in rep.sections for t in s.tables if t.title.startswith("Team screens since"))
+    assert table.rows[0][:6] == (teamscreen.ALL_SCREENS, "3", "1-2", "-1.1", "-36.3%", "-0.1")
+    assert any("Team screens pooled" in f and "-0.1u expected from luck alone" in f for f in rep.findings)
+    none = audit_report.build(_ledger(), DAY)
+    assert any("team-screen record unavailable" in t.note for s in none.sections for t in s.tables)
