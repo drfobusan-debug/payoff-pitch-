@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-101272",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "55e26036de003f18ddf4d4ca02e09be952631be9",
+ "picks": [
+  {
+   "pick_id": "230270c39b77",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101272",
+   "episode_title": "Utah State vs. BYU Basketball Prediction: Wednesday, December 9, 2026",
+   "published": "2026-12-09T03:31:19+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "BYU",
+   "opponent": "Utah State",
+   "side": null,
+   "line": -5.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "BYU -5.5",
+   "reason": "https://vsin.com/college-basketball/utah-state-vs-byu-basketball-prediction-wednesday-december-9-2026/",
+   "description": "BYU -5.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
