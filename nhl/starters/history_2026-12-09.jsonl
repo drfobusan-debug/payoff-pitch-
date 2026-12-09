@@ -177,3 +177,14 @@
 {"market_book": "", "market_home_ml": null, "matchup": "TOR@DAL", "name": "Sergei Bobrovsky", "player_id": 8475683, "seen_at": "2026-12-09T22:01:41Z", "source": "dailyfaceoff", "status": "confirmed", "team": "TOR"}
 {"market_book": "", "market_home_ml": null, "matchup": "TOR@DAL", "name": "Jake Oettinger", "player_id": 8479979, "seen_at": "2026-12-09T22:01:41Z", "source": "dailyfaceoff", "status": "confirmed", "team": "DAL"}
 {"market_book": "", "market_home_ml": null, "matchup": "SJS@LAK", "name": "Darcy Kuemper", "player_id": 8475311, "seen_at": "2026-12-09T22:01:41Z", "source": "dailyfaceoff", "status": "probable", "team": "LAK"}
+{"market_book": "", "market_home_ml": null, "matchup": "DET@NJD", "name": "Daniil Tarasov", "player_id": 8480193, "seen_at": "2026-12-09T22:06:21Z", "source": "rotowire", "status": "confirmed", "team": "DET"}
+{"market_book": "", "market_home_ml": null, "matchup": "DET@NJD", "name": "Connor Hellebuyck", "player_id": 8476945, "seen_at": "2026-12-09T22:06:21Z", "source": "rotowire", "status": "confirmed", "team": "NJD"}
+{"market_book": "", "market_home_ml": null, "matchup": "TOR@DAL", "name": "Sergei Bobrovsky", "player_id": 8475683, "seen_at": "2026-12-09T22:06:21Z", "source": "rotowire", "status": "confirmed", "team": "TOR"}
+{"market_book": "", "market_home_ml": null, "matchup": "TOR@DAL", "name": "Jake Oettinger", "player_id": 8479979, "seen_at": "2026-12-09T22:06:21Z", "source": "rotowire", "status": "confirmed", "team": "DAL"}
+{"market_book": "", "market_home_ml": null, "matchup": "SJS@LAK", "name": "Alex Nedeljkovic", "player_id": 8477968, "seen_at": "2026-12-09T22:06:21Z", "source": "rotowire", "status": "probable", "team": "SJS"}
+{"market_book": "", "market_home_ml": null, "matchup": "SJS@LAK", "name": "Darcy Kuemper", "player_id": 8475311, "seen_at": "2026-12-09T22:06:21Z", "source": "rotowire", "status": "confirmed", "team": "LAK"}
+{"market_book": "", "market_home_ml": null, "matchup": "DET@NJD", "name": "Daniil Tarasov", "player_id": 8480193, "seen_at": "2026-12-09T22:06:21Z", "source": "dailyfaceoff", "status": "confirmed", "team": "DET"}
+{"market_book": "", "market_home_ml": null, "matchup": "DET@NJD", "name": "Connor Hellebuyck", "player_id": 8476945, "seen_at": "2026-12-09T22:06:21Z", "source": "dailyfaceoff", "status": "probable", "team": "NJD"}
+{"market_book": "", "market_home_ml": null, "matchup": "TOR@DAL", "name": "Sergei Bobrovsky", "player_id": 8475683, "seen_at": "2026-12-09T22:06:21Z", "source": "dailyfaceoff", "status": "confirmed", "team": "TOR"}
+{"market_book": "", "market_home_ml": null, "matchup": "TOR@DAL", "name": "Jake Oettinger", "player_id": 8479979, "seen_at": "2026-12-09T22:06:21Z", "source": "dailyfaceoff", "status": "confirmed", "team": "DAL"}
+{"market_book": "", "market_home_ml": null, "matchup": "SJS@LAK", "name": "Darcy Kuemper", "player_id": 8475311, "seen_at": "2026-12-09T22:06:21Z", "source": "dailyfaceoff", "status": "probable", "team": "LAK"}
