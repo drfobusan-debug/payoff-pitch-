@@ -1,0 +1,38 @@
+{
+  "DAL": {
+    "name": "Jake Oettinger",
+    "player_id": 8479979,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "Daniil Tarasov",
+    "player_id": 8480193,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "LAK": {
+    "name": "Darcy Kuemper",
+    "player_id": 8475311,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NJD": {
+    "name": "Connor Hellebuyck",
+    "player_id": 8476945,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SJS": {
+    "name": "Alex Nedeljkovic",
+    "player_id": 8477968,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TOR": {
+    "name": "Anthony Stolarz",
+    "player_id": 8476932,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
