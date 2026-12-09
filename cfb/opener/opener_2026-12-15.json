@@ -1,0 +1,86 @@
+{
+  "Kennesaw State @ Tulsa|game_ats|Kennesaw State": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.0,
+    "no_vig_prob": 0.49540317094848496
+  },
+  "Kennesaw State @ Tulsa|game_ats|Tulsa": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.0,
+    "no_vig_prob": 0.5045968290515151
+  },
+  "Kennesaw State @ Tulsa|game_ml|Kennesaw State": {
+    "american": 245.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.28850047083241376
+  },
+  "Kennesaw State @ Tulsa|game_ml|Tulsa": {
+    "american": -278.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7114995291675862
+  },
+  "Kennesaw State @ Tulsa|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.49983734336165725
+  },
+  "Kennesaw State @ Tulsa|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.5001626566383427
+  },
+  "North Texas @ Buffalo|game_ats|Buffalo": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 11.5,
+    "no_vig_prob": 0.4966085160046965
+  },
+  "North Texas @ Buffalo|game_ats|North Texas": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -11.5,
+    "no_vig_prob": 0.5033914839953034
+  },
+  "North Texas @ Buffalo|game_ml|Buffalo": {
+    "american": 385.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.20942259573823313
+  },
+  "North Texas @ Buffalo|game_ml|North Texas": {
+    "american": -440.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7905774042617669
+  },
+  "North Texas @ Buffalo|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.5,
+    "no_vig_prob": 0.506933974727248
+  },
+  "North Texas @ Buffalo|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.5,
+    "no_vig_prob": 0.4930660252727521
+  }
+}
