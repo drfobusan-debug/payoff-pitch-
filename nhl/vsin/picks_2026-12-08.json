@@ -10,12 +10,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-08T19:36:52+00:00",
   "text": "Flordia Panthers ML/Carolina Hurricanes ML (+115) - 1.5 units",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 1.15,
+  "pnl_stake": 1.7249999999999999,
+  "close_consensus": 0.5609240973007023,
+  "clv": 0.09580781823093482,
+  "graded_at": "2026-12-09T14:31:00Z"
  },
  {
   "slate_date": "2026-12-08",
@@ -28,12 +28,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-08T19:36:52+00:00",
   "text": "Over 5.5 (-120) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 0.8333333333333334,
+  "pnl_stake": 0.4166666666666667,
+  "close_consensus": 0.5494935634932439,
+  "clv": 0.004039018038698439,
+  "graded_at": "2026-12-09T14:31:00Z"
  },
  {
   "slate_date": "2026-12-08",
@@ -46,12 +46,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-08T19:36:52+00:00",
   "text": "Chicago Blackhawks ML (+185) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -0.5,
+  "close_consensus": 0.320172412902159,
+  "clv": -0.030704780080297145,
+  "graded_at": "2026-12-09T14:31:00Z"
  },
  {
   "slate_date": "2026-12-08",
@@ -64,12 +64,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-08T19:36:52+00:00",
   "text": "Chicago Blackhawks/Pittsburgh Penguins Over 6 (-130) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 0.7692307692307693,
+  "pnl_stake": 0.38461538461538464,
+  "close_consensus": 0.5367573011077543,
+  "clv": -0.028460090196593457,
+  "graded_at": "2026-12-09T14:31:00Z"
  },
  {
   "slate_date": "2026-12-08",
@@ -82,11 +82,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-08T19:36:52+00:00",
   "text": "Over 1.5 (-125) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
+  "outcome": "win",
+  "pnl_flat": 0.8,
+  "pnl_stake": 0.4,
   "close_consensus": null,
   "clv": null,
-  "graded_at": ""
+  "graded_at": "2026-12-09T14:31:00Z"
  }
 ]
