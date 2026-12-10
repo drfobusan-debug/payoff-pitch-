@@ -576,9 +576,11 @@ def def_combo(logs: Sequence[LogGame], before: Date) -> list[DefCombo]:
     prior = [g for g in logs if g.day < before]
     if not prior:
         return []
-    # Opponent offensive baselines strictly before `before`
+    # Opponent offensive baselines strictly before `before` (leave-one-out per matchup)
     off_acc: dict[str, list[float]] = defaultdict(lambda: [0.0] * 5)
+    opp_logged: set[tuple[str, str, Date]] = set()
     for g in prior:
+        opp_logged.add((g.team, g.opp, g.day))
         a = off_acc[g.team]
         a[0] += 1
         a[1] += g.orb
@@ -591,22 +593,32 @@ def def_combo(logs: Sequence[LogGame], before: Date) -> list[DefCombo]:
     tot_fga = sum(a[4] for a in off_acc.values())
     lg_orb = tot_orb / tot_och if tot_och > 0 else 0.0
     lg_3pa = tot_tpa / tot_fga if tot_fga > 0 else 0.0
-    opp_off_orb = {t: a[1] / a[2] for t, a in off_acc.items() if a[0] >= 3 and a[2] > 0}
-    opp_off_3pa = {t: a[3] / a[4] for t, a in off_acc.items() if a[0] >= 3 and a[4] > 0}
 
-    # Accumulate team defensive totals + opportunity-weighted opponent baselines
+    # Accumulate team defensive totals + opportunity-weighted leave-one-out opponent baselines
     acc: dict[str, list[float]] = defaultdict(lambda: [0.0] * 7)
     for g in prior:
         a = acc[g.team]
         chances = g.drb + g.opp_orb
         opp_fga = g.opp_two[1] + g.opp_three[1]
+        oa = off_acc.get(g.opp)
+        if oa is not None:
+            same = (g.opp, g.team, g.day) in opp_logged
+            on = oa[0] - (1 if same else 0)
+            o_orb = oa[1] - (g.opp_orb if same else 0.0)
+            o_och = oa[2] - (chances if same else 0.0)
+            o_tpa = oa[3] - (g.opp_three[1] if same else 0.0)
+            o_fga = oa[4] - (opp_fga if same else 0.0)
+            exp_orb = o_orb / o_och if on >= 3 and o_och > 0 else lg_orb
+            exp_3pa = o_tpa / o_fga if on >= 3 and o_fga > 0 else lg_3pa
+        else:
+            exp_orb, exp_3pa = lg_orb, lg_3pa
         a[0] += 1
         a[1] += g.drb
         a[2] += chances
-        a[3] += chances * opp_off_orb.get(g.opp, lg_orb)
+        a[3] += chances * exp_orb
         a[4] += g.opp_three[1]
         a[5] += opp_fga
-        a[6] += opp_fga * opp_off_3pa.get(g.opp, lg_3pa)
+        a[6] += opp_fga * exp_3pa
 
     raw: dict[str, tuple[int, float, float]] = {}
     for t, (n, drb, ch, exp_orb, opp_tpa, opp_fga, exp_3pa) in acc.items():
