@@ -459,9 +459,14 @@ def test_def_combo_ranks_teams_with_sos_adjustment_and_sd_from_median() -> None:
 
 
 def test_def_combo_watch_band_grades_ats_sides_above_threshold() -> None:
+    # Balanced team (both >= 0.5 SD & comb >= 2.0) is watched; one-dimensional team is not.
+    balanced = bands.DefCombo("Bal", 8, 0.77, 0.34, 1.4, 1.0, 2.4, 1.7)
+    one_dim = bands.DefCombo("OneDim", 8, 0.70, 0.29, 0.4, 2.2, 2.6, 1.8)
+    assert balanced.watched is True and one_dim.watched is False
+
     ctx = {
-        "e": bands.GameCtx(home=bands.Team(def_combo=2.4), away=bands.Team(def_combo=0.1)),
-        "f": bands.GameCtx(home=bands.Team(def_combo=1.9), away=bands.Team(def_combo=-0.5)),
+        "e": bands.GameCtx(home=bands.Team(def_combo=2.4, def_combo_watch=True), away=bands.Team(def_combo=0.1, def_combo_watch=False)),
+        "f": bands.GameCtx(home=bands.Team(def_combo=2.6, def_combo_watch=False), away=bands.Team(def_combo=-0.5, def_combo_watch=False)),
     }
     rows = [
         _row("e", "game_ats", "home", -3.5, outcome="win"),
@@ -469,7 +474,8 @@ def test_def_combo_watch_band_grades_ats_sides_above_threshold() -> None:
         _row("f", "game_ats", "home", -3.5, outcome="loss"),
         _row("f", "game_ats", "away", 3.5, outcome="win"),
     ]
+    band_name = "strong DRB% + 3P-rate D combo (both >= 0.5 SD, comb >= 2.0) ATS"
     read = {b.name: b for b in bands.read_bands(rows, ctx)}
-    b = read["strong DRB% + 3P-rate D combo (z >= 2.0) ATS"]
+    b = read[band_name]
     assert (b.n, b.record) == (1, "1-0")
-    assert "strong DRB% + 3P-rate D combo (z >= 2.0) ATS" in bands.CLEAN_STARTS
+    assert band_name in bands.CLEAN_STARTS

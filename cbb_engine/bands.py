@@ -51,6 +51,7 @@ LUCK_GAP = 4.0  # points per game of 3-point luck between the two teams
 HOT_SHARE = 0.2  # top fifth of teams by own 3-point luck
 VOLUME_SHARE = 1 / 3  # 3PA rate (3PA / FGA) thirds
 DEF_COMBO_MIN_GAMES = 5
+DEF_COMBO_FLOOR = 0.5  # minimum SD above median required on BOTH DRB% and 3P-rate D
 DEF_COMBO_Z = 2.0  # combined DRB% + 3P-rate D score watch threshold (graded only)
 
 
@@ -70,6 +71,7 @@ class Team:
     hot3: bool | None = None  # own 3P% made above league 3P% puts it in the top HOT_SHARE of teams, same window
     vol3: str | None = None  # "low" / "mid" / "high": 3PA-rate third, same window
     def_combo: float | None = None  # combined DRB% + 3P-rate D score (drb_sd + three_d_sd, None under DEF_COMBO_MIN_GAMES)
+    def_combo_watch: bool | None = None  # both drb_sd and three_d_sd >= DEF_COMBO_FLOOR and score >= DEF_COMBO_Z
 
 
 @dataclass(frozen=True)
@@ -254,8 +256,8 @@ BANDS: tuple[tuple[str, Pred], ...] = (
     ("hot 3-pt team on a high 3PA rate ATS", lambda r, c: _ats(r) and _hot_high_volume(r, c)),
     ("hot 3-pt team on a high 3PA rate: Over",
         lambda r, c: r.market == "game_total" and r.side == "over" and (_hot(c.home, "high") or _hot(c.away, "high"))),
-    ("strong DRB% + 3P-rate D combo (z >= 2.0) ATS",
-        lambda r, c: _ats(r) and _me(r, c).def_combo is not None and _me(r, c).def_combo >= DEF_COMBO_Z),
+    ("strong DRB% + 3P-rate D combo (both >= 0.5 SD, comb >= 2.0) ATS",
+        lambda r, c: _ats(r) and bool(_me(r, c).def_combo_watch)),
 )
 
 
@@ -270,7 +272,7 @@ CLEAN_STARTS: Mapping[str, str] = {
     "fade a hot 3-pt team on a low 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate: Over": "2026-12-04",
-    "strong DRB% + 3P-rate D combo (z >= 2.0) ATS": "2026-12-10",
+    "strong DRB% + 3P-rate D combo (both >= 0.5 SD, comb >= 2.0) ATS": "2026-12-10",
 }
 
 
@@ -564,6 +566,10 @@ class DefCombo:
     score: float         # combined score = drb_sd + three_d_sd
     score_sd: float      # combined score's own SD away from D-I median
 
+    @property
+    def watched(self) -> bool:
+        return self.drb_sd >= DEF_COMBO_FLOOR and self.three_d_sd >= DEF_COMBO_FLOOR and self.score >= DEF_COMBO_Z
+
 
 def def_combo(logs: Sequence[LogGame], before: Date) -> list[DefCombo]:
     """Daily ranking of every Torvik team with ``DEF_COMBO_MIN_GAMES`` logged before ``before``
@@ -748,7 +754,9 @@ def context(
     shoot = shooting(logs, day)
     luck = three_luck(logs, day)
     heat = three_heat(logs, day)
-    combo = {d.team: d.score for d in def_combo(logs, day)}
+    combo_rows = def_combo(logs, day)
+    combo = {d.team: d.score for d in combo_rows}
+    combo_watch = {d.team: d.watched for d in combo_rows}
     thirds = tempo or {}
     tv_rank = ranks or {}
     pace_of = adjt or {}
@@ -767,7 +775,7 @@ def context(
         return Team(adjt=pace_of.get(t) if t else None, ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
                     two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3,
-                    def_combo=combo.get(t) if t else None)
+                    def_combo=combo.get(t) if t else None, def_combo_watch=combo_watch.get(t) if t else None)
 
     for eid, (home, away) in teams.items():
         hit = history.match_oriented(home, away, games)
@@ -788,7 +796,7 @@ def context(
 
 
 __all__ = [
-    "BANDS", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "def_combo",
+    "BANDS", "DEF_COMBO_FLOOR", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "def_combo",
     "main_lines", "main_rows", "market_expected", "one_slate_per_game",
     "ats_favourites", "last_results", "openers", "parse_logs", "read_bands", "render", "rest_days", "shooting", "tempo_thirds", "three_heat", "tip_day",
     "torvik_ranks",
