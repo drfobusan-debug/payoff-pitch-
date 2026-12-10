@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-101343",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "59f0bad239f49e0f1cdf9e2d604c654c686a7739",
+ "picks": [
+  {
+   "pick_id": "b9bb0e63e3db",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101343",
+   "episode_title": "Iowa State vs. Iowa Basketball Prediction: Thursday, December 10, 2026",
+   "published": "2026-12-10T02:39:00+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Iowa",
+   "opponent": "Iowa",
+   "side": null,
+   "line": 1.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Iowa +1",
+   "reason": "https://vsin.com/college-basketball/iowa-state-vs-iowa-basketball-prediction-thursday-december-10-2026/",
+   "description": "Iowa +1",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

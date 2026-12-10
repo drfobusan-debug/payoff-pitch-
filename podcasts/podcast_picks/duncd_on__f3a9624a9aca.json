@@ -1,0 +1,56 @@
+{
+ "episode_guid": "a833b89f-eb8b-4abd-82b7-75cd8b95c38b",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "3b041b39fba70c5a3da522bfe98ec8754c6af294",
+ "picks": [
+  {
+   "pick_id": "8dbf4d3eca40",
+   "show": "duncd_on",
+   "show_name": "Dunc'd On Basketball",
+   "host": "Danny Leroux",
+   "episode_guid": "a833b89f-eb8b-4abd-82b7-75cd8b95c38b",
+   "episode_title": "What\u2019s Going On With Joki\u0107? Plus VanVleet, Trae, and NBA News",
+   "published": "2026-12-10T01:36:15-05:00",
+   "kind": "official",
+   "market": "other",
+   "team": "Rockets",
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 3480,
+   "quote": "Fred van Vliet in the pick and roll Houston, having the number one offense. Nobody really saw that coming at all.",
+   "reason": "Danny is impressed by Fred van Vliet's performance in the pick and roll, contributing to the Rockets' success.",
+   "description": "Fred van Vliet's pick and roll performance.",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [
+  {
+   "league": "nba",
+   "kind": "lean",
+   "host": "Nate Duncan",
+   "team": "Wizards",
+   "opponent": "Hawks",
+   "market": "game_ml",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "52:00",
+   "quote": "I think he can be better at that. I couldn't quite pinpoint why it's so, so bad, but it is.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "Nate believes Trey Young can improve his performance in transition.",
+   "description": "Trey Young to improve in transition play.",
+   "why": "quote not in transcript near stamp"
+  }
+ ],
+ "leagues": [
+  "nba"
+ ]
+}
