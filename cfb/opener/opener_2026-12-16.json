@@ -1,0 +1,44 @@
+{
+  "South Alabama @ Fresno State|game_ats|Fresno State": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.5,
+    "no_vig_prob": 0.5014070436605648
+  },
+  "South Alabama @ Fresno State|game_ats|South Alabama": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.5,
+    "no_vig_prob": 0.4985929563394352
+  },
+  "South Alabama @ Fresno State|game_ml|Fresno State": {
+    "american": -195.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6513049620503657
+  },
+  "South Alabama @ Fresno State|game_ml|South Alabama": {
+    "american": 185.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3486950379496344
+  },
+  "South Alabama @ Fresno State|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.5018889382821634
+  },
+  "South Alabama @ Fresno State|game_total|Under": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.49811106171783665
+  }
+}
