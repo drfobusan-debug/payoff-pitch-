@@ -479,3 +479,23 @@ def test_def_combo_watch_band_grades_ats_sides_above_threshold() -> None:
     b = read[band_name]
     assert (b.n, b.record) == (1, "1-0")
     assert band_name in bands.CLEAN_STARTS
+
+
+def test_fade_poor_drb_favourite_band() -> None:
+    ctx = {
+        "e": bands.GameCtx(home=bands.Team(drb_sd=-0.8), away=bands.Team(drb_sd=0.2)),  # home fav with poor DRB -> fade (away dog)
+        "f": bands.GameCtx(home=bands.Team(drb_sd=0.4), away=bands.Team(drb_sd=-0.5)),  # away fav at -0.5 SD -> fade (home dog)
+        "g": bands.GameCtx(home=bands.Team(drb_sd=-0.4), away=bands.Team(drb_sd=-1.2)),  # home fav above -0.5 -> out
+        "h": bands.GameCtx(home=bands.Team(drb_sd=-1.0), away=bands.Team(drb_sd=-1.0)),  # pick'em 0.0 -> out
+    }
+    rows = [
+        _row("e", "game_ats", "home", -5.5, outcome="loss"), _row("e", "game_ats", "away", 5.5, outcome="win"),
+        _row("f", "game_ats", "home", 3.5, outcome="loss"), _row("f", "game_ats", "away", -3.5, outcome="win"),
+        _row("g", "game_ats", "home", -4.0, outcome="loss"), _row("g", "game_ats", "away", 4.0, outcome="win"),
+        _row("h", "game_ats", "home", 0.0, outcome="win"), _row("h", "game_ats", "away", 0.0, outcome="loss"),
+    ]
+    band_name = "fade poor SOS-DRB% favourite (<= -0.5 SD) ATS"
+    read = {b.name: b for b in bands.read_bands(rows, ctx)}
+    b = read[band_name]
+    assert (b.n, b.record) == (2, "1-1")
+    assert bands.CLEAN_STARTS[band_name] == "2026-12-10"
