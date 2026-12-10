@@ -6,10 +6,10 @@
     "status": "probable"
   },
   "BOS": {
-    "name": "Jeremy Swayman",
-    "player_id": 8480280,
+    "name": "Michael DiPietro",
+    "player_id": 8480022,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "BUF": {
     "name": "Colten Ellis",
@@ -32,8 +32,8 @@
   "CHI": {
     "name": "Drew Commesso",
     "player_id": 8482123,
-    "source": "dailyfaceoff",
-    "status": "probable"
+    "source": "rotowire",
+    "status": "confirmed"
   },
   "EDM": {
     "name": "Tristan Jarry",
