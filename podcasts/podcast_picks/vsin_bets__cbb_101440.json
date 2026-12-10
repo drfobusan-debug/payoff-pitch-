@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-101440",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "60e143857d0c784ff34e81bef4da59c609882a28",
+ "picks": [
+  {
+   "pick_id": "b653129ea33a",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101440",
+   "episode_title": "College Basketball Picks for Thursday, December 10 from Adam Burke",
+   "published": "2026-12-10T17:30:27+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Bryant Bulldogs",
+   "opponent": "Fordham Rams",
+   "side": "under",
+   "line": 138.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 138.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-thursday-december-10-from-adam-burke/",
+   "description": "Under 138.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "569dbaf31786",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101440",
+   "episode_title": "College Basketball Picks for Thursday, December 10 from Adam Burke",
+   "published": "2026-12-10T17:30:27+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Idaho State",
+   "opponent": "Cal State Fullerton Titans",
+   "side": null,
+   "line": 1.5,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Idaho State +1.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-thursday-december-10-from-adam-burke/",
+   "description": "Idaho State +1.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
