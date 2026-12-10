@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-10T16:02:42Z,2026-12-10,947a00c94af0d88d060932f54c5feddc,POR @ DAL,settled,line steady over the last 2 poll(s),"{""ml"": 0.5218857375476473, ""spread"": -1.5, ""total"": 226.5}","{""ml"": 0.5218857375476473, ""spread"": -1.5, ""total"": 226.5}"
+2026-12-10T16:02:42Z,2026-12-10,97c753cd144d320869fe16855811442c,IND @ WAS,settled,line steady over the last 2 poll(s),"{""ml"": 0.3688641915619116, ""spread"": 4.75, ""total"": 233.0}","{""ml"": 0.3688641915619116, ""spread"": 4.75, ""total"": 233.0}"
+2026-12-10T16:02:42Z,2026-12-10,b7805ab7469f9b223ebcc6617187b894,NOP @ BKN,settled,line steady over the last 2 poll(s),"{""ml"": 0.5038075453484094, ""spread"": -1.0, ""total"": 231.0}","{""ml"": 0.5038075453484094, ""spread"": -1.0, ""total"": 231.0}"
