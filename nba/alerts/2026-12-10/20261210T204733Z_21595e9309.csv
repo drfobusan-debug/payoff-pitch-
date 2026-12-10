@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-10T20:47:33Z,2026-12-10,b7805ab7469f9b223ebcc6617187b894,NOP @ BKN,settled,line steady over the last 2 poll(s),"{""ml"": 0.4955786232155033, ""spread"": 1.0, ""total"": 229.0}","{""ml"": 0.49504860864825545, ""spread"": 1.0, ""total"": 229.0}"
