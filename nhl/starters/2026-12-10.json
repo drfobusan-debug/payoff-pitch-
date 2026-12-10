@@ -12,14 +12,14 @@
     "status": "probable"
   },
   "BUF": {
-    "name": "Ukko-Pekka Luukkonen",
-    "player_id": 8480045,
+    "name": "Colten Ellis",
+    "player_id": 8481551,
     "source": "rotowire",
     "status": "probable"
   },
   "CBJ": {
-    "name": "Cam Talbot",
-    "player_id": 8475660,
+    "name": "Jet Greaves",
+    "player_id": 8482982,
     "source": "rotowire",
     "status": "probable"
   },
@@ -75,7 +75,7 @@
     "name": "Linus Ullmark",
     "player_id": 8476999,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "PIT": {
     "name": "Arturs Silovs",
