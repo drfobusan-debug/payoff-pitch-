@@ -62,3 +62,20 @@ def test_each_band_row_shows_the_dk_price_and_the_no_vig_fair() -> None:
     assert "Montana +6.5 (-110 dk; DK +7 -125; fair 50.0%)" in bandwatch.render_text(ws)
     html = bandwatch.render_html(ws)
     assert "<th>DK</th><th>No-vig fair</th>" in html and "<td>-</td><td>50.0%</td>" in html
+
+
+def test_def_combo_ranking_renders_all_teams_with_sd_and_watch_flags() -> None:
+    rows = [
+        bands.DefCombo("Houston", 8, 0.785, 0.312, 1.45, 1.20, 2.65, 1.92),
+        bands.DefCombo("Duke", 8, 0.740, 0.365, 0.35, 0.25, 0.60, 0.41),
+        bands.DefCombo("Utah", 9, 0.680, 0.430, -1.10, -0.95, -2.05, -1.50),
+    ]
+    assert bandwatch.render_def_combo_text([]) == ""
+    assert bandwatch.render_def_combo_html([]) == ""
+    text = bandwatch.render_def_combo_text(rows, frozenset({"Houston"}))
+    assert "1 watched team(s) of 3 (1 playing today" in text
+    assert "►  1  Houston" in text and "WATCH" in text
+    assert text.index("Houston") < text.index("Duke") < text.index("Utah")
+    html = bandwatch.render_def_combo_html(rows, frozenset({"Houston"}))
+    assert "<th>DRB SD</th>" in html and "<th>3P-D SD</th>" in html and "<th>SD vs Med</th>" in html
+    assert "background:#eef7ee" in html and "<b>Houston</b>" in html and "Utah" in html

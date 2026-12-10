@@ -859,11 +859,19 @@ def cmd_screens(args: argparse.Namespace) -> int:
         playing=teamscreen.playing(day.isoformat(), today, tv_teams),
     )
     watches = _band_watches(root, rows, today, teams, day)
+    combo_path = torvik.as_of(data_dir(), "game_logs", day).path
+    combo_ranking = bands.def_combo(bands.parse_logs(teamstats.read_logs(combo_path)), day) if combo_path else []
     text = teamscreen.render_text(rep)
     if watches is not None:
         text += "\n\n" + bandwatch.render_text(watches)
+    if combo_ranking:
+        text += "\n\n" + bandwatch.render_def_combo_text(combo_ranking, rep.playing)
     (out_dir / f"{day.isoformat()}.txt").write_text(text)
-    page = teamscreen.render_html(rep, bandwatch.render_html(watches) if watches is not None else "")
+    extra_html = (
+        (bandwatch.render_html(watches) if watches is not None else "")
+        + bandwatch.render_def_combo_html(combo_ranking, rep.playing)
+    )
+    page = teamscreen.render_html(rep, extra_html)
     paths: dict[str, Path] = {}
     try:
         pdf_out = out_dir / f"CBB_Team_Screens_{day.isoformat()}.pdf"

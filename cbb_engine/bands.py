@@ -19,6 +19,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date as Date
 from datetime import timedelta
+from statistics import median, stdev
 
 from cbb_engine import history
 from cbb_engine.audit import pnl
@@ -49,6 +50,8 @@ LUCK_MIN_GAMES = 5
 LUCK_GAP = 4.0  # points per game of 3-point luck between the two teams
 HOT_SHARE = 0.2  # top fifth of teams by own 3-point luck
 VOLUME_SHARE = 1 / 3  # 3PA rate (3PA / FGA) thirds
+DEF_COMBO_MIN_GAMES = 5
+DEF_COMBO_Z = 2.0  # combined DRB% + 3P-rate D score watch threshold (graded only)
 
 
 @dataclass(frozen=True)
@@ -66,6 +69,7 @@ class Team:
     luck3: float | None = None  # points per game of margin from 3P% made and allowed vs league 3P%, season to date
     hot3: bool | None = None  # own 3P% made above league 3P% puts it in the top HOT_SHARE of teams, same window
     vol3: str | None = None  # "low" / "mid" / "high": 3PA-rate third, same window
+    def_combo: float | None = None  # combined DRB% + 3P-rate D score (drb_sd + three_d_sd, None under DEF_COMBO_MIN_GAMES)
 
 
 @dataclass(frozen=True)
@@ -250,6 +254,8 @@ BANDS: tuple[tuple[str, Pred], ...] = (
     ("hot 3-pt team on a high 3PA rate ATS", lambda r, c: _ats(r) and _hot_high_volume(r, c)),
     ("hot 3-pt team on a high 3PA rate: Over",
         lambda r, c: r.market == "game_total" and r.side == "over" and (_hot(c.home, "high") or _hot(c.away, "high"))),
+    ("strong DRB% + 3P-rate D combo (z >= 2.0) ATS",
+        lambda r, c: _ats(r) and _me(r, c).def_combo is not None and _me(r, c).def_combo >= DEF_COMBO_Z),
 )
 
 
@@ -264,6 +270,7 @@ CLEAN_STARTS: Mapping[str, str] = {
     "fade a hot 3-pt team on a low 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate: Over": "2026-12-04",
+    "strong DRB% + 3P-rate D combo (z >= 2.0) ATS": "2026-12-10",
 }
 
 
@@ -448,6 +455,11 @@ class LogGame:
     three: tuple[float, float] = (0.0, 0.0)  # 3PM, 3PA
     opp_two: tuple[float, float] = (0.0, 0.0)
     opp_three: tuple[float, float] = (0.0, 0.0)
+    drb: float = 0.0
+    opp_orb: float = 0.0
+    opp: str = ""
+    orb: float = 0.0
+    opp_drb: float = 0.0
 
 
 def parse_logs(logs: Iterable[list[str]]) -> list[LogGame]:
@@ -461,7 +473,13 @@ def parse_logs(logs: Iterable[list[str]]) -> list[LogGame]:
         if day is None or parsed is None:
             continue
         own, opp, poss = parsed
-        out.append(LogGame(day, row[2], poss, own["pts"], opp["pts"], *(_shots(own) + _shots(opp))))
+        out.append(
+            LogGame(
+                day, row[2], poss, own["pts"], opp["pts"],
+                *(_shots(own) + _shots(opp)), own["drb"], opp["orb"],
+                row[4], own["orb"], opp["drb"],
+            )
+        )
     return out
 
 
@@ -531,6 +549,102 @@ def three_heat(logs: Sequence[LogGame], before: Date) -> dict[str, tuple[bool, s
     third = {t: "low" if i < n * VOLUME_SHARE else "high" if i >= n * (1 - VOLUME_SHARE) else "mid"
              for i, t in enumerate(sorted(rate, key=lambda t: rate[t]))}
     return {t: (t in hot, third[t]) for t in teams}
+
+
+@dataclass(frozen=True)
+class DefCombo:
+    """Pre-tip SOS-adjusted defensive rebounding + 3-point volume suppression profile for one Torvik team."""
+
+    team: str
+    games: int
+    drb_rate: float      # SOS-adjusted DRB% (raw DRB% + opp-baseline ORB% adjustment)
+    opp_3pa_rate: float  # SOS-adjusted opp 3PA% (raw opp 3PA% - opp-baseline 3PA% adjustment; lower is better D)
+    drb_sd: float        # SD away from D-I median (+ = better DRB%)
+    three_d_sd: float    # SD away from D-I median (+ = stronger 3P-rate suppression)
+    score: float         # combined score = drb_sd + three_d_sd
+    score_sd: float      # combined score's own SD away from D-I median
+
+
+def def_combo(logs: Sequence[LogGame], before: Date) -> list[DefCombo]:
+    """Daily ranking of every Torvik team with ``DEF_COMBO_MIN_GAMES`` logged before ``before``
+    by SOS-adjusted DRB% and opponent 3PA-rate defense (best to worst).
+
+    Each game's opponent is compared to the D-I pre-game baseline using that opponent's own
+    season-to-date offensive rebounding rate and 3PA rate (falling back to the league mean for
+    opponents with fewer than 3 logged games), so holding glass-crashing or 3-heavy opponents
+    down counts more than doing it against weak schedules."""
+    prior = [g for g in logs if g.day < before]
+    if not prior:
+        return []
+    # Opponent offensive baselines strictly before `before` (leave-one-out per matchup)
+    off_acc: dict[str, list[float]] = defaultdict(lambda: [0.0] * 5)
+    opp_logged: set[tuple[str, str, Date]] = set()
+    for g in prior:
+        opp_logged.add((g.team, g.opp, g.day))
+        a = off_acc[g.team]
+        a[0] += 1
+        a[1] += g.orb
+        a[2] += g.orb + g.opp_drb
+        a[3] += g.three[1]
+        a[4] += g.two[1] + g.three[1]
+    tot_orb = sum(a[1] for a in off_acc.values())
+    tot_och = sum(a[2] for a in off_acc.values())
+    tot_tpa = sum(a[3] for a in off_acc.values())
+    tot_fga = sum(a[4] for a in off_acc.values())
+    lg_orb = tot_orb / tot_och if tot_och > 0 else 0.0
+    lg_3pa = tot_tpa / tot_fga if tot_fga > 0 else 0.0
+
+    # Accumulate team defensive totals + opportunity-weighted leave-one-out opponent baselines
+    acc: dict[str, list[float]] = defaultdict(lambda: [0.0] * 7)
+    for g in prior:
+        a = acc[g.team]
+        chances = g.drb + g.opp_orb
+        opp_fga = g.opp_two[1] + g.opp_three[1]
+        oa = off_acc.get(g.opp)
+        if oa is not None:
+            same = (g.opp, g.team, g.day) in opp_logged
+            on = oa[0] - (1 if same else 0)
+            o_orb = oa[1] - (g.opp_orb if same else 0.0)
+            o_och = oa[2] - (chances if same else 0.0)
+            o_tpa = oa[3] - (g.opp_three[1] if same else 0.0)
+            o_fga = oa[4] - (opp_fga if same else 0.0)
+            exp_orb = o_orb / o_och if on >= 3 and o_och > 0 else lg_orb
+            exp_3pa = o_tpa / o_fga if on >= 3 and o_fga > 0 else lg_3pa
+        else:
+            exp_orb, exp_3pa = lg_orb, lg_3pa
+        a[0] += 1
+        a[1] += g.drb
+        a[2] += chances
+        a[3] += chances * exp_orb
+        a[4] += g.opp_three[1]
+        a[5] += opp_fga
+        a[6] += opp_fga * exp_3pa
+
+    raw: dict[str, tuple[int, float, float]] = {}
+    for t, (n, drb, ch, exp_orb, opp_tpa, opp_fga, exp_3pa) in acc.items():
+        if n >= DEF_COMBO_MIN_GAMES and ch > 0 and opp_fga > 0:
+            adj_drb = (drb / ch) + ((exp_orb / ch) - lg_orb)
+            adj_3pa = (opp_tpa / opp_fga) - ((exp_3pa / opp_fga) - lg_3pa)
+            raw[t] = (int(n), adj_drb, adj_3pa)
+    if len(raw) < 2:
+        return []
+    drbs = [v[1] for v in raw.values()]
+    tpas = [v[2] for v in raw.values()]
+    med_drb, sd_drb = median(drbs), stdev(drbs)
+    med_tpa, sd_tpa = median(tpas), stdev(tpas)
+    scored: list[tuple[str, int, float, float, float, float, float]] = []
+    for t, (n, drb_r, tpa_r) in raw.items():
+        drb_z = (drb_r - med_drb) / sd_drb if sd_drb > 0 else 0.0
+        tpa_z = (med_tpa - tpa_r) / sd_tpa if sd_tpa > 0 else 0.0
+        scored.append((t, n, drb_r, tpa_r, drb_z, tpa_z, drb_z + tpa_z))
+    scores = [s[6] for s in scored]
+    med_s, sd_s = median(scores), stdev(scores)
+    out = [
+        DefCombo(t, n, drb_r, tpa_r, drb_z, tpa_z, sc, (sc - med_s) / sd_s if sd_s > 0 else 0.0)
+        for t, n, drb_r, tpa_r, drb_z, tpa_z, sc in scored
+    ]
+    out.sort(key=lambda d: (-d.score, d.team))
+    return out
 
 
 def last_results(logs: Sequence[LogGame], before: Date) -> dict[str, bool]:
@@ -634,6 +748,7 @@ def context(
     shoot = shooting(logs, day)
     luck = three_luck(logs, day)
     heat = three_heat(logs, day)
+    combo = {d.team: d.score for d in def_combo(logs, day)}
     thirds = tempo or {}
     tv_rank = ranks or {}
     pace_of = adjt or {}
@@ -651,7 +766,8 @@ def context(
         hot3, vol3 = heat.get(t, (None, None)) if t else (None, None)
         return Team(adjt=pace_of.get(t) if t else None, ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
-                    two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3)
+                    two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3,
+                    def_combo=combo.get(t) if t else None)
 
     for eid, (home, away) in teams.items():
         hit = history.match_oriented(home, away, games)
@@ -672,7 +788,8 @@ def context(
 
 
 __all__ = [
-    "BANDS", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "main_lines", "main_rows", "market_expected", "one_slate_per_game",
+    "BANDS", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "def_combo",
+    "main_lines", "main_rows", "market_expected", "one_slate_per_game",
     "ats_favourites", "last_results", "openers", "parse_logs", "read_bands", "render", "rest_days", "shooting", "tempo_thirds", "three_heat", "tip_day",
     "torvik_ranks",
 ]

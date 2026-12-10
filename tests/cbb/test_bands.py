@@ -425,3 +425,51 @@ def test_hot_three_volume_bands() -> None:
     assert (read["fade a hot 3-pt team on a low 3PA rate ATS"].n, read["fade a hot 3-pt team on a low 3PA rate ATS"].record) == (1, "1-0")  # g: both hot
     assert (read["hot 3-pt team on a high 3PA rate ATS"].n, read["hot 3-pt team on a high 3PA rate ATS"].record) == (1, "1-0")
     assert (read["hot 3-pt team on a high 3PA rate: Over"].n, read["hot 3-pt team on a high 3PA rate: Over"].record) == (1, "1-0")
+
+
+def test_def_combo_ranks_teams_with_sos_adjustment_and_sd_from_median() -> None:
+    def g(d: int, team: str, opp: str, drb: float, opp_orb: float, opp_2a: float, opp_3a: float,
+          orb: float = 10.0, opp_drb: float = 20.0, own_2a: float = 30.0, own_3a: float = 20.0) -> bands.LogGame:
+        return bands.LogGame(
+            Date(2025, 1, d), team, 70, 70, 70,
+            (10.0, own_2a), (6.0, own_3a), (10.0, opp_2a), (6.0, opp_3a),
+            drb=drb, opp_orb=opp_orb, opp=opp, orb=orb, opp_drb=opp_drb,
+        )
+
+    # ToughOpp crashes the glass (50% ORB) & fires threes (60% 3PA); WeakOpp does neither (10% ORB, 20% 3PA).
+    # Team A and Team B post identical raw DRB% (75%) and raw opp 3PA% (35%), but A played ToughOpp while B played WeakOpp.
+    logs = []
+    for d in range(1, 6):
+        logs.append(g(d, "ToughOpp", "Mid", 20, 10, 30, 20, orb=15, opp_drb=15, own_2a=20, own_3a=30))
+        logs.append(g(d, "WeakOpp", "Mid", 20, 10, 30, 20, orb=3, opp_drb=27, own_2a=40, own_3a=10))
+        logs.append(g(d, "Mid", "Mid", 22, 8, 30, 20, orb=9, opp_drb=21, own_2a=30, own_3a=20))
+        logs.append(g(d, "TeamA", "ToughOpp", 24, 8, 26, 14))
+        logs.append(g(d, "TeamB", "WeakOpp", 24, 8, 26, 14))
+
+    assert bands.def_combo(logs, Date(2025, 1, 5)) == []  # only 4 games before Jan 5
+    ranked = bands.def_combo(logs, Date(2025, 1, 6))
+    by_team = {r.team: r for r in ranked}
+    assert len(ranked) == 5
+    assert by_team["TeamA"].drb_rate > by_team["TeamB"].drb_rate
+    assert by_team["TeamA"].opp_3pa_rate < by_team["TeamB"].opp_3pa_rate
+    assert by_team["TeamA"].score > by_team["TeamB"].score
+    assert ranked[0].team == "TeamA"
+    assert ranked[-1].team == "TeamB"
+    assert by_team["TeamA"].score_sd > 0 and by_team["TeamB"].score_sd < 0
+
+
+def test_def_combo_watch_band_grades_ats_sides_above_threshold() -> None:
+    ctx = {
+        "e": bands.GameCtx(home=bands.Team(def_combo=2.4), away=bands.Team(def_combo=0.1)),
+        "f": bands.GameCtx(home=bands.Team(def_combo=1.9), away=bands.Team(def_combo=-0.5)),
+    }
+    rows = [
+        _row("e", "game_ats", "home", -3.5, outcome="win"),
+        _row("e", "game_ats", "away", 3.5, outcome="loss"),
+        _row("f", "game_ats", "home", -3.5, outcome="loss"),
+        _row("f", "game_ats", "away", 3.5, outcome="win"),
+    ]
+    read = {b.name: b for b in bands.read_bands(rows, ctx)}
+    b = read["strong DRB% + 3P-rate D combo (z >= 2.0) ATS"]
+    assert (b.n, b.record) == (1, "1-0")
+    assert "strong DRB% + 3P-rate D combo (z >= 2.0) ATS" in bands.CLEAN_STARTS
