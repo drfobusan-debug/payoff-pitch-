@@ -129,4 +129,92 @@ def render_html(watches: Sequence[Watch]) -> str:
     return "".join(parts)
 
 
-__all__ = ["Watch", "render_html", "render_text", "split", "tonight"]
+DEF_COMBO_NOTE = (
+    "Graded only, not bets. Strictly pre-game Torvik logs (5+ games before today), SOS-adjusted for each "
+    "opponent's offensive rebounding and 3PA tendencies. Adj DRB% = SOS-adjusted DRB / (DRB + opp ORB); "
+    "Adj Opp 3PA% = SOS-adjusted opp 3PA / opp FGA (lower is better D). SD columns are standard deviations "
+    "away from the D-I median (positive = stronger defense); Combined = DRB SD + 3P-D SD. "
+    "Watch = Combined >= +2.0 (graded daily in the bands audit)."
+)
+
+
+def render_def_combo_text(
+    rows: Sequence[bands.DefCombo],
+    playing: frozenset[str] = frozenset(),
+    *,
+    watch_z: float = bands.DEF_COMBO_Z,
+) -> str:
+    if not rows:
+        return ""
+    watched = [r for r in rows if r.score >= watch_z]
+    watched_today = sum(r.team in playing for r in watched)
+    lines = [
+        "== SOS-adjusted DRB% + 3P-rate D combined ranking (all teams) ==",
+        f"  {DEF_COMBO_NOTE}",
+        f"  {len(watched)} watched team(s) of {len(rows)} ({watched_today} playing today; ► = plays today)",
+        f"  {'#':>3}  {'Team':<26} {'G':>2}  {'AdjDRB':>6} {'DRB SD':>6}  {'Adj3PA':>6} {'3P-D SD':>7}  {'Comb':>6} {'SD/Med':>6}  Watch",
+    ]
+    for i, r in enumerate(rows, 1):
+        mark = "►" if r.team in playing else " "
+        flag = "WATCH" if r.score >= watch_z else ""
+        lines.append(
+            f" {mark}{i:>3}  {r.team:<26} {r.games:>2}  {100 * r.drb_rate:>5.1f}% {r.drb_sd:>+6.2f}"
+            f"  {100 * r.opp_3pa_rate:>5.1f}% {r.three_d_sd:>+7.2f}  {r.score:>+6.2f} {r.score_sd:>+6.2f}  {flag}"
+        )
+    return "\n".join(lines)
+
+
+def render_def_combo_html(
+    rows: Sequence[bands.DefCombo],
+    playing: frozenset[str] = frozenset(),
+    *,
+    watch_z: float = bands.DEF_COMBO_Z,
+) -> str:
+    if not rows:
+        return ""
+    watched = [r for r in rows if r.score >= watch_z]
+    watched_today = sum(r.team in playing for r in watched)
+    parts = [
+        "<div style='page-break-before:always'>",
+        "<h2>SOS-adjusted DRB% + 3P-rate D combined ranking (all teams)</h2>",
+        f"<p>{escape(DEF_COMBO_NOTE)}</p>",
+        f"<p><b>{len(watched)} watched team(s)</b> of {len(rows)} ({watched_today} playing today;"
+        " <b>bold</b> = plays today, shaded = Watch).</p>",
+        "<table style='font-size:8pt'><thead><tr>"
+        "<th>#</th><th>Team</th><th>G</th><th>Adj DRB%</th><th>DRB SD</th>"
+        "<th>Adj Opp 3PA%</th><th>3P-D SD</th><th>Combined</th><th>SD vs Med</th>"
+        "<th>Watch</th><th>Today</th></tr></thead><tbody>",
+    ]
+    for i, r in enumerate(rows, 1):
+        is_watch = r.score >= watch_z
+        is_today = r.team in playing
+        tr = " style='background:#eef7ee'" if is_watch else ""
+        b, e = ("<b>", "</b>") if is_today else ("", "")
+        cells = (
+            str(i),
+            escape(r.team),
+            str(r.games),
+            f"{100 * r.drb_rate:.1f}%",
+            f"{r.drb_sd:+.2f}",
+            f"{100 * r.opp_3pa_rate:.1f}%",
+            f"{r.three_d_sd:+.2f}",
+            f"{r.score:+.2f}",
+            f"{r.score_sd:+.2f}",
+            "WATCH" if is_watch else "",
+            "yes" if is_today else "",
+        )
+        parts.append(f"<tr{tr}>" + "".join(f"<td>{b}{c}{e}</td>" for c in cells) + "</tr>")
+    parts.append("</tbody></table></div>")
+    return "".join(parts)
+
+
+__all__ = [
+    "DEF_COMBO_NOTE",
+    "Watch",
+    "render_def_combo_html",
+    "render_def_combo_text",
+    "render_html",
+    "render_text",
+    "split",
+    "tonight",
+]
