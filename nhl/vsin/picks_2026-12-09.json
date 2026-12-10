@@ -10,11 +10,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-09T19:15:53+00:00",
   "text": "Sharks/Kings Over 6 (-120) - 2 units",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 0.8333333333333334,
+  "pnl_stake": 1.6666666666666667,
+  "close_consensus": 0.5217391304347826,
+  "clv": -0.02371541501976282,
+  "graded_at": "2026-12-10T14:30:44Z"
  }
 ]
