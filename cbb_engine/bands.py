@@ -53,6 +53,7 @@ VOLUME_SHARE = 1 / 3  # 3PA rate (3PA / FGA) thirds
 DEF_COMBO_MIN_GAMES = 5
 DEF_COMBO_FLOOR = 0.5  # minimum SD above median required on BOTH DRB% and 3P-rate D
 DEF_COMBO_Z = 2.0  # combined DRB% + 3P-rate D score watch threshold (graded only)
+POOR_DRB_FAV_SD = -0.5  # SOS-adjusted DRB% SD ceiling for fading a favourite (graded only)
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,7 @@ class Team:
     vol3: str | None = None  # "low" / "mid" / "high": 3PA-rate third, same window
     def_combo: float | None = None  # combined DRB% + 3P-rate D score (drb_sd + three_d_sd, None under DEF_COMBO_MIN_GAMES)
     def_combo_watch: bool | None = None  # both drb_sd and three_d_sd >= DEF_COMBO_FLOOR and score >= DEF_COMBO_Z
+    drb_sd: float | None = None  # SOS-adjusted DRB% SD from D-I median (None under DEF_COMBO_MIN_GAMES)
 
 
 @dataclass(frozen=True)
@@ -178,6 +180,16 @@ def _hot_high_volume(r: ledger.Row, c: GameCtx) -> bool:
     return _hot(_me(r, c), "high") and not _hot(_them(r, c), "high")
 
 
+def _fade_poor_drb_fav(r: ledger.Row, c: GameCtx) -> bool:
+    """Underdog ATS against a favourite whose SOS-adjusted DRB% is at or below ``POOR_DRB_FAV_SD``."""
+    if not _ats(r) or _fav(r, c):
+        return False
+    if c.ats_fav is None and (r.line is None or r.line <= 0):
+        return False
+    opp_drb = _them(r, c).drb_sd
+    return opp_drb is not None and opp_drb <= POOR_DRB_FAV_SD
+
+
 def _neutral_dog(r: ledger.Row, c: GameCtx, pts: float) -> bool:
     """The underdog's spread row on a neutral court, getting ``pts`` or more."""
     return _ats(r) and c.neutral and not _fav(r, c) and r.line is not None and r.line >= pts
@@ -258,6 +270,7 @@ BANDS: tuple[tuple[str, Pred], ...] = (
         lambda r, c: r.market == "game_total" and r.side == "over" and (_hot(c.home, "high") or _hot(c.away, "high"))),
     ("strong DRB% + 3P-rate D combo (both >= 0.5 SD, comb >= 2.0) ATS",
         lambda r, c: _ats(r) and bool(_me(r, c).def_combo_watch)),
+    ("fade poor SOS-DRB% favourite (<= -0.5 SD) ATS", _fade_poor_drb_fav),
 )
 
 
@@ -273,6 +286,7 @@ CLEAN_STARTS: Mapping[str, str] = {
     "hot 3-pt team on a high 3PA rate ATS": "2026-12-04",
     "hot 3-pt team on a high 3PA rate: Over": "2026-12-04",
     "strong DRB% + 3P-rate D combo (both >= 0.5 SD, comb >= 2.0) ATS": "2026-12-10",
+    "fade poor SOS-DRB% favourite (<= -0.5 SD) ATS": "2026-12-10",
 }
 
 
@@ -757,6 +771,7 @@ def context(
     combo_rows = def_combo(logs, day)
     combo = {d.team: d.score for d in combo_rows}
     combo_watch = {d.team: d.watched for d in combo_rows}
+    drb_sd_of = {d.team: d.drb_sd for d in combo_rows}
     thirds = tempo or {}
     tv_rank = ranks or {}
     pace_of = adjt or {}
@@ -775,7 +790,8 @@ def context(
         return Team(adjt=pace_of.get(t) if t else None, ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
                     two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3,
-                    def_combo=combo.get(t) if t else None, def_combo_watch=combo_watch.get(t) if t else None)
+                    def_combo=combo.get(t) if t else None, def_combo_watch=combo_watch.get(t) if t else None,
+                    drb_sd=drb_sd_of.get(t) if t else None)
 
     for eid, (home, away) in teams.items():
         hit = history.match_oriented(home, away, games)
@@ -796,7 +812,7 @@ def context(
 
 
 __all__ = [
-    "BANDS", "DEF_COMBO_FLOOR", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "def_combo",
+    "BANDS", "DEF_COMBO_FLOOR", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "POOR_DRB_FAV_SD", "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "def_combo",
     "main_lines", "main_rows", "market_expected", "one_slate_per_game",
     "ats_favourites", "last_results", "openers", "parse_logs", "read_bands", "render", "rest_days", "shooting", "tempo_thirds", "three_heat", "tip_day",
     "torvik_ranks",
