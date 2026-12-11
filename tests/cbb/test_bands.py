@@ -516,6 +516,7 @@ def test_parse_killshots_counts_10_0_runs_and_ignores_glitches() -> None:
         {"sequenceNumber": "9", "homeScore": 20, "awayScore": 14}, # same run -> still 1
         {"sequenceNumber": "10", "homeScore": 22, "awayScore": 14},
         {"sequenceNumber": "11", "homeScore": 32, "awayScore": 14}, # 12-0 -> home KS #2
+        {"sequenceNumber": "0", "homeScore": 42, "awayScore": 14},  # wrapped seq stays in array order (same run)
     ]
     assert espn.parse_killshots(plays) == (2, 1)
 

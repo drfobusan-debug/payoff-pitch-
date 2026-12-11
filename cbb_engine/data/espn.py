@@ -154,18 +154,11 @@ class KillShotGame:
 def parse_killshots(plays: Sequence[Mapping[str, object]]) -> tuple[int, int] | None:
     """Count 10-0+ unanswered runs (EvanMiya Kill Shots) for (home, away) from ESPN play-by-play.
 
+    Iterates ``plays`` in ESPN's native chronological array order rather than sorting by
+    ``sequenceNumber``, which can be non-monotonic and place late-game scores before tipoff.
     Returns ``None`` when no scoring plays are present (missing play-by-play)."""
     if not plays:
         return None
-    indexed: list[tuple[int, int, Mapping[str, object]]] = []
-    for i, p in enumerate(plays):
-        seq = p.get("sequenceNumber")
-        try:
-            seq_num = int(seq) if isinstance(seq, (int, str)) else i
-        except ValueError:
-            seq_num = i
-        indexed.append((seq_num, i, p))
-    indexed.sort(key=lambda x: (x[0], x[1]))
 
     prev_h = prev_a = 0
     run_team: str | None = None
@@ -174,7 +167,7 @@ def parse_killshots(plays: Sequence[Mapping[str, object]]) -> tuple[int, int] | 
     ks_h = ks_a = 0
     score_events = 0
 
-    for _, _, p in indexed:
+    for p in plays:
         h, a = p.get("homeScore"), p.get("awayScore")
         if not isinstance(h, (int, float)) or not isinstance(a, (int, float)):
             continue
