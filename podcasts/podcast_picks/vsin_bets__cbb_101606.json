@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-101606",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "dafadce79a32ace5c03d377e441c166cfce42f6d",
+ "picks": [
+  {
+   "pick_id": "524baf71b2c0",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101606",
+   "episode_title": "Tennessee vs. Purdue Basketball Prediction: Friday, December 11, 2026",
+   "published": "2026-12-11T02:45:17+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Tennessee",
+   "opponent": "Purdue",
+   "side": null,
+   "line": -1.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Tennessee -1.5",
+   "reason": "https://vsin.com/college-basketball/tennessee-vs-purdue-basketball-prediction-friday-december-11-2026/",
+   "description": "Tennessee -1.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

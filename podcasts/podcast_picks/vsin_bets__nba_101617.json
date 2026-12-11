@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-101617",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "9a6584ce1afcf4393975c691f6db533c92daa0df",
+ "picks": [
+  {
+   "pick_id": "8fbe1c460003",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-101617",
+   "episode_title": "Spurs vs. Celtics Prediction: NBA Cup Odds, Picks and Best Bets",
+   "published": "2026-12-11T06:19:23+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Celtics",
+   "opponent": "Spurs",
+   "side": null,
+   "line": 2.5,
+   "price": -105.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Celtics +2.5 (-105)",
+   "reason": "https://vsin.com/nba/spurs-vs-celtics-prediction-nba-cup-odds-picks-and-best-bets/",
+   "description": "Celtics +2.5 (-105)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "46a3c32fc92d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-101617",
+   "episode_title": "Spurs vs. Celtics Prediction: NBA Cup Odds, Picks and Best Bets",
+   "published": "2026-12-11T06:19:23+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Celtics",
+   "opponent": "Spurs",
+   "side": null,
+   "line": null,
+   "price": 128.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Celtics ML (+128 - 0.5 units)",
+   "reason": "https://vsin.com/nba/spurs-vs-celtics-prediction-nba-cup-odds-picks-and-best-bets/",
+   "description": "Celtics ML (+128 - 0.5 units)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}
