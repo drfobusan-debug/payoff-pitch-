@@ -683,10 +683,13 @@ def cmd_audit(args: argparse.Namespace) -> int:
     if not args.offline:
         try:
             espn_root = data_dir() / "espn"
+            season_year = torvik.season_of(day)
             archived = {
                 Date.fromisoformat(p.name): history.latest_scoreboard(data_dir(), p.name)
                 for p in sorted(espn_root.glob("????-??-??"))
-                if p.is_dir() and p.name <= day.isoformat()
+                if p.is_dir()
+                and p.name <= day.isoformat()
+                and torvik.season_of(Date.fromisoformat(p.name)) == season_year
             }
             archived.update(boards)
             espn.sync_killshots(data_dir(), archived)

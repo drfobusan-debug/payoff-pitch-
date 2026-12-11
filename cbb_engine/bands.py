@@ -23,7 +23,7 @@ from statistics import mean, median, stdev
 
 from cbb_engine import history
 from cbb_engine.audit import pnl
-from cbb_engine.data import capture, espn
+from cbb_engine.data import capture, espn, torvik
 from cbb_engine.data.vsin_splits import Public
 from cbb_engine.output import teamstats
 from engine_common.bands import MIN_N, BandRead, expected_false_calls
@@ -683,11 +683,12 @@ def def_combo(logs: Sequence[LogGame], before: Date) -> list[DefCombo]:
 
 
 def kill_shot_sd(games: Sequence[espn.KillShotGame], before: Date) -> dict[str, float]:
-    """Per ESPN team with ``KS_MIN_GAMES`` finished games before ``before``: pre-game Kill Shots/game
-    expressed as standard deviations from the D-I mean."""
+    """Per ESPN team with ``KS_MIN_GAMES`` finished games in ``before``'s CBB season before ``before``:
+    pre-game Kill Shots/game expressed as standard deviations from the D-I mean."""
+    season = torvik.season_of(before)
     acc: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for g in games:
-        if g.day < before and g.ks_home is not None and g.ks_away is not None:
+        if g.day < before and torvik.season_of(g.day) == season and g.ks_home is not None and g.ks_away is not None:
             h, a = acc[g.home], acc[g.away]
             h[0] += 1
             h[1] += g.ks_home

@@ -562,7 +562,12 @@ def test_kill_shot_sd_pre_game_window_and_context() -> None:
         games.append(espn.KillShotGame(f"b{d}", Date(2026, 12, d), "MidKS", "OtherKS", 1, 1))
     # Only 4 games before Dec 5 -> under KS_MIN_GAMES.
     assert bands.kill_shot_sd(games, Date(2026, 12, 5)) == {}
-    sd = bands.kill_shot_sd(games, Date(2026, 12, 6))
+    # Prior-season games must not bleed into the new season.
+    prior_season = [
+        espn.KillShotGame(f"p{d}", Date(2026, 3, d), "HighKS", "LowKS", 0, 3) for d in range(1, 7)
+    ]
+    assert bands.kill_shot_sd(prior_season + games, Date(2026, 12, 5)) == {}
+    sd = bands.kill_shot_sd(prior_season + games, Date(2026, 12, 6))
     assert sd["HighKS"] > 0 and sd["LowKS"] < bands.POOR_KS_FAV_SD and sd["MidKS"] == 0.0
 
     # Wired into bands.context via ESPN name (and falls back cleanly when unmatched).
