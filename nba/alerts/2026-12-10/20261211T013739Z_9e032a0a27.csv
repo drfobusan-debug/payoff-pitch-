@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-11T01:37:39Z,2026-12-10,478c873076947541deaa246014de6935,UTA @ LAL,settled,line steady over the last 2 poll(s),"{""ml"": 0.6693397287967595, ""spread"": -5.75, ""total"": 224.25}","{""ml"": 0.6666679210688475, ""spread"": -5.75, ""total"": 224.5}"
