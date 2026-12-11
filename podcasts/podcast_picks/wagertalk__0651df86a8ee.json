@@ -1,0 +1,41 @@
+{
+ "episode_guid": "https://api.spreaker.com/episode/76993570",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "350d3d64176d98b3de2aae93a27e51ed38b06017",
+ "picks": [
+  {
+   "pick_id": "aee99ef789fa",
+   "show": "wagertalk",
+   "show_name": "WagerTalk",
+   "host": "Teddy Covers",
+   "episode_guid": "https://api.spreaker.com/episode/76993570",
+   "episode_title": "Profit Picks | NBA Cup Final Picks: Spurs vs Celtics Predictions & Best Bets | 12/11",
+   "published": "2026-12-11T15:02:54-05:00",
+   "kind": "lean",
+   "market": "game_ats",
+   "team": "Celtics",
+   "opponent": "Spurs",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 536,
+   "quote": "I think that you could look at the Celtics first half. They've been a really good first half team.",
+   "reason": "The Celtics have been performing well in the first half of games recently.",
+   "description": "Celtics first half",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb",
+  "nfl",
+  "mlb",
+  "nba",
+  "cbb",
+  "nhl"
+ ]
+}
