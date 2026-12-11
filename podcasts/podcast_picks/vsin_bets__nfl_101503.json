@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-101503",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "a3b23aff49eb218fb1531c8fc02a46c61ce2d067",
+ "picks": [
+  {
+   "pick_id": "8801207c352d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101503",
+   "episode_title": "NFL Survivor Pool Week 14 Picks",
+   "published": "2026-12-10T20:45:30+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Panthers",
+   "reason": "https://vsin.com/nfl/nfl-survivor-pool-week-14-picks/",
+   "description": "Panthers",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
