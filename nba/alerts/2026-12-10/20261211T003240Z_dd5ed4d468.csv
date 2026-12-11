@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-11T00:32:40Z,2026-12-10,88c22bc043ecfdd25c812ef826078964,OKC @ PHX,settled,line steady over the last 2 poll(s),"{""ml"": 0.4035995076012725, ""spread"": 3.75, ""total"": 222.5}","{""ml"": 0.4035995076012725, ""spread"": 3.5, ""total"": 222.5}"
