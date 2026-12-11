@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-101650",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "b48ff68b5315e9a394ff802152e4f072ea068d36",
+ "picks": [
+  {
+   "pick_id": "fd62dcb019fd",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101650",
+   "episode_title": "College Basketball Picks for Friday, December 11 from Adam Burke",
+   "published": "2026-12-11T15:45:53+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "South Carolina State",
+   "opponent": "Northern Kentucky Norse",
+   "side": null,
+   "line": 9.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "South Carolina State +9",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-friday-december-11-from-adam-burke/",
+   "description": "South Carolina State +9",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "4d3ba4982386",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101650",
+   "episode_title": "College Basketball Picks for Friday, December 11 from Adam Burke",
+   "published": "2026-12-11T15:45:53+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Lamar Cardinals",
+   "opponent": "Oregon State Beavers",
+   "side": "over",
+   "line": 166.5,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Over 166.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-friday-december-11-from-adam-burke/",
+   "description": "Over 166.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
