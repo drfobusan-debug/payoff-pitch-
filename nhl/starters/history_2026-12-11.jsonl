@@ -31,3 +31,15 @@
 {"market_book": "", "market_home_ml": null, "matchup": "NYI@CAR", "name": "Brandon Bussi", "player_id": 8483548, "seen_at": "2026-12-11T16:01:01Z", "source": "dailyfaceoff", "status": "probable", "team": "CAR"}
 {"market_book": "", "market_home_ml": null, "matchup": "CGY@PHI", "name": "Joseph Woll", "player_id": 8479361, "seen_at": "2026-12-11T16:01:01Z", "source": "dailyfaceoff", "status": "confirmed", "team": "PHI"}
 {"market_book": "", "market_home_ml": null, "matchup": "NYR@DET", "name": "Daniil Tarasov", "player_id": 8480193, "seen_at": "2026-12-11T16:01:01Z", "source": "dailyfaceoff", "status": "confirmed", "team": "DET"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYI@CAR", "name": "Semyon Varlamov", "player_id": 8473575, "seen_at": "2026-12-11T16:30:52Z", "source": "rotowire", "status": "confirmed", "team": "NYI"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYI@CAR", "name": "Brandon Bussi", "player_id": 8483548, "seen_at": "2026-12-11T16:30:52Z", "source": "rotowire", "status": "probable", "team": "CAR"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYR@DET", "name": "Joonas Korpisalo", "player_id": 8476914, "seen_at": "2026-12-11T16:30:52Z", "source": "rotowire", "status": "probable", "team": "NYR"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYR@DET", "name": "Daniil Tarasov", "player_id": 8480193, "seen_at": "2026-12-11T16:30:52Z", "source": "rotowire", "status": "confirmed", "team": "DET"}
+{"market_book": "", "market_home_ml": null, "matchup": "CGY@PHI", "name": "Devin Cooley", "player_id": 8482445, "seen_at": "2026-12-11T16:30:52Z", "source": "rotowire", "status": "probable", "team": "CGY"}
+{"market_book": "", "market_home_ml": null, "matchup": "CGY@PHI", "name": "Joseph Woll", "player_id": 8479361, "seen_at": "2026-12-11T16:30:52Z", "source": "rotowire", "status": "confirmed", "team": "PHI"}
+{"market_book": "", "market_home_ml": null, "matchup": "LAK@SJS", "name": "Darcy Kuemper", "player_id": 8475311, "seen_at": "2026-12-11T16:30:52Z", "source": "rotowire", "status": "probable", "team": "LAK"}
+{"market_book": "", "market_home_ml": null, "matchup": "LAK@SJS", "name": "Yaroslav Askarov", "player_id": 8482137, "seen_at": "2026-12-11T16:30:52Z", "source": "rotowire", "status": "probable", "team": "SJS"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYI@CAR", "name": "Semyon Varlamov", "player_id": 8473575, "seen_at": "2026-12-11T16:30:52Z", "source": "dailyfaceoff", "status": "confirmed", "team": "NYI"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYI@CAR", "name": "Brandon Bussi", "player_id": 8483548, "seen_at": "2026-12-11T16:30:52Z", "source": "dailyfaceoff", "status": "probable", "team": "CAR"}
+{"market_book": "", "market_home_ml": null, "matchup": "CGY@PHI", "name": "Joseph Woll", "player_id": 8479361, "seen_at": "2026-12-11T16:30:52Z", "source": "dailyfaceoff", "status": "confirmed", "team": "PHI"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYR@DET", "name": "Daniil Tarasov", "player_id": 8480193, "seen_at": "2026-12-11T16:30:52Z", "source": "dailyfaceoff", "status": "confirmed", "team": "DET"}
