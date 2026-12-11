@@ -570,6 +570,16 @@ def test_kill_shot_sd_pre_game_window_and_context() -> None:
     sd = bands.kill_shot_sd(prior_season + games, Date(2026, 12, 6))
     assert sd["HighKS"] > 0 and sd["LowKS"] < bands.POOR_KS_FAV_SD and sd["MidKS"] == 0.0
 
+    # Non-D-I opponents with 5+ games (unmatched or prefix-colliding) are excluded when d1_teams is given.
+    non_d1 = [
+        espn.KillShotGame(f"n{d}", Date(2026, 12, d), "HighKS", "NonD1Cupcake", 2, 0) for d in range(1, 6)
+    ] + [
+        espn.KillShotGame(f"s{d}", Date(2026, 12, d), "HighKS", "HighKS Hilo", 2, 0) for d in range(1, 6)
+    ]
+    d1_only = bands.kill_shot_sd(games + non_d1, Date(2026, 12, 6), d1_teams=["HighKS", "LowKS", "MidKS", "OtherKS"])
+    assert set(d1_only) == {"HighKS", "LowKS", "MidKS", "OtherKS"}
+    assert "NonD1Cupcake" not in d1_only and "HighKS Hilo" not in d1_only
+
     # Wired into bands.context via ESPN name (and falls back cleanly when unmatched).
     board = {Date(2026, 12, 6): [espn.Game("e1", "2026-12-06T23:00:00Z", "HighKS", "LowKS", "STATUS_SCHEDULED", False, False)]}
     ctx = bands.context({"e1": ("LowKS", "HighKS")}, Date(2026, 12, 6), board, [], {}, killshots=games)

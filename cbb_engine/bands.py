@@ -682,9 +682,17 @@ def def_combo(logs: Sequence[LogGame], before: Date) -> list[DefCombo]:
     return out
 
 
-def kill_shot_sd(games: Sequence[espn.KillShotGame], before: Date) -> dict[str, float]:
+def kill_shot_sd(
+    games: Sequence[espn.KillShotGame],
+    before: Date,
+    d1_teams: Sequence[str] | None = None,
+) -> dict[str, float]:
     """Per ESPN team with ``KS_MIN_GAMES`` finished games in ``before``'s CBB season before ``before``:
-    pre-game Kill Shots/game expressed as standard deviations from the D-I mean."""
+    pre-game Kill Shots/game expressed as standard deviations from the D-I mean.
+
+    When ``d1_teams`` (Torvik's D-I team list) is given, non-D-I opponents are excluded from the
+    baseline (and if a non-D-I satellite campus collides with a D-I name, only the team with more
+    games is kept)."""
     season = torvik.season_of(before)
     acc: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for g in games:
@@ -694,7 +702,19 @@ def kill_shot_sd(games: Sequence[espn.KillShotGame], before: Date) -> dict[str, 
             h[1] += g.ks_home
             a[0] += 1
             a[1] += g.ks_away
-    rates = {t: ks / n for t, (n, ks) in acc.items() if n >= KS_MIN_GAMES}
+    qual = {t: (n, ks) for t, (n, ks) in acc.items() if n >= KS_MIN_GAMES}
+    if d1_teams:
+        best: dict[str, tuple[int, str]] = {}
+        for t, (n, _) in qual.items():
+            tv = teamstats.match_team(t, d1_teams)
+            if tv is None:
+                continue
+            prev = best.get(tv)
+            if prev is None or (n, t) > prev:
+                best[tv] = (n, t)
+        keep = {t for _, t in best.values()}
+        qual = {t: v for t, v in qual.items() if t in keep}
+    rates = {t: ks / n for t, (n, ks) in qual.items()}
     if len(rates) < 2:
         return {}
     mu, sd = mean(rates.values()), stdev(rates.values())
@@ -807,7 +827,7 @@ def context(
     combo = {d.team: d.score for d in combo_rows}
     combo_watch = {d.team: d.watched for d in combo_rows}
     drb_sd_of = {d.team: d.drb_sd for d in combo_rows}
-    ks_sd_of = kill_shot_sd(killshots, day) if killshots else {}
+    ks_sd_of = kill_shot_sd(killshots, day, sorted(confs) if confs else None) if killshots else {}
     ks_names = sorted(ks_sd_of)
     thirds = tempo or {}
     tv_rank = ranks or {}
