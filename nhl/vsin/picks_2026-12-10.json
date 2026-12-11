@@ -10,12 +10,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-10T19:31:27+00:00",
   "text": "Over 6.5 (-135) - 2 units",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 0.7407407407407407,
+  "pnl_stake": 1.4814814814814814,
+  "close_consensus": 0.5615894759730375,
+  "clv": -0.012878609133345487,
+  "graded_at": "2026-12-11T14:30:52Z"
  },
  {
   "slate_date": "2026-12-10",
@@ -28,11 +28,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-10T19:31:27+00:00",
   "text": "Seattle Kraken ML (+160) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -0.5,
+  "close_consensus": 0.3620313429875025,
+  "clv": -0.022584041627882134,
+  "graded_at": "2026-12-11T14:30:52Z"
  }
 ]
