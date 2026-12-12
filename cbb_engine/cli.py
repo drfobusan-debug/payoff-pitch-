@@ -429,13 +429,14 @@ def _season_ctx(
         while d <= max(*by_day, day):
             boards[d] = history.latest_scoreboard(data_dir(), d.isoformat())
             d += timedelta(days=1)
+    killshots = espn.read_killshots(data_dir())
     ctx: dict[str, bands.GameCtx] = {}
     for d, group in sorted(by_day.items()):
         res_d = torvik.as_of(data_dir(), "team_results", d).path
         table = torvik.read_csv(res_d) if res_d else []
         public = vsin_splits.public(vsin_splits.read_day(root, d.isoformat()), group, tip_utc)
         ctx.update(bands.context(group, d, boards, logs, confs, opener, bands.tempo_thirds(table), bands.torvik_ranks(table), public,
-                                   bands.adj_tempo(table)))
+                                   bands.adj_tempo(table), killshots))
     return ctx, boards
 
 
@@ -679,6 +680,21 @@ def cmd_audit(args: argparse.Namespace) -> int:
         if d <= day.isoformat()
     }
     season = [r for rs in by_day.values() for r in rs]
+    if not args.offline:
+        try:
+            espn_root = data_dir() / "espn"
+            season_year = torvik.season_of(day)
+            archived = {
+                Date.fromisoformat(p.name): history.latest_scoreboard(data_dir(), p.name)
+                for p in sorted(espn_root.glob("????-??-??"))
+                if p.is_dir()
+                and p.name <= day.isoformat()
+                and torvik.season_of(Date.fromisoformat(p.name)) == season_year
+            }
+            archived.update(boards)
+            espn.sync_killshots(data_dir(), archived)
+        except Exception:
+            log.warning("CBB kill-shot sync failed; audit continues with cached killshots", exc_info=True)
     reads = _season_bands(root, season, day)
     groups, fast, pace_weeks = _team_groups(root, season, day)
     rep["v_promotion"] = views.v_promotion(season)

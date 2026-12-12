@@ -499,3 +499,111 @@ def test_fade_poor_drb_favourite_band() -> None:
     b = read[band_name]
     assert (b.n, b.record) == (2, "1-1")
     assert bands.CLEAN_STARTS[band_name] == "2026-12-10"
+
+
+def test_parse_killshots_counts_10_0_runs_and_ignores_glitches() -> None:
+    assert espn.parse_killshots([]) is None
+    assert espn.parse_killshots([{"sequenceNumber": "1", "homeScore": 0, "awayScore": 0}]) is None
+    plays = [
+        {"sequenceNumber": "1", "homeScore": 3, "awayScore": 0},
+        {"sequenceNumber": "2", "homeScore": 6, "awayScore": 0},
+        {"sequenceNumber": "3", "homeScore": 9, "awayScore": 0},   # 9-0 not a Kill Shot
+        {"sequenceNumber": "4", "homeScore": 7, "awayScore": 0},   # backward score glitch ignored
+        {"sequenceNumber": "5", "homeScore": 12, "awayScore": 0},  # 12-0 -> home KS #1
+        {"sequenceNumber": "6", "homeScore": 20, "awayScore": 0},  # same run -> still 1
+        {"sequenceNumber": "7", "homeScore": 20, "awayScore": 4},  # away breaks run
+        {"sequenceNumber": "8", "homeScore": 20, "awayScore": 10}, # 10-0 -> away KS #1
+        {"sequenceNumber": "9", "homeScore": 20, "awayScore": 14}, # same run -> still 1
+        {"sequenceNumber": "10", "homeScore": 22, "awayScore": 14},
+        {"sequenceNumber": "11", "homeScore": 32, "awayScore": 14}, # 12-0 -> home KS #2
+        {"sequenceNumber": "0", "homeScore": 42, "awayScore": 14},  # wrapped seq stays in array order (same run)
+    ]
+    assert espn.parse_killshots(plays) == (2, 1)
+
+
+def test_sync_and_read_killshots_caches_incrementally(tmp_path) -> None:
+    class _StubClient:
+        def __init__(self) -> None:
+            self.calls: list[str] = []
+
+        def summary_raw(self, espn_id: str) -> dict[str, object] | None:
+            self.calls.append(espn_id)
+            if espn_id == "g1":
+                return {"plays": [{"sequenceNumber": "1", "homeScore": 10, "awayScore": 0}]}
+            if espn_id == "g2":
+                return {"plays": []}  # valid summary, missing PBP -> cached as None
+            return None  # transient failure -> not cached
+
+    boards = {
+        Date(2026, 12, 1): [
+            espn.Game("g1", "2026-12-01T23:00:00Z", "AwayA", "HomeA", "STATUS_FINAL", False, False),
+            espn.Game("g2", "2026-12-01T23:00:00Z", "AwayB", "HomeB", "STATUS_FINAL", False, False),
+            espn.Game("g3", "2026-12-01T23:00:00Z", "AwayC", "HomeC", "STATUS_FINAL", False, False),
+            espn.Game("g4", "2026-12-01T23:00:00Z", "AwayD", "HomeD", "STATUS_SCHEDULED", False, False),
+        ]
+    }
+    stub = _StubClient()
+    first = espn.sync_killshots(tmp_path, boards, client=stub)
+    assert stub.calls == ["g1", "g2", "g3"]
+    assert [(g.espn_id, g.ks_home, g.ks_away) for g in first] == [("g1", 1, 0), ("g2", None, None)]
+
+    # Second sync skips cached g1 & g2 and retries only failed g3.
+    stub.calls.clear()
+    second = espn.sync_killshots(tmp_path, boards, client=stub)
+    assert stub.calls == ["g3"]
+    assert len(second) == 2
+    assert len(espn.read_killshots(tmp_path)) == 2
+
+
+def test_kill_shot_sd_pre_game_window_and_context() -> None:
+    games: list[espn.KillShotGame] = []
+    for d in range(1, 6):
+        games.append(espn.KillShotGame(f"a{d}", Date(2026, 12, d), "HighKS", "LowKS", 2, 0))
+        games.append(espn.KillShotGame(f"b{d}", Date(2026, 12, d), "MidKS", "OtherKS", 1, 1))
+    # Only 4 games before Dec 5 -> under KS_MIN_GAMES.
+    assert bands.kill_shot_sd(games, Date(2026, 12, 5)) == {}
+    # Prior-season games must not bleed into the new season.
+    prior_season = [
+        espn.KillShotGame(f"p{d}", Date(2026, 3, d), "HighKS", "LowKS", 0, 3) for d in range(1, 7)
+    ]
+    assert bands.kill_shot_sd(prior_season + games, Date(2026, 12, 5)) == {}
+    sd = bands.kill_shot_sd(prior_season + games, Date(2026, 12, 6))
+    assert sd["HighKS"] > 0 and sd["LowKS"] < bands.POOR_KS_FAV_SD and sd["MidKS"] == 0.0
+
+    # Non-D-I opponents with 5+ games (unmatched or prefix-colliding) are excluded when d1_teams is given.
+    non_d1 = [
+        espn.KillShotGame(f"n{d}", Date(2026, 12, d), "HighKS", "NonD1Cupcake", 2, 0) for d in range(1, 6)
+    ] + [
+        espn.KillShotGame(f"s{d}", Date(2026, 12, d), "HighKS", "HighKS Hilo", 2, 0) for d in range(1, 6)
+    ]
+    d1_only = bands.kill_shot_sd(games + non_d1, Date(2026, 12, 6), d1_teams=["HighKS", "LowKS", "MidKS", "OtherKS"])
+    assert set(d1_only) == {"HighKS", "LowKS", "MidKS", "OtherKS"}
+    assert "NonD1Cupcake" not in d1_only and "HighKS Hilo" not in d1_only
+
+    # Wired into bands.context via ESPN name (and falls back cleanly when unmatched).
+    board = {Date(2026, 12, 6): [espn.Game("e1", "2026-12-06T23:00:00Z", "HighKS", "LowKS", "STATUS_SCHEDULED", False, False)]}
+    ctx = bands.context({"e1": ("LowKS", "HighKS")}, Date(2026, 12, 6), board, [], {}, killshots=games)
+    assert ctx["e1"].home.ks_for_sd == sd["LowKS"]
+    assert ctx["e1"].away.ks_for_sd == sd["HighKS"]
+
+
+def test_fade_poor_kill_shot_favourite_band() -> None:
+    ctx = {
+        "e": bands.GameCtx(home=bands.Team(ks_for_sd=-0.9), away=bands.Team(ks_for_sd=0.2)),   # home fav poor KS -> fade (away dog)
+        "f": bands.GameCtx(home=bands.Team(ks_for_sd=0.4), away=bands.Team(ks_for_sd=-0.67)),  # away fav at -0.67 -> fade (home dog)
+        "g": bands.GameCtx(home=bands.Team(ks_for_sd=-0.5), away=bands.Team(ks_for_sd=-1.2)),  # home fav above -0.67 -> out
+        "h": bands.GameCtx(home=bands.Team(ks_for_sd=-1.0), away=bands.Team(ks_for_sd=-1.0)),  # pick'em 0.0 -> out
+        "m": bands.GameCtx(home=bands.Team(ks_for_sd=None), away=bands.Team(ks_for_sd=0.0)),   # missing KS -> out
+    }
+    rows = [
+        _row("e", "game_ats", "home", -5.5, outcome="loss"), _row("e", "game_ats", "away", 5.5, outcome="win"),
+        _row("f", "game_ats", "home", 3.5, outcome="loss"), _row("f", "game_ats", "away", -3.5, outcome="win"),
+        _row("g", "game_ats", "home", -4.0, outcome="loss"), _row("g", "game_ats", "away", 4.0, outcome="win"),
+        _row("h", "game_ats", "home", 0.0, outcome="win"), _row("h", "game_ats", "away", 0.0, outcome="loss"),
+        _row("m", "game_ats", "home", -6.0, outcome="loss"), _row("m", "game_ats", "away", 6.0, outcome="win"),
+    ]
+    band_name = "fade poor kill-shot favourite (KS_for <= -0.67 SD) ATS"
+    read = {b.name: b for b in bands.read_bands(rows, ctx)}
+    b = read[band_name]
+    assert (b.n, b.record) == (2, "1-1")
+    assert bands.CLEAN_STARTS[band_name] == "2026-12-11"

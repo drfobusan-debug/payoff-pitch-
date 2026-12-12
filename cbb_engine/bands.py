@@ -19,11 +19,11 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date as Date
 from datetime import timedelta
-from statistics import median, stdev
+from statistics import mean, median, stdev
 
 from cbb_engine import history
 from cbb_engine.audit import pnl
-from cbb_engine.data import capture, espn
+from cbb_engine.data import capture, espn, torvik
 from cbb_engine.data.vsin_splits import Public
 from cbb_engine.output import teamstats
 from engine_common.bands import MIN_N, BandRead, expected_false_calls
@@ -54,6 +54,8 @@ DEF_COMBO_MIN_GAMES = 5
 DEF_COMBO_FLOOR = 0.5  # minimum SD above median required on BOTH DRB% and 3P-rate D
 DEF_COMBO_Z = 2.0  # combined DRB% + 3P-rate D score watch threshold (graded only)
 POOR_DRB_FAV_SD = -0.5  # SOS-adjusted DRB% SD ceiling for fading a favourite (graded only)
+KS_MIN_GAMES = 5
+POOR_KS_FAV_SD = -0.67  # bottom ~25% pre-game Kill Shots/game SD ceiling for fading a favourite (graded only)
 
 
 @dataclass(frozen=True)
@@ -74,6 +76,7 @@ class Team:
     def_combo: float | None = None  # combined DRB% + 3P-rate D score (drb_sd + three_d_sd, None under DEF_COMBO_MIN_GAMES)
     def_combo_watch: bool | None = None  # both drb_sd and three_d_sd >= DEF_COMBO_FLOOR and score >= DEF_COMBO_Z
     drb_sd: float | None = None  # SOS-adjusted DRB% SD from D-I median (None under DEF_COMBO_MIN_GAMES)
+    ks_for_sd: float | None = None  # pre-game Kill Shots/game SD from D-I mean (None under KS_MIN_GAMES)
 
 
 @dataclass(frozen=True)
@@ -190,6 +193,16 @@ def _fade_poor_drb_fav(r: ledger.Row, c: GameCtx) -> bool:
     return opp_drb is not None and opp_drb <= POOR_DRB_FAV_SD
 
 
+def _fade_poor_ks_fav(r: ledger.Row, c: GameCtx) -> bool:
+    """Underdog ATS against a favourite whose pre-game Kill Shots/game is at or below ``POOR_KS_FAV_SD``."""
+    if not _ats(r) or _fav(r, c):
+        return False
+    if c.ats_fav is None and (r.line is None or r.line <= 0):
+        return False
+    opp_ks = _them(r, c).ks_for_sd
+    return opp_ks is not None and opp_ks <= POOR_KS_FAV_SD
+
+
 def _neutral_dog(r: ledger.Row, c: GameCtx, pts: float) -> bool:
     """The underdog's spread row on a neutral court, getting ``pts`` or more."""
     return _ats(r) and c.neutral and not _fav(r, c) and r.line is not None and r.line >= pts
@@ -271,6 +284,7 @@ BANDS: tuple[tuple[str, Pred], ...] = (
     ("strong DRB% + 3P-rate D combo (both >= 0.5 SD, comb >= 2.0) ATS",
         lambda r, c: _ats(r) and bool(_me(r, c).def_combo_watch)),
     ("fade poor SOS-DRB% favourite (<= -0.5 SD) ATS", _fade_poor_drb_fav),
+    ("fade poor kill-shot favourite (KS_for <= -0.67 SD) ATS", _fade_poor_ks_fav),
 )
 
 
@@ -287,6 +301,7 @@ CLEAN_STARTS: Mapping[str, str] = {
     "hot 3-pt team on a high 3PA rate: Over": "2026-12-04",
     "strong DRB% + 3P-rate D combo (both >= 0.5 SD, comb >= 2.0) ATS": "2026-12-10",
     "fade poor SOS-DRB% favourite (<= -0.5 SD) ATS": "2026-12-10",
+    "fade poor kill-shot favourite (KS_for <= -0.67 SD) ATS": "2026-12-11",
 }
 
 
@@ -667,6 +682,45 @@ def def_combo(logs: Sequence[LogGame], before: Date) -> list[DefCombo]:
     return out
 
 
+def kill_shot_sd(
+    games: Sequence[espn.KillShotGame],
+    before: Date,
+    d1_teams: Sequence[str] | None = None,
+) -> dict[str, float]:
+    """Per ESPN team with ``KS_MIN_GAMES`` finished games in ``before``'s CBB season before ``before``:
+    pre-game Kill Shots/game expressed as standard deviations from the D-I mean.
+
+    When ``d1_teams`` (Torvik's D-I team list) is given, non-D-I opponents are excluded from the
+    baseline (and if a non-D-I satellite campus collides with a D-I name, only the team with more
+    games is kept)."""
+    season = torvik.season_of(before)
+    acc: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for g in games:
+        if g.day < before and torvik.season_of(g.day) == season and g.ks_home is not None and g.ks_away is not None:
+            h, a = acc[g.home], acc[g.away]
+            h[0] += 1
+            h[1] += g.ks_home
+            a[0] += 1
+            a[1] += g.ks_away
+    qual = {t: (n, ks) for t, (n, ks) in acc.items() if n >= KS_MIN_GAMES}
+    if d1_teams:
+        best: dict[str, tuple[int, str]] = {}
+        for t, (n, _) in qual.items():
+            tv = teamstats.match_team(t, d1_teams)
+            if tv is None:
+                continue
+            prev = best.get(tv)
+            if prev is None or (n, t) > prev:
+                best[tv] = (n, t)
+        keep = {t for _, t in best.values()}
+        qual = {t: v for t, v in qual.items() if t in keep}
+    rates = {t: ks / n for t, (n, ks) in qual.items()}
+    if len(rates) < 2:
+        return {}
+    mu, sd = mean(rates.values()), stdev(rates.values())
+    return {t: (r - mu) / sd if sd > 0 else 0.0 for t, r in rates.items()}
+
+
 def last_results(logs: Sequence[LogGame], before: Date) -> dict[str, bool]:
     """Per Torvik team, whether its last logged game dated before ``before`` was a loss."""
     last: dict[str, LogGame] = {}
@@ -757,6 +811,7 @@ def context(
     ranks: Mapping[str, int] | None = None,
     public: Mapping[str, Mapping[tuple[str, str], Public]] | None = None,
     adjt: Mapping[str, float] | None = None,
+    killshots: Sequence[espn.KillShotGame] = (),
 ) -> dict[str, GameCtx]:
     """Pre-tip context per event from the day's ESPN board (AP rank, venue, conference flag),
     earlier boards (rest), Torvik logs before ``day`` (last game a loss), conference membership,
@@ -772,6 +827,8 @@ def context(
     combo = {d.team: d.score for d in combo_rows}
     combo_watch = {d.team: d.watched for d in combo_rows}
     drb_sd_of = {d.team: d.drb_sd for d in combo_rows}
+    ks_sd_of = kill_shot_sd(killshots, day, sorted(confs) if confs else None) if killshots else {}
+    ks_names = sorted(ks_sd_of)
     thirds = tempo or {}
     tv_rank = ranks or {}
     pace_of = adjt or {}
@@ -787,11 +844,15 @@ def context(
         rest = rest_days(espn_name, day, boards) if espn_name else None
         two, three = shoot.get(t, (None, None)) if t else (None, None)
         hot3, vol3 = heat.get(t, (None, None)) if t else (None, None)
+        ks_sd = ks_sd_of.get(espn_name) if espn_name else None
+        if ks_sd is None and ks_names:
+            kt = teamstats.match_team(name, ks_names)
+            ks_sd = ks_sd_of.get(kt) if kt else None
         return Team(adjt=pace_of.get(t) if t else None, ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
                     two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3,
                     def_combo=combo.get(t) if t else None, def_combo_watch=combo_watch.get(t) if t else None,
-                    drb_sd=drb_sd_of.get(t) if t else None)
+                    drb_sd=drb_sd_of.get(t) if t else None, ks_for_sd=ks_sd)
 
     for eid, (home, away) in teams.items():
         hit = history.match_oriented(home, away, games)
@@ -812,7 +873,8 @@ def context(
 
 
 __all__ = [
-    "BANDS", "DEF_COMBO_FLOOR", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "POOR_DRB_FAV_SD", "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "def_combo",
+    "BANDS", "DEF_COMBO_FLOOR", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "KS_MIN_GAMES", "POOR_DRB_FAV_SD", "POOR_KS_FAV_SD",
+    "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "def_combo", "kill_shot_sd",
     "main_lines", "main_rows", "market_expected", "one_slate_per_game",
     "ats_favourites", "last_results", "openers", "parse_logs", "read_bands", "render", "rest_days", "shooting", "tempo_thirds", "three_heat", "tip_day",
     "torvik_ranks",
