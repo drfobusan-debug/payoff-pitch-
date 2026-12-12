@@ -8,8 +8,8 @@
   "BOS": {
     "name": "Jeremy Swayman",
     "player_id": 8480280,
-    "source": "rotowire",
-    "status": "probable"
+    "source": "dailyfaceoff",
+    "status": "confirmed"
   },
   "BUF": {
     "name": "Ukko-Pekka Luukkonen",
@@ -27,7 +27,7 @@
     "name": "Spencer Knight",
     "player_id": 8481519,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "COL": {
     "name": "Ilya Nabokov",
