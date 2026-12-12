@@ -98,14 +98,14 @@
   "PIT": {
     "name": "Sergei Murashov",
     "player_id": 8483703,
-    "source": "rotowire",
-    "status": "probable"
+    "source": "dailyfaceoff",
+    "status": "confirmed"
   },
   "SEA": {
     "name": "Philipp Grubauer",
     "player_id": 8475831,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "STL": {
     "name": "Joel Hofer",
