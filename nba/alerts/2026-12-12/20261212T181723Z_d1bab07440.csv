@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-12T18:17:23Z,2026-12-12,107805571c077145074f4d64f1f3fc7d,NYK @ MIA,settled,line steady over the last 2 poll(s),"{""ml"": 0.5548835816385369, ""spread"": -2.5, ""total"": 222.0}","{""ml"": 0.5548835816385369, ""spread"": -2.5, ""total"": 222.0}"
+2026-12-12T18:17:23Z,2026-12-12,8a13fda6e93d0296138ec932e27ce4c7,MIN @ PHX,settled,line steady over the last 2 poll(s),"{""ml"": 0.4662295290354018, ""spread"": 1.5, ""total"": 216.5}","{""ml"": 0.4662295290354018, ""spread"": 1.5, ""total"": 216.5}"
