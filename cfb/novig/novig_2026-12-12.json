@@ -1,0 +1,44 @@
+{
+  "Army @ Navy|game_ats|Army": {
+    "american": 111.0,
+    "captured_at": "2026-12-12T12:56:29Z",
+    "kickoff_utc": "2026-12-12T20:00:00Z",
+    "line": 2.5,
+    "no_vig_prob": 0.4697913252485524
+  },
+  "Army @ Navy|game_ats|Navy": {
+    "american": -115.0,
+    "captured_at": "2026-12-12T12:56:29Z",
+    "kickoff_utc": "2026-12-12T20:00:00Z",
+    "line": -2.5,
+    "no_vig_prob": 0.5302086747514475
+  },
+  "Army @ Navy|game_ml|Army": {
+    "american": 138.0,
+    "captured_at": "2026-12-12T12:56:29Z",
+    "kickoff_utc": "2026-12-12T20:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.41798189323250895
+  },
+  "Army @ Navy|game_ml|Navy": {
+    "american": -141.0,
+    "captured_at": "2026-12-12T12:56:29Z",
+    "kickoff_utc": "2026-12-12T20:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.5820181067674911
+  },
+  "Army @ Navy|game_total|Over": {
+    "american": 104.0,
+    "captured_at": "2026-12-12T12:56:29Z",
+    "kickoff_utc": "2026-12-12T20:00:00Z",
+    "line": 37.5,
+    "no_vig_prob": 0.48561822936122523
+  },
+  "Army @ Navy|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "2026-12-12T12:56:29Z",
+    "kickoff_utc": "2026-12-12T20:00:00Z",
+    "line": 37.5,
+    "no_vig_prob": 0.5143817706387748
+  }
+}
