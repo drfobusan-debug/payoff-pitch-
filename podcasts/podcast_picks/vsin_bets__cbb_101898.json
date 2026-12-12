@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-101898",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "716a9134df4d72a8833efbdf4f0c1cd67627774e",
+ "picks": [
+  {
+   "pick_id": "845dfc1d5d4e",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-101898",
+   "episode_title": "Kansas vs. UConn Basketball Prediction: Saturday, December 12, 2026",
+   "published": "2026-12-12T09:01:17+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Kansas",
+   "opponent": "UConn",
+   "side": "under",
+   "line": 148.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 148.5",
+   "reason": "https://vsin.com/college-basketball/kansas-vs-uconn-basketball-prediction-saturday-december-12-2026/",
+   "description": "Under 148.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
