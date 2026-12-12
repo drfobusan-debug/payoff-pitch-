@@ -1,0 +1,128 @@
+{
+  "Cincinnati @ Alabama|game_ats|Alabama": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -13.5,
+    "no_vig_prob": 0.5063589351861182
+  },
+  "Cincinnati @ Alabama|game_ats|Cincinnati": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 13.5,
+    "no_vig_prob": 0.49364106481388176
+  },
+  "Cincinnati @ Alabama|game_ml|Alabama": {
+    "american": -500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8070996365790453
+  },
+  "Cincinnati @ Alabama|game_ml|Cincinnati": {
+    "american": 410.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.19290036342095468
+  },
+  "Cincinnati @ Alabama|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 54.5,
+    "no_vig_prob": 0.5002718514168896
+  },
+  "Cincinnati @ Alabama|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 54.5,
+    "no_vig_prob": 0.4997281485831105
+  },
+  "Indiana @ BYU|game_ats|BYU": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.0,
+    "no_vig_prob": 0.4951657984100799
+  },
+  "Indiana @ BYU|game_ats|Indiana": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.0,
+    "no_vig_prob": 0.5048342015899201
+  },
+  "Indiana @ BYU|game_ml|BYU": {
+    "american": -120.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5319033078452685
+  },
+  "Indiana @ BYU|game_ml|Indiana": {
+    "american": 110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.46809669215473154
+  },
+  "Indiana @ BYU|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.5,
+    "no_vig_prob": 0.5068726995759099
+  },
+  "Indiana @ BYU|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.5,
+    "no_vig_prob": 0.49312730042409014
+  },
+  "UConn @ Florida Atlant|game_ats|Florida Atlant": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.5134278405641951
+  },
+  "UConn @ Florida Atlant|game_ats|UConn": {
+    "american": 104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.486572159435805
+  },
+  "UConn @ Florida Atlant|game_ml|Florida Atlant": {
+    "american": 130.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.42241416012161864
+  },
+  "UConn @ Florida Atlant|game_ml|UConn": {
+    "american": -147.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5775858398783814
+  },
+  "UConn @ Florida Atlant|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 65.5,
+    "no_vig_prob": 0.501285589768362
+  },
+  "UConn @ Florida Atlant|game_total|Under": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 65.5,
+    "no_vig_prob": 0.49871441023163793
+  }
+}
