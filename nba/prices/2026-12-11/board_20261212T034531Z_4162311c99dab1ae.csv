@@ -1,0 +1,27 @@
+captured_at,game_date,matchup,event_id,market,side,entity,line,book,american,opposite_american,source
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,BOS,,-9.5,fanduel,-186,136,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,SAS,,9.5,fanduel,136,-186,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,over,,179.5,fanduel,-148,112,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,under,,179.5,fanduel,112,-148,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,BOS,,-9.5,draftkings,-172,132,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,SAS,,9.5,draftkings,132,-172,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,over,,178.5,draftkings,-117,-111,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,under,,178.5,draftkings,-111,-117,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,BOS,,-8.5,betrivers,118,-159,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,SAS,,8.5,betrivers,-159,118,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,over,,180.5,betrivers,112,-152,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,under,,180.5,betrivers,-152,112,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,BOS,,-9.5,fanatics,-130,100,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,SAS,,9.5,fanatics,100,-130,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,over,,180.5,fanatics,105,-140,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,under,,180.5,fanatics,-140,105,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ml,BOS,,,williamhill_us,-10000,2000,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ml,SAS,,,williamhill_us,2000,-10000,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,BOS,,-9.5,williamhill_us,-141,107,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,SAS,,9.5,williamhill_us,107,-141,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,over,,180.5,williamhill_us,-105,-127,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,under,,180.5,williamhill_us,-127,-105,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,BOS,,-9.5,betmgm,-125,-105,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_ats,SAS,,9.5,betmgm,-105,-125,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,over,,178.5,betmgm,170,-225,oddsapi
+2026-12-12T03:45:31Z,2026-12-11,SAS @ BOS,dbacd94b21acb42d8ed42a76ed0f7a73,game_total,under,,178.5,betmgm,-225,170,oddsapi
