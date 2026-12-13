@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-13T01:32:33Z,2026-12-12,8a13fda6e93d0296138ec932e27ce4c7,MIN @ PHX,settled,line steady over the last 2 poll(s),"{""ml"": 0.4874304615918523, ""spread"": 1.0, ""total"": 215.0}","{""ml"": 0.4874304615918523, ""spread"": 1.0, ""total"": 215.0}"
