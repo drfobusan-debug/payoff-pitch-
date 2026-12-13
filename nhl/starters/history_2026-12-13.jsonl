@@ -65,3 +65,14 @@
 {"market_book": "", "market_home_ml": null, "matchup": "BOS@CAR", "name": "Michael DiPietro", "player_id": 8480022, "seen_at": "2026-12-13T17:05:59Z", "source": "dailyfaceoff", "status": "confirmed", "team": "BOS"}
 {"market_book": "", "market_home_ml": null, "matchup": "BOS@CAR", "name": "Pyotr Kochetkov", "player_id": 8481611, "seen_at": "2026-12-13T17:05:59Z", "source": "dailyfaceoff", "status": "confirmed", "team": "CAR"}
 {"market_book": "", "market_home_ml": null, "matchup": "CBJ@NYR", "name": "Dylan Garand", "player_id": 8482193, "seen_at": "2026-12-13T17:05:59Z", "source": "dailyfaceoff", "status": "confirmed", "team": "NYR"}
+{"market_book": "", "market_home_ml": null, "matchup": "BOS@CAR", "name": "Michael DiPietro", "player_id": 8480022, "seen_at": "2026-12-13T17:30:47Z", "source": "rotowire", "status": "confirmed", "team": "BOS"}
+{"market_book": "", "market_home_ml": null, "matchup": "BOS@CAR", "name": "Pyotr Kochetkov", "player_id": 8481611, "seen_at": "2026-12-13T17:30:47Z", "source": "rotowire", "status": "confirmed", "team": "CAR"}
+{"market_book": "", "market_home_ml": null, "matchup": "CBJ@NYR", "name": "Jet Greaves", "player_id": 8482982, "seen_at": "2026-12-13T17:30:47Z", "source": "rotowire", "status": "probable", "team": "CBJ"}
+{"market_book": "", "market_home_ml": null, "matchup": "CBJ@NYR", "name": "Dylan Garand", "player_id": 8482193, "seen_at": "2026-12-13T17:30:47Z", "source": "rotowire", "status": "confirmed", "team": "NYR"}
+{"market_book": "", "market_home_ml": null, "matchup": "ANA@TOR", "name": "Lukas Dostal", "player_id": 8480843, "seen_at": "2026-12-13T17:30:47Z", "source": "rotowire", "status": "probable", "team": "ANA"}
+{"market_book": "", "market_home_ml": null, "matchup": "ANA@TOR", "name": "Sergei Bobrovsky", "player_id": 8475683, "seen_at": "2026-12-13T17:30:47Z", "source": "rotowire", "status": "probable", "team": "TOR"}
+{"market_book": "", "market_home_ml": null, "matchup": "TBL@STL", "name": "Dennis Hildeby", "player_id": 8483710, "seen_at": "2026-12-13T17:30:47Z", "source": "rotowire", "status": "probable", "team": "TBL"}
+{"market_book": "", "market_home_ml": null, "matchup": "TBL@STL", "name": "Jordan Binnington", "player_id": 8476412, "seen_at": "2026-12-13T17:30:47Z", "source": "rotowire", "status": "probable", "team": "STL"}
+{"market_book": "", "market_home_ml": null, "matchup": "BOS@CAR", "name": "Michael DiPietro", "player_id": 8480022, "seen_at": "2026-12-13T17:30:48Z", "source": "dailyfaceoff", "status": "confirmed", "team": "BOS"}
+{"market_book": "", "market_home_ml": null, "matchup": "BOS@CAR", "name": "Pyotr Kochetkov", "player_id": 8481611, "seen_at": "2026-12-13T17:30:48Z", "source": "dailyfaceoff", "status": "confirmed", "team": "CAR"}
+{"market_book": "", "market_home_ml": null, "matchup": "CBJ@NYR", "name": "Dylan Garand", "player_id": 8482193, "seen_at": "2026-12-13T17:30:48Z", "source": "dailyfaceoff", "status": "confirmed", "team": "NYR"}
