@@ -15,7 +15,7 @@
     "name": "Pyotr Kochetkov",
     "player_id": 8481611,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "CBJ": {
     "name": "Jet Greaves",
@@ -24,10 +24,10 @@
     "status": "probable"
   },
   "NYR": {
-    "name": "Joonas Korpisalo",
-    "player_id": 8476914,
+    "name": "Dylan Garand",
+    "player_id": 8482193,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "STL": {
     "name": "Jordan Binnington",
