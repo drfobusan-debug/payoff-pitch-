@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-13T00:00:32Z,2026-12-12,ce52f05acc97569d227181b0b9bc145d,ORL @ PHI,total_move,total 213.25 -> 211.75,213.25,211.75
+2026-12-13T00:00:32Z,2026-12-12,8a13fda6e93d0296138ec932e27ce4c7,MIN @ PHX,injury,MIN Terrence Shannon Jr.: Day-To-Day -> Out,Day-To-Day,Out
