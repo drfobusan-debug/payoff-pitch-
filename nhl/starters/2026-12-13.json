@@ -1,0 +1,50 @@
+{
+  "ANA": {
+    "name": "Lukas Dostal",
+    "player_id": 8480843,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BOS": {
+    "name": "Michael DiPietro",
+    "player_id": 8480022,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CAR": {
+    "name": "Pyotr Kochetkov",
+    "player_id": 8481611,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CBJ": {
+    "name": "Jet Greaves",
+    "player_id": 8482982,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYR": {
+    "name": "Joonas Korpisalo",
+    "player_id": 8476914,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "STL": {
+    "name": "Jordan Binnington",
+    "player_id": 8476412,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TBL": {
+    "name": "Dennis Hildeby",
+    "player_id": 8483710,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TOR": {
+    "name": "Sergei Bobrovsky",
+    "player_id": 8475683,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
