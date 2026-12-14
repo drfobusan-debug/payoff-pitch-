@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-14T23:42:30Z,2026-12-14,ed41f375a2f17a48806f9238016f5ff9,NYK @ HOU,settled,line steady over the last 2 poll(s),"{""ml"": 0.5453278113320783, ""spread"": -2.5, ""total"": 216.5}","{""ml"": 0.545345897987051, ""spread"": -2.5, ""total"": 216.5}"
