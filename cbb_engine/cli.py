@@ -1,4 +1,4 @@
-"""``cbb-engine``: commands — capture | watch | price | audit | results | torvik | budget | gaps.
+"""``cbb-engine``: commands — capture | watch | price | audit | screens | picks | picks-audit | results | torvik | budget | gaps.
 
 ``capture`` is one tick of the §5 cadence: it decides from the slate's tips which
 of board / featured / close passes are due, pulls only those, and writes each as
@@ -29,6 +29,8 @@ from cbb_engine import (
     cadence,
     card,
     checklist,
+    dailypicks,
+    dailypicks_audit,
     email,
     history,
     pace,
@@ -835,6 +837,72 @@ def _screen_reads(root: Path, day: Date) -> list[BandRead] | None:
         return None
 
 
+def cmd_picks(args: argparse.Namespace) -> int:
+    """Research 2-pick parlays from positive-ROI bands (CLV-aware, loss-minimising).
+
+    Graded only — prices nothing. Emails once per day after the card; on slates with more
+    than 50 games emits separate day and night parlays.
+    """
+    day = _parse_date(args.date)
+    root = runtime_root()
+    if not args.no_sync:
+        state.auto_pull(trees=("quotes", "ledger"))
+    out_dir = data_dir() / "picks"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sent = out_dir / f"{day.isoformat()}.sent"
+    if args.email and sent.exists() and not args.force:
+        print(f"{day}: research parlays already emailed")
+        return 0
+    today = list(ledger.record(root, SPORT, day.isoformat()).values())
+    if not today and not args.force:
+        print(f"{day}: no card yet; research parlays wait for it")
+        return 0
+    rows, teams, _rank_on = _screen_season(root, day, through=False)
+    watches = _band_watches(root, rows, today, teams, day)
+    if watches is None:
+        print(f"{day}: band watch unavailable; research parlays skipped")
+        return 1
+    openers = bands.openers(quotes.read_day(root, SPORT, day.isoformat()))
+    # Earlier slate days may hold the first capture for games that reappear.
+    for back in range(1, 4):
+        d = day - timedelta(days=back)
+        for eid, o in bands.openers(quotes.read_day(root, SPORT, d.isoformat())).items():
+            openers.setdefault(eid, o)
+    rep = dailypicks.build(day.isoformat(), watches, openers=openers)
+    path = dailypicks.save(rep, data_dir())
+    text = dailypicks.render_text(rep)
+    (out_dir / f"{day.isoformat()}.txt").write_text(text)
+    print(text)
+    print(f"wrote {path}")
+    paths: dict[str, Path] = {}
+    screens_pdf = data_dir() / "screens" / f"CBB_Team_Screens_{day.isoformat()}.pdf"
+    if screens_pdf.exists():
+        paths["screens_pdf"] = screens_pdf
+    if args.email and not dry_run():
+        print(f"emailed {email.send(load_config(), subject=rep.subject, text=text, paths=paths, to=args.to)}")
+        sent.write_text(datetime.now(timezone.utc).isoformat())
+    return 0
+
+
+def cmd_picks_audit(args: argparse.Namespace) -> int:
+    """Grade yesterday's research parlays and the season-to-date book; email the audit."""
+    day = _parse_date(args.date)
+    root = runtime_root()
+    if not args.no_sync:
+        state.auto_pull(trees=("quotes", "ledger"))
+    report = dailypicks_audit.build(data_dir(), root, day.isoformat())
+    text = dailypicks_audit.render_text(report)
+    out_dir = data_dir() / "picks"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"audit_{day.isoformat()}.txt").write_text(text)
+    print(text)
+    if args.email and not dry_run():
+        print(
+            f"emailed {email.send(load_config(), subject=report.subject, text=text, paths={}, to=args.to)}"
+        )
+    return 0
+
+
 def cmd_screens(args: argparse.Namespace) -> int:
     """The team screens (spread / moneyline / total, best and worst, SOS-adjusted): the day's
     monitored games and each screen's record since it started. Graded only; prices nothing."""
@@ -1230,31 +1298,52 @@ def build_parser() -> argparse.ArgumentParser:
     ts.add_argument("--force", action="store_true", help="run without a card and email again")
     ts.add_argument("--no-sync", action="store_true")
     ts.set_defaults(func=cmd_screens)
+    # Scheduled daily research path (this PR): open→card CLV + positive-ROI bands.
+    pk = sub.add_parser(
+        "picks",
+        help="research 2-pick parlays from positive-ROI bands (CLV-aware); emails once after the card",
+    )
+    pk.add_argument("--date")
+    pk.add_argument("--email", action="store_true", help="email once per day, after the day's card")
+    pk.add_argument("--to")
+    pk.add_argument("--force", action="store_true", help="run without a card and email again")
+    pk.add_argument("--no-sync", action="store_true")
+    pk.set_defaults(func=cmd_picks)
     pa = sub.add_parser(
-        "parlays",
-        help="positive-ROI band picks with pre-tip +CLV and daily 2-pick parlays (graded only)",
+        "picks-audit",
+        help="grade research parlays (day + season) after the ledger audit; email the book",
     )
     pa.add_argument("--date")
-    pa.add_argument(
+    pa.add_argument("--email", action="store_true")
+    pa.add_argument("--to")
+    pa.add_argument("--no-sync", action="store_true")
+    pa.set_defaults(func=cmd_picks_audit)
+    # Alternate sharp-consensus path from #719 (manual; not on the card/audit schedule).
+    py = sub.add_parser(
+        "parlays",
+        help="positive-ROI band picks with pre-tip +CLV vs sharp consensus (graded only; manual)",
+    )
+    py.add_argument("--date")
+    py.add_argument(
         "--min-ats-edge",
         type=float,
         default=parlay_picks.MIN_ATS_LINE_EDGE,
         help="minimum pre-tip ATS line edge in points vs sharp consensus (default 1.0)",
     )
-    pa.add_argument(
+    py.add_argument(
         "--min-total-edge",
         type=float,
         default=parlay_picks.MIN_TOTAL_LINE_EDGE,
         help="minimum pre-tip total line edge in points vs sharp consensus (default 0.5)",
     )
-    pa.add_argument("--email", action="store_true", help="email once per day, after the day's card")
-    pa.add_argument("--to")
-    pa.add_argument("--force", action="store_true", help="run without a card and email again")
-    pa.add_argument("--no-sync", action="store_true")
-    pa.set_defaults(func=cmd_parlays)
+    py.add_argument("--email", action="store_true", help="email once per day, after the day's card")
+    py.add_argument("--to")
+    py.add_argument("--force", action="store_true", help="run without a card and email again")
+    py.add_argument("--no-sync", action="store_true")
+    py.set_defaults(func=cmd_parlays)
     pau = sub.add_parser(
         "parlays-audit",
-        help="daily & season-to-date audit of +CLV band picks and 2-pick parlays (graded only)",
+        help="daily & season-to-date audit of sharp-consensus +CLV band picks (graded only; manual)",
     )
     pau.add_argument("--date", help="slate date to audit (default: yesterday ET)")
     pau.add_argument("--offline", action="store_true", help="use archived ESPN scoreboards only")
