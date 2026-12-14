@@ -32,6 +32,7 @@ from cbb_engine import (
     email,
     history,
     pace,
+    parlay_picks,
     pilot,
     podcast,
     state,
@@ -902,6 +903,132 @@ def cmd_screens(args: argparse.Namespace) -> int:
     return 0
 
 
+def _card_quotes(root: Path, day: Date, today: Sequence[ledger.Row]) -> list[quotes.Quote]:
+    """Quotes from the shards referenced by today's card rows (falls back to the full day)."""
+    import pyarrow.parquet as pq
+
+    qdir = quotes.day_dir(root, SPORT, day.isoformat())
+    shards = sorted({r.quote_shard for r in today if r.quote_shard})
+    files = [qdir / f"{s}.parquet" for s in shards if (qdir / f"{s}.parquet").exists()]
+    if not files:
+        return quotes.read_day(root, SPORT, day.isoformat())
+    return [quotes.Quote(**rec) for f in files for rec in pq.read_table(f).to_pylist()]
+
+
+def cmd_parlays(args: argparse.Namespace) -> int:
+    """Daily positive-ROI band picks with pre-tip +CLV and 2-pick parlays (graded only; prices nothing)."""
+    day = _parse_date(args.date)
+    root = runtime_root()
+    if not args.no_sync:
+        state.auto_pull(trees=("quotes", "ledger"))
+    out_dir = data_dir() / "parlays"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sent = out_dir / f"{day.isoformat()}.sent"
+    if args.email and sent.exists() and not args.force:
+        print(f"{day}: parlay picks already emailed")
+        return 0
+    today = list(ledger.record(root, SPORT, day.isoformat()).values())
+    if not today and not args.force:
+        print(f"{day}: no card yet; parlay picks wait for it")
+        return 0
+    season, teams, _ = _screen_season(root, day, through=False)
+    watches = _band_watches(root, season, today, teams, day)
+    if watches is None:
+        print(f"{day}: band watch unavailable; parlay picks skipped")
+        return 1
+    total_games = len({r.event_id for r in today if r.event_id})
+    day_quotes = _card_quotes(root, day, today)
+    rep = parlay_picks.build_report(
+        day.isoformat(),
+        total_games,
+        watches,
+        day_quotes,
+        min_ats_edge=args.min_ats_edge,
+        min_total_edge=args.min_total_edge,
+    )
+    text = parlay_picks.render_text(rep)
+    (out_dir / f"{day.isoformat()}.txt").write_text(text)
+    parlay_picks.save_snapshot(rep, out_dir / f"{day.isoformat()}.json")
+    page = parlay_picks.render_html(rep)
+    paths: dict[str, Path] = {}
+    try:
+        pdf_out = out_dir / f"CBB_Parlays_{day.isoformat()}.pdf"
+        pdf_out.write_bytes(pdf.render_pdf(page))
+        paths["pdf"] = pdf_out
+    except Exception:
+        log.warning("CBB parlay PDF failed; sending the text only", exc_info=True)
+    print(text)
+    if args.email and not dry_run():
+        print(f"emailed {email.send(load_config(), subject=rep.subject, text=text, paths=paths, to=args.to)}")
+        sent.write_text(datetime.now(timezone.utc).isoformat())
+    return 0
+
+
+def cmd_parlays_audit(args: argparse.Namespace) -> int:
+    """Grade saved daily +CLV band picks and 2-pick parlays against ESPN finals and closing sharp lines."""
+    day = _parse_date(args.date) if args.date else _parse_date(None) - timedelta(days=1)
+    root, ddir = runtime_root(), data_dir()
+    if not args.no_sync:
+        state.auto_pull(trees=("quotes", "ledger"))
+    out_dir = ddir / "parlays"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sent = out_dir / f"audit_{day.isoformat()}.sent"
+    if args.email and sent.exists() and not args.force:
+        print(f"{day}: parlay audit already emailed")
+        return 0
+
+    snap_paths = sorted(
+        p for p in out_dir.glob("????-??-??.json") if p.stem <= day.isoformat()
+    )
+    if not snap_paths and not args.force:
+        print(f"{day}: no saved parlay snapshots yet; parlay audit skipped")
+        return 0
+
+    boards: dict[str, list[espn.Game]] = {}
+    closes: dict[str, dict[tuple[str, str, str], parlay_picks.SharpSnapshot]] = {}
+    esp = None if args.offline else espn.ESPNClient()
+
+    def _final(snap_day: str, home: str, away: str) -> tuple[int, int] | None:
+        if snap_day not in boards:
+            games = history.latest_scoreboard(ddir, snap_day)
+            if not games and esp is not None:
+                try:
+                    games = esp.scoreboard(Date.fromisoformat(snap_day), archive=ddir)
+                except Exception:
+                    log.warning("ESPN scoreboard failed for %s", snap_day, exc_info=True)
+                    games = []
+            boards[snap_day] = list(games)
+        res = history.match_final(home, away, boards[snap_day])
+        if res is None:
+            return None
+        home_pts, away_pts = res
+        return (away_pts, home_pts)
+
+    def _close(snap_day: str, event_id: str, market: str, side: str) -> float | None:
+        if snap_day not in closes:
+            day_q = quotes.read_day(root, SPORT, snap_day)
+            closes[snap_day], _ = parlay_picks.latest_sharp_snapshots(day_q)
+        snap = closes[snap_day].get((event_id, market, side))
+        return snap.sharp_line if snap is not None else None
+
+    rep = parlay_picks.grade_snapshots(day.isoformat(), snap_paths, _final, _close)
+    text = parlay_picks.render_audit_text(rep)
+    (out_dir / f"audit_{day.isoformat()}.txt").write_text(text)
+    page = parlay_picks.render_audit_html(rep)
+    paths: dict[str, Path] = {}
+    try:
+        pdf_out = out_dir / f"CBB_Parlay_Audit_{day.isoformat()}.pdf"
+        pdf_out.write_bytes(pdf.render_pdf(page))
+        paths["pdf"] = pdf_out
+    except Exception:
+        log.warning("CBB parlay audit PDF failed; sending the text only", exc_info=True)
+    print(text)
+    if args.email and not dry_run():
+        print(f"emailed {email.send(load_config(), subject=rep.subject, text=text, paths=paths, to=args.to)}")
+        sent.write_text(datetime.now(timezone.utc).isoformat())
+    return 0
+
+
 def cmd_budget(args: argparse.Namespace) -> int:
     cfg = load_config()
     out = cadence.daily_budget(
@@ -1103,6 +1230,39 @@ def build_parser() -> argparse.ArgumentParser:
     ts.add_argument("--force", action="store_true", help="run without a card and email again")
     ts.add_argument("--no-sync", action="store_true")
     ts.set_defaults(func=cmd_screens)
+    pa = sub.add_parser(
+        "parlays",
+        help="positive-ROI band picks with pre-tip +CLV and daily 2-pick parlays (graded only)",
+    )
+    pa.add_argument("--date")
+    pa.add_argument(
+        "--min-ats-edge",
+        type=float,
+        default=parlay_picks.MIN_ATS_LINE_EDGE,
+        help="minimum pre-tip ATS line edge in points vs sharp consensus (default 1.0)",
+    )
+    pa.add_argument(
+        "--min-total-edge",
+        type=float,
+        default=parlay_picks.MIN_TOTAL_LINE_EDGE,
+        help="minimum pre-tip total line edge in points vs sharp consensus (default 0.5)",
+    )
+    pa.add_argument("--email", action="store_true", help="email once per day, after the day's card")
+    pa.add_argument("--to")
+    pa.add_argument("--force", action="store_true", help="run without a card and email again")
+    pa.add_argument("--no-sync", action="store_true")
+    pa.set_defaults(func=cmd_parlays)
+    pau = sub.add_parser(
+        "parlays-audit",
+        help="daily & season-to-date audit of +CLV band picks and 2-pick parlays (graded only)",
+    )
+    pau.add_argument("--date", help="slate date to audit (default: yesterday ET)")
+    pau.add_argument("--offline", action="store_true", help="use archived ESPN scoreboards only")
+    pau.add_argument("--email", action="store_true", help="email once per day")
+    pau.add_argument("--to")
+    pau.add_argument("--force", action="store_true", help="run even with no snapshots and email again")
+    pau.add_argument("--no-sync", action="store_true")
+    pau.set_defaults(func=cmd_parlays_audit)
     st = sub.add_parser("study", help="gate funnel / featured-pass value (cut 10) from the tape")
     st.add_argument("which", choices=["funnel", "featured"])
     st.add_argument("--date")

@@ -6,4 +6,6 @@ set -uo pipefail
 # shellcheck disable=SC1091
 . "$(dirname "$0")/_pull.sh"
 pull_latest
-cbb-engine audit --date "$(date -v-1d +%F 2>/dev/null || date -d yesterday +%F)" --email
+YDAY="$(date -v-1d +%F 2>/dev/null || date -d yesterday +%F)"
+cbb-engine audit --date "$YDAY" --email
+cbb-engine parlays-audit --date "$YDAY" --email || echo "parlay audit failed; the main audit is unaffected" >&2
