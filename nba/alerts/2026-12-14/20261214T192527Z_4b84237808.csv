@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-14T19:25:27Z,2026-12-14,288428111619a0d62ffbfe45224bf9f9,GSW @ MEM,spread_move,home spread 1 -> 0,1,0
+2026-12-14T19:25:27Z,2026-12-14,c1a10c3775ac149135effcb2e95d48e8,MIL @ DAL,injury,MIL Kyle Kuzma: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-14T19:25:27Z,2026-12-14,c1a10c3775ac149135effcb2e95d48e8,MIL @ DAL,injury,MIL Gary Trent Jr.: Day-To-Day -> cleared,Day-To-Day,
+2026-12-14T19:25:27Z,2026-12-14,c1a10c3775ac149135effcb2e95d48e8,MIL @ DAL,injury,MIL Jaime Jaquez Jr.: not listed -> Out,,Out
