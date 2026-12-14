@@ -1,0 +1,6 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-14T16:02:40Z,2026-12-14,a3ab4b705b9367f188a0e2d2d6f99258,TOR @ CHA,settled,line steady over the last 2 poll(s),"{""ml"": 0.48758400172765426, ""spread"": 1.0, ""total"": 211.25}","{""ml"": 0.48758400172765426, ""spread"": 1.0, ""total"": 211.25}"
+2026-12-14T16:02:40Z,2026-12-14,c1a10c3775ac149135effcb2e95d48e8,MIL @ DAL,settled,line steady over the last 2 poll(s),"{""ml"": 0.7078629265849745, ""spread"": -7.5, ""total"": 231.5}","{""ml"": 0.7078629265849745, ""spread"": -7.5, ""total"": 231.5}"
+2026-12-14T16:02:40Z,2026-12-14,c4840ea749393e514e5c22fa27b3ee75,MIA @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.27609083822329517, ""spread"": 8.0, ""total"": 234.5}","{""ml"": 0.27609083822329517, ""spread"": 8.0, ""total"": 234.5}"
+2026-12-14T16:02:40Z,2026-12-14,d046e964a12354295244efb4fedeff55,WAS @ BOS,settled,line steady over the last 2 poll(s),"{""ml"": 0.7632106687729938, ""spread"": -9.5, ""total"": 214.0}","{""ml"": 0.7632106687729938, ""spread"": -9.5, ""total"": 214.0}"
+2026-12-14T16:02:40Z,2026-12-14,f4d948ed327d7ce30cc713731b47fee0,BKN @ DET,settled,line steady over the last 2 poll(s),"{""ml"": 0.7346237901966907, ""spread"": -8.5, ""total"": 212.5}","{""ml"": 0.7346237901966907, ""spread"": -8.5, ""total"": 212.5}"
