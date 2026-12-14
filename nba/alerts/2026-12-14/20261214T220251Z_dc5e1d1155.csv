@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-14T22:02:51Z,2026-12-14,d046e964a12354295244efb4fedeff55,WAS @ BOS,settled,line steady over the last 2 poll(s),"{""ml"": 0.7182657623889863, ""spread"": -8.5, ""total"": 212.5}","{""ml"": 0.7197821072778132, ""spread"": -8.5, ""total"": 212.5}"
