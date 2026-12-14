@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-14T22:17:33Z,2026-12-14,c4840ea749393e514e5c22fa27b3ee75,MIA @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.2630773936983787, ""spread"": 8.5, ""total"": 233.5}","{""ml"": 0.2624131763256914, ""spread"": 8.5, ""total"": 233.5}"
