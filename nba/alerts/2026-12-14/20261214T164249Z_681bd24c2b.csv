@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-14T16:42:49Z,2026-12-14,c4840ea749393e514e5c22fa27b3ee75,MIA @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.2781296727638055, ""spread"": 7.5, ""total"": 233.0}","{""ml"": 0.2781296727638055, ""spread"": 7.5, ""total"": 233.0}"
+2026-12-14T16:42:49Z,2026-12-14,d14b3874b13c4a8222d11b881936eb0f,NOP @ LAL,settled,line steady over the last 2 poll(s),"{""ml"": 0.7000636798969546, ""spread"": -6.5, ""total"": 226.5}","{""ml"": 0.7000636798969546, ""spread"": -6.5, ""total"": 226.5}"
