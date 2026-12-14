@@ -1,0 +1,19 @@
+captured_at,game_date,matchup,event_id,market,side,entity,line,book,american,opposite_american,source
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,over,,9.5,draftkings,800,-1600,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,under,,9.5,draftkings,-1600,800,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_ml,STL,,,williamhill_us,1800,-20000,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_ml,TBL,,,williamhill_us,-20000,1800,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_pl,STL,,5.5,williamhill_us,-950,525,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_pl,TBL,,-5.5,williamhill_us,525,-950,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,over,,9.5,williamhill_us,205,-270,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,under,,9.5,williamhill_us,-270,205,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_ml,STL,,,betmgm,3300,-10000,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_ml,TBL,,,betmgm,-10000,3300,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_pl,STL,,5.5,betmgm,-10000,1300,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_pl,TBL,,-5.5,betmgm,1300,-10000,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,over,,9.5,betmgm,1200,-10000,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,under,,9.5,betmgm,-10000,1200,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,over,,9.5,bovada,750,-1600,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,under,,9.5,bovada,-1600,750,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,over,,9.5,fanduel,700,-2800,oddsapi
+2026-12-14T04:00:23Z,2026-12-13,TBL @ STL,276ad6717232798cfd35865859193bef,game_total,under,,9.5,fanduel,-2800,700,oddsapi
