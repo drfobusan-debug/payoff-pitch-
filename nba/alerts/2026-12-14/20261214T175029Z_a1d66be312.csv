@@ -1,0 +1,6 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-14T17:50:29Z,2026-12-14,a3ab4b705b9367f188a0e2d2d6f99258,TOR @ CHA,spread_move,home spread 1 -> 0,1,0
+2026-12-14T17:50:29Z,2026-12-14,d046e964a12354295244efb4fedeff55,WAS @ BOS,injury,BOS Payton Pritchard: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-14T17:50:29Z,2026-12-14,d046e964a12354295244efb4fedeff55,WAS @ BOS,injury,BOS Paul George: Day-To-Day -> cleared,Day-To-Day,
+2026-12-14T17:50:29Z,2026-12-14,d046e964a12354295244efb4fedeff55,WAS @ BOS,injury,BOS Mitchell Robinson: not listed -> Out,,Out
+2026-12-14T17:50:29Z,2026-12-14,d046e964a12354295244efb4fedeff55,WAS @ BOS,injury,BOS Neemias Queta: Day-To-Day -> cleared,Day-To-Day,

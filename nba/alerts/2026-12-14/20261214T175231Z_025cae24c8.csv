@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-14T17:52:31Z,2026-12-14,a3ab4b705b9367f188a0e2d2d6f99258,TOR @ CHA,settled,line steady over the last 2 poll(s),"{""ml"": 0.5, ""spread"": 0.0, ""total"": 210.75}","{""ml"": 0.5, ""spread"": 0.0, ""total"": 210.5}"
+2026-12-14T17:52:31Z,2026-12-14,d046e964a12354295244efb4fedeff55,WAS @ BOS,settled,line steady over the last 2 poll(s),"{""ml"": 0.71504897031134, ""spread"": -7.5, ""total"": 213.0}","{""ml"": 0.71504897031134, ""spread"": -7.5, ""total"": 213.0}"
