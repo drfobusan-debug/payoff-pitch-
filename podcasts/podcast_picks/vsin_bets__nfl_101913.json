@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-101913",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "7aa0b9db357b467bcab35583965c74638afdf4c0",
+ "picks": [
+  {
+   "pick_id": "d412357c142a",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-101913",
+   "episode_title": "Steelers vs. Jaguars Predictions: Week 14 Monday Night Football odds, picks, and player props",
+   "published": "2026-12-13T19:42:16+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Jaguars",
+   "opponent": "Steelers",
+   "side": null,
+   "line": -6.5,
+   "price": -107.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Jaguars -6.5 (-107)",
+   "reason": "https://vsin.com/nfl/steelers-vs-jaguars-predictions-week-14-monday-night-football-odds-picks-and-player-props/",
+   "description": "Jaguars -6.5 (-107)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

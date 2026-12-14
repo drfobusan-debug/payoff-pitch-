@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102051",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "91d859117f3f986599459997d2f7209903313858",
+ "picks": [
+  {
+   "pick_id": "959118e6713d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102051",
+   "episode_title": "Kennesaw State vs. Tulsa Prediction: Salute to Veterans Bowl December 15, 2026",
+   "published": "2026-12-13T17:38:35+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Kennesaw State",
+   "opponent": "Tulsa",
+   "side": null,
+   "line": 5.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Kennesaw State +5.5",
+   "reason": "https://vsin.com/college-football/kennesaw-state-vs-tulsa-prediction-salute-to-veterans-bowl-december-15-2026/",
+   "description": "Kennesaw State +5.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

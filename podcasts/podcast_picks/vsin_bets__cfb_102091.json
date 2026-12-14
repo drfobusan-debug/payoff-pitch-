@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102091",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "1e6a6a9e8210898bfff3b9933e412677881e4787",
+ "picks": [
+  {
+   "pick_id": "12a87e40652d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102091",
+   "episode_title": "North Texas vs. Buffalo Prediction: Frisco Football Classic Bowl December 15, 2026",
+   "published": "2026-12-13T18:41:20+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "North Texas",
+   "opponent": "Buffalo",
+   "side": null,
+   "line": -11.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "North Texas -11.5",
+   "reason": "https://vsin.com/college-football/north-texas-vs-buffalo-prediction-frisco-football-classic-bowl-december-15-2026/",
+   "description": "North Texas -11.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
