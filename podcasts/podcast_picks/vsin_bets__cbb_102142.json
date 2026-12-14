@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102142",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "f6b17d50b05f95436ef88621d895cbbeb7d64086",
+ "picks": [
+  {
+   "pick_id": "2eca80b7a80a",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102142",
+   "episode_title": "McNeese vs. Santa Clara Basketball Prediction: Monday, December 14, 2026",
+   "published": "2026-12-14T03:46:50+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "McNeese",
+   "opponent": "Santa Clara",
+   "side": null,
+   "line": 4.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "McNeese +4.5",
+   "reason": "https://vsin.com/college-basketball/mcneese-vs-santa-clara-basketball-prediction-monday-december-14-2026/",
+   "description": "McNeese +4.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

@@ -2,7 +2,7 @@
  "episode_guid": "vsin-101913",
  "model": "rules",
  "prompt_version": "vsin-rules-1",
- "transcript_sha": "7aa0b9db357b467bcab35583965c74638afdf4c0",
+ "transcript_sha": "da96338c2cca74af1b2cb08dd7d1365ce847b37e",
  "picks": [
   {
    "pick_id": "d412357c142a",
@@ -11,7 +11,7 @@
    "host": "Zachary Cohen",
    "episode_guid": "vsin-101913",
    "episode_title": "Steelers vs. Jaguars Predictions: Week 14 Monday Night Football odds, picks, and player props",
-   "published": "2026-12-13T19:42:16+00:00",
+   "published": "2026-12-14T02:00:16+00:00",
    "kind": "official",
    "market": "game_ats",
    "team": "Jaguars",
