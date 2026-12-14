@@ -45,12 +45,18 @@
     "name": "Yaroslav Askarov",
     "player_id": 8482137,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "UTA": {
     "name": "Karel Vejmelka",
     "player_id": 8478872,
     "source": "rotowire",
     "status": "probable"
+  },
+  "VAN": {
+    "name": "Kevin Lankinen",
+    "player_id": 8480947,
+    "source": "rotowire",
+    "status": "confirmed"
   }
 }
