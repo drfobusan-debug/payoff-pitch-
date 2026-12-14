@@ -6,4 +6,7 @@ set -uo pipefail
 # shellcheck disable=SC1091
 . "$(dirname "$0")/_pull.sh"
 pull_latest
-cbb-engine audit --date "$(date -v-1d +%F 2>/dev/null || date -d yesterday +%F)" --email
+AUDIT_DAY="$(date -v-1d +%F 2>/dev/null || date -d yesterday +%F)"
+cbb-engine audit --date "$AUDIT_DAY" --email
+# Grade research parlays for that day + season-to-date (after ledger grades land).
+cbb-engine picks-audit --date "$AUDIT_DAY" --email || echo "research-parlay audit failed; the ledger audit is unaffected" >&2

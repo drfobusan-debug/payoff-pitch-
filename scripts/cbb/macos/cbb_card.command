@@ -13,3 +13,5 @@ cbb-engine podcast --max-seconds "${PODCAST_MAX_SECONDS:-3600}" || echo "podcast
 cbb-engine price --email
 # Team screens (graded only): emailed once a day, after the first tick that writes a card.
 cbb-engine screens --email || echo "team screens failed; the card is unaffected" >&2
+# Research 2-pick parlays from positive-ROI bands (CLV-aware); day/night split on big slates.
+cbb-engine picks --email || echo "research parlays failed; the card is unaffected" >&2
