@@ -1,4 +1,46 @@
 {
+  "Buffalo @ North Texas|game_ats|Buffalo": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 12.5,
+    "no_vig_prob": 0.49932281472322415
+  },
+  "Buffalo @ North Texas|game_ats|North Texas": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -12.5,
+    "no_vig_prob": 0.500677185276776
+  },
+  "Buffalo @ North Texas|game_ml|Buffalo": {
+    "american": 370.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.21177580478143687
+  },
+  "Buffalo @ North Texas|game_ml|North Texas": {
+    "american": -440.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7882241952185632
+  },
+  "Buffalo @ North Texas|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.0,
+    "no_vig_prob": 0.5008436412230098
+  },
+  "Buffalo @ North Texas|game_total|Under": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.0,
+    "no_vig_prob": 0.49915635877699016
+  },
   "Kennesaw State @ Tulsa|game_ats|Kennesaw State": {
     "american": -104.0,
     "captured_at": "",

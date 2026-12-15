@@ -1,0 +1,86 @@
+{
+  "Appalachian St @ Middle Tenness|game_ats|Appalachian St": {
+    "american": -111.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -6.0,
+    "no_vig_prob": 0.5095104475419533
+  },
+  "Appalachian St @ Middle Tenness|game_ats|Middle Tenness": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 6.0,
+    "no_vig_prob": 0.49048955245804665
+  },
+  "Appalachian St @ Middle Tenness|game_ml|Appalachian St": {
+    "american": -225.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6723253672455304
+  },
+  "Appalachian St @ Middle Tenness|game_ml|Middle Tenness": {
+    "american": 205.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.32767463275446973
+  },
+  "Appalachian St @ Middle Tenness|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.49841946305439044
+  },
+  "Appalachian St @ Middle Tenness|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.5015805369456097
+  },
+  "Western Michig @ Texas State|game_ats|Texas State": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -13.5,
+    "no_vig_prob": 0.507353385058857
+  },
+  "Western Michig @ Texas State|game_ats|Western Michig": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 13.5,
+    "no_vig_prob": 0.49264661494114315
+  },
+  "Western Michig @ Texas State|game_ml|Texas State": {
+    "american": -435.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.786373563745528
+  },
+  "Western Michig @ Texas State|game_ml|Western Michig": {
+    "american": 370.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.21362643625447203
+  },
+  "Western Michig @ Texas State|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 56.0,
+    "no_vig_prob": 0.5
+  },
+  "Western Michig @ Texas State|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 56.0,
+    "no_vig_prob": 0.5
+  }
+}
