@@ -20,10 +20,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from cbb_engine import bandwatch, teamscreen
+from cbb_engine import bandwatch, parlay_picks, teamscreen
 from cbb_engine.bands import MOVE_PTS
 from engine_common.odds import american_to_prob
 from engine_runtime import ledger
+from engine_runtime import quotes as rt_quotes
 
 BIG_SLATE = 50
 # Prefer totals: CLV→ROI has been durable; ATS needs a real move.
@@ -31,6 +32,8 @@ TOTAL_MARKET = "game_total"
 ATS_MARKET = "game_ats"
 SKIP_MARKETS = frozenset({"game_ml"})
 MIN_BAND_N = 30  # thin bands are noise even when ROI > 0
+MIN_BAND_ROI = 0.05  # skip broad +1–2% catch-all underdog bands; keep high-ROI called bands
+CALLED_POS_VERDICTS = frozenset({"wins: clears the bar", "beats the fair, not the price"})
 LONGSHOT = 0.30  # no-vig chance; below this the ML/ATS price is loss-heavy
 
 
@@ -54,6 +57,7 @@ class Leg:
     p_fair: float | None
     score: float
     label: str
+    sharp_edge_pts: float | None = None
 
 
 @dataclass(frozen=True)
@@ -83,11 +87,12 @@ class Report:
 
 
 def interim_clv_pts(row: ledger.Row, opener: Mapping[tuple[str, str], float] | None) -> float | None:
-    """Points the number moved in this side's favor since the day's first consensus line.
+    """Points the market steamed toward this side since the day's first consensus line.
 
-    Positive = better number now than open (open→card +CLV for a bet placed now).
-    Totals Over: open − now. Totals Under / ATS: now − open on that side's posted line,
-    with ATS fav/dog sharing the usual sign convention on the row.
+    Positive = market moved in this side's direction (steam with the side):
+    - ATS: open − now (e.g. +5.5 → +4.5 is +1.0; −1.5 → +1.5 is −3.0 against the side).
+    - Totals Over: now − open (e.g. 150 → 152 is +2.0 toward Over).
+    - Totals Under: open − now (e.g. 152 → 150 is +2.0 toward Under).
     """
     if opener is None or row.line is None:
         return None
@@ -95,8 +100,30 @@ def interim_clv_pts(row: ledger.Row, opener: Mapping[tuple[str, str], float] | N
     if first is None:
         return None
     if row.market == TOTAL_MARKET and row.side == "over":
-        return first - row.line
-    return row.line - first
+        return row.line - first
+    return first - row.line
+
+
+def _sharp_edge_pts(row: ledger.Row, sharp_line: float | None) -> float | None:
+    """Points the posted card line beats live sharp consensus (Circa/LowVig/BetOnline)."""
+    if sharp_line is None or row.line is None:
+        return None
+    if row.market == TOTAL_MARKET and row.side == "over":
+        return sharp_line - row.line
+    return row.line - sharp_line
+
+
+def _is_called_quality_band(verdict: str, roi: float, n: int, refusal_bands: frozenset[str]) -> bool:
+    if n < MIN_BAND_N or roi < MIN_BAND_ROI:
+        return False
+    if "loses" in verdict:
+        return False
+    if verdict in CALLED_POS_VERDICTS:
+        return True
+    if verdict.startswith("mirror of "):
+        target = verdict[len("mirror of ") :]
+        return target in refusal_bands
+    return False
 
 
 def _fair_edge(row: ledger.Row) -> float:
@@ -125,30 +152,40 @@ def score_leg(
     w: bandwatch.Watch,
     *,
     opener: Mapping[tuple[str, str], float] | None,
+    sharp_line: float | None = None,
+    refusal_bands: frozenset[str] = frozenset(),
 ) -> Leg | None:
-    """One positive-ROI band side → scored leg, or None if it fails the CLV/loss filters."""
+    """One high-ROI called band side → scored leg, or None if it fails the CLV/quality filters."""
     r, b = w.row, w.read
     if r.market in SKIP_MARKETS:
         return None
-    if b.roi <= 0 or b.n < MIN_BAND_N:
-        return None
-    if "loses" in b.verdict or b.verdict.startswith("mirror of"):
+    if not _is_called_quality_band(b.verdict, b.roi, b.n, refusal_bands):
         return None
     clv = interim_clv_pts(r, opener)
+    sharp_edge = _sharp_edge_pts(r, sharp_line)
+    # Never pay worse than live sharp consensus (blocks chasing steam past sharp).
+    if sharp_edge is not None and sharp_edge < 0:
+        return None
     if r.market == ATS_MARKET:
-        # Spreads: only keep a real (>= +1 pt) open→card improvement for the side.
-        if clv is None or clv < MOVE_PTS:
+        # Spreads: need >= +1 pt steam toward the side OR >= +1 pt live edge vs sharp consensus.
+        has_steam = clv is not None and clv >= MOVE_PTS
+        has_sharp = sharp_edge is not None and sharp_edge >= MOVE_PTS
+        if not (has_steam or has_sharp):
             return None
     elif r.market == TOTAL_MARKET:
-        # Totals: allow flat / small adverse moves; skip chasing a full point of steam.
-        if clv is not None and clv <= -MOVE_PTS:
+        # Totals: allow flat/favorable steam or live sharp edge >= +0.5 pt; skip heavy adverse steam.
+        has_sharp = sharp_edge is not None and sharp_edge >= 0.5
+        if clv is not None and clv <= -MOVE_PTS and not has_sharp:
             return None
     else:
         return None
     edge = _fair_edge(r)
-    # Rank: band ROI (primary) + interim CLV + fair edge − loss penalties.
+    # Rank: band ROI (primary) + Totals preference + sharp edge + steam + fair edge − loss penalties.
+    market_bonus = 4.0 if r.market == TOTAL_MARKET else 0.0
     score = (
         100.0 * b.roi
+        + market_bonus
+        + 4.0 * (sharp_edge or 0.0)
         + 3.0 * (clv or 0.0)
         + 40.0 * edge
         - 10.0 * _loss_penalty(r)
@@ -172,6 +209,7 @@ def score_leg(
         p_fair=r.p_fair,
         score=score,
         label=_label(w),
+        sharp_edge_pts=sharp_edge,
     )
 
 
@@ -188,13 +226,21 @@ def _dedupe(legs: Sequence[Leg]) -> list[Leg]:
 
 
 def _pair(legs: Sequence[Leg], name: str) -> Parlay | None:
-    """Best 2-leg parlay from ``legs`` on distinct games."""
+    """Best 2-leg parlay from ``legs`` on distinct games, preferring distinct bands/markets."""
     if len(legs) < 2:
         return None
     first = legs[0]
-    for second in legs[1:]:
-        if second.event_id != first.event_id:
-            return Parlay(name, (first, second))
+    others = [leg for leg in legs[1:] if leg.event_id != first.event_id]
+    if not others:
+        return None
+    for pred in (
+        lambda x: x.band != first.band and x.market != first.market,
+        lambda x: x.band != first.band,
+        lambda _x: True,
+    ):
+        for second in others:
+            if pred(second):
+                return Parlay(name, (first, second))
     return None
 
 
@@ -207,19 +253,35 @@ def build(
     watches: Sequence[bandwatch.Watch],
     *,
     openers: Mapping[str, Mapping[tuple[str, str], float]] | None = None,
+    day_quotes: Sequence[rt_quotes.Quote] | None = None,
     big_slate: int = BIG_SLATE,
 ) -> Report:
-    """Build the day's research parlays from positive-ROI band watches."""
+    """Build the day's research parlays from high-ROI called band watches."""
     up, _down = bandwatch.split(list(watches))
+    refusal_bands = frozenset(w.band for w in watches if "loses" in w.read.verdict)
+    refused_sides = {
+        (w.row.event_id, w.row.market, w.row.side)
+        for w in watches
+        if "loses" in w.read.verdict
+    }
+    sharp_snaps = parlay_picks.latest_sharp_snapshots(day_quotes)[0] if day_quotes else {}
     notes = [
-        "Research only — not a live buy. Positive-ROI bands, CLV-aware, loss-minimising.",
-        f"Totals preferred; ATS needs open→card move >= {MOVE_PTS:g} pt in the side's favor.",
-        "Moneylines and refusal-candidate / mirror bands are skipped.",
+        "Research only — not a live buy. High-ROI called bands (>= +5% ROI), CLV-aware, loss-minimising.",
+        f"Totals preferred; ATS needs >= {MOVE_PTS:g} pt steam toward the side or >= {MOVE_PTS:g} pt edge vs sharp.",
+        "No buying worse than sharp consensus; moneylines, catch-all bands, and refusal sides are skipped.",
     ]
     scored: list[Leg] = []
     for w in up:
+        if (w.row.event_id, w.row.market, w.row.side) in refused_sides:
+            continue
         opener = (openers or {}).get(w.row.event_id)
-        leg = score_leg(w, opener=opener)
+        snap = sharp_snaps.get((w.row.event_id, w.row.market, w.row.side))
+        leg = score_leg(
+            w,
+            opener=opener,
+            sharp_line=snap.sharp_line if snap is not None else None,
+            refusal_bands=refusal_bands,
+        )
         if leg is not None:
             scored.append(leg)
     legs = _dedupe(scored)
@@ -304,6 +366,11 @@ def render_text(rep: Report) -> str:
         lines.append(f"== {p.name} 2-pick ==")
         for i, leg in enumerate(p.legs, 1):
             clv = f"{leg.interim_clv_pts:+.1f}pt" if leg.interim_clv_pts is not None else "n/a"
+            sharp_bit = (
+                f"; vs sharp {leg.sharp_edge_pts:+.1f}pt"
+                if leg.sharp_edge_pts is not None
+                else ""
+            )
             price = f"{leg.american:+.0f}" if leg.american is not None else "-"
             fair = teamscreen.fair_label(leg.p_fair)
             lines.append(
@@ -312,7 +379,7 @@ def render_text(rep: Report) -> str:
             )
             lines.append(
                 f"     {leg.market} {leg.side} @ {price} {leg.book}; fair {fair}; "
-                f"open→card CLV {clv}; score {leg.score:.1f}"
+                f"open→card steam {clv}{sharp_bit}; score {leg.score:.1f}"
             )
             lines.append(
                 f"     band: {leg.band} ({leg.band_record}, {100 * leg.band_roi:+.1f}% ROI, {leg.band_verdict})"
