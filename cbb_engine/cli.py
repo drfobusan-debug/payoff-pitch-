@@ -862,13 +862,14 @@ def cmd_picks(args: argparse.Namespace) -> int:
     if watches is None:
         print(f"{day}: band watch unavailable; research parlays skipped")
         return 1
-    openers = bands.openers(quotes.read_day(root, SPORT, day.isoformat()))
+    day_q = quotes.read_day(root, SPORT, day.isoformat())
+    openers = bands.openers(day_q)
     # Earlier slate days may hold the first capture for games that reappear.
     for back in range(1, 4):
         d = day - timedelta(days=back)
         for eid, o in bands.openers(quotes.read_day(root, SPORT, d.isoformat())).items():
             openers.setdefault(eid, o)
-    rep = dailypicks.build(day.isoformat(), watches, openers=openers)
+    rep = dailypicks.build(day.isoformat(), watches, openers=openers, day_quotes=day_q)
     path = dailypicks.save(rep, data_dir())
     text = dailypicks.render_text(rep)
     (out_dir / f"{day.isoformat()}.txt").write_text(text)

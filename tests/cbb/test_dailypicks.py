@@ -4,7 +4,21 @@ from pathlib import Path
 
 from cbb_engine import bandwatch, dailypicks, dailypicks_audit
 from engine_common.bands import BandRead
-from engine_runtime import ledger
+from engine_runtime import ledger, quotes
+
+
+def _called_read(name: str, wins: int, losses: int, *, mirror_of: str = "") -> BandRead:
+    w1, l1 = wins // 2, losses // 2
+    pnls = [0.91] * w1 + [-1.0] * l1 + [0.91] * (wins - w1) + [-1.0] * (losses - l1)
+    exp = [-0.045] * (wins + losses)
+    return BandRead(
+        name=name,
+        pnls=pnls,
+        games=list(pnls),
+        expected=exp,
+        expected_games=list(exp),
+        mirror_of=mirror_of,
+    )
 
 
 def _card(
@@ -38,46 +52,54 @@ def _watch(
     band: str,
     row: ledger.Row,
     *,
-    roi_pnls: list[float],
+    read: BandRead | None = None,
+    roi_pnls: list[float] | None = None,
     home: str = "Home",
     away: str = "Away",
     night: bool = False,
 ) -> bandwatch.Watch:
-    return bandwatch.Watch(band, BandRead(band, pnls=roi_pnls), row, home, away, night)
+    b = read if read is not None else BandRead(band, pnls=roi_pnls or [])
+    return bandwatch.Watch(band, b, row, home, away, night)
 
 
 def test_interim_clv_pts_totals_and_ats() -> None:
-    over = _card("g1", "game_total", "over", 150.0)
+    over = _card("g1", "game_total", "over", 152.0)
     under = _card("g1", "game_total", "under", 150.0)
-    dog = _card("g1", "game_ats", "away", 6.5)
+    dog_steamed_for = _card("g1", "game_ats", "away", 4.5)
+    dog_steamed_against = _card("g1", "game_ats", "away", 1.5)
     opener = {
-        ("game_total", "over"): 152.0,
+        ("game_total", "over"): 150.0,
         ("game_total", "under"): 152.0,
         ("game_ats", "away"): 5.5,
     }
-    # Over got a lower number → +2 CLV vs open.
+    # Over steamed up 150 -> 152 => +2.0 steam toward Over.
     assert dailypicks.interim_clv_pts(over, opener) == 2.0
-    # Under got a lower number → −2 (worse for under).
-    assert dailypicks.interim_clv_pts(under, opener) == -2.0
-    # Dog got more points → +1.
-    assert dailypicks.interim_clv_pts(dog, opener) == 1.0
+    # Under steamed down 152 -> 150 => +2.0 steam toward Under.
+    assert dailypicks.interim_clv_pts(under, opener) == 2.0
+    # Dog steamed +5.5 -> +4.5 => +1.0 steam toward the dog.
+    assert dailypicks.interim_clv_pts(dog_steamed_for, opener) == 1.0
+    # Regression (North Alabama): opened -1.5, steamed to +1.5 (against the side) => -3.0.
+    assert dailypicks.interim_clv_pts(dog_steamed_against, {("game_ats", "away"): -1.5}) == -3.0
 
 
-def test_build_picks_positive_roi_totals_and_skips_ml_and_losing_bands() -> None:
-    up_pnls = [0.91] * 40  # ROI > 0, n >= 30
-    down_pnls = [-1.0] * 40
+def test_build_picks_called_high_roi_bands_and_skips_ml_and_catchall() -> None:
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)  # +16% ROI, called
+    called_under2 = _called_read("Slow-tempo Under", 115, 65)  # +11% ROI, called
+    catchall_dog = _called_read("away underdog ATS", 734, 643)  # +2.3% ROI < 5% bar
+    losing = _called_read("home favourite ATS", 60, 120)
     watches = [
-        _watch("every Under", _card("g1", "game_total", "under", 140.5), roi_pnls=up_pnls, away="A1", home="H1"),
-        _watch("non-conference Under", _card("g2", "game_total", "under", 145.5, tip="2026-12-14T01:00:00Z"),
-               roi_pnls=up_pnls, away="A2", home="H2"),
+        _watch(called_under.name, _card("g1", "game_total", "under", 140.5), read=called_under, away="A1", home="H1"),
+        _watch(called_under2.name, _card("g2", "game_total", "under", 145.5, tip="2026-12-14T01:00:00Z"),
+               read=called_under2, away="A2", home="H2"),
         _watch("away underdog ML", _card("g3", "game_ml", "away", None, american=220, p=0.28),
-               roi_pnls=up_pnls, away="A3", home="H3"),
-        _watch("home favourite ATS", _card("g4", "game_ats", "home", -7.0),
-               roi_pnls=down_pnls, away="A4", home="H4"),
+               read=called_under, away="A3", home="H3"),
+        _watch(catchall_dog.name, _card("g4", "game_ats", "away", 4.5), read=catchall_dog, away="A4", home="H4"),
+        _watch(losing.name, _card("g5", "game_ats", "home", -7.0), read=losing, away="A5", home="H5"),
     ]
     openers = {
-        "g1": {("game_total", "under"): 138.5},  # under improved (+2)
-        "g2": {("game_total", "under"): 144.5},
+        "g1": {("game_total", "under"): 142.5},  # steamed toward Under (+2)
+        "g2": {("game_total", "under"): 146.5},  # steamed toward Under (+1)
+        "g4": {("game_ats", "away"): 5.5},       # steamed +1, but catch-all +2.3% band rejected
     }
     rep = dailypicks.build("2026-12-14", watches, openers=openers)
     assert len(rep.parlays) == 1
@@ -86,26 +108,59 @@ def test_build_picks_positive_roi_totals_and_skips_ml_and_losing_bands() -> None
     assert all(leg.market == "game_total" for leg in rep.parlays[0].legs)
 
 
-def test_ats_requires_one_point_favorable_move() -> None:
-    up = [0.91] * 40
-    row = _card("g1", "game_ats", "away", 6.5, p=0.48)
-    w = _watch("away underdog ATS", row, roi_pnls=up)
-    assert dailypicks.score_leg(w, opener={("game_ats", "away"): 6.0}) is None  # only +0.5
-    leg = dailypicks.score_leg(w, opener={("game_ats", "away"): 5.5})  # +1.0
+def test_ats_requires_favorable_steam_or_sharp_edge_and_allows_refusal_mirror() -> None:
+    refusal = _called_read("weak game favourite ATS", 60, 120)
+    assert "loses" in refusal.verdict
+    mirror_dog = _called_read("weak game underdog ATS", 120, 60, mirror_of=f"mirror of {refusal.name}")
+    row = _card("g1", "game_ats", "away", 4.5, p=0.50)
+    w = _watch(mirror_dog.name, row, read=mirror_dog)
+    ref_set = frozenset({refusal.name})
+    # Steam against the side (opened +3.0 -> +4.5 = -1.5) is rejected!
+    assert dailypicks.score_leg(w, opener={("game_ats", "away"): 3.0}, refusal_bands=ref_set) is None
+    # Only +0.5 steam toward the side (opened +5.0 -> +4.5) is rejected.
+    assert dailypicks.score_leg(w, opener={("game_ats", "away"): 5.0}, refusal_bands=ref_set) is None
+    # +1.0 steam toward the side (opened +5.5 -> +4.5) passes on mirror of refusal candidate.
+    leg = dailypicks.score_leg(w, opener={("game_ats", "away"): 5.5}, refusal_bands=ref_set)
     assert leg is not None and leg.interim_clv_pts == 1.0
+    # Paying worse than sharp consensus (sharp +5.0 vs card +4.5 = -0.5) is rejected even with steam.
+    assert dailypicks.score_leg(w, opener={("game_ats", "away"): 5.5}, sharp_line=5.0, refusal_bands=ref_set) is None
+
+
+def test_chasing_total_steam_below_sharp_is_rejected() -> None:
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
+    # UNCG/Seton Hall case: opened 135.5, steamed to 133.5 DK, while sharp is 134.0 (-0.5 vs sharp)
+    row_bad = _card("g_bad", "game_total", "under", 133.5)
+    # Colorado case: opened 156.5, DK is 157.5 while sharp is 157.0 (+0.5 vs sharp)
+    row_good = _card("g_good", "game_total", "under", 157.5)
+    watches = [
+        _watch(called_under.name, row_bad, read=called_under, away="UNCG", home="Hall"),
+        _watch(called_under.name, row_good, read=called_under, away="Cal Poly", home="Colorado"),
+    ]
+    openers = {
+        "g_bad": {("game_total", "under"): 135.5},
+        "g_good": {("game_total", "under"): 156.5},
+    }
+    qs = [
+        quotes.Quote("2026-12-14T16:00:00Z", "2026-12-14", "g_bad", "2026-12-15T00:00:00Z", "game_total", "under", "", 134.0, "circasports", -110.0, -110.0, "p", "featured"),
+        quotes.Quote("2026-12-14T16:00:00Z", "2026-12-14", "g_bad", "2026-12-15T00:00:00Z", "game_total", "under", "", 133.5, "draftkings", -109.0, -111.0, "p", "featured"),
+        quotes.Quote("2026-12-14T16:00:00Z", "2026-12-14", "g_good", "2026-12-15T02:00:00Z", "game_total", "under", "", 157.0, "lowvig", -103.0, -107.0, "p", "featured"),
+        quotes.Quote("2026-12-14T16:00:00Z", "2026-12-14", "g_good", "2026-12-15T02:00:00Z", "game_total", "under", "", 157.5, "draftkings", -108.0, -112.0, "p", "featured"),
+    ]
+    rep = dailypicks.build("2026-12-14", watches, openers=openers, day_quotes=qs)
+    assert rep.candidates == 1  # only g_good survives; g_bad rejected for -0.5 vs sharp
 
 
 def test_big_slate_splits_day_and_night() -> None:
-    up = [0.91] * 40
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
     watches: list[bandwatch.Watch] = []
-    # 51 unique games so the split triggers; only four have qualifying legs.
+    # 51 unique games so the split triggers.
     for i in range(51):
         eid = f"g{i}"
         night = i >= 40
         tip = "2026-12-14T23:00:00Z" if night else "2026-12-14T17:00:00Z"
         row = _card(eid, "game_total", "under", 140.0 + i * 0.1, tip=tip)
-        watches.append(_watch("every Under", row, roi_pnls=up, night=night, away=f"A{i}", home=f"H{i}"))
-    openers = {f"g{i}": {("game_total", "under"): 138.0} for i in range(51)}
+        watches.append(_watch(called_under.name, row, read=called_under, night=night, away=f"A{i}", home=f"H{i}"))
+    openers = {f"g{i}": {("game_total", "under"): 142.0 + i * 0.1} for i in range(51)}
     rep = dailypicks.build("2026-12-14", watches, openers=openers, big_slate=50)
     assert {p.name for p in rep.parlays} == {"day", "night"}
     assert all(not leg.night for leg in rep.parlays[0].legs)
@@ -113,13 +168,13 @@ def test_big_slate_splits_day_and_night() -> None:
 
 
 def test_save_load_roundtrip(tmp_path: Path) -> None:
-    up = [0.91] * 40
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
     watches = [
-        _watch("every Under", _card("g1", "game_total", "under", 140.5), roi_pnls=up, away="A1", home="H1"),
-        _watch("every Under", _card("g2", "game_total", "under", 141.5, tip="2026-12-14T02:00:00Z"),
-               roi_pnls=up, away="A2", home="H2"),
+        _watch(called_under.name, _card("g1", "game_total", "under", 140.5), read=called_under, away="A1", home="H1"),
+        _watch(called_under.name, _card("g2", "game_total", "under", 141.5, tip="2026-12-14T02:00:00Z"),
+               read=called_under, away="A2", home="H2"),
     ]
-    openers = {"g1": {("game_total", "under"): 139.5}, "g2": {("game_total", "under"): 140.5}}
+    openers = {"g1": {("game_total", "under"): 141.5}, "g2": {("game_total", "under"): 142.5}}
     rep = dailypicks.build("2026-12-14", watches, openers=openers)
     path = dailypicks.save(rep, tmp_path)
     assert path.exists()
@@ -128,13 +183,13 @@ def test_save_load_roundtrip(tmp_path: Path) -> None:
 
 
 def test_picks_audit_grades_parlay_win_loss_and_season(tmp_path: Path) -> None:
-    up = [0.91] * 40
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
     watches = [
-        _watch("every Under", _card("g1", "game_total", "under", 140.5), roi_pnls=up, away="A1", home="H1"),
-        _watch("every Under", _card("g2", "game_total", "under", 141.5, tip="2026-12-14T02:00:00Z"),
-               roi_pnls=up, away="A2", home="H2"),
+        _watch(called_under.name, _card("g1", "game_total", "under", 140.5), read=called_under, away="A1", home="H1"),
+        _watch(called_under.name, _card("g2", "game_total", "under", 141.5, tip="2026-12-14T02:00:00Z"),
+               read=called_under, away="A2", home="H2"),
     ]
-    openers = {"g1": {("game_total", "under"): 139.5}, "g2": {("game_total", "under"): 140.5}}
+    openers = {"g1": {("game_total", "under"): 141.5}, "g2": {("game_total", "under"): 142.5}}
     rep = dailypicks.build("2026-12-14", watches, openers=openers)
     dailypicks.save(rep, tmp_path)
 
