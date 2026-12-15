@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-15T00:35:26Z,2026-12-14,ed41f375a2f17a48806f9238016f5ff9,NYK @ HOU,ml_move,home ml 0.557 -> 0.522,0.557,0.522
+2026-12-15T00:35:26Z,2026-12-14,ed41f375a2f17a48806f9238016f5ff9,NYK @ HOU,spread_move,home spread -2.5 -> -1.5,-2.5,-1.5
+2026-12-15T00:35:26Z,2026-12-14,18b48d840f42cf5c005542fcfa5aa5d3,ATL @ PHX,injury,ATL Luguentz Dort: Out -> cleared,Out,
+2026-12-15T00:35:26Z,2026-12-14,18b48d840f42cf5c005542fcfa5aa5d3,ATL @ PHX,injury,PHX Koa Peat: Day-To-Day -> Out,Day-To-Day,Out

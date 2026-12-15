@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-15T00:37:29Z,2026-12-14,18b48d840f42cf5c005542fcfa5aa5d3,ATL @ PHX,settled,line steady over the last 2 poll(s),"{""ml"": 0.5220230405438879, ""spread"": -1.5, ""total"": 222.5}","{""ml"": 0.5220230405438879, ""spread"": -1.5, ""total"": 222.5}"
+2026-12-15T00:37:29Z,2026-12-14,ed41f375a2f17a48806f9238016f5ff9,NYK @ HOU,settled,line steady over the last 2 poll(s),"{""ml"": 0.5217391304347826, ""spread"": -1.5, ""total"": 215.75}","{""ml"": 0.5217391304347826, ""spread"": -1.5, ""total"": 215.75}"
