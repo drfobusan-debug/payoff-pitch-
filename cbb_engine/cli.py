@@ -1066,11 +1066,7 @@ def cmd_parlays_audit(args: argparse.Namespace) -> int:
                     log.warning("ESPN scoreboard failed for %s", snap_day, exc_info=True)
                     games = []
             boards[snap_day] = list(games)
-        res = history.match_final(home, away, boards[snap_day])
-        if res is None:
-            return None
-        home_pts, away_pts = res
-        return (away_pts, home_pts)
+        return history.match_final(home, away, boards[snap_day])
 
     def _close(snap_day: str, event_id: str, market: str, side: str) -> float | None:
         if snap_day not in closes:

@@ -242,3 +242,57 @@ def test_parlay_audit_save_grade_and_render(tmp_path: Path) -> None:
     assert "Realised +CLV at close: 3/4 legs (75%)" in txt
     assert "Season-to-date summary" in html
     assert "<table>" in html
+
+
+def test_parlay_audit_matches_history_match_final_orientation(tmp_path: Path) -> None:
+    from cbb_engine import history
+    from cbb_engine.data import espn
+
+    called_pos = _read("Away underdog ATS", 120, 60)
+    w = [
+        bandwatch.Watch(
+            called_pos.name,
+            called_pos,
+            _row("g1", "2026-12-15T03:00:00Z", "game_ats", "away", 1.5, "betmgm", -125),
+            "Oregon State Beavers",
+            "Arizona State Sun Devils",
+            True,
+        ),
+        bandwatch.Watch(
+            called_pos.name,
+            called_pos,
+            _row("g2", "2026-12-15T02:00:00Z", "game_ats", "away", 4.5, "betmgm", -118),
+            "Santa Clara Broncos",
+            "McNeese Cowboys",
+            True,
+        ),
+    ]
+    q = [
+        _quote("g1", "2026-12-15T03:00:00Z", "game_ats", "away", "circasports", 0.0, captured_at="2026-12-14T15:50:00Z"),
+        _quote("g1", "2026-12-15T03:00:00Z", "game_ats", "away", "betmgm", 1.5, -125, captured_at="2026-12-14T15:50:00Z"),
+        _quote("g2", "2026-12-15T02:00:00Z", "game_ats", "away", "circasports", 3.5, captured_at="2026-12-14T15:50:00Z"),
+        _quote("g2", "2026-12-15T02:00:00Z", "game_ats", "away", "betmgm", 4.5, -118, captured_at="2026-12-14T15:50:00Z"),
+    ]
+    rep = parlay_picks.build_report("2026-12-14", total_games=10, watches=w, day_quotes=q)
+    snap = tmp_path / "2026-12-14.json"
+    parlay_picks.save_snapshot(rep, snap)
+
+    games = [
+        # Away (Arizona State) lost 81-83 -> +1.5 must grade as LOSS
+        espn.Game("1", "2026-12-15T03:00Z", "Arizona State Sun Devils", "Oregon State Beavers", "STATUS_FINAL", False, False, (34, 47), (39, 44)),
+        # Neutral: ESPN reversed home/away; McNeese won 86-84 -> +4.5 must grade as WIN
+        espn.Game("2", "2026-12-15T02:00Z", "Santa Clara Broncos", "McNeese Cowboys", "STATUS_FINAL", True, False, (44, 40), (54, 32)),
+    ]
+    audit = parlay_picks.grade_snapshots(
+        "2026-12-14",
+        [snap],
+        lambda _d, home, away: history.match_final(home, away, games),
+        lambda _d, _eid, _m, _s: None,
+    )
+    by_eid = {g.leg.event_id: g for g in audit.day_legs}
+    assert by_eid["g1"].final == (81, 83)
+    assert by_eid["g1"].outcome == "loss"
+    assert by_eid["g2"].final == (86, 84)
+    assert by_eid["g2"].outcome == "win"
+    assert audit.day_tickets[0].outcome == "loss"
+    assert audit.day_tickets[0].pnl == -1.0
