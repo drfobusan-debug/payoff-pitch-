@@ -1,0 +1,3 @@
+CBB card — 2026-12-15 — 0 live buy(s)
+  refusals: thin_market=96
+  shadow/research rows priced: 288; market-only stale flags: 0
