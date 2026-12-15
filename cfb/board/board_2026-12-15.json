@@ -1,0 +1,86 @@
+{
+  "Buffalo @ North Texas|game_ats|Buffalo": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 12.5,
+    "no_vig_prob": 0.4983644829673248
+  },
+  "Buffalo @ North Texas|game_ats|North Texas": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -12.5,
+    "no_vig_prob": 0.5016355170326753
+  },
+  "Buffalo @ North Texas|game_ml|Buffalo": {
+    "american": 390.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2077660083889348
+  },
+  "Buffalo @ North Texas|game_ml|North Texas": {
+    "american": -440.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7922339916110652
+  },
+  "Buffalo @ North Texas|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.0,
+    "no_vig_prob": 0.5008436412230098
+  },
+  "Buffalo @ North Texas|game_total|Under": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.0,
+    "no_vig_prob": 0.49915635877699016
+  },
+  "Kennesaw State @ Tulsa|game_ats|Kennesaw State": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.0,
+    "no_vig_prob": 0.49700585120710294
+  },
+  "Kennesaw State @ Tulsa|game_ats|Tulsa": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.0,
+    "no_vig_prob": 0.5029941487928972
+  },
+  "Kennesaw State @ Tulsa|game_ml|Kennesaw State": {
+    "american": 170.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3673847787109959
+  },
+  "Kennesaw State @ Tulsa|game_ml|Tulsa": {
+    "american": -185.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6326152212890042
+  },
+  "Kennesaw State @ Tulsa|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.5002079685304331
+  },
+  "Kennesaw State @ Tulsa|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.49979203146956697
+  }
+}
