@@ -18,9 +18,9 @@
     "status": "probable"
   },
   "CBJ": {
-    "name": "Cam Talbot",
-    "player_id": 8475660,
-    "source": "rotowire",
+    "name": "Jet Greaves",
+    "player_id": 8482982,
+    "source": "dailyfaceoff",
     "status": "probable"
   },
   "CGY": {
@@ -36,9 +36,9 @@
     "status": "probable"
   },
   "DET": {
-    "name": "John Gibson",
-    "player_id": 8476434,
-    "source": "rotowire",
+    "name": "Michal Postava",
+    "player_id": 8485545,
+    "source": "dailyfaceoff",
     "status": "probable"
   },
   "FLA": {
@@ -87,7 +87,7 @@
     "name": "Arturs Silovs",
     "player_id": 8481668,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "SEA": {
     "name": "Philipp Grubauer",
