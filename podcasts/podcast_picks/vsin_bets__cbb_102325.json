@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102325",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "ca3ebb0f9e7c46ada364c122ab27649f2901ff09",
+ "picks": [
+  {
+   "pick_id": "d4fe5cb9b547",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102325",
+   "episode_title": "North Carolina vs. NC State Basketball Prediction: Tuesday, December 15, 2026",
+   "published": "2026-12-15T03:02:31+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "NC State",
+   "opponent": "North Carolina",
+   "side": null,
+   "line": -1.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "NC State -1",
+   "reason": "https://vsin.com/college-basketball/north-carolina-vs-nc-state-basketball-prediction-tuesday-december-15-2026/",
+   "description": "NC State -1",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
