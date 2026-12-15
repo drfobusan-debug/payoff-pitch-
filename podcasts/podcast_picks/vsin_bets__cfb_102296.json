@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102296",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "5eae3bd7c13d3cd44cf416d3c550c90e12d2394f",
+ "picks": [
+  {
+   "pick_id": "c2827f35fcbc",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102296",
+   "episode_title": "Fresno State vs. South Alabama Prediction: San Juan Bowl December 16, 2026",
+   "published": "2026-12-14T20:50:33+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "South Alabama",
+   "opponent": "Fresno State",
+   "side": null,
+   "line": 3.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "South Alabama +3.5",
+   "reason": "https://vsin.com/college-football/fresno-state-vs-south-alabama-prediction-san-juan-bowl-december-16-2026/",
+   "description": "South Alabama +3.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

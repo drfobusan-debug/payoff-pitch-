@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102186",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "35cfdd0a048561ea053b483781d36ee5b543e44f",
+ "picks": [
+  {
+   "pick_id": "6b3ab28c5f21",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102186",
+   "episode_title": "College Basketball Picks for Monday, December 14 from Adam Burke",
+   "published": "2026-12-14T16:34:51+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "UT Martin",
+   "opponent": "Northwestern State Demons",
+   "side": null,
+   "line": -9.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "UT Martin -9",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-monday-december-14-from-adam-burke/",
+   "description": "UT Martin -9",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
