@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-16T19:30:36Z,2026-12-16,16f867fb5d297f5c60361395cdce6950,LAL @ MIN,MIN,Terrence Shannon Jr.,Day-To-Day,Out,-1.5898,21.817,-0.737,0.0,-0.27,-0.25,0.25,,
