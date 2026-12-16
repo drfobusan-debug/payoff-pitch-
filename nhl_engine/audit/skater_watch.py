@@ -99,6 +99,11 @@ def _is_goalie_rec(rec: Availability) -> bool:
     return rec.role.upper().startswith("G")
 
 
+def _goalies_confirmed(status: str) -> bool:
+    parts = [p.strip().lower() for p in (status or "").split("/") if p.strip()]
+    return bool(parts) and all(p == "confirmed" for p in parts)
+
+
 def _all_current_out(records: Sequence[Availability]) -> list[Availability]:
     teams = sorted({r.team for r in records})
     out: list[Availability] = []
@@ -946,7 +951,7 @@ def audit_season(
                 net_delta,
                 actual_move,
                 is_stale=is_stale,
-                is_uncertain=(row.goalie_status != "confirmed"),
+                is_uncertain=(not _goalies_confirmed(row.goalie_status)),
             )
             item = (night, row.outcome, float(row.pnl or 0.0), row.clv, _close_ev_for(row))
             if side == "under":
