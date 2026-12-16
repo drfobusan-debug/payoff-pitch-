@@ -243,3 +243,69 @@ def test_read_bands_pre_tip_only(tmp_path: Path) -> None:
     assert off_stale.n == 1
     assert off_stale.record == "1-0"
     assert off_all.n == 1
+
+
+def test_read_bands_official_alert_post_alert_only_and_matching_close_line(tmp_path: Path) -> None:
+    day = Date(2026, 12, 14)
+    darko.write_snapshot(
+        tmp_path, day, [_player("Nikola Jokic", "DEN", o_dpm=4.8, d_dpm=2.0, x_minutes=36.0)]
+    )
+
+    adir = tmp_path / "alerts" / day.isoformat()
+    adir.mkdir(parents=True)
+    with (adir / "a1.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["detected_at", "game_date", "event_id", "matchup", "kind", "detail", "before", "after"])
+        w.writerow(
+            [
+                "2026-12-14T20:00:00Z",
+                day.isoformat(),
+                "ev1",
+                "DEN @ LAL",
+                "injury_official",
+                "DEN Nikola Jokic: Questionable -> Out",
+                "Questionable",
+                "Out",
+            ]
+        )
+
+    pdir = tmp_path / "prices" / day.isoformat()
+    pdir.mkdir(parents=True)
+    header = [
+        "captured_at",
+        "game_date",
+        "matchup",
+        "event_id",
+        "market",
+        "side",
+        "entity",
+        "line",
+        "book",
+        "american",
+        "opposite_american",
+        "source",
+    ]
+    # Pre-alert snapshot at 20:00:00Z (same timestamp as alert) must be ignored
+    with (pdir / "p0_pre.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        for bk, line in (("fanduel", 230.5), ("draftkings", 232.0)):
+            w.writerow(["2026-12-14T20:00:00Z", day.isoformat(), "DEN @ LAL", "ev1", "game_total", "under", "", line, bk, -110, -110, "oddsapi"])
+    # Post-alert snapshot at 20:02:00Z (DK 229.5 vs 228.5 consensus -> stale +1.0p)
+    with (pdir / "p1_post.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        for bk, line in (("fanduel", 228.5), ("pinnacle", 228.5), ("draftkings", 229.5)):
+            w.writerow(["2026-12-14T20:02:00Z", day.isoformat(), "DEN @ LAL", "ev1", "game_total", "under", "", line, bk, -110, -110, "oddsapi"])
+    # Closing snapshot at 23:55:00Z moved to 227.5 (different line -> close_roi skipped, not mismatched)
+    with (pdir / "p2_close.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        for bk in ("fanduel", "pinnacle", "draftkings"):
+            w.writerow(["2026-12-14T23:55:00Z", day.isoformat(), "DEN @ LAL", "ev1", "game_total", "under", "", 227.5, bk, -110, -110, "oddsapi"])
+
+    reads = darko_bands.read_bands(tmp_path, [_ledger_row(away_score=108, home_score=112)])
+    off_stale = reads[0]
+    assert off_stale.n == 1
+    assert off_stale.record == "1-0"
+    assert off_stale.close_rois == []

@@ -384,7 +384,7 @@ def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRea
             try:
                 with af.open(encoding="utf-8", newline="") as fh:
                     for row in csv.DictReader(fh):
-                        if row.get("kind") != "injury":
+                        if row.get("kind") not in ("injury", "injury_official"):
                             continue
                         m = _ALERT_RE.match(row.get("detail", ""))
                         if not m:
