@@ -1,0 +1,470 @@
+"""Graded-only DARKO star-out total watch and season audit (paper research only).
+
+Splits DARKO offense vs. defense (``O-DPM`` vs. ``D-DPM``) on pre-tip injury
+transitions and checks whether DraftKings or BetMGM sits stale (``>= 0.5`` pts
+better than consensus) at alert/card time:
+
+* Offensive star Out (``est_total_drop = (O-DPM - D-DPM) * xMin / 48 >= 1.0``)
+  -> **Under**.
+* Defensive anchor Out (``D-DPM >= 1.0``, ``D-DPM > O-DPM``, ``xMin >= 22``)
+  -> **Over**.
+
+Nothing in this module prices, gates, tiers, or buys a bet.
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+import statistics
+from collections import defaultdict
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date as Date
+from datetime import datetime
+from pathlib import Path
+
+from engine_common.bands import CALL_SE, MIN_N, BandRead
+from engine_common.promotion import close_roi
+from nba_engine.audit.ledger import LedgerRow
+from nba_engine.data import darko
+from nba_engine.data.darko import DarkoPlayer
+from nba_engine.data.oddsapi import parse_utc
+from nba_engine.output.context import GameContext
+
+MIN_TOTAL_DROP = 1.0
+DEF_ANCHOR_MIN_DDPM = 1.0
+DEF_ANCHOR_MIN_XMIN = 22.0
+STALE_GAP_PTS = 0.5
+EXEC_BOOKS = ("draftkings", "betmgm")
+ALERT_WINDOW_PRE_S = -60
+ALERT_WINDOW_POST_S = 1800
+
+_ALERT_RE = re.compile(r"^([A-Z]{2,4})\s+(.+?):\s+(.*?)\s*->\s*(.*?)$")
+_OUT_STATUSES = {"out"}
+_GTD_STATUSES = {"doubtful", "questionable", "day-to-day", "gtd"}
+
+
+@dataclass(frozen=True)
+class DarkoPick:
+    """One game flagged on today's slate by the DARKO star-out total watch."""
+
+    event_id: str
+    matchup: str
+    tip_utc: str
+    team: str
+    player: str
+    status: str
+    o_dpm: float
+    d_dpm: float
+    x_min: float
+    est_total_drop: float
+    side: str  # "under" | "over"
+    consensus_total: float | None
+    exec_book: str
+    exec_line: float | None
+    exec_american: float | None
+    stale_gap: float | None
+    tag: str  # "ACTIVE (stale)" | "WATCH (Out)" | "MONITOR (GTD)"
+
+
+def classify_player(p: DarkoPlayer) -> str | None:
+    """Return ``"under"`` for an offensive star, ``"over"`` for a defensive anchor, else ``None``."""
+    if p.est_total_drop >= MIN_TOTAL_DROP:
+        return "under"
+    if p.d_dpm >= DEF_ANCHOR_MIN_DDPM and p.d_dpm > p.o_dpm and p.x_min >= DEF_ANCHOR_MIN_XMIN:
+        return "over"
+    return None
+
+
+def _implied(american: float) -> float:
+    return 100.0 / (american + 100.0) if american > 0 else (-american) / (-american + 100.0)
+
+
+def _grade_total(total_pts: float, side: str, line: float, american: float) -> float | None:
+    """Flat 1u PnL on a game total; returns ``None`` on a push."""
+    diff = (line - total_pts) if side == "under" else (total_pts - line)
+    if diff == 0:
+        return None
+    if diff > 0:
+        return american / 100.0 if american > 0 else 100.0 / abs(american)
+    return -1.0
+
+
+@dataclass
+class _TotSnap:
+    ts: datetime
+    lines: dict[str, float]  # book -> total line (from under rows)
+    under_odds: dict[str, tuple[float, float]]  # book -> (line, american)
+    over_odds: dict[str, tuple[float, float]]  # book -> (line, american)
+    pairs: list[tuple[float, float, float]]  # (line, under_am, over_am)
+
+
+def _read_day_total_snaps(
+    data_dir: Path,
+    day_str: str,
+    tips: Mapping[str, datetime],
+    wanted_events: set[str] | None = None,
+) -> dict[str, list[_TotSnap]]:
+    """Read strictly pre-tip ``game_total`` snapshots for ``day_str`` from ``prices/<day>/*.csv``."""
+    pdir = data_dir / "prices" / day_str
+    if not pdir.is_dir():
+        return {}
+    by_ev: dict[str, list[_TotSnap]] = defaultdict(list)
+    for pf in sorted(pdir.glob("*.csv")):
+        ev_snaps: dict[str, _TotSnap] = {}
+        try:
+            with pf.open(encoding="utf-8", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    if r.get("market") != "game_total":
+                        continue
+                    eid = r.get("event_id", "")
+                    if wanted_events is not None and eid not in wanted_events:
+                        continue
+                    ts = parse_utc(r.get("captured_at", ""))
+                    if ts is None:
+                        continue
+                    tip = tips.get(eid)
+                    if tip is not None and ts >= tip:
+                        continue
+                    try:
+                        line = float(r["line"])
+                        am = float(r["american"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    snap = ev_snaps.get(eid)
+                    if snap is None:
+                        snap = _TotSnap(ts=ts, lines={}, under_odds={}, over_odds={}, pairs=[])
+                        ev_snaps[eid] = snap
+                    book = r.get("book", "")
+                    side = r.get("side", "")
+                    if side == "under":
+                        snap.lines[book] = line
+                        snap.under_odds[book] = (line, am)
+                        opp = r.get("opposite_american")
+                        if opp:
+                            try:
+                                snap.pairs.append((line, am, float(opp)))
+                            except ValueError:
+                                pass
+                    elif side == "over":
+                        snap.over_odds[book] = (line, am)
+        except OSError:
+            continue
+        for eid, snap in ev_snaps.items():
+            if snap.lines:
+                by_ev[eid].append(snap)
+    for snaps in by_ev.values():
+        snaps.sort(key=lambda s: s.ts)
+    return by_ev
+
+
+def _best_exec(snap: _TotSnap, side: str) -> tuple[str, float, float] | None:
+    odds_map = snap.under_odds if side == "under" else snap.over_odds
+    cands = [(bk, *odds_map[bk]) for bk in EXEC_BOOKS if bk in odds_map]
+    if not cands:
+        return None
+    if side == "under":
+        return max(cands, key=lambda x: (x[1], x[2]))
+    return min(cands, key=lambda x: (x[1], -x[2]))
+
+
+def _close_fair(snap: _TotSnap, side: str) -> float | None:
+    probs: list[float] = []
+    for _, u_am, o_am in snap.pairs:
+        pu, po = _implied(u_am), _implied(o_am)
+        tot = pu + po
+        if tot > 0:
+            probs.append((pu / tot) if side == "under" else (po / tot))
+    return statistics.median(probs) if probs else None
+
+
+def daily_picks(
+    data_dir: Path,
+    day: Date,
+    rows: Sequence[LedgerRow],
+    context_map: Mapping[str, GameContext],
+    *,
+    darko_map: Mapping[str, DarkoPlayer] | None = None,
+) -> list[DarkoPick]:
+    """Identify today's DARKO star-out total watch games and check for stale DK/BetMGM totals."""
+    dk = darko_map if darko_map is not None else darko.as_of(data_dir, day)
+    if not dk:
+        return []
+
+    by_ev_rows: dict[str, list[LedgerRow]] = defaultdict(list)
+    tips: dict[str, datetime] = {}
+    for r in rows:
+        by_ev_rows[r.event_id].append(r)
+        if r.event_id not in tips and r.tip_utc:
+            t = parse_utc(r.tip_utc)
+            if t is not None:
+                tips[r.event_id] = t
+
+    snaps_by_ev = _read_day_total_snaps(data_dir, day.isoformat(), tips, set(by_ev_rows))
+    picks: list[DarkoPick] = []
+
+    for eid, ev_rows in by_ev_rows.items():
+        ctx = context_map.get(eid)
+        if ctx is None or not ctx.injuries:
+            continue
+        first = ev_rows[0]
+        latest_snap = snaps_by_ev.get(eid, [None])[-1]
+        cons_tot = (
+            statistics.median(latest_snap.lines.values())
+            if latest_snap is not None and latest_snap.lines
+            else None
+        )
+        # Fallback to ledger main total line if prices/<day>/ is absent
+        if cons_tot is None:
+            tot_rows = [
+                r
+                for r in ev_rows
+                if r.market == "game_total" and r.side == "under" and r.line is not None
+            ]
+            if tot_rows:
+                main_u = min(tot_rows, key=lambda r: abs((r.fair or 0.5) - 0.5))
+                cons_tot = main_u.line
+
+        seen_players: set[str] = set()
+        for inj in ctx.injuries:
+            st_low = inj.status.strip().lower()
+            if st_low not in _OUT_STATUSES and st_low not in _GTD_STATUSES:
+                continue
+            key = darko.norm_name(inj.player)
+            if key in seen_players:
+                continue
+            player = dk.get(key)
+            if player is None:
+                continue
+            side = classify_player(player)
+            if side is None:
+                continue
+            seen_players.add(key)
+
+            exec_book, exec_line, exec_am = "", None, None
+            if latest_snap is not None:
+                best = _best_exec(latest_snap, side)
+                if best is not None:
+                    exec_book, exec_line, exec_am = best
+            elif cons_tot is not None:
+                side_rows = [
+                    r
+                    for r in ev_rows
+                    if r.market == "game_total"
+                    and r.side == side
+                    and r.book in EXEC_BOOKS
+                    and r.line is not None
+                    and r.american is not None
+                ]
+                if side_rows:
+                    best_r = (
+                        max(side_rows, key=lambda r: (r.line or 0.0, r.american or -9999.0))
+                        if side == "under"
+                        else min(side_rows, key=lambda r: (r.line or 999.0, -(r.american or -9999.0)))
+                    )
+                    exec_book, exec_line, exec_am = best_r.book, best_r.line, best_r.american
+
+            stale_gap: float | None = None
+            if cons_tot is not None and exec_line is not None:
+                stale_gap = (exec_line - cons_tot) if side == "under" else (cons_tot - exec_line)
+
+            is_out = st_low in _OUT_STATUSES
+            if is_out and stale_gap is not None and stale_gap >= STALE_GAP_PTS:
+                tag = "ACTIVE (stale)"
+            elif is_out:
+                tag = "WATCH (Out)"
+            else:
+                tag = "MONITOR (GTD)"
+
+            picks.append(
+                DarkoPick(
+                    event_id=eid,
+                    matchup=first.matchup,
+                    tip_utc=first.tip_utc,
+                    team=inj.team,
+                    player=inj.player,
+                    status=inj.status,
+                    o_dpm=player.o_dpm,
+                    d_dpm=player.d_dpm,
+                    x_min=player.x_min,
+                    est_total_drop=player.est_total_drop,
+                    side=side,
+                    consensus_total=cons_tot,
+                    exec_book=exec_book,
+                    exec_line=exec_line,
+                    exec_american=exec_am,
+                    stale_gap=stale_gap,
+                    tag=tag,
+                )
+            )
+
+    order = {"ACTIVE (stale)": 0, "WATCH (Out)": 1, "MONITOR (GTD)": 2}
+    picks.sort(key=lambda p: (order.get(p.tag, 9), -abs(p.est_total_drop), p.tip_utc, p.matchup))
+    return picks
+
+
+def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRead]:
+    """Replay archived pre-tip ``-> Out`` alerts with point-in-time DARKO into graded-only ``BandRead``s."""
+    if not darko.available_dates(data_dir):
+        return []
+
+    # Collect tip_utc and final total score per (slate_date, event_id) from graded_rows
+    tips_by_day: dict[str, dict[str, datetime]] = defaultdict(dict)
+    scores: dict[tuple[str, str], float] = {}
+    for r in graded_rows:
+        if r.tip_utc and r.event_id not in tips_by_day[r.slate_date]:
+            t = parse_utc(r.tip_utc)
+            if t is not None:
+                tips_by_day[r.slate_date][r.event_id] = t
+        if (
+            (r.slate_date, r.event_id) not in scores
+            and r.away_score is not None
+            and r.home_score is not None
+        ):
+            scores[(r.slate_date, r.event_id)] = float(r.away_score + r.home_score)
+
+    bands = {
+        "off_stale": BandRead(
+            f"darko_off_star_under_stale: est drop >= {MIN_TOTAL_DROP:g}p Out + stale DK/MGM (>= {STALE_GAP_PTS:g}p) -> Under"
+        ),
+        "off_all": BandRead(
+            f"darko_off_star_under_all: est drop >= {MIN_TOTAL_DROP:g}p Out (all) -> Under"
+        ),
+        "def_stale": BandRead(
+            f"darko_def_anchor_over_stale: D-DPM >= {DEF_ANCHOR_MIN_DDPM:g} Out + stale DK/MGM (>= {STALE_GAP_PTS:g}p) -> Over"
+        ),
+        "def_all": BandRead(
+            f"darko_def_anchor_over_all: D-DPM >= {DEF_ANCHOR_MIN_DDPM:g} Out (all) -> Over"
+        ),
+    }
+
+    darko_cache: dict[Date, dict[str, DarkoPlayer]] = {}
+    for day_str in sorted(tips_by_day):
+        adir = data_dir / "alerts" / day_str
+        if not adir.is_dir():
+            continue
+        day = Date.fromisoformat(day_str)
+        dk = darko_cache.get(day)
+        if dk is None:
+            dk = darko.as_of(data_dir, day)
+            darko_cache[day] = dk
+        if not dk:
+            continue
+
+        tips = tips_by_day[day_str]
+        # Collect unique pre-tip -> Out alerts matched to DARKO
+        day_alerts: list[tuple[datetime, str, DarkoPlayer, str]] = []
+        seen: set[tuple[str, str]] = set()
+        for af in sorted(adir.glob("*.csv")):
+            try:
+                with af.open(encoding="utf-8", newline="") as fh:
+                    for row in csv.DictReader(fh):
+                        if row.get("kind") != "injury":
+                            continue
+                        m = _ALERT_RE.match(row.get("detail", ""))
+                        if not m:
+                            continue
+                        _, player_name, bef, aft = m.groups()
+                        if aft.strip().lower() != "out" or bef.strip().lower() == "out":
+                            continue
+                        eid = row.get("event_id", "")
+                        ts = parse_utc(row.get("detected_at", ""))
+                        tip = tips.get(eid)
+                        if ts is None or tip is None or ts >= tip:
+                            continue
+                        pkey = darko.norm_name(player_name)
+                        if (eid, pkey) in seen:
+                            continue
+                        player = dk.get(pkey)
+                        if player is None:
+                            continue
+                        side = classify_player(player)
+                        if side is None:
+                            continue
+                        seen.add((eid, pkey))
+                        day_alerts.append((ts, eid, player, side))
+            except OSError:
+                continue
+
+        if not day_alerts:
+            continue
+
+        wanted = {eid for _, eid, _, _ in day_alerts}
+        snaps_by_ev = _read_day_total_snaps(data_dir, day_str, tips, wanted)
+
+        # Deduplicate per (event_id, side) keeping strongest DARKO player on that side
+        best_alert: dict[tuple[str, str], tuple[datetime, DarkoPlayer]] = {}
+        for ts, eid, player, side in day_alerts:
+            k = (eid, side)
+            prev = best_alert.get(k)
+            if prev is None or abs(player.est_total_drop) > abs(prev[1].est_total_drop):
+                best_alert[k] = (ts, player)
+
+        for (eid, side), (ts, _player) in sorted(best_alert.items()):
+            tot_pts = scores.get((day_str, eid))
+            snaps = snaps_by_ev.get(eid)
+            if tot_pts is None or not snaps:
+                continue
+            t0_snap = next(
+                (
+                    s
+                    for s in snaps
+                    if ALERT_WINDOW_PRE_S <= (s.ts - ts).total_seconds() <= ALERT_WINDOW_POST_S
+                ),
+                None,
+            )
+            if t0_snap is None:
+                continue
+            best = _best_exec(t0_snap, side)
+            if best is None:
+                continue
+            _, exec_line, exec_am = best
+            cons_t0 = statistics.median(t0_snap.lines.values())
+            stale_gap = (exec_line - cons_t0) if side == "under" else (cons_t0 - exec_line)
+            pnl = _grade_total(tot_pts, side, exec_line, exec_am)
+            if pnl is None:
+                continue
+            close_snap = snaps[-1]
+            c_fair = _close_fair(close_snap, side) if close_snap.ts > t0_snap.ts else None
+            c_roi = close_roi(c_fair, exec_am) if c_fair is not None else None
+
+            targets = ["off_all"] if side == "under" else ["def_all"]
+            if stale_gap >= STALE_GAP_PTS:
+                targets.append("off_stale" if side == "under" else "def_stale")
+            for tk in targets:
+                b = bands[tk]
+                b.pnls.append(pnl)
+                b.games.append(pnl)
+                if c_roi is not None:
+                    b.close_rois.append(c_roi)
+
+    return [bands["off_stale"], bands["off_all"], bands["def_stale"], bands["def_all"]]
+
+
+def lines(reads: list[BandRead]) -> list[str]:
+    if not reads:
+        return []
+    out = [
+        f"[DARKO star-out total bands: graded only, flat 1u at alert-time DK/BetMGM price; call at {MIN_N}+ games, {CALL_SE:g} SE]"
+    ]
+    for b in reads:
+        se = f"{b.se:.1f}" if b.n > 1 else "n/a"
+        out.append(
+            f"  {b.name}\n    n {b.n:4d}  {b.record:>7}  units {b.units:+.1f}  ROI {100 * b.roi:+.1f}%"
+            f"  se {se}  halves {b.halves[0]:+.1f} / {b.halves[1]:+.1f}  {b.price_read}  -> {b.verdict}"
+        )
+    return out
+
+
+__all__ = [
+    "DEF_ANCHOR_MIN_DDPM",
+    "DEF_ANCHOR_MIN_XMIN",
+    "MIN_TOTAL_DROP",
+    "STALE_GAP_PTS",
+    "DarkoPick",
+    "classify_player",
+    "daily_picks",
+    "lines",
+    "read_bands",
+]

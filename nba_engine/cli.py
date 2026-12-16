@@ -57,10 +57,10 @@ from engine_common.podcasts.shows import NBA
 from engine_runtime import altlines as alt_rt
 from engine_runtime import faststart
 from nba_engine import alarm, podcast, state
-from nba_engine.audit import altlines, ledger, schedule_bands, scorecard
+from nba_engine.audit import altlines, darko_bands, ledger, schedule_bands, scorecard
 from nba_engine.audit import props as prop_reads
 from nba_engine.config import cache_dir, data_dir, load_config, output_dir
-from nba_engine.data import boxes, capture, espn_injuries, history, injuries, pbp
+from nba_engine.data import boxes, capture, darko, espn_injuries, history, injuries, pbp
 from nba_engine.data.capture import ALL_MARKETS, CORE_MARKETS, EVENT_MARKETS, GAME_MARKETS
 from nba_engine.data.espn import ESPNClient, parse_box
 from nba_engine.data.oddsapi import SLATE_TZ, OddsAPIClient, parse_utc
@@ -400,6 +400,9 @@ def _audit_lines(
     out.append("")
     sched = schedule_bands.schedule_from(root, rows)
     out += ["", *schedule_bands.lines(schedule_bands.read_bands(rows, sched))]
+    darko_reads = darko_bands.read_bands(root, rows)
+    if darko_reads:
+        out += ["", *darko_bands.lines(darko_reads)]
     out += ["", *prop_reads.lines(rows)]
     out += ["", *_fast_start_lines(root, rows, days)]
     out += [
@@ -731,8 +734,18 @@ def cmd_card(args: argparse.Namespace) -> int:
         if graded
         else []
     )
+    darko.ensure(root, day, offline=args.offline)
+    darko_picks = darko_bands.daily_picks(root, day, rows, ctx)
+    darko_audit = darko_bands.read_bands(root, graded) if graded else []
     card = build_card(
-        rows, day=day, context=ctx, graded=graded, preseason=cfg.preseason, bands=bands
+        rows,
+        day=day,
+        context=ctx,
+        graded=graded,
+        preseason=cfg.preseason,
+        bands=bands,
+        darko_picks=darko_picks,
+        darko_bands=darko_audit,
     )
     if cfg.state_sync and not args.no_sync:
         podcast_state.auto_pull(store_dir())
