@@ -197,6 +197,7 @@ def assess_injuries(
     r = w.row
     expected_pts = 0.0
     uncertain_pts = 0.0
+    rated_count = 0
     details: list[str] = []
     for inj in injuries:
         p = player_impact.play_prob(inj.status)
@@ -234,6 +235,7 @@ def assess_injuries(
         )
         if not material:
             continue
+        rated_count += 1
         is_uncertain = 0.05 <= p <= 0.85
         metric = "BPR" if pl.source == "evanmiya" else "BPM"
         if r.market == ATS_MARKET:
@@ -256,9 +258,11 @@ def assess_injuries(
         )
     if not details:
         return InjuryCheck(True, "clean", 0.0, 0.0, "")
+    joined = "; ".join(details)
+    if rated_count == 0:
+        return InjuryCheck(True, "unrated", 0.0, 0.0, f"{joined} | unrated (no BPM match)")
     expected_pts = round(expected_pts, 2)
     uncertain_pts = round(uncertain_pts, 2)
-    joined = "; ".join(details)
     if expected_pts <= -INJURY_ADVERSE_REJECT_PTS:
         return InjuryCheck(False, "rejected", expected_pts, uncertain_pts, f"adverse BPM hit ({expected_pts:+.1f}pt): {joined}")
     if uncertain_pts >= INJURY_UNCERTAIN_REJECT_PTS:

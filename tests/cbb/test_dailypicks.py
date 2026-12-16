@@ -327,3 +327,19 @@ def test_torvik_bpm_filter_tags_undervalued_in_line_and_overreacting_and_renders
     text = dailypicks.render_text(rep)
     assert "torvik bpm [undervalued]:" in text
     assert "torvik bpm: clean" in text
+
+
+def test_unrated_injury_does_not_falsely_veto_steamed_leg() -> None:
+    called_ats = _called_read("weak game underdog ATS", 120, 60)
+    row = _card("g_unrated", "game_ats", "away", 4.0, p=0.52)
+    w = _watch(called_ats.name, row, read=called_ats, away="Oregon", home="USC")
+    # +2.5 pt favorable steam with an unrated Out player (no Torvik/EvanMiya match) must NOT veto.
+    leg = dailypicks.score_leg(
+        w,
+        opener={("game_ats", "away"): 6.5},
+        injuries=[_inj("USC", "Unknown Freshman", "Out")],
+        players=[],
+    )
+    assert leg is not None
+    assert leg.injury_reaction == "unrated"
+    assert "unrated" in leg.injury_note
