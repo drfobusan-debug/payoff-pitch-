@@ -1,10 +1,20 @@
-"""Research-only NBA daily +CLV scanner and graded audit.
+"""Research-only NBA daily +CLV scanner, band+CLV monitor, and graded audit.
 
 Graded only — prices nothing, sets no gate, places no bet. Identifies pre-tip
-NBA spread and total spots where execution books (DraftKings / BetMGM) beat
-sharp consensus (Circa / LowVig / BetOnline) or ride clean open-to-now steam
-without paying worse than sharp, then grades saved daily snapshots against
-ESPN finals and actual closing sharp lines.
+NBA spots where execution books (DraftKings / BetMGM) beat sharp/market
+consensus or ride clean open-to-now steam without paying worse than sharp:
+
+* Game ATS: ``>= +1.0 pt`` vs sharp consensus (Circa / LowVig / BetOnline).
+* Game Totals: ``>= +0.5 pt`` vs sharp or ``>= +1.0 pt`` open->now steam still
+  priced ``>=`` sharp.
+* PRA Unders (``pl_pra``): ``>= +1.0 pt`` line edge vs consensus OR
+  ``>= +3.0%`` no-vig probability edge at the same or better line.
+* Watched player prop Unders (default from ``nba_engine.audit.props.WATCH``:
+  Cade Cunningham REB, Tristan da Silva 3PM, Caleb Wilson PRA; overridable via
+  ``NBAE_PROP_WATCH``): surfaced whenever priced at/better than consensus.
+* Positive-ROI NBA band tags (``PRA Under``, probation ``dog_2p_not_3p_ats``,
+  and probation ``rested_visitor_under``) are recorded on each pick and tracked
+  in a dedicated ``Band + +CLV`` split in the daily graded audit.
 """
 
 from __future__ import annotations
@@ -17,49 +27,84 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import date as Date
+from datetime import timedelta
 from pathlib import Path
 
-from nba_engine.audit import ledger
+from nba_engine.audit import ledger, props, schedule_bands
 from nba_engine.data import boxes, capture
+from nba_engine.data.boxes import norm_name
 from nba_engine.data.capture import QuoteRow
 from nba_engine.data.oddsapi import parse_utc
-from nba_engine.schemas import GameResult
+from nba_engine.models.schedule import season_of
+from nba_engine.schemas import GameResult, PlayerLine
 
 SHARP_BOOKS: tuple[str, ...] = ("circasports", "lowvig", "betonlineag")
 FALLBACK_BOOKS: tuple[str, ...] = ("fanduel", "williamhill_us", "betrivers")
+PROP_EXTRA_BOOKS: tuple[str, ...] = ("bovada", "fanatics")
 EXEC_BOOKS: tuple[str, ...] = ("draftkings", "betmgm")
-ELIGIBLE_MARKETS: tuple[str, ...] = ("game_ats", "game_total")
+GAME_MARKETS: tuple[str, ...] = ("game_ats", "game_total")
+PROP_MARKETS: tuple[str, ...] = props.PROPS
+ELIGIBLE_MARKETS: tuple[str, ...] = GAME_MARKETS + PROP_MARKETS
 
 MIN_ATS_EDGE = 1.0  # pts better than sharp consensus (78% close +CLV in 2026-27)
 MIN_TOTAL_EDGE = 0.5  # pts better than sharp consensus
 MIN_TOTAL_STEAM = 1.0  # open->now steam toward side, still priced >= sharp
+MIN_PRA_LINE_EDGE = 1.0  # pts higher Under line than consensus
+MIN_PRA_PROB_EDGE = 3.0  # % no-vig fair Under edge at same/better line (44-30, +14.7% in 2026-27)
+MAX_PRA_PICKS = 5
 MAX_JUICE = -125.0
 MAX_QUOTE_SKEW_SEC = 1800.0  # ignore exec quotes >30m out of sync with sharp quotes
 CLOSE_WINDOW_SEC = 3600.0  # only count pre-tip quotes within 60m of tip as closes
+
+BAND_PRA_UNDER = "PRA Under (called: beats fair, not price)"
+BAND_DOG_2P_3P = "Dog better 2P%, worse 3P% ATS (probation +12.8%)"
+BAND_RESTED_VISITOR_UNDER = "Rested visitor Under (probation +59.2%)"
 
 
 def _payout(american: float) -> float:
     return american / 100.0 if american > 0 else 100.0 / (-american)
 
 
+def _implied(american: float) -> float:
+    return 100.0 / (american + 100.0) if american > 0 else (-american) / (-american + 100.0)
+
+
+def _two_way_fair(american: float, opposite: float | None) -> float | None:
+    if opposite is None or american == 0 or opposite == 0:
+        return None
+    p1, p2 = _implied(american), _implied(opposite)
+    tot = p1 + p2
+    if tot <= 0:
+        return None
+    return p1 / tot
+
+
 def _line_edge(market: str, side: str, exec_line: float, ref_line: float) -> float:
     """Points better ``exec_line`` is than ``ref_line`` for ``(market, side)``."""
-    if market == "game_total" and side == "over":
+    if market != "game_ats" and side == "over":
         return ref_line - exec_line
     return exec_line - ref_line
 
 
 def _steam_pts(market: str, side: str, open_line: float, cur_line: float) -> float:
     """Open->now movement in points toward ``(market, side)``."""
-    if market == "game_total" and side == "over":
+    if market != "game_ats" and side == "over":
         return cur_line - open_line
     return open_line - cur_line
 
 
-def _fmt_line(market: str, side: str, line: float) -> str:
-    if market == "game_ats":
-        return f"{line:+g}"
-    return f"{side.title()} {line:g}"
+def _stat_for(player: PlayerLine, market: str) -> int | None:
+    if market == "pl_pra":
+        return player.pra
+    if market == "pl_reb":
+        return player.rebounds
+    if market == "pl_3pm":
+        return player.threes
+    if market == "pl_pts":
+        return player.points
+    if market == "pl_ast":
+        return player.assists
+    return None
 
 
 @dataclass(frozen=True)
@@ -79,9 +124,16 @@ class ClvPick:
     edge_pts: float
     open_line: float | None
     steam_pts: float | None
-    trigger: str
+    trigger: str  # sharp_edge | steam | prob_edge | watchlist
     score: float
     blurb: str
+    entity: str = ""
+    prob_edge_pct: float | None = None
+    bands: tuple[str, ...] = ()
+
+    @property
+    def is_prop(self) -> bool:
+        return self.market in PROP_MARKETS
 
 
 @dataclass(frozen=True)
@@ -95,7 +147,7 @@ class ScanReport:
     def subject(self) -> str:
         if not self.picks:
             return f"NBA research +CLV scan {self.slate_date}: no qualifying spots"
-        top = " · ".join(f"{p.label} ({p.edge_pts:+.1f}pt)" for p in self.picks[:3])
+        top = " · ".join(f"{p.label}" for p in self.picks[:3])
         return f"NBA research +CLV scan {self.slate_date}: {len(self.picks)} spot(s) — {top}"
 
 
@@ -130,8 +182,11 @@ class AuditReport:
     yesterday_picks: tuple[GradedPick, ...]
     yesterday_summary: AuditSummary
     season_summary: AuditSummary
+    band_clv_summary: AuditSummary
     ats_summary: AuditSummary
     total_summary: AuditSummary
+    pra_summary: AuditSummary
+    watchlist_summary: AuditSummary
 
     @property
     def subject(self) -> str:
@@ -144,44 +199,64 @@ class AuditReport:
         )
 
 
+QuoteKey = tuple[str, str, str, str]  # (event_id, market, side, entity)
+BookQuoteKey = tuple[str, str, str, str, str]  # (event_id, market, side, entity, book)
+
+
 def _consensus_by_key(
-    quotes: Mapping[tuple[str, str, str, str], QuoteRow],
-) -> dict[tuple[str, str, str], tuple[float, tuple[str, ...], bool]]:
-    """Median sharp line per ``(event_id, market, side)`` from a ``(eid, mkt, side, book)`` map."""
-    by_key: dict[tuple[str, str, str], dict[str, float]] = defaultdict(dict)
-    for (eid, mkt, side, bk), q in quotes.items():
+    quotes: Mapping[BookQuoteKey, QuoteRow],
+) -> dict[QuoteKey, tuple[float, tuple[str, ...], bool]]:
+    """Median reference line per ``(event_id, market, side, entity)``."""
+    by_key: dict[QuoteKey, dict[str, float]] = defaultdict(dict)
+    for (eid, mkt, side, ent, bk), q in quotes.items():
         if q.line is None:
             continue
-        by_key[(eid, mkt, side)][bk] = q.line
-    out: dict[tuple[str, str, str], tuple[float, tuple[str, ...], bool]] = {}
+        by_key[(eid, mkt, side, ent)][bk] = q.line
+    out: dict[QuoteKey, tuple[float, tuple[str, ...], bool]] = {}
     for k, bm in by_key.items():
+        mkt = k[1]
         sh_bks = tuple(b for b in SHARP_BOOKS if b in bm)
         if len(sh_bks) >= 2:
             out[k] = (statistics.median(bm[b] for b in sh_bks), sh_bks, False)
             continue
+        fb_pool = FALLBACK_BOOKS + (PROP_EXTRA_BOOKS if mkt in PROP_MARKETS else ())
+        fb_bks = tuple(b for b in fb_pool if b in bm)
         if len(sh_bks) == 1:
-            fb_bks = tuple(b for b in FALLBACK_BOOKS if b in bm)
             use = sh_bks + fb_bks
             out[k] = (statistics.median(bm[b] for b in use), use, bool(fb_bks))
             continue
-        fb_bks = tuple(b for b in FALLBACK_BOOKS if b in bm)
         if len(fb_bks) >= 2:
             out[k] = (statistics.median(bm[b] for b in fb_bks), fb_bks, True)
     return out
+
+
+def _fair_prob_at_line(
+    quotes: Mapping[BookQuoteKey, QuoteRow],
+    key: QuoteKey,
+    line: float,
+    ref_books: tuple[str, ...],
+) -> float | None:
+    """Median no-vig fair probability across reference books quoting ``line``."""
+    eid, mkt, side, ent = key
+    fairs: list[float] = []
+    for bk in ref_books:
+        q = quotes.get((eid, mkt, side, ent, bk))
+        if q is None or q.line is None or not math.isclose(q.line, line, abs_tol=1e-6):
+            continue
+        f = _two_way_fair(q.american, q.opposite_american)
+        if f is not None:
+            fairs.append(f)
+    return statistics.median(fairs) if fairs else None
 
 
 def _first_and_last(
     rows: Iterable[QuoteRow],
     *,
     tips_by_event: Mapping[str, str] | None = None,
-) -> tuple[
-    dict[tuple[str, str, str, str], QuoteRow],
-    dict[tuple[str, str, str, str], QuoteRow],
-    dict[str, str],
-]:
-    """Earliest and latest pre-tip quote per ``(event_id, market, side, book)`` plus matchup map."""
-    first: dict[tuple[str, str, str, str], QuoteRow] = {}
-    last: dict[tuple[str, str, str, str], QuoteRow] = {}
+) -> tuple[dict[BookQuoteKey, QuoteRow], dict[BookQuoteKey, QuoteRow], dict[str, str]]:
+    """Earliest and latest pre-tip quote per ``(event_id, market, side, entity, book)``."""
+    first: dict[BookQuoteKey, QuoteRow] = {}
+    last: dict[BookQuoteKey, QuoteRow] = {}
     matchups: dict[str, str] = {}
     for q in sorted(rows, key=lambda r: r.captured_at):
         if q.market not in ELIGIBLE_MARKETS or q.line is None:
@@ -191,7 +266,7 @@ def _first_and_last(
             if tip and q.captured_at >= tip:
                 continue
         matchups[q.event_id] = q.matchup
-        key = (q.event_id, q.market, q.side, q.book)
+        key: BookQuoteKey = (q.event_id, q.market, q.side, q.entity or "", q.book)
         if key not in first:
             first[key] = q
         last[key] = q
@@ -205,6 +280,47 @@ def _quotes_in_sync(a_ts: str, b_ts: str) -> bool:
     return abs((ta - tb).total_seconds()) <= MAX_QUOTE_SKEW_SEC
 
 
+def build_schedule(root: Path, day: Date, matchups: Iterable[str] = ()) -> schedule_bands.Schedule:
+    """Build season-to-date schedule + shooting counts from archived ESPN results up to ``day``."""
+    sched = schedule_bands.Schedule()
+    cur = min(day - schedule_bands.LOOKBACK, Date(season_of(day), 10, 1))
+    while cur <= day:
+        for g in boxes.read_results(root, cur) or []:
+            if g.season_type in (0, 2):
+                sched.add(g.game_date, g.away, g.home)
+            if g.is_final and g.season_type != 1:
+                sched.add_box(g)
+        cur += timedelta(days=1)
+    for m in matchups:
+        away, _, home = m.partition(" @ ")
+        if away and home:
+            sched.add(day, away, home)
+    return sched
+
+
+def _game_bands(
+    sched: schedule_bands.Schedule | None,
+    day: Date,
+    away: str,
+    home: str,
+    mkt: str,
+    team_or_side: str,
+    line: float,
+) -> tuple[str, ...]:
+    if sched is None or not away or not home:
+        return ()
+    out: list[str] = []
+    if mkt == "game_ats" and line > 0 and team_or_side in (away, home):
+        opp = home if team_or_side == away else away
+        me, them = sched.shooting(team_or_side, day), sched.shooting(opp, day)
+        if me is not None and them is not None and me[0] > them[0] and me[1] < them[1]:
+            out.append(BAND_DOG_2P_3P)
+    elif mkt == "game_total" and team_or_side == "under":
+        if sched.rest(away, day) == 2 and sched.nth_home_in(home, day, 4) >= 3:
+            out.append(BAND_RESTED_VISITOR_UNDER)
+    return tuple(out)
+
+
 def _blurb(
     *,
     market: str,
@@ -214,31 +330,41 @@ def _blurb(
     sharp_line: float,
     sharp_books: tuple[str, ...],
     edge_pts: float,
+    prob_edge_pct: float | None,
     open_line: float | None,
     steam_pts: float | None,
     trigger: str,
+    bands: tuple[str, ...],
 ) -> str:
     bks = "/".join(sharp_books)
     steam_part = ""
     if open_line is not None and steam_pts is not None and abs(steam_pts) >= 0.5:
         direction = "toward" if steam_pts > 0 else "against"
-        steam_part = f" Open→now moved {abs(steam_pts):g} pt {direction} this side (open {open_line:g})."
+        steam_part = f" Open→now moved {abs(steam_pts):g} pt {direction} (open {open_line:g})."
+    band_part = f" Band: {'; '.join(bands)}." if bands else ""
+    prob_part = (
+        f" ({prob_edge_pct:+.1f}% no-vig edge)" if prob_edge_pct is not None and prob_edge_pct >= 0.5 else ""
+    )
     if market == "game_ats":
         return (
             f"{book.title()} offers {line_str} ({american:+.0f}), {edge_pts:+.1f} pt better than "
-            f"sharp consensus {sharp_line:+g} ({bks}).{steam_part} "
-            f"NBA ATS >= +1.0 pt vs sharp closed +CLV 78% of the time in 2026-27."
+            f"sharp {sharp_line:+g} ({bks}).{steam_part}{band_part}"
         )
-    if trigger == "steam":
+    if market == "game_total":
+        if trigger == "steam":
+            return (
+                f"{book.title()} still has {line_str} ({american:+.0f}) at sharp {sharp_line:g} "
+                f"({bks}) after {steam_pts:+.1f} pt steam.{steam_part}{band_part}"
+            )
         return (
-            f"{book.title()} still has {line_str} ({american:+.0f}) at sharp consensus {sharp_line:g} "
-            f"({bks}) after {steam_pts:+.1f} pt open→now steam.{steam_part} "
-            f"Verify late injury/pace news before tip."
+            f"{book.title()} offers {line_str} ({american:+.0f}), {edge_pts:+.1f} pt better than "
+            f"sharp {sharp_line:g} ({bks}).{steam_part}{band_part}"
         )
+    # Player prop Under
+    prefix = "Watchlist" if trigger == "watchlist" else "PRA Under +CLV"
     return (
-        f"{book.title()} offers {line_str} ({american:+.0f}), {edge_pts:+.1f} pt better than "
-        f"sharp consensus {sharp_line:g} ({bks}).{steam_part} "
-        f"Verify late injury/pace news before tip."
+        f"{prefix}: {book.title()} {line_str} ({american:+.0f}) vs consensus {sharp_line:g} "
+        f"({bks}), line edge {edge_pts:+.1f} pt{prob_part}.{steam_part}{band_part}"
     )
 
 
@@ -248,6 +374,8 @@ def scan_day(
     *,
     tips_by_event: Mapping[str, str] | None = None,
     now_utc: str | None = None,
+    schedule: schedule_bands.Schedule | None = None,
+    watched: Sequence[tuple[str, str]] | None = None,
 ) -> ScanReport:
     """Scan one slate's archived pre-tip quotes for observable NBA +CLV spots."""
     now_dt = parse_utc(now_utc) if now_utc else None
@@ -264,63 +392,133 @@ def scan_day(
     first, last, matchups = _first_and_last(active_rows, tips_by_event=tips_by_event)
     open_cons = _consensus_by_key(first)
     cur_cons = _consensus_by_key(last)
+    day_dt = Date.fromisoformat(day)
 
-    candidates: dict[tuple[str, str], ClvPick] = {}
-    for (eid, mkt, side), (sh_line, sh_bks, used_fb) in cur_cons.items():
-        open_info = open_cons.get((eid, mkt, side))
+    watch_pairs = tuple(watched) if watched is not None else props.watchlist()
+    watch_norm = {(norm_name(name), mkt) for name, mkt in watch_pairs}
+    watch_notes: list[str] = []
+
+    game_candidates: dict[tuple[str, str], ClvPick] = {}
+    pra_candidates: list[ClvPick] = []
+    watch_candidates: dict[tuple[str, str, str], ClvPick] = {}
+
+    for key, (sh_line, sh_bks, used_fb) in cur_cons.items():
+        eid, mkt, side, ent = key
+        is_prop = mkt in PROP_MARKETS
+        if is_prop and side != "under":
+            continue
+        is_watched = is_prop and (norm_name(ent), mkt) in watch_norm
+        if is_prop and mkt != "pl_pra" and not is_watched:
+            continue
+
+        open_info = open_cons.get(key)
         open_line = open_info[0] if open_info is not None else None
         matchup = matchups.get(eid, eid)
         away, _, home = matchup.partition(" @ ")
-        sharp_ts = max(last[(eid, mkt, side, b)].captured_at for b in sh_bks)
+        sharp_ts = max(last[(eid, mkt, side, ent, b)].captured_at for b in sh_bks)
 
-        best_exec: tuple[str, float, float, float] | None = None
+        best_exec: tuple[str, float, float, float, float | None] | None = None
         for eb in EXEC_BOOKS:
-            q = last.get((eid, mkt, side, eb))
+            q = last.get((eid, mkt, side, ent, eb))
             if q is None or q.line is None or q.american < MAX_JUICE:
                 continue
             if not _quotes_in_sync(q.captured_at, sharp_ts):
                 continue
             edge = _line_edge(mkt, side, q.line, sh_line)
-            if best_exec is None or (edge, q.american) > (best_exec[3], best_exec[2]):
-                best_exec = (eb, q.line, q.american, edge)
+            p_edge: float | None = None
+            if is_prop:
+                fair = _fair_prob_at_line(last, key, q.line, sh_bks)
+                if fair is not None:
+                    p_edge = round(100.0 * (fair - _implied(q.american)), 2)
+            rank_key = (edge, p_edge if p_edge is not None else -99.0, q.american)
+            prev_key = (
+                (best_exec[3], best_exec[4] if best_exec[4] is not None else -99.0, best_exec[2])
+                if best_exec is not None
+                else None
+            )
+            if prev_key is None or rank_key > prev_key:
+                best_exec = (eb, q.line, q.american, edge, p_edge)
 
         if best_exec is None:
+            if is_watched:
+                watch_notes.append(
+                    f"Watchlist: {ent} {props.LABEL.get(mkt, mkt)} Under not priced <= {MAX_JUICE:.0f} on DK/BetMGM."
+                )
             continue
-        eb, eln, eam, edge = best_exec
-        if edge < 0.0:
-            continue
+        eb, eln, eam, edge, p_edge = best_exec
         steam = _steam_pts(mkt, side, open_line, eln) if open_line is not None else None
 
+        if edge < 0.0:
+            if is_watched:
+                watch_notes.append(
+                    f"Watchlist skipped: {ent} {props.LABEL.get(mkt, mkt)} Under {eln:g} "
+                    f"({eb} {eam:+.0f}) is {edge:+.1f} pt worse than consensus {sh_line:g}."
+                )
+            continue
+
         trigger = ""
+        bands: tuple[str, ...] = ()
         if mkt == "game_ats":
             if edge >= MIN_ATS_EDGE:
                 trigger = "sharp_edge"
+                team = side if side in (away, home) else (away if side == "away" else home)
+                bands = _game_bands(schedule, day_dt, away, home, mkt, team, eln)
             else:
                 continue
-        else:
+        elif mkt == "game_total":
             if edge >= MIN_TOTAL_EDGE:
                 trigger = "sharp_edge"
             elif steam is not None and steam >= MIN_TOTAL_STEAM and edge >= 0.0:
                 trigger = "steam"
             else:
                 continue
+            bands = _game_bands(schedule, day_dt, away, home, mkt, side, eln)
+        else:
+            # Player prop Under (pl_pra and/or watched player)
+            if is_watched:
+                qualifies_watch = (
+                    edge >= 0.5
+                    or (p_edge is not None and p_edge >= 0.0)
+                    or (steam is not None and steam >= 0.5)
+                )
+                if not qualifies_watch:
+                    p_txt = f", prob edge {p_edge:+.1f}%" if p_edge is not None else ""
+                    watch_notes.append(
+                        f"Watchlist flat/neg EV: {ent} {props.LABEL.get(mkt, mkt)} Under {eln:g} "
+                        f"({eb} {eam:+.0f}) vs {sh_line:g}{p_txt} — skipped."
+                    )
+                    continue
+                trigger = "watchlist"
+                bands = (BAND_PRA_UNDER,) if mkt == "pl_pra" else ()
+            else:
+                # General PRA Under +CLV screen
+                if edge >= MIN_PRA_LINE_EDGE:
+                    trigger = "sharp_edge"
+                elif p_edge is not None and p_edge >= MIN_PRA_PROB_EDGE:
+                    trigger = "prob_edge"
+                else:
+                    continue
+                bands = (BAND_PRA_UNDER,)
 
         if mkt == "game_ats":
-            if side in (away, home):
-                team = side
-            else:
-                team = away if side == "away" else home
+            team = side if side in (away, home) else (away if side == "away" else home)
             label = f"{team} {eln:+g}"
             line_str = f"{eln:+g}"
-        else:
+        elif mkt == "game_total":
             label = f"{matchup} {side.title()} {eln:g}"
             line_str = f"{side.title()} {eln:g}"
+        else:
+            stat_lbl = props.LABEL.get(mkt, mkt)
+            label = f"{ent} {stat_lbl} Under {eln:g}"
+            line_str = f"{stat_lbl} Under {eln:g}"
 
-        # Rank ATS >= +1 pt ahead of +0.5 pt Totals; reward larger sharp edge + favorable steam.
-        mkt_bonus = 2.0 if mkt == "game_ats" else 0.5
+        mkt_bonus = 2.5 if mkt == "game_ats" else (1.0 if mkt == "game_total" else 1.5)
+        band_bonus = 1.0 if bands else 0.0
+        watch_bonus = 1.5 if trigger == "watchlist" else 0.0
+        prob_bonus = max(0.0, (p_edge or 0.0) * 0.4)
         steam_bonus = max(0.0, steam or 0.0) * 0.5
         vig_penalty = max(0.0, (-110.0 - eam) / 20.0)
-        score = edge * 3.0 + mkt_bonus + steam_bonus - vig_penalty
+        score = edge * 3.0 + mkt_bonus + band_bonus + watch_bonus + prob_bonus + steam_bonus - vig_penalty
 
         pick = ClvPick(
             slate_date=day,
@@ -348,24 +546,42 @@ def scan_day(
                 sharp_line=sh_line,
                 sharp_books=sh_bks,
                 edge_pts=edge,
+                prob_edge_pct=p_edge,
                 open_line=open_line,
                 steam_pts=steam,
                 trigger=trigger,
+                bands=bands,
             ),
+            entity=ent,
+            prob_edge_pct=p_edge,
+            bands=bands,
         )
-        prev = candidates.get((eid, mkt))
-        if prev is None or pick.score > prev.score:
-            candidates[(eid, mkt)] = pick
+        if not is_prop:
+            prev = game_candidates.get((eid, mkt))
+            if prev is None or pick.score > prev.score:
+                game_candidates[(eid, mkt)] = pick
+        elif trigger == "watchlist":
+            wkey = (eid, mkt, norm_name(ent))
+            prev = watch_candidates.get(wkey)
+            if prev is None or pick.score > prev.score:
+                watch_candidates[wkey] = pick
+        else:
+            pra_candidates.append(pick)
 
-    picks = tuple(sorted(candidates.values(), key=lambda p: (-p.score, p.matchup, p.market)))
-    notes = (
+    top_pra = sorted(pra_candidates, key=lambda p: (-p.score, p.label))[:MAX_PRA_PICKS]
+    all_picks = list(game_candidates.values()) + list(watch_candidates.values()) + top_pra
+    picks = tuple(sorted(all_picks, key=lambda p: (-p.score, p.matchup, p.market, p.label)))
+
+    notes = [
         "Research only — graded only, no live bet placed. Changes no price, gate, or buy.",
-        f"ATS requires DK/BetMGM >= +{MIN_ATS_EDGE:g} pt vs sharp ({'/'.join(SHARP_BOOKS)}); "
-        f"Totals require >= +{MIN_TOTAL_EDGE:g} pt vs sharp or >= +{MIN_TOTAL_STEAM:g} pt "
-        f"open->now steam still priced >= sharp; max juice {MAX_JUICE:.0f}.",
+        f"Game lines: ATS >= +{MIN_ATS_EDGE:g} pt vs sharp; Totals >= +{MIN_TOTAL_EDGE:g} pt vs sharp "
+        f"or >= +{MIN_TOTAL_STEAM:g} pt steam priced >= sharp. Max juice {MAX_JUICE:.0f}.",
+        f"Props: PRA Under >= +{MIN_PRA_LINE_EDGE:g} pt or >= +{MIN_PRA_PROB_EDGE:g}% no-vig edge "
+        f"(top {MAX_PRA_PICKS}); Watchlist Unders tracked at/better than consensus.",
         "Always check late NBA injury/lineup reports before tipoff.",
-    )
-    return ScanReport(slate_date=day, games=len(matchups), picks=picks, notes=notes)
+    ]
+    notes.extend(sorted(set(watch_notes)))
+    return ScanReport(slate_date=day, games=len(matchups), picks=picks, notes=tuple(notes))
 
 
 def picks_dir(root: Path) -> Path:
@@ -402,6 +618,11 @@ def load_report(path: Path) -> ScanReport:
             trigger=p["trigger"],
             score=float(p["score"]),
             blurb=p["blurb"],
+            entity=str(p.get("entity", "")),
+            prob_edge_pct=(
+                float(p["prob_edge_pct"]) if p.get("prob_edge_pct") is not None else None
+            ),
+            bands=tuple(p.get("bands", ())),
         )
         for p in raw.get("picks", [])
     )
@@ -413,6 +634,14 @@ def load_report(path: Path) -> ScanReport:
     )
 
 
+def _section_tag(p: ClvPick) -> str:
+    if p.trigger == "watchlist":
+        return "WATCHLIST"
+    if p.market == "pl_pra":
+        return "PRA_UNDER"
+    return p.market.upper()
+
+
 def render_scan_text(report: ScanReport) -> str:
     lines = [
         f"NBA research +CLV scan — {report.slate_date} ({report.games} games on board)",
@@ -422,77 +651,128 @@ def render_scan_text(report: ScanReport) -> str:
         lines.append(f"  * {n}")
     lines.append("")
     if not report.picks:
-        lines.append("No NBA spreads or totals cleared the pre-tip +CLV bar today.")
+        lines.append("No NBA game lines or props cleared the pre-tip +CLV bar today.")
         return "\n".join(lines) + "\n"
     for i, p in enumerate(report.picks, 1):
         steam_bit = f" | steam {p.steam_pts:+.1f}pt" if p.steam_pts is not None else ""
+        prob_bit = f" | prob {p.prob_edge_pct:+.1f}%" if p.prob_edge_pct is not None else ""
+        band_bit = f" | BAND: {', '.join(p.bands)}" if p.bands else ""
         sh_str = f"{p.sharp_line:+g}" if p.market == "game_ats" else f"{p.sharp_line:g}"
         lines.append(
-            f"{i}. [{p.market.upper()}] {p.label} ({p.book} {p.american:+.0f}) "
-            f"| sharp {sh_str} | edge {p.edge_pts:+.1f}pt{steam_bit}"
+            f"{i}. [{_section_tag(p)}] {p.label} ({p.book} {p.american:+.0f}) "
+            f"| ref {sh_str} | edge {p.edge_pts:+.1f}pt{prob_bit}{steam_bit}{band_bit}"
         )
         lines.append(f"   {p.blurb}")
     return "\n".join(lines) + "\n"
 
 
-def render_scan_html(report: ScanReport) -> str:
+def _scan_table_html(title: str, picks: Sequence[ClvPick]) -> str:
+    if not picks:
+        return ""
     rows_html = []
-    for p in report.picks:
+    for p in picks:
         steam = f"{p.steam_pts:+.1f} pt" if p.steam_pts is not None else "—"
+        prob = f"{p.prob_edge_pct:+.1f}%" if p.prob_edge_pct is not None else "—"
         sh_str = f"{p.sharp_line:+g}" if p.market == "game_ats" else f"{p.sharp_line:g}"
+        band_html = (
+            f"<br><span style='color:#0b5394;font-size:11px'>Band: {html.escape('; '.join(p.bands))}</span>"
+            if p.bands
+            else ""
+        )
         rows_html.append(
             "<tr>"
             f"<td>{html.escape(p.matchup)}</td>"
-            f"<td>{html.escape(p.market)}</td>"
-            f"<td><b>{html.escape(p.label)}</b> ({html.escape(p.book)} {p.american:+.0f})</td>"
+            f"<td><b>{html.escape(p.label)}</b> ({html.escape(p.book)} {p.american:+.0f}){band_html}</td>"
             f"<td>{sh_str}</td>"
             f"<td><b>{p.edge_pts:+.1f} pt</b></td>"
+            f"<td>{prob}</td>"
             f"<td>{steam}</td>"
             f"<td>{html.escape(p.blurb)}</td>"
             "</tr>"
         )
-    table = (
-        "<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse;font-size:13px'>"
-        "<tr><th>Game</th><th>Market</th><th>Execution</th><th>Sharp</th>"
-        "<th>Edge</th><th>Steam</th><th>Read</th></tr>"
+    return (
+        f"<h3 style='margin-top:16px;margin-bottom:6px'>{html.escape(title)}</h3>"
+        "<table border='1' cellpadding='5' cellspacing='0' "
+        "style='border-collapse:collapse;font-size:11.5px;width:100%'>"
+        "<tr style='background:#f0f3f7'><th>Game</th><th>Execution &amp; Band</th><th>Ref</th>"
+        "<th>Line Edge</th><th>No-Vig Edge</th><th>Steam</th><th>Read</th></tr>"
         + "".join(rows_html)
         + "</table>"
-        if rows_html
-        else "<p>No NBA spreads or totals cleared the pre-tip +CLV bar today.</p>"
     )
+
+
+def render_scan_html(report: ScanReport) -> str:
+    game_picks = [p for p in report.picks if not p.is_prop]
+    watch_picks = [p for p in report.picks if p.trigger == "watchlist"]
+    pra_picks = [p for p in report.picks if p.is_prop and p.trigger != "watchlist"]
+    sections = (
+        _scan_table_html("Game Spreads & Totals (+CLV)", game_picks)
+        + _scan_table_html("Tracked Watchlist Player Props (Under)", watch_picks)
+        + _scan_table_html("PRA Unders (+CLV)", pra_picks)
+    )
+    if not sections:
+        sections = "<p>No NBA game lines or props cleared the pre-tip +CLV bar today.</p>"
     notes_html = "".join(f"<li>{html.escape(n)}</li>" for n in report.notes)
     return (
-        "<html><body style='font-family:sans-serif'>"
-        f"<h2>NBA Research +CLV Scan — {html.escape(report.slate_date)} ({report.games} games)</h2>"
+        "<html><head><meta charset='utf-8'><style>"
+        "@page { size: letter landscape; margin: 0.45in; }"
+        "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1b2430; }"
+        "h2 { margin: 0 0 8px 0; font-size: 18px; }"
+        "ul { margin: 0 0 12px 18px; padding: 0; font-size: 11.5px; color: #3c4858; }"
+        "th, td { border: 1px solid #cfd8e3; text-align: left; vertical-align: top; }"
+        "</style></head><body>"
+        f"<h2>NBA Research +CLV &amp; Bands Scan — {html.escape(report.slate_date)} ({report.games} games)</h2>"
         f"<ul>{notes_html}</ul>"
-        f"{table}"
+        f"{sections}"
         "</body></html>"
     )
+
+
+def render_scan_pdf(report: ScanReport) -> bytes:
+    """Render the daily NBA +CLV scan as a PDF via WeasyPrint."""
+    import weasyprint
+
+    return bytes(weasyprint.HTML(string=render_scan_html(report)).write_pdf())
 
 
 def _grade_pick(
     pick: ClvPick,
     finals: Mapping[str, GameResult],
-    close_cons: Mapping[tuple[str, str, str], tuple[float, tuple[str, ...], bool]],
+    close_cons: Mapping[QuoteKey, tuple[float, tuple[str, ...], bool]],
 ) -> GradedPick:
     g = finals.get(pick.matchup)
     if g is None or not g.is_final:
         return GradedPick(pick, "ungraded", None, None, None, "pending")
-    close_info = close_cons.get((pick.event_id, pick.market, pick.side))
+    close_info = close_cons.get((pick.event_id, pick.market, pick.side, pick.entity))
     close_line = close_info[0] if close_info is not None else None
     real_clv = (
         round(_line_edge(pick.market, pick.side, pick.line, close_line), 2)
         if close_line is not None
         else None
     )
-    ascr, hscr = g.final_away, g.final_home
-    score_str = f"{g.away} {ascr} @ {g.home} {hscr}"
-    if pick.market == "game_ats":
-        is_away = pick.side == "away" or pick.side == g.away
-        margin = (ascr - hscr if is_away else hscr - ascr) + pick.line
+
+    if pick.is_prop:
+        target = norm_name(pick.entity)
+        pl = next((p for p in g.players if norm_name(p.name) == target), None)
+        if pl is None:
+            return GradedPick(pick, "ungraded", None, close_line, real_clv, "no box line")
+        if pl.dnp or pl.minutes == 0:
+            return GradedPick(pick, "push", 0.0, close_line, real_clv, "DNP (void)")
+        stat = _stat_for(pl, pick.market)
+        if stat is None:
+            return GradedPick(pick, "ungraded", None, close_line, real_clv, "n/a")
+        score_str = f"{stat} {props.LABEL.get(pick.market, pick.market)}"
+        margin = (pick.line - stat) if pick.side == "under" else (stat - pick.line)
     else:
-        tot = ascr + hscr
-        margin = (tot - pick.line) if pick.side == "over" else (pick.line - tot)
+        ascr, hscr = g.final_away, g.final_home
+        score_str = f"{g.away} {ascr} @ {g.home} {hscr}"
+        if pick.market == "game_ats":
+            is_away = pick.side == "away" or pick.side == g.away
+            margin = (ascr - hscr if is_away else hscr - ascr) + pick.line
+        else:
+            tot = ascr + hscr
+            margin = (tot - pick.line) if pick.side == "over" else (pick.line - tot)
+
     if math.isclose(margin, 0.0, abs_tol=1e-9):
         return GradedPick(pick, "push", 0.0, close_line, real_clv, score_str)
     if margin > 0:
@@ -526,7 +806,7 @@ def _summarize(label: str, graded: Sequence[GradedPick]) -> AuditSummary:
 
 
 def audit_picks(root: Path, as_of: Date) -> AuditReport:
-    """Grade all saved NBA +CLV pick snapshots up to ``as_of`` against finals and closing sharp lines."""
+    """Grade all saved NBA +CLV pick snapshots up to ``as_of`` against finals and closing lines."""
     pdir = picks_dir(root)
     yesterday = Date.fromordinal(as_of.toordinal() - 1).isoformat()
     all_graded: list[GradedPick] = []
@@ -550,7 +830,7 @@ def audit_picks(root: Path, as_of: Date) -> AuditReport:
             if r.tip_utc and (r.event_id not in tips or r.tip_utc < tips[r.event_id]):
                 tips[r.event_id] = r.tip_utc
         _, last_q, _ = _first_and_last(day_quotes, tips_by_event=tips)
-        timely_q: dict[tuple[str, str, str, str], QuoteRow] = {}
+        timely_q: dict[BookQuoteKey, QuoteRow] = {}
         for k, q in last_q.items():
             tip = tips.get(q.event_id, "")
             if tip:
@@ -573,8 +853,18 @@ def audit_picks(root: Path, as_of: Date) -> AuditReport:
         yesterday_picks=tuple(yest_graded),
         yesterday_summary=_summarize(f"Yesterday ({yesterday})", yest_graded),
         season_summary=_summarize("Season to date", all_graded),
-        ats_summary=_summarize("ATS", [g for g in all_graded if g.pick.market == "game_ats"]),
-        total_summary=_summarize("Totals", [g for g in all_graded if g.pick.market == "game_total"]),
+        band_clv_summary=_summarize("Band + +CLV combined", [g for g in all_graded if g.pick.bands]),
+        ats_summary=_summarize("Game ATS", [g for g in all_graded if g.pick.market == "game_ats"]),
+        total_summary=_summarize(
+            "Game Totals", [g for g in all_graded if g.pick.market == "game_total"]
+        ),
+        pra_summary=_summarize(
+            "PRA Under",
+            [g for g in all_graded if g.pick.market == "pl_pra" and g.pick.trigger != "watchlist"],
+        ),
+        watchlist_summary=_summarize(
+            "Watchlist Props", [g for g in all_graded if g.pick.trigger == "watchlist"]
+        ),
     )
 
 
@@ -589,67 +879,109 @@ def _fmt_summary(s: AuditSummary) -> str:
 
 def render_audit_text(report: AuditReport) -> str:
     lines = [
-        f"NBA research +CLV audit — through {report.as_of}",
+        f"NBA research +CLV & Bands audit — through {report.as_of}",
         "Graded only (paper research): flat 1u at recorded DK/BetMGM card price.",
         "",
         _fmt_summary(report.yesterday_summary),
         _fmt_summary(report.season_summary),
+        _fmt_summary(report.band_clv_summary),
         _fmt_summary(report.ats_summary),
         _fmt_summary(report.total_summary),
+        _fmt_summary(report.pra_summary),
+        _fmt_summary(report.watchlist_summary),
         "",
         f"== Yesterday's picks ({report.yesterday}) ==",
     ]
     if not report.yesterday_picks:
-        lines.append("  No qualifying +CLV picks were recorded yesterday.")
+        lines.append("  (none)")
     else:
         for g in report.yesterday_picks:
-            pnl_s = f"{g.pnl:+.2f}u" if g.pnl is not None else "n/a"
-            clv_s = f"{g.realised_clv_pts:+.1f}pt" if g.realised_clv_pts is not None else "n/a"
+            pnl = f"{g.pnl:+.2f}u" if g.pnl is not None else "n/a"
+            clv = f"{g.realised_clv_pts:+.1f}pt" if g.realised_clv_pts is not None else "n/a"
+            band_bit = f" | band={'; '.join(g.pick.bands)}" if g.pick.bands else ""
             lines.append(
                 f"  [{g.outcome.upper():8s}] {g.pick.label} ({g.pick.book} {g.pick.american:+.0f}) "
-                f"| {g.final_score} | {pnl_s} | close CLV {clv_s}"
+                f"| {g.final_score} | {pnl} | close CLV {clv}{band_bit}"
             )
     return "\n".join(lines) + "\n"
 
 
 def render_audit_html(report: AuditReport) -> str:
-    summary_rows = "".join(
-        f"<tr><td><b>{html.escape(s.label)}</b></td>"
-        f"<td>{s.wins}-{s.losses}-{s.pushes}</td>"
-        f"<td>{s.units:+.2f}u</td>"
-        f"<td>{100 * s.roi:+.1f}%</td>"
-        f"<td>{s.clv_beat}/{s.clv_n} ({(100.0 * s.clv_beat / s.clv_n) if s.clv_n else 0.0:.0f}%, avg {s.avg_clv_pts:+.2f}pt)</td></tr>"
-        for s in (
-            report.yesterday_summary,
-            report.season_summary,
-            report.ats_summary,
-            report.total_summary,
+    def _srow(s: AuditSummary) -> str:
+        clv_pct = f"{100.0 * s.clv_beat / s.clv_n:.0f}%" if s.clv_n else "—"
+        return (
+            "<tr>"
+            f"<td><b>{html.escape(s.label)}</b></td>"
+            f"<td>{s.wins}-{s.losses}-{s.pushes}</td>"
+            f"<td>{s.units:+.2f}u</td>"
+            f"<td>{100 * s.roi:+.1f}%</td>"
+            f"<td>{s.clv_beat}/{s.clv_n} ({clv_pct}, avg {s.avg_clv_pts:+.2f}pt)</td>"
+            "</tr>"
         )
-    )
-    pick_rows = "".join(
-        f"<tr><td><b>{html.escape(g.outcome.upper())}</b></td>"
-        f"<td>{html.escape(g.pick.label)} ({html.escape(g.pick.book)} {g.pick.american:+.0f})</td>"
-        f"<td>{html.escape(g.final_score)}</td>"
-        f"<td>{f'{g.pnl:+.2f}u' if g.pnl is not None else 'n/a'}</td>"
-        f"<td>{f'{g.realised_clv_pts:+.1f}pt' if g.realised_clv_pts is not None else 'n/a'}</td></tr>"
-        for g in report.yesterday_picks
-    )
-    picks_tbl = (
-        "<h3>Yesterday's Picks</h3>"
-        "<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse;font-size:13px'>"
-        "<tr><th>Result</th><th>Pick</th><th>Final</th><th>PnL</th><th>Close CLV</th></tr>"
-        + pick_rows
+
+    sum_table = (
+        "<table border='1' cellpadding='5' cellspacing='0' "
+        "style='border-collapse:collapse;font-size:12px;width:100%'>"
+        "<tr style='background:#f0f3f7'><th>Slice</th><th>W-L-P</th><th>Units</th><th>ROI</th>"
+        "<th>Realised Closing +CLV</th></tr>"
+        + "".join(
+            _srow(s)
+            for s in (
+                report.yesterday_summary,
+                report.season_summary,
+                report.band_clv_summary,
+                report.ats_summary,
+                report.total_summary,
+                report.pra_summary,
+                report.watchlist_summary,
+            )
+        )
         + "</table>"
-        if pick_rows
-        else "<p>No qualifying +CLV picks were recorded yesterday.</p>"
+    )
+    prows = []
+    for g in report.yesterday_picks:
+        pnl = f"{g.pnl:+.2f}u" if g.pnl is not None else "—"
+        clv = f"{g.realised_clv_pts:+.1f} pt" if g.realised_clv_pts is not None else "—"
+        btxt = "; ".join(g.pick.bands) if g.pick.bands else "—"
+        prows.append(
+            "<tr>"
+            f"<td><b>{html.escape(g.outcome.upper())}</b></td>"
+            f"<td>{html.escape(g.pick.matchup)}</td>"
+            f"<td>{html.escape(g.pick.label)} ({html.escape(g.pick.book)} {g.pick.american:+.0f})</td>"
+            f"<td>{html.escape(btxt)}</td>"
+            f"<td>{html.escape(g.final_score)}</td>"
+            f"<td>{pnl}</td>"
+            f"<td>{clv}</td>"
+            "</tr>"
+        )
+    y_table = (
+        "<table border='1' cellpadding='5' cellspacing='0' "
+        "style='border-collapse:collapse;font-size:11.5px;width:100%'>"
+        "<tr style='background:#f0f3f7'><th>Result</th><th>Game</th><th>Pick</th><th>Band</th>"
+        "<th>Final</th><th>PnL</th><th>Close CLV</th></tr>"
+        + "".join(prows)
+        + "</table>"
+        if prows
+        else "<p>No saved picks for yesterday.</p>"
     )
     return (
-        "<html><body style='font-family:sans-serif'>"
-        f"<h2>NBA Research +CLV Audit — through {html.escape(report.as_of)}</h2>"
-        "<p><i>Graded only (paper research): flat 1u at recorded DK/BetMGM card price.</i></p>"
-        "<table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse;font-size:13px'>"
-        "<tr><th>Cut</th><th>W-L-P</th><th>Units</th><th>ROI</th><th>Realised +CLV</th></tr>"
-        f"{summary_rows}</table>"
-        f"{picks_tbl}"
+        "<html><head><meta charset='utf-8'><style>"
+        "@page { size: letter landscape; margin: 0.45in; }"
+        "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1b2430; }"
+        "h2 { margin: 0 0 6px 0; font-size: 18px; }"
+        "th, td { border: 1px solid #cfd8e3; text-align: left; vertical-align: top; }"
+        "</style></head><body>"
+        f"<h2>NBA Research +CLV &amp; Bands Audit — {html.escape(report.as_of)}</h2>"
+        "<p style='font-size:12px;color:#3c4858'>Graded only (paper research): flat 1u at recorded DK/BetMGM card price.</p>"
+        f"{sum_table}"
+        f"<h3>Yesterday's Picks ({html.escape(report.yesterday)})</h3>"
+        f"{y_table}"
         "</body></html>"
     )
+
+
+def render_audit_pdf(report: AuditReport) -> bytes:
+    """Render the daily NBA +CLV audit as a PDF via WeasyPrint."""
+    import weasyprint
+
+    return bytes(weasyprint.HTML(string=render_audit_html(report)).write_pdf())

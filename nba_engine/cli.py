@@ -1318,12 +1318,16 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
         rows,
         tips_by_event=_ledger_tips(root, day),
         now_utc=_stamp(_utcnow()),
+        schedule=clv_picks.build_schedule(root, day, {r.matchup for r in rows}),
     )
     path = clv_picks.save_report(report, root)
     text = clv_picks.render_scan_text(report)
     (pdir / f"{day.isoformat()}.txt").write_text(text)
+    pdf_bytes = clv_picks.render_scan_pdf(report)
+    pdf_name = f"nba_clv_picks_{day.isoformat()}.pdf"
+    (pdir / pdf_name).write_bytes(pdf_bytes)
     print(text)
-    print(f"wrote {path}")
+    print(f"wrote {path} and {pdir / pdf_name}")
     if args.email:
         try:
             res = send_package(
@@ -1332,6 +1336,7 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
                 html_body=clv_picks.render_scan_html(report),
                 text_body=text,
                 to=args.to,
+                attachments=[(pdf_name, pdf_bytes)],
             )
             sent.write_text(datetime.now(timezone.utc).isoformat())
             print(f"emailed {res.recipient}")
@@ -1346,10 +1351,17 @@ def cmd_clv_audit(args: argparse.Namespace) -> int:
     day = _parse_date(args.date)
     if not args.no_sync:
         state.auto_pull(root)
+    pdir = clv_picks.picks_dir(root)
+    sent = pdir / f"audit_{day.isoformat()}.sent"
+    if args.email and sent.exists() and not args.force:
+        print(f"{day}: research +CLV audit already emailed")
+        return 0
     report = clv_picks.audit_picks(root, day)
     text = clv_picks.render_audit_text(report)
-    pdir = clv_picks.picks_dir(root)
     (pdir / f"audit_{day.isoformat()}.txt").write_text(text)
+    pdf_bytes = clv_picks.render_audit_pdf(report)
+    pdf_name = f"nba_clv_audit_{day.isoformat()}.pdf"
+    (pdir / pdf_name).write_bytes(pdf_bytes)
     print(text)
     if args.email:
         try:
@@ -1359,7 +1371,9 @@ def cmd_clv_audit(args: argparse.Namespace) -> int:
                 html_body=clv_picks.render_audit_html(report),
                 text_body=text,
                 to=args.to,
+                attachments=[(pdf_name, pdf_bytes)],
             )
+            sent.write_text(datetime.now(timezone.utc).isoformat())
             print(f"emailed {res.recipient}")
         except EmailNotConfigured as exc:
             log.warning("clv-audit email skipped: %s", exc)
@@ -1554,6 +1568,7 @@ def build_parser() -> argparse.ArgumentParser:
     ca.add_argument("--date", help="as-of date (ET), default today")
     ca.add_argument("--email", action="store_true", help="email the +CLV audit")
     ca.add_argument("--to", help="recipient (default NBAE_EMAIL_TO / GMAIL_USER)")
+    ca.add_argument("--force", action="store_true", help="re-send even if already emailed today")
     ca.add_argument("--no-sync", action="store_true", help="do not pull engine-state")
     ca.set_defaults(func=cmd_clv_audit)
     return parser

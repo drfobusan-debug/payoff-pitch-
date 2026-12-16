@@ -6,9 +6,10 @@ from datetime import date as Date
 from pathlib import Path
 
 from nba_engine import clv_picks
+from nba_engine.audit import schedule_bands
 from nba_engine.data import boxes, capture
 from nba_engine.data.capture import QuoteRow
-from nba_engine.schemas import GameResult
+from nba_engine.schemas import GameResult, PlayerLine
 
 
 def _q(
@@ -224,3 +225,84 @@ def test_started_games_excluded_and_ungraded_has_no_realised_clv(tmp_path: Path)
     capture.write_snapshot(rows, tmp_path, day, label="card", captured_at="2026-12-16T17:00:00Z")
     audit = clv_picks.audit_picks(tmp_path, day)
     assert audit.season_summary.clv_n == 0
+
+
+def test_pra_under_watchlist_props_band_overlap_and_pdf(tmp_path: Path) -> None:
+    day = Date(2026, 12, 15)
+    rows = [
+        # 1. PRA Under via +1.0 pt line edge (Jalen Green Under 22.5 DK vs 21.5 consensus)
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_pra", side="under", entity="Jalen Green", book="betonlineag", line=21.5, american=-115.0, opp=-115.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_pra", side="under", entity="Jalen Green", book="fanduel", line=21.5, american=-112.0, opp=-118.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_pra", side="under", entity="Jalen Green", book="draftkings", line=22.5, american=-110.0, opp=-110.0),
+        # 2. PRA Under via >= +3.0% no-vig prob edge at same line (consensus -145/+115 -> fair ~56.3% vs DK -110 -> 52.4% => +3.9%)
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_pra", side="under", entity="Paolo Banchero", book="betonlineag", line=35.5, american=-145.0, opp=115.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_pra", side="under", entity="Paolo Banchero", book="fanduel", line=35.5, american=-145.0, opp=115.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_pra", side="under", entity="Paolo Banchero", book="draftkings", line=35.5, american=-110.0, opp=-110.0),
+        # 3. Watchlist: Cade Cunningham REB Under 6.5 (DK -105 vs consensus 6.5 -120/-110 -> positive no-vig edge)
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_reb", side="under", entity="Cade Cunningham", book="circasports", line=6.5, american=-120.0, opp=-100.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_reb", side="under", entity="Cade Cunningham", book="betonlineag", line=6.5, american=-120.0, opp=-100.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_reb", side="under", entity="Cade Cunningham", book="draftkings", line=6.5, american=-105.0, opp=-115.0),
+        # 4. Watchlist: Tristan da Silva 3PM Under 1.5 (BetMGM +105 vs consensus 1.5 -115/-115 -> positive edge)
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_3pm", side="under", entity="Tristan da Silva", book="circasports", line=1.5, american=-115.0, opp=-105.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_3pm", side="under", entity="Tristan da Silva", book="betonlineag", line=1.5, american=-115.0, opp=-105.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_3pm", side="under", entity="Tristan da Silva", book="betmgm", line=1.5, american=105.0, opp=-130.0),
+        # 5. Game Total Under overlapping rested_visitor_under band (+0.5 pt vs sharp)
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="game_total", side="under", entity="", book="circasports", line=218.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="game_total", side="under", entity="", book="lowvig", line=218.0),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="game_total", side="under", entity="", book="draftkings", line=218.5, american=-110.0),
+    ]
+    # Build a schedule where DET has 2 days rest (played Dec 12) and ORL plays 3rd home game in 4 days (Dec 12, 14, 15)
+    sched = schedule_bands.Schedule()
+    sched.add(Date(2026, 12, 12), "DET", "BOS")
+    sched.add(Date(2026, 12, 12), "MIA", "ORL")
+    sched.add(Date(2026, 12, 14), "NYK", "ORL")
+    sched.add(Date(2026, 12, 15), "DET", "ORL")
+
+    rep = clv_picks.scan_day("2026-12-15", rows, schedule=sched)
+    by_label = {p.label: p for p in rep.picks}
+    assert "Jalen Green PRA Under 22.5" in by_label
+    assert "Paolo Banchero PRA Under 35.5" in by_label
+    assert "Cade Cunningham REB Under 6.5" in by_label
+    assert "Tristan da Silva 3PM Under 1.5" in by_label
+    assert "DET @ ORL Under 218.5" in by_label
+    assert by_label["Cade Cunningham REB Under 6.5"].trigger == "watchlist"
+    assert by_label["Tristan da Silva 3PM Under 1.5"].trigger == "watchlist"
+    assert clv_picks.BAND_PRA_UNDER in by_label["Jalen Green PRA Under 22.5"].bands
+    assert clv_picks.BAND_RESTED_VISITOR_UNDER in by_label["DET @ ORL Under 218.5"].bands
+
+    # PDF renders cleanly
+    scan_pdf = clv_picks.render_scan_pdf(rep)
+    assert scan_pdf.startswith(b"%PDF-")
+
+    # Save & grade against player box lines (including a DNP void for da Silva)
+    clv_picks.save_report(rep, tmp_path)
+    boxes.write_results(
+        tmp_path,
+        day,
+        [
+            GameResult(
+                espn_id="e2",
+                game_date=day,
+                away="DET",
+                home="ORL",
+                state="STATUS_FINAL",
+                away_q=(25, 25, 25, 25),
+                home_q=(26, 26, 26, 26),
+                players=(
+                    PlayerLine("1", "DET", "Jalen Green", 32, 14, 3, 2, 2),  # PRA=19 -> WIN
+                    PlayerLine("2", "ORL", "Paolo Banchero", 36, 28, 7, 5, 2),  # PRA=40 -> LOSS
+                    PlayerLine("3", "DET", "Cade Cunningham", 34, 22, 5, 8, 2),  # REB=5 -> WIN
+                    PlayerLine("4", "ORL", "Tristan da Silva", 0, 0, 0, 0, 0, dnp=True),  # DNP -> PUSH
+                ),
+            )
+        ],
+    )
+    audit = clv_picks.audit_picks(tmp_path, Date(2026, 12, 16))
+    assert audit.pra_summary.wins == 1
+    assert audit.pra_summary.losses == 1
+    assert audit.watchlist_summary.wins == 1
+    assert audit.watchlist_summary.pushes == 1
+    assert audit.band_clv_summary.wins == 2  # Jalen Green PRA Under + DET@ORL Under (204 < 218.5)
+    assert audit.band_clv_summary.losses == 1  # Banchero PRA Under
+    audit_pdf = clv_picks.render_audit_pdf(audit)
+    assert audit_pdf.startswith(b"%PDF-")
