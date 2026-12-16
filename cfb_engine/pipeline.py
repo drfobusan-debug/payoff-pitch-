@@ -32,7 +32,13 @@ from cfb_engine.data.injuries import (
 )
 from cfb_engine.data.kalshi import KalshiClient
 from cfb_engine.data.oddsapi import Board, OddsAPIClient
-from cfb_engine.data.portal import PortalBook, portal_note
+from cfb_engine.data.portal import (
+    PortalBook,
+    WinterPortalBook,
+    portal_note,
+    winter_portal_for,
+    winter_portal_note,
+)
 from cfb_engine.data.preseason import stability_factor
 from cfb_engine.data.ratings import build_rating_book
 from cfb_engine.data.returning import ReturningBook, build_returning_book
@@ -177,6 +183,19 @@ class Pipeline:
         # A January bowl/playoff slate belongs to the prior calendar year's season.
         return slate_date.year - 1 if slate_date.month <= 2 else slate_date.year
 
+    def _is_bowl_slate(self, slate_date: Date) -> bool:
+        """True only inside the bowl window (Dec 12 .. Jan 31) and on/before ``bowl_expires``."""
+        expires_raw = self.cfg.model.bowl_expires.strip()
+        if not expires_raw:
+            return False
+        try:
+            expires = Date.fromisoformat(expires_raw)
+        except ValueError:
+            return False
+        if slate_date > expires:
+            return False
+        return (slate_date.month == 12 and slate_date.day >= 12) or slate_date.month == 1
+
     def run(
         self,
         slate_date: Date,
@@ -235,15 +254,22 @@ class Pipeline:
         portal = self.cfbd.fetch_portal(season)
         if portal:
             logger.info("portal book: %d teams", len(portal))
+        bowl_active = self._is_bowl_slate(slate_date)
+        winter_portal: WinterPortalBook = {}
+        if bowl_active:
+            winter_portal = self.cfbd.fetch_winter_portal(season, slate_date)
+            if winter_portal:
+                logger.info("bowl winter portal: %d teams", len(winter_portal))
         injuries: InjuryBook = {}
         starters: StarterBook = {}
         if self.cfg.injury_feed:
             injuries = fetch_injury_report()
-            if injuries:
+            if injuries or bowl_active:
                 # Usage decides what an absence is worth, so the feed is only read
                 # against who had been taking the snaps before this week.
                 starters = self.cfbd.fetch_starters(season, self._slate_week(season, slate_date))
-                self.news = fetch_news(cache=self.cfg.cache_dir / "injury_news.json")
+                if injuries:
+                    self.news = fetch_news(cache=self.cfg.cache_dir / "injury_news.json")
                 logger.info(
                     "injury feed: %d teams, usage book %d teams", len(injuries), len(starters)
                 )
@@ -306,6 +332,8 @@ class Pipeline:
                     injuries,
                     starters,
                     season=season,
+                    bowl_active=bowl_active,
+                    winter_portal=winter_portal,
                 )
             )
         for r in recs:
@@ -326,11 +354,16 @@ class Pipeline:
         injuries: InjuryBook | None = None,
         starters: StarterBook | None = None,
         season: int = 0,
+        bowl_active: bool = False,
+        winter_portal: WinterPortalBook | None = None,
     ) -> list[Recommendation]:
         home_hfa = hfa_for(game.home.name, self.cfg.model.home_field_pts, enabled=self.cfg.vsin_hfa)
         top_def = self._top_defense_side(game)
+        bowl_blend = self.cfg.model.bowl_market_blend if bowl_active else None
         total_blend = self.cfg.model.top_def_total_blend if top_def else None
-        means = self._means(game, odds, ratings, home_hfa, total_blend=total_blend)
+        means = self._means(
+            game, odds, ratings, home_hfa, total_blend=total_blend, blend=bowl_blend
+        )
         if means is None:
             return []
         game_ctx = context_for(ctx_book, game.home.name, game.away.name)
@@ -377,6 +410,24 @@ class Pipeline:
             if note is not None:
                 adj.reasons.append(note)
             self._record_absences(adj, game, odds, injuries, starters or {})
+        if bowl_active:
+            if means.source == "ratings+market":
+                adj.reasons.append(
+                    f"Bowl opt-out blend: {self.cfg.model.bowl_market_blend:.0%} market "
+                    f"(exp {self.cfg.model.bowl_expires})"
+                )
+            if winter_portal:
+                wp_note = winter_portal_note(winter_portal, game.home.name, game.away.name)
+                if wp_note is not None:
+                    adj.reasons.append(wp_note)
+            self._apply_bowl_qb_absences(
+                adj,
+                game,
+                means.source,
+                injuries or {},
+                winter_portal or {},
+                starters or {},
+            )
         exp = ExpectedGame(
             exp_margin=means.exp_margin + adj.margin_delta,
             exp_total=max(0.0, means.exp_total + adj.total_delta),
@@ -577,6 +628,56 @@ class Pipeline:
                 continue
             adj.margin_delta += sign * self.cfg.injury_qb_pts
             adj.reasons.append(f"{detail} -{self.cfg.injury_qb_pts:.1f}")
+
+    def _apply_bowl_qb_absences(
+        self,
+        adj: Adjustment,
+        game: Game,
+        source: str,
+        injuries: InjuryBook,
+        winter_portal: WinterPortalBook,
+        starters: StarterBook,
+    ) -> None:
+        """Discount an established starting QB's bowl absence on the ratings half only.
+
+        Combines RotoWire ``UNAVAILABLE`` players with CFBD winter-portal exits so
+        opt-outs/transfers are caught even when the injury feed is empty. Multiplying
+        by ``(1 - bowl_market_blend)`` on blended games removes the stale-QB bias from
+        season ratings without double-counting what the market line already priced.
+        """
+        qb_pts = self.cfg.model.bowl_qb_out_pts
+        if qb_pts <= 0 or source == "market":
+            return
+        ratings_weight = (
+            1.0 - self.cfg.model.bowl_market_blend if source == "ratings+market" else 1.0
+        )
+        effective = qb_pts * ratings_weight
+        if effective <= 0:
+            return
+        for name, abbrev, sign in (
+            (game.home.name, game.home.abbrev, -1.0),
+            (game.away.name, game.away.abbrev, 1.0),
+        ):
+            starter = starters.get(school_key(name))
+            if starter is None or not starter.established:
+                continue
+            inj_names = [row.player for row in unavailable_for(injuries, name)]
+            portal_names = [row.player for row in winter_portal_for(winter_portal, name)]
+            # Skip if regular-season ``injury_qb_pts`` already charged this QB.
+            if self.cfg.injury_qb_pts > 0 and not starter.missed_last_week and starter_absent(
+                starter, inj_names
+            ):
+                continue
+            in_portal = starter_absent(starter, portal_names)
+            in_inj = starter_absent(starter, inj_names)
+            if not (in_portal or in_inj):
+                continue
+            via = "portal" if in_portal else "injury"
+            adj.margin_delta += sign * effective
+            adj.reasons.append(
+                f"{abbrev} bowl QB out ({starter.name}, {via}): "
+                f"-{effective:.1f} ratings-side"
+            )
 
     # -- markets ----------------------------------------------------------
     def _home_win(self, sim: GameSimResult) -> float:

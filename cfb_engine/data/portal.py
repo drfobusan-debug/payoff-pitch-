@@ -175,3 +175,81 @@ def portal_note(book: PortalBook, home: str, away: str) -> str | None:
         f"Portal: {ahead} out-recruited {behind} by {abs(gap):.0f} talent pts "
         f"[reported, not scored]"
     )
+
+
+@dataclass(frozen=True)
+class WinterPortalExit:
+    """One player entering the winter transfer portal before a bowl game."""
+
+    player: str
+    team: str  # school_key of origin
+    position: str
+    stars: int
+    transfer_date: str  # YYYY-MM-DD
+
+
+WinterPortalBook = dict[str, list[WinterPortalExit]]
+
+
+def build_winter_portal_book(
+    entries: list[dict[str, object]],
+    season: int,
+    *,
+    through_date: str,
+) -> WinterPortalBook:
+    """Outgoing winter-portal entries per team, strictly up to ``through_date``.
+
+    CFBD stores the December winter window under ``year = season + 1``. Keeping
+    entries dated between ``{season}-11-15`` and ``through_date`` captures bowl
+    departures without leaking post-bowl moves.
+    """
+    start = f"{season}-11-15"
+    book: WinterPortalBook = {}
+    for row in entries:
+        origin = row.get("origin")
+        if not isinstance(origin, str) or not origin.strip():
+            continue
+        moved = row.get("transferDate")
+        if not isinstance(moved, str) or len(moved) < 10:
+            continue
+        day = moved[:10]
+        if day < start or day > through_date:
+            continue
+        first = str(row.get("firstName") or "").strip()
+        last = str(row.get("lastName") or "").strip()
+        name = f"{first} {last}".strip()
+        if not name:
+            continue
+        stars_raw = row.get("stars")
+        stars = int(stars_raw) if isinstance(stars_raw, (int, float)) else 0
+        position = str(row.get("position") or "").upper()
+        key = school_key(origin)
+        book.setdefault(key, []).append(
+            WinterPortalExit(
+                player=name,
+                team=key,
+                position=position,
+                stars=stars,
+                transfer_date=day,
+            )
+        )
+    return book
+
+
+def winter_portal_for(book: WinterPortalBook, team: str) -> list[WinterPortalExit]:
+    return book.get(school_key(team), [])
+
+
+def winter_portal_note(book: WinterPortalBook, home: str, away: str) -> str | None:
+    """Concise bowl-portal attrition summary for the card, or ``None`` if neither side has exits."""
+    parts: list[str] = []
+    for team in (away, home):
+        exits = winter_portal_for(book, team)
+        if not exits:
+            continue
+        qbs = [e.player for e in exits if e.position == "QB"]
+        qb_txt = f" incl. QB {', '.join(qbs)}" if qbs else ""
+        parts.append(f"{team} {len(exits)} out{qb_txt}")
+    if not parts:
+        return None
+    return f"Bowl portal: {'; '.join(parts)}"

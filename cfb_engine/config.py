@@ -102,6 +102,21 @@ class ModelParams:
     top_def_from_season: int = field(
         default_factory=lambda: _env_int("CFBE_TOPDEF_FROM_SEASON", 2027)
     )
+    # Bowl-season opt-out / winter-portal adjustment (Dec 12 .. bowl_expires).
+    # Season-long ratings do not reflect bowl opt-outs, winter portal entries,
+    # or coaching changes that the market line prices in. Pulling bowl games
+    # harder toward the market and discounting an absent established starting QB
+    # on the ratings half avoids manufacturing false edges on gutted rosters,
+    # and automatically turns off after ``bowl_expires`` (empty disables).
+    bowl_market_blend: float = field(
+        default_factory=lambda: _env_float("CFBE_BOWL_MARKET_BLEND", 0.60)
+    )
+    bowl_qb_out_pts: float = field(
+        default_factory=lambda: _env_float("CFBE_BOWL_QB_OUT_PTS", 2.2)
+    )
+    bowl_expires: str = field(
+        default_factory=lambda: os.environ.get("CFBE_BOWL_EXPIRES", "2027-01-25")
+    )
     # Moneyline win probability read off a normal whose SD is the one the market
     # itself uses to turn a spread into a price, rather than the 16-pt margin SD.
     # College margins are not normal: on 159 boards (2026 wk 1-3) the no-vig ML
