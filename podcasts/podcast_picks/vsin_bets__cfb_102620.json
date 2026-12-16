@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-102620",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "64ddf61746830653063c9c5703282e62bf8dc968",
+ "picks": [
+  {
+   "pick_id": "dd14a6bf7512",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-102620",
+   "episode_title": "Texas Tech vs. Miami Prediction: College Football Playoff December 19, 2026",
+   "published": "2026-12-15T12:26:00+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Texas Tech",
+   "opponent": "Miami",
+   "side": null,
+   "line": 7.5,
+   "price": -120.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "Texas Tech +7.5 (-120 - 1.5 units)",
+   "reason": "https://vsin.com/college-football/texas-tech-vs-miami-prediction-college-football-playoff-december-19-2026/",
+   "description": "Texas Tech +7.5 (-120 - 1.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "d4c87da0fada",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-102620",
+   "episode_title": "Texas Tech vs. Miami Prediction: College Football Playoff December 19, 2026",
+   "published": "2026-12-15T12:26:00+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Texas Tech",
+   "opponent": "Miami",
+   "side": null,
+   "line": null,
+   "price": 250.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Texas Tech ML (+250 - 0.5 units)",
+   "reason": "https://vsin.com/college-football/texas-tech-vs-miami-prediction-college-football-playoff-december-19-2026/",
+   "description": "Texas Tech ML (+250 - 0.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
