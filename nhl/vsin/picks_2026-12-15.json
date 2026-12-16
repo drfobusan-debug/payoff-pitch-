@@ -10,11 +10,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-15T19:25:18+00:00",
   "text": "New York Rangers/New Jersey Devils Over 6 (-134) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
   "close_consensus": null,
   "clv": null,
-  "graded_at": ""
+  "graded_at": "2026-12-16T14:30:42Z"
  }
 ]
