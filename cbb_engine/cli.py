@@ -932,6 +932,7 @@ def cmd_picks(args: argparse.Namespace) -> int:
         for eid, o in bands.openers(quotes.read_day(root, SPORT, d.isoformat())).items():
             openers.setdefault(eid, o)
     _, listed_inj = injuries.latest(data_dir(), day)
+    _, prior_inj = injuries.latest(data_dir(), day - timedelta(days=1))
     _, players = player_impact.load_as_of(data_dir(), day)
     rep = dailypicks.build(
         day.isoformat(),
@@ -939,6 +940,7 @@ def cmd_picks(args: argparse.Namespace) -> int:
         openers=openers,
         day_quotes=day_q,
         injuries=listed_inj,
+        prior_injuries=prior_inj,
         players=players,
     )
     path = dailypicks.save(rep, data_dir())

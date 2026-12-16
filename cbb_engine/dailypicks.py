@@ -45,6 +45,7 @@ INJURY_ADVERSE_REJECT_PTS = 1.0  # reject when BPM injury impact hurts our backe
 INJURY_UNCERTAIN_REJECT_PTS = 2.0  # reject when GTD/Questionable/Doubtful BPM mass >= 2.0 pts
 INJURY_OVERREACT_REJECT_PTS = 2.0  # reject when open->card move outran BPM impact by >= 2.0 pts
 INJURY_REACTION_BAND_PTS = 0.75  # |expected - actual| < 0.75 => in line; >= +0.75 undervalued; <= -0.75 overreacting
+_SEASON_LONG_STATUSES = ("out for season", "redshirt")
 
 
 @dataclass(frozen=True)
@@ -175,6 +176,7 @@ def assess_injuries(
     *,
     actual_move: float | None,
     injuries: Sequence[Injury] = (),
+    prior_injuries: Sequence[Injury] = (),
     players: Sequence[PlayerImpact] = (),
     player_index: tuple[
         Mapping[tuple[str, str], PlayerImpact],
@@ -194,12 +196,24 @@ def assess_injuries(
         by_team, unique, team_names = {}, {}, ()
     home_key = teamstats.match_team(w.home, team_names) if team_names else None
     away_key = teamstats.match_team(w.away, team_names) if team_names else None
+    prior_prob: dict[tuple[str, str], float] = {}
+    for pinj in prior_injuries:
+        pkey = player_impact.norm_player(pinj.player)
+        if not pkey:
+            continue
+        p_side = teamstats.match_team(pinj.team, team_names) if team_names else None
+        if p_side is None:
+            p_side = teamstats.match_team(pinj.team, [w.home, w.away]) or pinj.team
+        prior_prob[(p_side, pkey)] = min(prior_prob.get((p_side, pkey), 1.0), player_impact.play_prob(pinj.status))
     r = w.row
     expected_pts = 0.0
     uncertain_pts = 0.0
     rated_count = 0
     details: list[str] = []
     for inj in injuries:
+        status_low = (inj.status or "").strip().lower()
+        if any(tag in status_low for tag in _SEASON_LONG_STATUSES):
+            continue
         p = player_impact.play_prob(inj.status)
         if p >= 0.85:
             continue
@@ -220,35 +234,43 @@ def assess_injuries(
                 matched_side, side_key, side_label = "away", away_key or w.away, w.away
         if matched_side is None:
             continue
+        pkey = player_impact.norm_player(inj.player)
+        prior_p = prior_prob.get((side_key, pkey), prior_prob.get((side_label, pkey), 1.0))
+        delta_miss = max(0.0, prior_p - p)
+        is_uncertain = 0.05 <= p <= 0.85
+        if delta_miss <= 0.0 and not is_uncertain:
+            continue
         pl = player_impact.lookup_player(inj.player, side_key, by_team, unique, team_names)
         if pl is None:
-            if p <= 0.15:
+            if p <= 0.15 and delta_miss > 0.0:
                 details.append(f"{side_label}: {inj.player} ({inj.status}, unmatched)")
             continue
-        miss = 1.0 - p
-        sp = player_impact.player_spread_impact(pl, miss)
-        tot = player_impact.player_total_impact(pl, miss)
+        sp = player_impact.player_spread_impact(pl, delta_miss)
+        tot = player_impact.player_total_impact(pl, delta_miss)
+        unk_sp = player_impact.player_spread_impact(pl, 1.0 - p) if is_uncertain else 0.0
+        unk_tot = abs(player_impact.player_total_impact(pl, 1.0 - p)) if is_uncertain else 0.0
         material = (
             abs(sp) >= player_impact.NOISE_SPREAD_PTS
             or abs(tot) >= player_impact.NOISE_SPREAD_PTS
-            or pl.min_share >= player_impact.NOISE_MIN_SHARE
+            or unk_sp >= player_impact.NOISE_SPREAD_PTS
+            or unk_tot >= player_impact.NOISE_SPREAD_PTS
+            or (delta_miss > 0.0 and pl.min_share >= player_impact.NOISE_MIN_SHARE)
         )
         if not material:
             continue
         rated_count += 1
-        is_uncertain = 0.05 <= p <= 0.85
         metric = "BPR" if pl.source == "evanmiya" else "BPM"
         if r.market == ATS_MARKET:
             on_backed = r.side == matched_side
             expected_pts += -sp if on_backed else sp
             if is_uncertain:
-                uncertain_pts += sp
+                uncertain_pts += unk_sp
             imp_str = f"est -{sp:.1f}pt"
         elif r.market == TOTAL_MARKET:
             side_shift = tot if r.side == "over" else -tot
             expected_pts += side_shift
             if is_uncertain:
-                uncertain_pts += abs(tot)
+                uncertain_pts += unk_tot
             imp_str = f"tot {tot:+.1f}pt"
         else:
             imp_str = f"est -{sp:.1f}pt"
@@ -297,6 +319,7 @@ def score_leg(
     sharp_line: float | None = None,
     refusal_bands: frozenset[str] = frozenset(),
     injuries: Sequence[Injury] = (),
+    prior_injuries: Sequence[Injury] = (),
     players: Sequence[PlayerImpact] = (),
     player_index: tuple[
         Mapping[tuple[str, str], PlayerImpact],
@@ -333,6 +356,7 @@ def score_leg(
         w,
         actual_move=clv,
         injuries=injuries,
+        prior_injuries=prior_injuries,
         players=players,
         player_index=player_index,
     )
@@ -422,6 +446,7 @@ def build(
     openers: Mapping[str, Mapping[tuple[str, str], float]] | None = None,
     day_quotes: Sequence[rt_quotes.Quote] | None = None,
     injuries: Sequence[Injury] = (),
+    prior_injuries: Sequence[Injury] = (),
     players: Sequence[PlayerImpact] = (),
     big_slate: int = BIG_SLATE,
 ) -> Report:
@@ -453,6 +478,7 @@ def build(
             sharp_line=snap.sharp_line if snap is not None else None,
             refusal_bands=refusal_bands,
             injuries=injuries,
+            prior_injuries=prior_injuries,
             players=players,
             player_index=player_index,
         )

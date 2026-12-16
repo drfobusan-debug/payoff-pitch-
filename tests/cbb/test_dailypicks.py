@@ -343,3 +343,28 @@ def test_unrated_injury_does_not_falsely_veto_steamed_leg() -> None:
     assert leg is not None
     assert leg.injury_reaction == "unrated"
     assert "unrated" in leg.injury_note
+
+
+def test_already_priced_and_season_long_injuries_do_not_earn_undervalued_bonus() -> None:
+    called_ats = _called_read("weak game underdog ATS", 120, 60)
+    opp_star = [_player("Opp Star", "USC", net_100=5.0, min_share=0.70)]
+    row = _card("g_old", "game_ats", "away", 5.5, p=0.52)
+    w = _watch(called_ats.name, row, read=called_ats, away="Oregon", home="USC")
+    opener = {("game_ats", "away"): 6.5}
+
+    # Already Out yesterday -> already priced into today's opener -> clean (no undervalued bonus).
+    inj_out = [_inj("USC", "Opp Star", "Out")]
+    leg_old = dailypicks.score_leg(
+        w, opener=opener, injuries=inj_out, prior_injuries=inj_out, players=opp_star
+    )
+    leg_clean = dailypicks.score_leg(w, opener=opener)
+    assert leg_old is not None and leg_clean is not None
+    assert leg_old.injury_reaction == "clean"
+    assert leg_old.score == leg_clean.score
+
+    # Out for season -> always treated as already priced -> clean.
+    leg_szn = dailypicks.score_leg(
+        w, opener=opener, injuries=[_inj("USC", "Opp Star", "Out for season")], players=opp_star
+    )
+    assert leg_szn is not None
+    assert leg_szn.injury_reaction == "clean"
