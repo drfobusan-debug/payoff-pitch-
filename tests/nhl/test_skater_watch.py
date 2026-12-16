@@ -286,7 +286,7 @@ def test_audit_season_replay_oos_split_and_layoff_guard(tmp_path: Path) -> None:
     # while Shutdown Dman is fresh out via nhl_api_roster -> Over win
     append(tmp_path, [
         Availability("2026-12-18", "TOR", 1, "Elite Scorer", "out", "rotowire", "", "2026-12-18T14:00:00Z"),
-        Availability("2026-12-18", "BOS", 2, "Shutdown Dman", "scratched", "nhl_api_roster", "", "2026-12-18T23:00:00Z"),
+        Availability("2026-12-18", "BOS", 2, "Shutdown Dman", "scratched", "nhl_api_roster", "", "2026-12-18T20:30:00Z"),
     ])
     graded = [
         _ledger_row(slate="2026-12-15", matchup="TOR @ NYR", market="game_total", side="over", line=6.0, american=-110.0, consensus=0.46, outcome="loss", pnl=-1.0),
@@ -304,3 +304,100 @@ def test_audit_season_replay_oos_split_and_layoff_guard(tmp_path: Path) -> None:
     assert by_key[("def_anchor_over_all", "oos")].n == 1
     assert by_key[("def_anchor_over_all", "oos")].wins == 1
     assert ("off_star_under_all", "oos") not in by_key  # continuing IR on 12-18 was skipped!
+
+
+def test_review_regressions_lookahead_push_halfgoal_pl_and_force_snapshot(tmp_path: Path) -> None:
+    from nhl_engine.data import capture
+
+    df = _sample_skater_df()
+    by_id, by_name = skater_watch.build_skater_impacts(
+        df, rapm_5v5={1: (0.85, 0.10), 2: (-0.15, -0.75)}
+    )
+
+    # 1. Post-card scratch (23:00Z > 21:00Z priced_at) must NOT be graded at pre-news price;
+    # 2. Pushed main total (6.0 push) must NOT fall back to an alt line (5.5 win).
+    append(tmp_path, [Availability("2026-12-10", "TOR", 3, "Depth Grinder", "out", "rotowire", "", "2026-12-10T14:00:00Z")])
+    append(tmp_path, [
+        Availability("2026-12-15", "TOR", 1, "Elite Scorer", "out", "rotowire", "", "2026-12-15T14:00:00Z"),
+        Availability("2026-12-18", "BOS", 2, "Shutdown Dman", "scratched", "nhl_api_roster", "", "2026-12-18T23:00:00Z"),
+    ])
+    graded = [
+        # Main line 6.0 pushed; alt 5.5 won -> must NOT record alt 5.5 as a win
+        _ledger_row(slate="2026-12-15", matchup="TOR @ NYR", market="game_total", side="over", line=6.0, american=-110.0, consensus=0.50, outcome="push", pnl=0.0),
+        _ledger_row(slate="2026-12-15", matchup="TOR @ NYR", market="game_total", side="under", line=6.0, american=-110.0, consensus=0.50, outcome="push", pnl=0.0),
+        _ledger_row(slate="2026-12-15", matchup="TOR @ NYR", market="game_total", side="over", line=5.5, american=-140.0, consensus=0.60, outcome="loss", pnl=-1.0),
+        _ledger_row(slate="2026-12-15", matchup="TOR @ NYR", market="game_total", side="under", line=5.5, american=120.0, consensus=0.40, outcome="win", pnl=1.2),
+        # Post-card scratch on 2026-12-18 (priced_at=21:00Z < seen_at=23:00Z)
+        _ledger_row(slate="2026-12-18", matchup="TOR @ BOS", market="game_total", side="over", line=6.0, american=-108.0, consensus=0.50, outcome="win", pnl=0.9259),
+        _ledger_row(slate="2026-12-18", matchup="TOR @ BOS", market="game_total", side="under", line=6.0, american=-112.0, consensus=0.50, outcome="loss", pnl=-1.0),
+    ]
+    audit = skater_watch.audit_season(tmp_path, graded, by_id, by_name, before_slate=Date(2026, 12, 19))
+    by_key = {(r.name, r.split): r for r in audit}
+    assert by_key[("off_star_under_all", "replay")].n == 0
+    assert ("def_anchor_over_all", "oos") not in by_key
+
+    # 3. Half-goal quote advantage (DK/BetMGM Under 6.5 vs consensus 6.0) must qualify as stale
+    rows_half = [
+        _ledger_row(slate="2026-12-17", matchup="TOR @ BOS", market="game_total", side="over", book="draftkings", line=6.0, american=-110.0, consensus=0.50),
+        _ledger_row(slate="2026-12-17", matchup="TOR @ BOS", market="game_total", side="under", book="draftkings", line=6.0, american=-110.0, consensus=0.50),
+        _ledger_row(slate="2026-12-17", matchup="TOR @ BOS", market="game_total", side="under", book="betmgm", line=6.5, american=-125.0, consensus=0.55),
+    ]
+    card_half = SlateCard(
+        slate_date=Date(2026, 12, 17),
+        season=2026,
+        priced_at="2026-12-17T21:00:00Z",
+        tag="initial",
+        prior_version="test",
+        games=[_game_card("TOR @ BOS", rows_half)],
+    )
+    stars = skater_watch.pick_tonight_star_outs(
+        card_half,
+        [Availability("2026-12-17", "TOR", 1, "Elite Scorer", "out", "rotowire", "", "2026-12-17T16:00:00Z")],
+        [],
+        by_id,
+        by_name,
+    )
+    assert len(stars) == 1
+    assert stars[0].is_stale is True
+    assert "6.5" in stars[0].best_quote
+
+    # 4. Puck-line steam (-1.5 vs +1.5 paired by |line|) must be detected
+    pl_quotes = [
+        QuoteRow("2026-12-17T15:00:00Z", "2026-12-17", "TOR @ BOS", "e1", "game_pl", "BOS", "", -1.5, "draftkings", 160.0, -190.0, "oddsapi"),
+        QuoteRow("2026-12-17T15:00:00Z", "2026-12-17", "TOR @ BOS", "e1", "game_pl", "TOR", "", 1.5, "draftkings", -190.0, 160.0, "oddsapi"),
+        QuoteRow("2026-12-17T15:00:00Z", "2026-12-17", "TOR @ BOS", "e1", "game_pl", "BOS", "", -1.5, "fanduel", 160.0, -190.0, "oddsapi"),
+        QuoteRow("2026-12-17T15:00:00Z", "2026-12-17", "TOR @ BOS", "e1", "game_pl", "TOR", "", 1.5, "fanduel", -190.0, 160.0, "oddsapi"),
+    ]
+    pl_card = SlateCard(
+        slate_date=Date(2026, 12, 17),
+        season=2026,
+        priced_at="2026-12-17T21:00:00Z",
+        tag="initial",
+        prior_version="test",
+        games=[
+            _game_card(
+                "TOR @ BOS",
+                [
+                    _ledger_row(
+                        slate="2026-12-17",
+                        matchup="TOR @ BOS",
+                        market="game_pl",
+                        side="BOS",
+                        book="draftkings",
+                        line=-1.5,
+                        american=135.0,
+                        consensus=0.41,  # opened ~0.37 -> +4.0% steam
+                    )
+                ],
+            )
+        ],
+    )
+    pl_clv = skater_watch.pick_tonight_pos_clv(pl_card, pl_quotes)
+    assert len(pl_clv) == 1
+    assert pl_clv[0].market == "game_pl"
+    assert pl_clv[0].move_prob is not None and pl_clv[0].move_prob >= 0.03
+
+    # 5. force=True writes a second snapshot even when odds are unchanged
+    p1 = capture.write_snapshot(pl_quotes, tmp_path, Date(2026, 12, 17), captured_at="2026-12-17T22:00:00Z")
+    p2 = capture.write_snapshot(pl_quotes, tmp_path, Date(2026, 12, 17), captured_at="2026-12-17T22:01:00Z", force=True)
+    assert p1 is not None and p2 is not None and p2 != p1
