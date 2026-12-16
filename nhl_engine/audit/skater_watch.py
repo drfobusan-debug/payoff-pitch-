@@ -702,13 +702,18 @@ def audit_season(
     seen_clv: set[tuple[str, str, str, str]] = set()
 
     for r in graded:
-        if r.outcome not in ("win", "loss") or r.slate_date >= cutoff:
+        if r.outcome not in ("win", "loss", "push") or r.slate_date >= cutoff:
             continue
         if r.book not in EXEC_BOOKS or is_prop(r.market):
             continue
         if r.market in ("game_total", "game_total_alt"):
             tot_by_game[(r.slate_date, r.matchup)].append(r)
-        if r.market in ("game_ml", "game_total") and r.clv is not None and r.clv >= 0.02:
+        if (
+            r.outcome in ("win", "loss")
+            and r.market in ("game_ml", "game_total")
+            and r.clv is not None
+            and r.clv >= 0.02
+        ):
             k = (r.slate_date, r.matchup, r.market, r.side)
             if k not in seen_clv:
                 seen_clv.add(k)
