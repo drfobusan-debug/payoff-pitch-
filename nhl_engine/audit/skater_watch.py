@@ -565,9 +565,19 @@ def pick_tonight_star_outs(
     for rec in out_recs:
         by_team[rec.team].append(rec)
 
-    gtd_star_teams: set[str] = set()
+    latest_by_player: dict[tuple[str, int | str], Availability] = {}
     for rec in avail:
-        if rec.status.lower() in ("questionable", "gtd", "doubtful") and not _is_goalie_rec(rec):
+        if _is_goalie_rec(rec):
+            continue
+        pkey: int | str = rec.player_id if rec.player_id else _norm_name(rec.name)
+        k = (rec.team, pkey)
+        prev = latest_by_player.get(k)
+        if prev is None or (rec.seen_at or "") >= (prev.seen_at or ""):
+            latest_by_player[k] = rec
+
+    gtd_star_teams: set[str] = set()
+    for rec in latest_by_player.values():
+        if rec.status.lower() in ("questionable", "gtd", "doubtful"):
             imp = match_skater(rec, by_id, by_name)
             if imp is not None and imp.role_tag != "depth":
                 gtd_star_teams.add(rec.team)
