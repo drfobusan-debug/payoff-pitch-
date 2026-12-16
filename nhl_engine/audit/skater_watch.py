@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import math
 import re
+import statistics
 import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -446,7 +447,7 @@ def _consensus_from_quotes(
     series: dict[tuple[str, str, float | None, str], list[tuple[str, float]]] = defaultdict(list)
     for (m, mkt, ln, side, cap), vals in by_ts.items():
         if len(vals) >= 2:
-            series[(m, mkt, ln, side)].append((cap, sum(vals) / len(vals)))
+            series[(m, mkt, ln, side)].append((cap, statistics.median(vals)))
     for lst in series.values():
         lst.sort(key=lambda x: x[0])
     return series
