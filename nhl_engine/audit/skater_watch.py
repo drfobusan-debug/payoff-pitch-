@@ -430,17 +430,60 @@ def _line_advantage(row_line: float | None, consensus_line: float, side: str) ->
     return (consensus_line - row_line) if side == "over" else (row_line - consensus_line)
 
 
-def _best_exec_totals(
-    rows: Sequence[LedgerRow], consensus_line: float
-) -> dict[str, LedgerRow]:
-    """Best DK/BetMGM ``game_total`` quote per side, allowing half-goal line advantages."""
-    best: dict[str, tuple[float, float, LedgerRow]] = {}
-    for r in rows:
-        if r.market != "game_total" or r.book not in EXEC_BOOKS or r.line is None:
+def _live_total_lines_by_book(
+    quotes: Sequence[QuoteRow],
+) -> dict[tuple[str, str], set[float]]:
+    """Latest snapshot's active ``game_total`` lines per ``(matchup_key, book)``."""
+    latest_ts: dict[tuple[str, str], str] = {}
+    lines_at: dict[tuple[str, str, str], set[float]] = defaultdict(set)
+    for q in quotes:
+        if q.market != "game_total" or q.line is None:
             continue
+        key = (q.matchup.replace(" ", ""), q.book)
+        if key not in latest_ts or q.captured_at > latest_ts[key]:
+            latest_ts[key] = q.captured_at
+        lines_at[(key[0], key[1], q.captured_at)].add(q.line)
+    return {k: lines_at[(k[0], k[1], ts)] for k, ts in latest_ts.items()}
+
+
+def _best_exec_totals(
+    rows: Sequence[LedgerRow],
+    consensus_line: float,
+    *,
+    live_lines: Mapping[tuple[str, str], set[float]] | None = None,
+    allowed_markets: tuple[str, ...] = ("game_total",),
+) -> dict[str, LedgerRow]:
+    """Best live DK/BetMGM total quote per side, excluding withdrawn book lines."""
+    # Step 1: filter to allowed markets, exec books, and (when quotes exist) live snapshot lines.
+    per_book_side: dict[tuple[str, str], list[LedgerRow]] = defaultdict(list)
+    for r in rows:
+        if r.market not in allowed_markets or r.book not in EXEC_BOOKS or r.line is None:
+            continue
+        if live_lines is not None and r.market == "game_total":
+            mk = (r.matchup.replace(" ", ""), r.book)
+            active = live_lines.get(mk)
+            if active and r.line not in active:
+                continue
+        per_book_side[(r.book, r.side.lower())].append(r)
+
+    # Step 2: per (book, side), keep only the book's current main line (latest priced_at,
+    # closest to 50% consensus) so an earlier withdrawn line never outranks the live line.
+    active_rows: list[LedgerRow] = []
+    for (_book, _side), brs in per_book_side.items():
+        latest_priced = max((r.priced_at or "") for r in brs)
+        latest_brs = [r for r in brs if (r.priced_at or "") == latest_priced]
+        # Prefer game_total over alt, then closest to 50% consensus (the book's live main line).
+        live_row = min(
+            latest_brs,
+            key=lambda r: (0 if r.market == "game_total" else 1, abs(r.consensus - 0.5)),
+        )
+        active_rows.append(live_row)
+
+    # Step 3: across active exec books, rank by half-goal line advantage vs consensus then odds.
+    best: dict[str, tuple[float, float, LedgerRow]] = {}
+    for r in active_rows:
         s = r.side.lower()
         adv = _line_advantage(r.line, consensus_line, s)
-        # Prefer lines at or better than consensus (adv >= 0), ranked by line advantage then odds.
         if adv < -1e-9:
             continue
         score = (adv, r.american)
@@ -451,6 +494,8 @@ def _best_exec_totals(
 
 def _curr_main_total(
     game: GameCard,
+    *,
+    live_lines: Mapping[tuple[str, str], set[float]] | None = None,
 ) -> tuple[float | None, float | None, dict[str, LedgerRow]]:
     """Current card main total ``(line, over_prob, {side: best_exec_row})``."""
     overs = [
@@ -464,7 +509,7 @@ def _curr_main_total(
     assert main_line is not None
     same_line = [r for r in game.rows if r.market == "game_total" and r.line == main_line]
     over_prob = next((r.consensus for r in same_line if r.side.lower() == "over"), None)
-    best = _best_exec_totals(game.rows, main_line)
+    best = _best_exec_totals(game.rows, main_line, live_lines=live_lines)
     return main_line, over_prob, best
 
 
@@ -495,6 +540,7 @@ def pick_tonight_star_outs(
         by_team[rec.team].append(rec)
 
     series = _consensus_from_quotes(quotes)
+    live_lines = _live_total_lines_by_book(quotes) if quotes else None
     flagged: list[StarOutGame] = []
 
     for game in card.games:
@@ -530,7 +576,7 @@ def pick_tonight_star_outs(
             continue
 
         open_line, open_over = _open_main_total(series, game.matchup)
-        curr_line, curr_over, best_exec = _curr_main_total(game)
+        curr_line, curr_over, best_exec = _curr_main_total(game, live_lines=live_lines)
 
         actual_move: float | None = None
         if open_line is not None and curr_line is not None:
