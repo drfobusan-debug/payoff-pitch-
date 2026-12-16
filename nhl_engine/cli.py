@@ -142,9 +142,7 @@ def cmd_capture(args: argparse.Namespace) -> int:
     scratches: list[availability.Availability] = []
     try:
         nhl = NHLAPIClient(cache_dir=cache_dir() / "nhlapi")
-        scratches = availability.capture_predrop_rosters(
-            root, slate_date, nhl, rows, seen_at=taken
-        )
+        scratches = availability.capture_predrop_rosters(root, slate_date, nhl, rows)
     except Exception as exc:  # noqa: BLE001 - roster check never blocks price capture
         print(f"pre-drop roster capture skipped ({exc})", file=sys.stderr)
     wrote = [p.name for p in written if p is not None]
