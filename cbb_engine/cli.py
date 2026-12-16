@@ -44,7 +44,7 @@ from cbb_engine import (
     teamscreen,
 )
 from cbb_engine.config import SPORT, SPORT_KEY, data_dir, dry_run, load_config, runtime_root
-from cbb_engine.data import capture, espn, injuries, torvik, vsin_splits, watch
+from cbb_engine.data import capture, espn, injuries, player_impact, torvik, vsin_splits, watch
 from cbb_engine.markets import EVENT_MARKETS, FEATURED
 from cbb_engine.models import distribution as dist
 from cbb_engine.models import margin as mg
@@ -303,7 +303,19 @@ def cmd_watch(args: argparse.Namespace) -> int:
     at = quotes.now_utc()
     games = espn.ESPNClient().scoreboard(day, archive=root)
     html = None if args.no_rotowire else watch.fetch_rotowire()
-    hits = watch.tick(root, day, games, html, at=at)
+    inj_payload = None if args.no_rotowire else injuries.fetch()
+    _, players = player_impact.load_as_of(root, day)
+    manifest_teams = [t for pair in _manifest_teams(runtime_root(), day).values() for t in pair]
+    hits = watch.tick(
+        root,
+        day,
+        games,
+        html,
+        at=at,
+        injury_payload=inj_payload,
+        players=players,
+        slate_teams=manifest_teams,
+    )
     for h in hits:
         print("HIT", json.dumps(h))
     print(f"{day}: {len(games)} game(s) on ESPN, {len(hits)} hit(s); no credits spent")
@@ -439,8 +451,25 @@ def _season_ctx(
         res_d = torvik.as_of(data_dir(), "team_results", d).path
         table = torvik.read_csv(res_d) if res_d else []
         public = vsin_splits.public(vsin_splits.read_day(root, d.isoformat()), group, tip_utc)
-        ctx.update(bands.context(group, d, boards, logs, confs, opener, bands.tempo_thirds(table), bands.torvik_ranks(table), public,
-                                   bands.adj_tempo(table), killshots))
+        _, day_inj = injuries.latest(data_dir(), d)
+        _, day_players = player_impact.load_as_of(data_dir(), d)
+        ctx.update(
+            bands.context(
+                group,
+                d,
+                boards,
+                logs,
+                confs,
+                opener,
+                bands.tempo_thirds(table),
+                bands.torvik_ranks(table),
+                public,
+                bands.adj_tempo(table),
+                killshots,
+                injuries=day_inj,
+                players=day_players,
+            )
+        )
     return ctx, boards
 
 
@@ -608,6 +637,7 @@ def _card_pdf(root: Path, day: Date, pass_id: str, rows: list[ledger.Row], out: 
         if payload is not None:
             injuries.archive(data_dir(), day, payload, at=quotes.now_utc())
         src, listed = injuries.latest(data_dir(), day)
+        _, players = player_impact.load_as_of(data_dir(), day)
         qs = quotes.read_day(root, SPORT, day.isoformat())
         body = pdf.build_html(
             day,
@@ -621,6 +651,7 @@ def _card_pdf(root: Path, day: Date, pass_id: str, rows: list[ledger.Row], out: 
             podcast=_podcast_view(root, day, rows),
             tips={q.event_id: q.tip_utc for q in sorted(qs, key=lambda q: q.captured_at)},
             torvik_teams=[r["team"] for r in table if r.get("team")],
+            players=players,
         )
         out.write_bytes(pdf.render_pdf(body))
     except Exception:

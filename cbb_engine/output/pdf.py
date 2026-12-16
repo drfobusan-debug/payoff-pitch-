@@ -15,8 +15,10 @@ from datetime import datetime
 from statistics import fmean, pstdev
 from zoneinfo import ZoneInfo
 
+from cbb_engine.data import player_impact
 from cbb_engine.data.capture import slate_date_of
 from cbb_engine.data.injuries import Injury
+from cbb_engine.data.player_impact import PlayerImpact
 from cbb_engine.output.movement import Move
 from cbb_engine.output.teamstats import Factors, Rated, Split, TeamStats, match_team
 from engine_common.podcasts import render as podcast_render
@@ -303,13 +305,34 @@ def unit_edge(lg: League, off: TeamStats | None, dfn: TeamStats | None, on: str,
     return f"{head}; {tally}"
 
 
-def _injuries(items: Sequence[tuple[str | None, Injury]], team: str | None, label: str) -> str:
+def _injuries(
+    items: Sequence[tuple[str | None, Injury]],
+    team: str | None,
+    label: str,
+    *,
+    by_team: Mapping[tuple[str, str], PlayerImpact] = {},
+    unique: Mapping[str, PlayerImpact] = {},
+    team_names: Sequence[str] = (),
+) -> str:
     mine = [i for t, i in items if team is not None and t == team]
     if not mine:
         return f"{label}: none listed"
-    return f"{label}: " + "; ".join(
-        f"{i.player} ({i.position}, {i.injury}) {i.status}" for i in mine
+    parts = []
+    for i in mine:
+        pl = (
+            player_impact.lookup_player(i.player, team or i.team, by_team, unique, team_names)
+            if by_team
+            else None
+        )
+        badge = player_impact.format_injury_badge(i, pl)
+        parts.append(f"{i.player} ({i.position}, {i.injury}) {i.status}{badge}")
+    unk = (
+        player_impact.unknown_bpr_mass(team, items, by_team, unique, team_names)
+        if (team is not None and by_team)
+        else 0.0
     )
+    unk_note = f" [GTD mass: {unk:.1f} pts]" if unk >= 1.0 else ""
+    return f"{label}{unk_note}: " + "; ".join(parts)
 
 
 def _movement(ms: Sequence[Move], an: str, hn: str) -> str:
@@ -370,6 +393,7 @@ def build_html(
     podcast: PodcastView | None = None,
     tips: Mapping[str, str] | None = None,
     torvik_teams: Iterable[str] = (),
+    players: Sequence[PlayerImpact] = (),
 ) -> str:
     """``teams`` maps event_id -> (home, away) as named by the Odds API; ``tips`` maps
     event_id -> tip (UTC) for games the card did not price. Only games tipping on ``day``
@@ -383,6 +407,9 @@ def build_html(
     """
     names = sorted(set(stats) | set(torvik_teams))
     lg = league(stats)
+    by_team, unique, impact_teams = (
+        player_impact.index_players(players) if players else ({}, {}, ())
+    )
     listed = [(match_team(i.team, names), i) for i in injuries]
     unmatched = sorted({i.team for t, i in listed if t is None})
     by_event: dict[str, list[ledger.Row]] = defaultdict(list)
@@ -413,8 +440,8 @@ def build_html(
             f"<br>{html.escape(unit_edge(lg, home, away, hn, an))}</p>"
             f"<p class='ctx'><b>Rest</b> — {html.escape(rest_edge(away, home, day, an, hn))}</p>"
             f"<p class='ctx'><b>Injuries</b> {html.escape(injuries_source)}— "
-            f"{html.escape(_injuries(listed, away.team if away else None, an))} · "
-            f"{html.escape(_injuries(listed, home.team if home else None, hn))}</p></div>"
+            f"{html.escape(_injuries(listed, away.team if away else None, an, by_team=by_team, unique=unique, team_names=impact_teams))} · "
+            f"{html.escape(_injuries(listed, home.team if home else None, hn, by_team=by_team, unique=unique, team_names=impact_teams))}</p></div>"
         )
     return (
         f"<html><head><meta charset='utf-8'><style>{_STYLE}{PODCAST_CSS if podcast else ''}</style></head><body>"
