@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-16T23:05:28Z,2026-12-16,2d35573021ca035b35bd0414818bedd9,PHX @ DET,DET,Isaiah Joe,Day-To-Day,Out,1.1537,31.831,-0.737,1.24,-0.81,0.0,1.24,,0.0
+2026-12-16T23:05:28Z,2026-12-16,2d35573021ca035b35bd0414818bedd9,PHX @ DET,DET,Jalen Duren,Out,,1.9673,20.434,0.997,-1.42,0.24,0.0,-1.42,,0.0
