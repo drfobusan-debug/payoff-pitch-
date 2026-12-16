@@ -579,9 +579,12 @@ def _stake_block(ctx: ReportContext) -> str:
 
 def _reaction_label(reaction: str) -> str:
     return {
+        "undervalued_stale": "UNDERVALUED (Stale)",
+        "undervalued_settled": "UNDERVALUED (Settled · Pass)",
         "undervalued": "UNDERVALUED",
-        "inline": "INLINE",
-        "overreacting": "OVERREACTING",
+        "inline": "INLINE (Pass)",
+        "overreacting": "OVERREACTING (Do Not Chase)",
+        "uncertainty": "UNCERTAINTY (Monitor)",
     }.get(reaction, reaction.upper())
 
 

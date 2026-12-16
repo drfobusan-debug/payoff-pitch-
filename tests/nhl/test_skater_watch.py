@@ -182,15 +182,18 @@ def test_build_skater_impacts_and_rapm_sign_convention() -> None:
 
 
 def test_classify_reaction_states() -> None:
-    # Under lean (-0.25g expected)
-    assert skater_watch.classify_reaction(-0.25, -0.05) == "undervalued"
-    assert skater_watch.classify_reaction(-0.25, +0.10) == "undervalued"
+    # Under lean (-0.25g expected) — 4-tag playbook
+    assert skater_watch.classify_reaction(-0.25, -0.05, is_stale=True) == "undervalued_stale"
+    assert skater_watch.classify_reaction(-0.25, -0.05, is_stale=False) == "undervalued_settled"
+    assert skater_watch.classify_reaction(-0.25, +0.10, is_stale=True) == "undervalued_stale"
     assert skater_watch.classify_reaction(-0.25, -0.25) == "inline"
-    assert skater_watch.classify_reaction(-0.25, -0.55) == "overreacting"
+    assert skater_watch.classify_reaction(-0.25, -0.45) == "inline"  # < 2.0x floor -> still inline
+    assert skater_watch.classify_reaction(-0.25, -0.55) == "overreacting"  # >= 2.0x & >= 0.25g
+    assert skater_watch.classify_reaction(-0.25, -0.05, is_stale=True, is_uncertain=True) == "uncertainty"
     # Over lean (+0.20g expected)
-    assert skater_watch.classify_reaction(+0.20, +0.05) == "undervalued"
+    assert skater_watch.classify_reaction(+0.20, +0.05, is_stale=True) == "undervalued_stale"
     assert skater_watch.classify_reaction(+0.20, +0.20) == "inline"
-    assert skater_watch.classify_reaction(+0.20, +0.45) == "overreacting"
+    assert skater_watch.classify_reaction(+0.20, +0.46) == "overreacting"
 
 
 def test_pick_tonight_star_outs_and_pos_clv_and_render(tmp_path: Path) -> None:
@@ -401,3 +404,44 @@ def test_review_regressions_lookahead_push_halfgoal_pl_and_force_snapshot(tmp_pa
     p1 = capture.write_snapshot(pl_quotes, tmp_path, Date(2026, 12, 17), captured_at="2026-12-17T22:00:00Z")
     p2 = capture.write_snapshot(pl_quotes, tmp_path, Date(2026, 12, 17), captured_at="2026-12-17T22:01:00Z", force=True)
     assert p1 is not None and p2 is not None and p2 != p1
+
+    # 6. Withdrawn total line (DK moved 6.5 -> 6.0 in latest snapshot) must not be shown as live
+    dk_quotes = [
+        QuoteRow("2026-12-17T15:00:00Z", "2026-12-17", "TOR @ BOS", "e1", "game_total", "under", "", 6.5, "draftkings", -125.0, 105.0, "oddsapi"),
+        QuoteRow("2026-12-17T20:00:00Z", "2026-12-17", "TOR @ BOS", "e1", "game_total", "under", "", 6.0, "draftkings", -110.0, -110.0, "oddsapi"),
+    ]
+    rows_withdrawn = [
+        _ledger_row(slate="2026-12-17", matchup="TOR @ BOS", market="game_total", side="over", book="draftkings", line=6.0, american=-110.0, consensus=0.50),
+        _ledger_row(slate="2026-12-17", matchup="TOR @ BOS", market="game_total", side="under", book="draftkings", line=6.0, american=-110.0, consensus=0.50),
+        _ledger_row(slate="2026-12-17", matchup="TOR @ BOS", market="game_total", side="under", book="draftkings", line=6.5, american=-125.0, consensus=0.55),
+    ]
+    card_w = SlateCard(
+        slate_date=Date(2026, 12, 17),
+        season=2026,
+        priced_at="2026-12-17T21:00:00Z",
+        tag="initial",
+        prior_version="test",
+        games=[_game_card("TOR @ BOS", rows_withdrawn)],
+    )
+    stars_w = skater_watch.pick_tonight_star_outs(
+        card_w,
+        [Availability("2026-12-17", "TOR", 1, "Elite Scorer", "out", "rotowire", "", "2026-12-17T16:00:00Z")],
+        dk_quotes,
+        by_id,
+        by_name,
+    )
+    assert len(stars_w) == 1
+    assert "Under 6 " in stars_w[0].best_quote
+    assert "6.5" not in stars_w[0].best_quote
+    assert stars_w[0].is_stale is False
+
+    # 7. Alternate-only totals (game_total_alt when no game_total exists) enter audit_season
+    alt_only = [
+        _ledger_row(slate="2026-12-15", matchup="TOR @ NYR", market="game_total_alt", side="over", line=6.0, american=-110.0, consensus=0.50, outcome="loss", pnl=-1.0),
+        _ledger_row(slate="2026-12-15", matchup="TOR @ NYR", market="game_total_alt", side="under", line=6.0, american=-105.0, consensus=0.54, close_consensus=0.56, clv=0.02, outcome="win", pnl=0.9524),
+    ]
+    audit_alt = skater_watch.audit_season(tmp_path, alt_only, by_id, by_name, before_slate=Date(2026, 12, 16))
+    alt_key = {(r.name, r.split): r for r in audit_alt}
+    assert alt_key[("off_star_under_all", "replay")].n == 1
+    assert alt_key[("Star-Out w/ +CLV (>0)", "replay")].n == 1
+    assert alt_key[("Rx: UNDERVALUED (Stale)", "replay")].n == 1

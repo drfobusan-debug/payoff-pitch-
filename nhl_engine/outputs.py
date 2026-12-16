@@ -17,7 +17,7 @@ from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
 from nhl_engine.audit.ledger import LedgerRow
-from nhl_engine.audit.skater_watch import SkaterWatchReport
+from nhl_engine.audit.skater_watch import REACTION_LABELS, SkaterWatchReport
 from nhl_engine.market.pricing import is_prop
 from nhl_engine.pipeline import GameCard, SlateCard
 
@@ -92,7 +92,7 @@ def _watch_summary_lines(watch: SkaterWatchReport | None) -> list[str]:
             mv = f"{s.actual_total_move:+.2f}g" if s.actual_total_move is not None else "n/a"
             stale = " [STALE]" if s.is_stale else ""
             lines.append(
-                f"  STAR-OUT {s.matchup:<10s} [{s.reaction.upper():<12s}] est {s.est_total_delta:+.2f}g"
+                f"  STAR-OUT {s.matchup:<10s} [{REACTION_LABELS.get(s.reaction, s.reaction.upper()):<28s}] est {s.est_total_delta:+.2f}g"
                 f" vs mkt {mv} -> {s.best_quote}{stale} | {'; '.join(s.missing)}"
             )
     else:
@@ -129,7 +129,7 @@ def _watch_game_lines(matchup: str, watch: SkaterWatchReport | None) -> list[str
             mv = f"{s.actual_total_move:+.2f}g" if s.actual_total_move is not None else "n/a"
             stale = " [STALE]" if s.is_stale else ""
             out.append(
-                f"  [STAR-OUT WATCH: {s.reaction.upper()}] {s.source} est {s.est_total_delta:+.2f}g"
+                f"  [STAR-OUT WATCH: {REACTION_LABELS.get(s.reaction, s.reaction.upper())}] {s.source} est {s.est_total_delta:+.2f}g"
                 f" vs mkt {mv} -> {s.best_quote}{stale} ({'; '.join(s.missing)})"
             )
     clvs = [c for c in watch.pos_clv_games if c.matchup == matchup]
@@ -217,7 +217,7 @@ def render_brief(card: SlateCard, *, watch: SkaterWatchReport | None = None) -> 
         for s in watch.star_out_games:
             mv = f"{s.actual_total_move:+.2f}g" if s.actual_total_move is not None else "n/a"
             out.append(
-                f"- **{s.matchup} — {s.reaction.upper()}** ({s.source} est {s.est_total_delta:+.2f}g "
+                f"- **{s.matchup} — {REACTION_LABELS.get(s.reaction, s.reaction.upper())}** ({s.source} est {s.est_total_delta:+.2f}g "
                 f"vs mkt {mv} -> {s.best_quote}): {'; '.join(s.missing)}"
             )
         for c in watch.pos_clv_games[:10]:
@@ -236,7 +236,7 @@ def render_brief(card: SlateCard, *, watch: SkaterWatchReport | None = None) -> 
         tags = []
         if g.matchup in star_map:
             st = star_map[g.matchup]
-            tags.append(f"Star-Out: {st.reaction.upper()} ({st.lean})")
+            tags.append(f"Star-Out: {REACTION_LABELS.get(st.reaction, st.reaction.upper())} ({st.lean})")
         if g.matchup in clv_map:
             tags.append("+CLV: " + ", ".join(clv_map[g.matchup][:2]))
         suffix = (" | " + " | ".join(tags)) if tags else ""

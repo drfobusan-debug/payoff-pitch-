@@ -58,6 +58,9 @@ STALE_PROB_GAP = 0.02  # +2.0% no-vig prob better than consensus at same line
 STALE_LINE_GAP = 0.5  # or >= 0.5 goals better line
 # Approximate probability sensitivity per 1.0 goal on NHL totals (~16% per goal).
 PROB_PER_GOAL = 0.16
+# Tightened OVERREACTING floor (4-tag playbook): >= 2.0x expected AND >= 0.25g excess.
+OVERREACT_RATIO = 2.0
+OVERREACT_EXCESS_G = 0.25
 # Minimum morning-to-current consensus probability move for a +CLV steam flag.
 STEAM_MOVE_MIN = 0.015
 # Minimum prior-season GP and heavy PP/PK EB shrink (minutes).
@@ -67,6 +70,14 @@ SHRINK_PP_MIN = 180.0
 SHRINK_PK_MIN = 300.0
 # Strict forward OOS boundary (dates <= boundary are prior replay).
 OOS_START_DATE = "2026-12-17"
+
+REACTION_LABELS: dict[str, str] = {
+    "undervalued_stale": "UNDERVALUED (Stale)",
+    "undervalued_settled": "UNDERVALUED (Settled · Pass)",
+    "inline": "INLINE (Pass)",
+    "overreacting": "OVERREACTING (Do Not Chase)",
+    "uncertainty": "UNCERTAINTY (Monitor)",
+}
 
 
 def _norm_name(name: str) -> str:
@@ -331,20 +342,30 @@ def match_skater(
     return by_name.get(_norm_name(rec.name))
 
 
-def classify_reaction(est_total_delta: float, actual_move: float | None) -> str:
-    """Classify market total move vs. RAPM/MoneyPuck expected total shift.
+def classify_reaction(
+    est_total_delta: float,
+    actual_move: float | None,
+    *,
+    is_stale: bool = False,
+    is_uncertain: bool = False,
+) -> str:
+    """Classify market total move vs. RAPM/MoneyPuck expected shift (4-tag playbook).
 
-    - ``undervalued``: market moved < 50% of expected shift (or wrong direction).
-    - ``inline``: market moved 50%..150% of expected shift in the same direction.
-    - ``overreacting``: market moved > 150% of expected shift in the same direction
-      (and at least 0.10g beyond expected).
+    - ``uncertainty``: unconfirmed goalie or GTD/questionable star -> Monitor Only.
+    - ``undervalued_stale``: market moved < 50% of expected AND DK/BetMGM is stale.
+    - ``undervalued_settled``: market moved < 50% of expected, but sharp/soft settled (Pass).
+    - ``inline``: market moved 50%..200% of expected shift -> Hard Pass (FAKE_VALUE).
+    - ``overreacting``: market moved >= 2.0x expected AND >= 0.25g beyond expected
+      -> Pass / Do Not Chase.
     """
+    if is_uncertain:
+        return "uncertainty"
     if actual_move is None or abs(est_total_delta) < 1e-6:
-        return "undervalued"
+        return "undervalued_stale" if is_stale else "undervalued_settled"
     ratio = actual_move / est_total_delta
     if ratio < 0.50:
-        return "undervalued"
-    if ratio > 1.50 and abs(actual_move - est_total_delta) >= 0.10:
+        return "undervalued_stale" if is_stale else "undervalued_settled"
+    if ratio >= OVERREACT_RATIO and abs(actual_move - est_total_delta) >= OVERREACT_EXCESS_G:
         return "overreacting"
     return "inline"
 
@@ -539,6 +560,13 @@ def pick_tonight_star_outs(
     for rec in out_recs:
         by_team[rec.team].append(rec)
 
+    gtd_star_teams: set[str] = set()
+    for rec in avail:
+        if rec.status.lower() in ("questionable", "gtd", "doubtful") and not _is_goalie_rec(rec):
+            imp = match_skater(rec, by_id, by_name)
+            if imp is not None and imp.role_tag != "depth":
+                gtd_star_teams.add(rec.team)
+
     series = _consensus_from_quotes(quotes)
     live_lines = _live_total_lines_by_book(quotes) if quotes else None
     flagged: list[StarOutGame] = []
@@ -586,7 +614,6 @@ def pick_tonight_star_outs(
                 prob_move = (curr_over - open_over) / PROB_PER_GOAL
             actual_move = round(line_move + prob_move, 2)
 
-        reaction = classify_reaction(net_delta, actual_move)
         lean = "Under" if net_delta < 0 else "Over"
         side_key = lean.lower()
         row = best_exec.get(side_key)
@@ -598,6 +625,16 @@ def pick_tonight_star_outs(
             best_quote = f"{lean} {curr_line:g}" if curr_line is not None else lean
             is_stale = False
             stale_gap = None
+
+        is_uncertain = (
+            game.away_in.starter.status != "confirmed"
+            or game.home_in.starter.status != "confirmed"
+            or game.away in gtd_star_teams
+            or game.home in gtd_star_teams
+        )
+        reaction = classify_reaction(
+            net_delta, actual_move, is_stale=is_stale, is_uncertain=is_uncertain
+        )
 
         g_note = (
             f"{game.away_in.starter.name} ({game.away_in.starter.status}) vs "
@@ -819,6 +856,13 @@ def audit_season(
         "off_under_stale": [],
         "def_over_all": [],
         "def_over_stale": [],
+        "rx_undervalued_stale": [],
+        "rx_undervalued_settled": [],
+        "rx_inline": [],
+        "rx_overreacting": [],
+        "rx_uncertainty": [],
+        "star_pos_clv": [],
+        "star_nonpos_clv": [],
     }
 
     for af in avail_files:
@@ -854,6 +898,7 @@ def audit_season(
         # Game-level net aggregation across both teams (cancels conflicting signals).
         # Only count scratches known at or before the graded row's priced_at (no lookahead).
         night_matchups = {m for (n, m, _) in main_tot if n == night}
+        night_series: dict[tuple[str, str, float | None, str], list[tuple[str, float]]] | None = None
         for matchup in night_matchups:
             parts = [p.strip() for p in matchup.split("@")]
             if len(parts) != 2:
@@ -882,6 +927,27 @@ def audit_season(
             if row.outcome not in ("win", "loss"):
                 continue
             is_stale, _ = _is_stale_total(row, cons_line, side)
+            if night_series is None:
+                day_quotes = read_day(data_dir, slate_d)
+                night_series = _consensus_from_quotes(day_quotes) if day_quotes else {}
+            open_line, open_over = _open_main_total(night_series, matchup)
+            over_entry = main_tot.get((night, matchup, "over"))
+            curr_over = over_entry[0].consensus if over_entry is not None else None
+            actual_move: float | None = None
+            if open_line is not None:
+                line_move = cons_line - open_line
+                prob_move = (
+                    (curr_over - open_over) / PROB_PER_GOAL
+                    if (open_over is not None and curr_over is not None)
+                    else 0.0
+                )
+                actual_move = round(line_move + prob_move, 2)
+            rx = classify_reaction(
+                net_delta,
+                actual_move,
+                is_stale=is_stale,
+                is_uncertain=(row.goalie_status != "confirmed"),
+            )
             item = (night, row.outcome, float(row.pnl or 0.0), row.clv, _close_ev_for(row))
             if side == "under":
                 cohorts["off_under_all"].append(item)
@@ -891,6 +957,12 @@ def audit_season(
                 cohorts["def_over_all"].append(item)
                 if is_stale:
                     cohorts["def_over_stale"].append(item)
+            cohorts[f"rx_{rx}"].append(item)
+            if row.clv is not None:
+                if row.clv > 0:
+                    cohorts["star_pos_clv"].append(item)
+                else:
+                    cohorts["star_nonpos_clv"].append(item)
 
     def _split_rows(
         label: str, items: list[tuple[str, str, float, float | None, float | None]]
@@ -907,6 +979,13 @@ def audit_season(
     rows.extend(_split_rows("off_star_under_stale", cohorts["off_under_stale"]))
     rows.extend(_split_rows("def_anchor_over_all", cohorts["def_over_all"]))
     rows.extend(_split_rows("def_anchor_over_stale", cohorts["def_over_stale"]))
+    rows.extend(_split_rows("Rx: UNDERVALUED (Stale)", cohorts["rx_undervalued_stale"]))
+    rows.extend(_split_rows("Rx: UNDERVALUED (Settled)", cohorts["rx_undervalued_settled"]))
+    rows.extend(_split_rows("Rx: INLINE", cohorts["rx_inline"]))
+    rows.extend(_split_rows("Rx: OVERREACTING", cohorts["rx_overreacting"]))
+    rows.extend(_split_rows("Rx: UNCERTAINTY", cohorts["rx_uncertainty"]))
+    rows.extend(_split_rows("Star-Out w/ +CLV (>0)", cohorts["star_pos_clv"]))
+    rows.extend(_split_rows("Star-Out w/ <=0 CLV", cohorts["star_nonpos_clv"]))
     rows.append(_summarize_audit("Card +CLV >= +2% (ML+Tot)", "all", clv_items))
     return rows
 
