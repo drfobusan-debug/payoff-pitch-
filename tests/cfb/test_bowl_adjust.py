@@ -170,3 +170,25 @@ def test_winter_portal_cfbd_ttl_uses_short_default_not_long_ttl() -> None:
     cli = CFBDClient(api_key="test", cache_dir=None)
     assert cli._ttl("/player/portal", {"year": 2027}) == cli.cache_ttl
     assert cli._ttl("/player/portal", {"year": 2025}) == 30 * 86400
+
+
+def test_neutral_site_bowl_does_not_over_subtract_hfa() -> None:
+    from cfb_engine.features.context import GameContext
+
+    cfg = Config(model=ModelParams(n_sims=4000, bowl_market_blend=0.60, home_field_pts=2.4))
+    pipe = Pipeline(cfg)
+    game = _make_game()
+    ratings = RatingBook(
+        ratings={
+            "tulsa": TeamRating("Tulsa", offense=27.0, defense=27.0),
+            "kennesaw state": TeamRating("Kennesaw State", offense=27.0, defense=27.0),
+        },
+        league_avg=27.0,
+    )
+    odds = _make_odds(home_spread=0.0, total=54.0)
+    mc = MonteCarlo(cfg.model)
+    ctx_book = {frozenset({"tulsa", "kennesaw state"}): GameContext(neutral_site=True)}
+    recs = pipe._price_game(game, odds, ratings, ctx_book, mc, bowl_active=True)
+    tls_ml = next(r for r in recs if r.market == "game_ml" and r.selection.startswith("TLS"))
+    # Equal teams at a neutral site with a pick'em spread must stay ~50%, not biased -1.44 pts away.
+    assert abs(tls_ml.model_prob - 0.5) < 0.03

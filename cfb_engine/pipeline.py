@@ -367,15 +367,25 @@ class Pipeline:
         if means is None:
             return []
         game_ctx = context_for(ctx_book, game.home.name, game.away.name)
+        # Only the ratings portion of a blended mean includes ``home_hfa``; the
+        # market spread already reflects neutral sites. Scale the HFA removal to
+        # match what ``_means`` actually added so neutral bowls do not inherit a
+        # phantom away-team bias.
+        effective_hfa = home_hfa
+        if means.source == "ratings+market":
+            w = self.cfg.model.market_blend if bowl_blend is None else bowl_blend
+            effective_hfa = home_hfa * (1.0 - w)
+        elif means.source == "market":
+            effective_hfa = 0.0
         adj = compute_adjustment(
-            game_ctx, self.cfg.features, home_hfa, game.home.abbrev, game.away.abbrev
+            game_ctx, self.cfg.features, effective_hfa, game.home.abbrev, game.away.abbrev
         )
         situational = (
             adj.margin_delta
             - compute_adjustment(
                 game_ctx,
                 without_situational(self.cfg.features),
-                home_hfa,
+                effective_hfa,
                 game.home.abbrev,
                 game.away.abbrev,
             ).margin_delta
