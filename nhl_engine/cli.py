@@ -155,12 +155,16 @@ def cmd_capture(args: argparse.Namespace) -> int:
                     horizon_hours=cfg.capture.horizon_hours,
                     captured_at=post_taken,
                 )
-                written.append(
-                    capture.write_snapshot(
-                        post_rows, root, slate_date, label="board", captured_at=post_taken
-                    )
+                post_path = capture.write_snapshot(
+                    post_rows,
+                    root,
+                    slate_date,
+                    label="board",
+                    captured_at=post_taken,
+                    force=True,
                 )
-                post_scratch_snap = True
+                written.append(post_path)
+                post_scratch_snap = post_path is not None
     except Exception as exc:  # noqa: BLE001 - roster check never blocks price capture
         print(f"pre-drop roster capture skipped ({exc})", file=sys.stderr)
     wrote = [p.name for p in written if p is not None]

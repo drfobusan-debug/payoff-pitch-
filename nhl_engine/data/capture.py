@@ -151,10 +151,12 @@ def write_snapshot(
     *,
     label: str = "board",
     captured_at: str | None = None,
+    force: bool = False,
 ) -> Path | None:
     """Write one CSV snapshot unless the latest one has identical content.
 
-    Returns the path written, or ``None`` when the board was unchanged or empty.
+    Returns the path written, or ``None`` when the board was unchanged or empty
+    (unless ``force=True``, used for post-scratch confirmation snapshots).
     """
     if not rows:
         return None
@@ -162,7 +164,7 @@ def write_snapshot(
     directory.mkdir(parents=True, exist_ok=True)
     fp = fingerprint(rows)
     latest = latest_snapshot(data_dir, game_date, label=label)
-    if latest is not None and fingerprint(read_snapshot(latest)) == fp:
+    if not force and latest is not None and fingerprint(read_snapshot(latest)) == fp:
         return None
     stamp = (captured_at or now_utc()).replace(":", "").replace("-", "")
     path = directory / f"{label}_{stamp}_{fp}.csv"
