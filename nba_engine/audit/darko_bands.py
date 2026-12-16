@@ -37,7 +37,6 @@ DEF_ANCHOR_MIN_DDPM = 1.0
 DEF_ANCHOR_MIN_XMIN = 22.0
 STALE_GAP_PTS = 0.5
 EXEC_BOOKS = ("draftkings", "betmgm")
-ALERT_WINDOW_PRE_S = -60
 ALERT_WINDOW_POST_S = 1800
 DARKO_LOOKBACK_DAYS = 14
 
@@ -432,7 +431,7 @@ def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRea
                 (
                     s
                     for s in snaps
-                    if ALERT_WINDOW_PRE_S <= (s.ts - ts).total_seconds() <= ALERT_WINDOW_POST_S
+                    if 0 < (s.ts - ts).total_seconds() <= ALERT_WINDOW_POST_S
                 ),
                 None,
             )
