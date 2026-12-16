@@ -73,11 +73,14 @@ def tick(
             )
             should_pull_forward = True
     if injury_payload is not None:
-        prev_path, prev_inj = injuries.latest(root, day)
+        inj_state_path = d / "last_injuries.json"
+        has_prev_inj = inj_state_path.exists()
+        prev_inj = injuries.parse(json.loads(inj_state_path.read_text())) if has_prev_inj else []
         cur_inj = injuries.parse(injury_payload)
-        if prev_path is None or cur_inj != prev_inj:
+        if not has_prev_inj or cur_inj != prev_inj:
             injuries.archive(root, day, injury_payload, at=at)
-        if prev_path is not None and cur_inj != prev_inj:
+            inj_state_path.write_text(json.dumps(injury_payload))
+        if has_prev_inj and cur_inj != prev_inj:
             for tr in player_impact.diff_injuries(prev_inj, cur_inj, players):
                 hits.append(
                     {
