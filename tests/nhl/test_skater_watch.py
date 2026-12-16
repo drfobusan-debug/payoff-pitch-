@@ -517,3 +517,29 @@ def test_b2b_rested_fav_under_and_ml_watch_and_audit(tmp_path: Path) -> None:
     assert by_key[("B2B Rested Fav Under — +CLV", "replay")].wins == 1
     assert by_key[("B2B Rested Fav ML — All", "replay")].n == 1
     assert by_key[("B2B Rested Fav ML — +CLV", "replay")].wins == 1
+
+    # Regression 1: partial ledger + price quotes unioned so tired home team is NOT misclassified as rested
+    from nhl_engine.data.capture import write_snapshot
+
+    write_snapshot(
+        [
+            QuoteRow("2026-12-14T21:00:00Z", "2026-12-14", "BOS @ MTL", "e1", "game_ml", "BOS", "", None, "draftkings", -120.0, 100.0, "oddsapi"),
+        ],
+        tmp_path,
+        Date(2026, 12, 14),
+    )
+    audit_both_b2b = skater_watch.audit_season(tmp_path, graded, by_id, by_name, before_slate=Date(2026, 12, 16))
+    assert not any(r.name.startswith("B2B Rested Fav") and r.n > 0 for r in audit_both_b2b)
+
+    # Regression 2: median consensus avoids false steam on unchanged skewed 3-book first capture
+    q_skew = [
+        QuoteRow("2026-12-17T14:00:00Z", "2026-12-17", "TOR @ BOS", "e2", "game_ml", "BOS", "", None, "draftkings", -120.0, 100.0, "oddsapi"),
+        QuoteRow("2026-12-17T14:00:00Z", "2026-12-17", "TOR @ BOS", "e2", "game_ml", "TOR", "", None, "draftkings", 100.0, -120.0, "oddsapi"),
+        QuoteRow("2026-12-17T14:00:00Z", "2026-12-17", "TOR @ BOS", "e2", "game_ml", "BOS", "", None, "fanduel", -120.0, 100.0, "oddsapi"),
+        QuoteRow("2026-12-17T14:00:00Z", "2026-12-17", "TOR @ BOS", "e2", "game_ml", "TOR", "", None, "fanduel", 100.0, -120.0, "oddsapi"),
+        QuoteRow("2026-12-17T14:00:00Z", "2026-12-17", "TOR @ BOS", "e2", "game_ml", "BOS", "", None, "pinnacle", 120.0, -140.0, "oddsapi"),
+        QuoteRow("2026-12-17T14:00:00Z", "2026-12-17", "TOR @ BOS", "e2", "game_ml", "TOR", "", None, "pinnacle", -140.0, 120.0, "oddsapi"),
+    ]
+    series = skater_watch._consensus_from_quotes(q_skew)
+    # Two books at ~0.5217, one outlier at ~0.4381 -> median is ~0.5217 (not mean ~0.4938)
+    assert series[("TOR@BOS", "game_ml", None, "BOS")][0][1] > 0.52
