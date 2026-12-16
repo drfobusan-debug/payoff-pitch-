@@ -35,3 +35,11 @@
 {"market_book": "", "market_home_ml": null, "matchup": "SJS@VGK", "name": "Yaroslav Askarov", "player_id": 8482137, "seen_at": "2026-12-16T16:40:58Z", "source": "rotowire", "status": "probable", "team": "SJS"}
 {"market_book": "", "market_home_ml": null, "matchup": "SJS@VGK", "name": "Carter Hart", "player_id": 8479394, "seen_at": "2026-12-16T16:40:58Z", "source": "rotowire", "status": "probable", "team": "VGK"}
 {"market_book": "", "market_home_ml": null, "matchup": "NYR@PHI", "name": "Joseph Woll", "player_id": 8479361, "seen_at": "2026-12-16T16:40:58Z", "source": "dailyfaceoff", "status": "confirmed", "team": "PHI"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYR@PHI", "name": "Dylan Garand", "player_id": 8482193, "seen_at": "2026-12-16T17:01:06Z", "source": "rotowire", "status": "probable", "team": "NYR"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYR@PHI", "name": "Joseph Woll", "player_id": 8479361, "seen_at": "2026-12-16T17:01:06Z", "source": "rotowire", "status": "confirmed", "team": "PHI"}
+{"market_book": "", "market_home_ml": null, "matchup": "VAN@ANA", "name": "Lukas Dostal", "player_id": 8480843, "seen_at": "2026-12-16T17:01:06Z", "source": "rotowire", "status": "probable", "team": "ANA"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYI@COL", "name": "Semyon Varlamov", "player_id": 8473575, "seen_at": "2026-12-16T17:01:06Z", "source": "rotowire", "status": "probable", "team": "NYI"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYI@COL", "name": "Scott Wedgewood", "player_id": 8475809, "seen_at": "2026-12-16T17:01:06Z", "source": "rotowire", "status": "probable", "team": "COL"}
+{"market_book": "", "market_home_ml": null, "matchup": "SJS@VGK", "name": "Yaroslav Askarov", "player_id": 8482137, "seen_at": "2026-12-16T17:01:06Z", "source": "rotowire", "status": "probable", "team": "SJS"}
+{"market_book": "", "market_home_ml": null, "matchup": "SJS@VGK", "name": "Carter Hart", "player_id": 8479394, "seen_at": "2026-12-16T17:01:06Z", "source": "rotowire", "status": "probable", "team": "VGK"}
+{"market_book": "", "market_home_ml": null, "matchup": "NYR@PHI", "name": "Joseph Woll", "player_id": 8479361, "seen_at": "2026-12-16T17:01:06Z", "source": "dailyfaceoff", "status": "confirmed", "team": "PHI"}
