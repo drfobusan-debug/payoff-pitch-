@@ -51,6 +51,8 @@ MIN_TOTAL_EDGE = 0.5  # pts better than sharp consensus
 MIN_TOTAL_STEAM = 1.0  # open->now steam toward side, still priced >= sharp
 MIN_PRA_LINE_EDGE = 1.0  # pts higher Under line than consensus
 MIN_PRA_PROB_EDGE = 3.0  # % no-vig fair Under edge at same/better line (44-30, +14.7% in 2026-27)
+MIN_PRA_Z_N = 10  # minimum graded main-line PRA Under games to enter z-score screen
+MIN_PRA_Z_SCORE = 1.65  # one-sided p < 0.05 vs no-vig fair
 MAX_PRA_PICKS = 5
 MAX_JUICE = -125.0
 MAX_QUOTE_SKEW_SEC = 1800.0  # ignore exec quotes >30m out of sync with sharp quotes
@@ -137,11 +139,23 @@ class ClvPick:
 
 
 @dataclass(frozen=True)
+class PraZLeader:
+    name: str
+    n: int
+    wins: int
+    losses: int
+    z_score: float
+    units: float
+    roi: float
+
+
+@dataclass(frozen=True)
 class ScanReport:
     slate_date: str
     games: int
     picks: tuple[ClvPick, ...]
     notes: tuple[str, ...]
+    pra_z_leaders: tuple[PraZLeader, ...] = ()
 
     @property
     def subject(self) -> str:
@@ -186,6 +200,7 @@ class AuditReport:
     ats_summary: AuditSummary
     total_summary: AuditSummary
     pra_summary: AuditSummary
+    pra_z_summary: AuditSummary
     watchlist_summary: AuditSummary
 
     @property
@@ -278,6 +293,69 @@ def _quotes_in_sync(a_ts: str, b_ts: str) -> bool:
     if ta is None or tb is None:
         return True
     return abs((ta - tb).total_seconds()) <= MAX_QUOTE_SKEW_SEC
+
+
+def pra_under_z_leaders(
+    root: Path,
+    before_day: Date,
+    *,
+    min_n: int = MIN_PRA_Z_N,
+    min_z: float = MIN_PRA_Z_SCORE,
+) -> tuple[PraZLeader, ...]:
+    """Rank players by season-to-date PRA Under z-score vs no-vig fair strictly before ``before_day``."""
+    ldir = root / "ledger"
+    if not ldir.exists():
+        return ()
+    days: list[Date] = []
+    for p in ldir.iterdir():
+        if not p.is_dir():
+            continue
+        try:
+            d = Date.fromisoformat(p.name)
+        except ValueError:
+            continue
+        if d < before_day:
+            days.append(d)
+    if not days:
+        return ()
+    rows = ledger.graded_rows(root, sorted(days))
+    by_player: dict[str, list[ledger.LedgerRow]] = defaultdict(list)
+    for m in props.main_lines(rows):
+        if m.key[2] != "pl_pra" or m.under is None:
+            continue
+        r = m.under
+        if not r.graded or r.pnl is None or r.pnl == 0 or r.fair is None:
+            continue
+        by_player[m.key[3]].append(r)
+
+    out: list[PraZLeader] = []
+    for name, rs in by_player.items():
+        n = len(rs)
+        if n < min_n:
+            continue
+        wins = sum(1 for r in rs if (r.pnl or 0.0) > 0.0)
+        losses = n - wins
+        exp_wins = sum(r.fair or 0.5 for r in rs)
+        var = sum((r.fair or 0.5) * (1.0 - (r.fair or 0.5)) for r in rs)
+        if var <= 0:
+            continue
+        z = (wins - exp_wins) / math.sqrt(var)
+        if z < min_z:
+            continue
+        units = sum(r.pnl or 0.0 for r in rs)
+        out.append(
+            PraZLeader(
+                name=name,
+                n=n,
+                wins=wins,
+                losses=losses,
+                z_score=round(z, 2),
+                units=round(units, 2),
+                roi=units / n,
+            )
+        )
+    out.sort(key=lambda e: (-e.z_score, -e.n, e.name))
+    return tuple(out)
 
 
 def build_schedule(root: Path, day: Date, matchups: Iterable[str] = ()) -> schedule_bands.Schedule:
@@ -376,6 +454,7 @@ def scan_day(
     now_utc: str | None = None,
     schedule: schedule_bands.Schedule | None = None,
     watched: Sequence[tuple[str, str]] | None = None,
+    pra_z_leaders: Sequence[PraZLeader] = (),
 ) -> ScanReport:
     """Scan one slate's archived pre-tip quotes for observable NBA +CLV spots."""
     now_dt = parse_utc(now_utc) if now_utc else None
@@ -396,10 +475,12 @@ def scan_day(
 
     watch_pairs = tuple(watched) if watched is not None else props.watchlist()
     watch_norm = {(norm_name(name), mkt) for name, mkt in watch_pairs}
+    pra_z_map = {norm_name(e.name): e for e in pra_z_leaders}
     watch_notes: list[str] = []
 
     game_candidates: dict[tuple[str, str], ClvPick] = {}
     pra_candidates: list[ClvPick] = []
+    pra_z_candidates: dict[tuple[str, str], ClvPick] = {}
     watch_candidates: dict[tuple[str, str, str], ClvPick] = {}
 
     for key, (sh_line, sh_bks, used_fb) in cur_cons.items():
@@ -459,11 +540,22 @@ def scan_day(
                     trig = "watchlist"
                     bnds = (BAND_PRA_UNDER,) if mkt == "pl_pra" else ()
             else:
-                if edge >= MIN_PRA_LINE_EDGE:
+                z_entry = pra_z_map.get(norm_name(ent)) if mkt == "pl_pra" else None
+                if z_entry is not None and (
+                    edge >= 0.5
+                    or (p_edge is not None and p_edge >= 0.0)
+                    or (steam is not None and steam >= 0.5)
+                ):
+                    trig = "pra_z_clv"
+                    bnds = (
+                        BAND_PRA_UNDER,
+                        f"PRA Z-screen (z={z_entry.z_score:+.2f}, {z_entry.wins}-{z_entry.losses})",
+                    )
+                elif edge >= MIN_PRA_LINE_EDGE:
                     trig = "sharp_edge"
+                    bnds = (BAND_PRA_UNDER,)
                 elif p_edge is not None and p_edge >= MIN_PRA_PROB_EDGE:
                     trig = "prob_edge"
-                if trig:
                     bnds = (BAND_PRA_UNDER,)
             if trig:
                 qualified_exec.append((eb, q.line, q.american, edge, p_edge, steam, trig, bnds))
@@ -557,11 +649,21 @@ def scan_day(
             prev = watch_candidates.get(wkey)
             if prev is None or pick.score > prev.score:
                 watch_candidates[wkey] = pick
+        elif trigger == "pra_z_clv":
+            zkey = (eid, norm_name(ent))
+            prev = pra_z_candidates.get(zkey)
+            if prev is None or pick.score > prev.score:
+                pra_z_candidates[zkey] = pick
         else:
             pra_candidates.append(pick)
 
     top_pra = sorted(pra_candidates, key=lambda p: (-p.score, p.label))[:MAX_PRA_PICKS]
-    all_picks = list(game_candidates.values()) + list(watch_candidates.values()) + top_pra
+    all_picks = (
+        list(game_candidates.values())
+        + list(watch_candidates.values())
+        + list(pra_z_candidates.values())
+        + top_pra
+    )
     picks = tuple(sorted(all_picks, key=lambda p: (-p.score, p.matchup, p.market, p.label)))
 
     notes = [
@@ -569,11 +671,18 @@ def scan_day(
         f"Game lines: ATS >= +{MIN_ATS_EDGE:g} pt vs sharp; Totals >= +{MIN_TOTAL_EDGE:g} pt vs sharp "
         f"or >= +{MIN_TOTAL_STEAM:g} pt steam priced >= sharp. Max juice {MAX_JUICE:.0f}.",
         f"Props: PRA Under >= +{MIN_PRA_LINE_EDGE:g} pt or >= +{MIN_PRA_PROB_EDGE:g}% no-vig edge "
-        f"(top {MAX_PRA_PICKS}); Watchlist Unders tracked at/better than consensus.",
+        f"(top {MAX_PRA_PICKS}); PRA Z-screen (n>={MIN_PRA_Z_N}, z>={MIN_PRA_Z_SCORE:+.2f}) & Watchlist "
+        f"Unders tracked whenever priced at/better than consensus.",
         "Always check late NBA injury/lineup reports before tipoff.",
     ]
     notes.extend(sorted(set(watch_notes)))
-    return ScanReport(slate_date=day, games=len(matchups), picks=picks, notes=tuple(notes))
+    return ScanReport(
+        slate_date=day,
+        games=len(matchups),
+        picks=picks,
+        notes=tuple(notes),
+        pra_z_leaders=tuple(pra_z_leaders),
+    )
 
 
 def picks_dir(root: Path) -> Path:
@@ -618,17 +727,32 @@ def load_report(path: Path) -> ScanReport:
         )
         for p in raw.get("picks", [])
     )
+    z_leaders = tuple(
+        PraZLeader(
+            name=e["name"],
+            n=int(e["n"]),
+            wins=int(e["wins"]),
+            losses=int(e["losses"]),
+            z_score=float(e["z_score"]),
+            units=float(e["units"]),
+            roi=float(e["roi"]),
+        )
+        for e in raw.get("pra_z_leaders", [])
+    )
     return ScanReport(
         slate_date=raw["slate_date"],
         games=int(raw.get("games", 0)),
         picks=picks,
         notes=tuple(raw.get("notes", [])),
+        pra_z_leaders=z_leaders,
     )
 
 
 def _section_tag(p: ClvPick) -> str:
     if p.trigger == "watchlist":
         return "WATCHLIST"
+    if p.trigger == "pra_z_clv":
+        return "PRA_Z+CLV"
     if p.market == "pl_pra":
         return "PRA_UNDER"
     return p.market.upper()
@@ -655,6 +779,17 @@ def render_scan_text(report: ScanReport) -> str:
             f"| ref {sh_str} | edge {p.edge_pts:+.1f}pt{prob_bit}{steam_bit}{band_bit}"
         )
         lines.append(f"   {p.blurb}")
+    if report.pra_z_leaders:
+        lines.append("")
+        lines.append(
+            f"== PRA Under Z-Score Monitor (n>={MIN_PRA_Z_N}, z>={MIN_PRA_Z_SCORE:+.2f} vs no-vig; "
+            "pair with +CLV — multiple-testing caveat applies) =="
+        )
+        for e in report.pra_z_leaders[:15]:
+            lines.append(
+                f"  {e.name:24s} {e.wins:2d}-{e.losses:2d} (n={e.n:2d}) "
+                f"| z={e.z_score:+5.2f} | {e.units:+6.2f}u ({100 * e.roi:+5.1f}% ROI)"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -693,17 +828,50 @@ def _scan_table_html(title: str, picks: Sequence[ClvPick]) -> str:
     )
 
 
+def _z_table_html(leaders: Sequence[PraZLeader]) -> str:
+    if not leaders:
+        return ""
+    rows = [
+        "<tr>"
+        f"<td><b>{html.escape(e.name)}</b></td>"
+        f"<td>{e.wins}-{e.losses} (n={e.n})</td>"
+        f"<td><b>{e.z_score:+.2f}</b></td>"
+        f"<td>{e.units:+.2f}u</td>"
+        f"<td>{100 * e.roi:+.1f}%</td>"
+        "</tr>"
+        for e in leaders[:15]
+    ]
+    return (
+        "<h3 style='margin-top:16px;margin-bottom:4px'>"
+        f"PRA Under Z-Score Monitor (n&ge;{MIN_PRA_Z_N}, z&ge;{MIN_PRA_Z_SCORE:+.2f} vs no-vig fair)</h3>"
+        "<p style='margin:0 0 6px 0;font-size:11px;color:#52606d'>"
+        "Paper-monitored player screen paired with +CLV. Multiple-testing caveat: across ~180 players, "
+        "~9 exceed z&ge;+1.65 by chance alone — audit live rather than betting blindly.</p>"
+        "<table border='1' cellpadding='4' cellspacing='0' "
+        "style='border-collapse:collapse;font-size:11.5px;width:75%'>"
+        "<tr style='background:#f0f3f7'><th>Player</th><th>PRA Under W-L</th>"
+        "<th>Z-Score</th><th>Units</th><th>ROI</th></tr>"
+        + "".join(rows)
+        + "</table>"
+    )
+
+
 def render_scan_html(report: ScanReport) -> str:
     game_picks = [p for p in report.picks if not p.is_prop]
     watch_picks = [p for p in report.picks if p.trigger == "watchlist"]
-    pra_picks = [p for p in report.picks if p.is_prop and p.trigger != "watchlist"]
+    pra_z_picks = [p for p in report.picks if p.trigger == "pra_z_clv"]
+    pra_picks = [
+        p for p in report.picks if p.is_prop and p.trigger not in ("watchlist", "pra_z_clv")
+    ]
     sections = (
         _scan_table_html("Game Spreads & Totals (+CLV)", game_picks)
         + _scan_table_html("Tracked Watchlist Player Props (Under)", watch_picks)
+        + _scan_table_html("PRA Under Z-Screen + +CLV (Monitored)", pra_z_picks)
         + _scan_table_html("PRA Unders (+CLV)", pra_picks)
     )
     if not sections:
         sections = "<p>No NBA game lines or props cleared the pre-tip +CLV bar today.</p>"
+    sections += _z_table_html(report.pra_z_leaders)
     notes_html = "".join(f"<li>{html.escape(n)}</li>" for n in report.notes)
     return (
         "<html><head><meta charset='utf-8'><style>"
@@ -850,8 +1018,15 @@ def audit_picks(root: Path, as_of: Date) -> AuditReport:
             "Game Totals", [g for g in all_graded if g.pick.market == "game_total"]
         ),
         pra_summary=_summarize(
-            "PRA Under",
-            [g for g in all_graded if g.pick.market == "pl_pra" and g.pick.trigger != "watchlist"],
+            "PRA Under (+CLV)",
+            [
+                g
+                for g in all_graded
+                if g.pick.market == "pl_pra" and g.pick.trigger not in ("watchlist", "pra_z_clv")
+            ],
+        ),
+        pra_z_summary=_summarize(
+            "PRA Z-screen + +CLV", [g for g in all_graded if g.pick.trigger == "pra_z_clv"]
         ),
         watchlist_summary=_summarize(
             "Watchlist Props", [g for g in all_graded if g.pick.trigger == "watchlist"]
@@ -879,6 +1054,7 @@ def render_audit_text(report: AuditReport) -> str:
         _fmt_summary(report.ats_summary),
         _fmt_summary(report.total_summary),
         _fmt_summary(report.pra_summary),
+        _fmt_summary(report.pra_z_summary),
         _fmt_summary(report.watchlist_summary),
         "",
         f"== Yesterday's picks ({report.yesterday}) ==",
@@ -924,6 +1100,7 @@ def render_audit_html(report: AuditReport) -> str:
                 report.ats_summary,
                 report.total_summary,
                 report.pra_summary,
+                report.pra_z_summary,
                 report.watchlist_summary,
             )
         )

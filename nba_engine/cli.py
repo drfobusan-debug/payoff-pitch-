@@ -1319,6 +1319,7 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
         tips_by_event=_ledger_tips(root, day),
         now_utc=_stamp(_utcnow()),
         schedule=clv_picks.build_schedule(root, day, {r.matchup for r in rows}),
+        pra_z_leaders=clv_picks.pra_under_z_leaders(root, day),
     )
     path = clv_picks.save_report(report, root)
     text = clv_picks.render_scan_text(report)

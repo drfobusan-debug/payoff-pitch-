@@ -342,3 +342,45 @@ def test_player_alias_and_per_book_pra_eligibility(tmp_path: Path) -> None:
     )
     audit = clv_picks.audit_picks(tmp_path, Date(2026, 12, 16))
     assert audit.pra_summary.wins == 1
+
+
+def test_pra_z_score_leaders_paired_with_clv_and_audited(tmp_path: Path) -> None:
+    day = Date(2026, 12, 15)
+    z_leaders = (
+        clv_picks.PraZLeader("DeMar DeRozan", n=15, wins=13, losses=2, z_score=2.85, units=9.79, roi=0.653),
+    )
+    # DeRozan has +0.5 pt Under edge (below general +1.0 pt bar, but qualifies via PRA Z-screen + +CLV!)
+    rows = [
+        _q(day="2026-12-15", matchup="SAC @ LAL", eid="z1", market="pl_pra", side="under", entity="DeMar DeRozan", book="betonlineag", line=28.5, american=-115.0, opp=-115.0),
+        _q(day="2026-12-15", matchup="SAC @ LAL", eid="z1", market="pl_pra", side="under", entity="DeMar DeRozan", book="fanduel", line=28.5, american=-112.0, opp=-118.0),
+        _q(day="2026-12-15", matchup="SAC @ LAL", eid="z1", market="pl_pra", side="under", entity="DeMar DeRozan", book="draftkings", line=29.0, american=-110.0, opp=-110.0),
+    ]
+    rep = clv_picks.scan_day("2026-12-15", rows, pra_z_leaders=z_leaders)
+    assert len(rep.picks) == 1
+    p = rep.picks[0]
+    assert p.trigger == "pra_z_clv"
+    assert any("PRA Z-screen" in b for b in p.bands)
+    saved = clv_picks.save_report(rep, tmp_path)
+    assert clv_picks.load_report(saved) == rep
+    assert "DeMar DeRozan" in clv_picks.render_scan_text(rep)
+    assert "PRA Under Z-Score Monitor" in clv_picks.render_scan_html(rep)
+
+    boxes.write_results(
+        tmp_path,
+        day,
+        [
+            GameResult(
+                espn_id="e4",
+                game_date=day,
+                away="SAC",
+                home="LAL",
+                state="STATUS_FINAL",
+                away_q=(25, 25, 25, 25),
+                home_q=(26, 26, 26, 26),
+                players=(PlayerLine("10", "SAC", "DeMar DeRozan", 34, 18, 4, 3, 0),),  # PRA=25 -> WIN
+            )
+        ],
+    )
+    audit = clv_picks.audit_picks(tmp_path, Date(2026, 12, 16))
+    assert audit.pra_z_summary.wins == 1
+    assert audit.band_clv_summary.wins == 1
