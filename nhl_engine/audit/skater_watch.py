@@ -803,7 +803,9 @@ def audit_season(
             continue
         line = min(overs, key=lambda r: abs(r.consensus - 0.5)).line
         assert line is not None
-        best = _best_exec_totals(main_rows, line)
+        best = _best_exec_totals(
+            main_rows, line, allowed_markets=("game_total", "game_total_alt")
+        )
         for side_key, row in best.items():
             main_tot[(night, matchup, side_key)] = (row, line)
 
