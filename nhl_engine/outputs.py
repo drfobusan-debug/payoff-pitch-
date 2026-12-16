@@ -108,6 +108,16 @@ def _watch_summary_lines(watch: SkaterWatchReport | None) -> list[str]:
             )
     else:
         lines.append("  +CLV: none tonight")
+    if watch.b2b_fav_games:
+        for b in watch.b2b_fav_games:
+            u_flag = " [+CLV]" if b.under_pos_clv else ""
+            ml_flag = " [+CLV]" if b.ml_pos_clv else ""
+            lines.append(
+                f"  B2B-FAV  {b.matchup:<10s} ({b.away_team} B2B vs rested {b.home_team})"
+                f" {b.under_quote}{u_flag} | {b.ml_quote}{ml_flag}"
+            )
+    else:
+        lines.append("  B2B-FAV: none tonight")
     if watch.audit_rows:
         lines.append("  AUDIT (season-to-date, graded-only):")
         for a in watch.audit_rows:
@@ -131,6 +141,14 @@ def _watch_game_lines(matchup: str, watch: SkaterWatchReport | None) -> list[str
             out.append(
                 f"  [STAR-OUT WATCH: {REACTION_LABELS.get(s.reaction, s.reaction.upper())}] {s.source} est {s.est_total_delta:+.2f}g"
                 f" vs mkt {mv} -> {s.best_quote}{stale} ({'; '.join(s.missing)})"
+            )
+    for b in watch.b2b_fav_games:
+        if b.matchup == matchup:
+            u_flag = " [+CLV]" if b.under_pos_clv else ""
+            ml_flag = " [+CLV]" if b.ml_pos_clv else ""
+            out.append(
+                f"  [B2B RESTED FAV WATCH] {b.away_team} B2B vs rested {b.home_team}: "
+                f"{b.under_quote}{u_flag} | {b.ml_quote}{ml_flag}"
             )
     clvs = [c for c in watch.pos_clv_games if c.matchup == matchup]
     if clvs:
@@ -212,7 +230,7 @@ def render_brief(card: SlateCard, *, watch: SkaterWatchReport | None = None) -> 
                 f" {r.consensus:.3f} | {r.edge:+.3f} | {r.tier} |"
             )
         out.append("")
-    if watch is not None and (watch.star_out_games or watch.pos_clv_games):
+    if watch is not None and (watch.star_out_games or watch.pos_clv_games or watch.b2b_fav_games):
         out.append("## Star-Out (RAPM/MoneyPuck) & +CLV Watch (graded-only)")
         for s in watch.star_out_games:
             mv = f"{s.actual_total_move:+.2f}g" if s.actual_total_move is not None else "n/a"
@@ -224,9 +242,16 @@ def render_brief(card: SlateCard, *, watch: SkaterWatchReport | None = None) -> 
             out.append(
                 f"- **+CLV {c.matchup}**: {c.selection} {_american(c.american)} ({c.book}, {c.kind})"
             )
+        for b in watch.b2b_fav_games:
+            u_flag = " [+CLV]" if b.under_pos_clv else ""
+            ml_flag = " [+CLV]" if b.ml_pos_clv else ""
+            out.append(
+                f"- **B2B Rested Fav {b.matchup}**: {b.under_quote}{u_flag} | {b.ml_quote}{ml_flag}"
+            )
         out.append("")
     out.append("## Games")
     star_map = {s.matchup: s for s in watch.star_out_games} if watch else {}
+    b2b_map = {b.matchup: b for b in watch.b2b_fav_games} if watch else {}
     clv_map: dict[str, list[str]] = {}
     if watch:
         for c in watch.pos_clv_games:
@@ -237,6 +262,9 @@ def render_brief(card: SlateCard, *, watch: SkaterWatchReport | None = None) -> 
         if g.matchup in star_map:
             st = star_map[g.matchup]
             tags.append(f"Star-Out: {REACTION_LABELS.get(st.reaction, st.reaction.upper())} ({st.lean})")
+        if g.matchup in b2b_map:
+            bf = b2b_map[g.matchup]
+            tags.append(f"B2B Rested Fav ({bf.under_quote}{' +CLV' if bf.under_pos_clv else ''}; {bf.ml_quote}{' +CLV' if bf.ml_pos_clv else ''})")
         if g.matchup in clv_map:
             tags.append("+CLV: " + ", ".join(clv_map[g.matchup][:2]))
         suffix = (" | " + " | ".join(tags)) if tags else ""

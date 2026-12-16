@@ -457,3 +457,63 @@ def test_review_regressions_lookahead_push_halfgoal_pl_and_force_snapshot(tmp_pa
     stars_res = skater_watch.pick_tonight_star_outs(card_half, resolved_avail, [], by_id, by_name)
     assert len(stars_res) == 1
     assert stars_res[0].reaction == "undervalued_stale"
+
+
+def test_b2b_rested_fav_under_and_ml_watch_and_audit(tmp_path: Path) -> None:
+    df = _sample_skater_df()
+    by_id, by_name = skater_watch.build_skater_impacts(df)
+
+    # Tonight (2026-12-17): TOR played yesterday (B2B), BOS is rested & home fav (58.5% ML)
+    rows = [
+        _ledger_row(
+            slate="2026-12-17", matchup="TOR @ BOS", market="game_total",
+            side="over", book="draftkings", line=6.0, american=-108.0, consensus=0.46,
+        ),
+        _ledger_row(
+            slate="2026-12-17", matchup="TOR @ BOS", market="game_total",
+            side="under", book="draftkings", line=6.0, american=-105.0, consensus=0.54,
+        ),
+        _ledger_row(
+            slate="2026-12-17", matchup="TOR @ BOS", market="game_ml",
+            side="BOS", book="betmgm", line=None, american=-135.0, consensus=0.585,
+        ),
+    ]
+    card = SlateCard(
+        slate_date=Date(2026, 12, 17),
+        season=2026,
+        priced_at="2026-12-17T21:00:00Z",
+        tag="initial",
+        prior_version="test",
+        games=[_game_card("TOR @ BOS", rows)],
+    )
+    b2b = skater_watch.pick_tonight_b2b_favs(card, [], played_yesterday={"TOR"})
+    assert len(b2b) == 1
+    g = b2b[0]
+    assert g.matchup == "TOR @ BOS"
+    assert g.under_stale is True
+    assert g.under_pos_clv is True
+    assert g.ml_pos_clv is True  # -135 implied 57.4% < 58.5% consensus (+EV > 0)
+    # Must NOT flag when home team also played yesterday
+    assert skater_watch.pick_tonight_b2b_favs(card, [], played_yesterday={"TOR", "BOS"}) == []
+
+    # Rendering in TXT, MD, and HTML includes B2B Rested Fav Watch
+    watch = skater_watch.SkaterWatchReport([], [], [], "MoneyPuck", b2b_fav_games=b2b)
+    assert "B2B RESTED FAV WATCH" in render_card(card, watch=watch)
+    assert "B2B Rested Fav TOR @ BOS" in render_brief(card, watch=watch)
+    html = render_html(card, ReportContext(skater_watch=watch))
+    assert "Rested Home Fav vs. Away B2B Watch" in html
+    assert "B2B Rested Fav Watch" in html
+
+    # Audit: 2026-12-14 TOR played; 2026-12-15 TOR @ BOS (BOS rested home fav) -> Under + ML win w/ +CLV
+    graded = [
+        _ledger_row(slate="2026-12-14", matchup="TOR @ NYR", market="game_ml", side="NYR", line=None, american=-110.0, consensus=0.52, outcome="win", pnl=0.909),
+        _ledger_row(slate="2026-12-15", matchup="TOR @ BOS", market="game_ml", side="BOS", line=None, american=-135.0, consensus=0.585, close_consensus=0.60, clv=0.015, outcome="win", pnl=0.7407),
+        _ledger_row(slate="2026-12-15", matchup="TOR @ BOS", market="game_total", side="over", line=6.0, american=-110.0, consensus=0.46, outcome="loss", pnl=-1.0),
+        _ledger_row(slate="2026-12-15", matchup="TOR @ BOS", market="game_total", side="under", line=6.0, american=-105.0, consensus=0.54, close_consensus=0.56, clv=0.02, outcome="win", pnl=0.9524),
+    ]
+    audit = skater_watch.audit_season(tmp_path, graded, by_id, by_name, before_slate=Date(2026, 12, 16))
+    by_key = {(r.name, r.split): r for r in audit}
+    assert by_key[("B2B Rested Fav Under — All", "replay")].n == 1
+    assert by_key[("B2B Rested Fav Under — +CLV", "replay")].wins == 1
+    assert by_key[("B2B Rested Fav ML — All", "replay")].n == 1
+    assert by_key[("B2B Rested Fav ML — +CLV", "replay")].wins == 1

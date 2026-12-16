@@ -594,8 +594,9 @@ def _watch_game_block(g: GameCard, ctx: ReportContext) -> str:
     if watch is None:
         return ""
     star: StarOutGame | None = next((s for s in watch.star_out_games if s.matchup == g.matchup), None)
+    b2b = next((b for b in watch.b2b_fav_games if b.matchup == g.matchup), None)
     clvs = [c for c in watch.pos_clv_games if c.matchup == g.matchup]
-    if star is None and not clvs:
+    if star is None and b2b is None and not clvs:
         return ""
     parts = ["<div class='pod'>"]
     if star is not None:
@@ -608,8 +609,20 @@ def _watch_game_block(g: GameCard, ctx: ReportContext) -> str:
             f"<br><span class='muted'>Missing: {escape('; '.join(star.missing))} · "
             f"Goalies: {escape(star.goalie_note)}</span>"
         )
-    if clvs:
+    if b2b is not None:
         if star is not None:
+            parts.append("<br>")
+        u_tag = " <b>[+CLV]</b>" if b2b.under_pos_clv else ""
+        ml_tag = " <b>[+CLV]</b>" if b2b.ml_pos_clv else ""
+        parts.append(
+            f"<span class='ptag'>B2B Rested Fav Watch</span> "
+            f"<span>{escape(b2b.away_team)} on B2B vs rested fav {escape(b2b.home_team)} "
+            f"({b2b.home_ml_consensus * 100:.0f}%): "
+            f"<b>{escape(b2b.under_quote)}</b>{u_tag} &middot; "
+            f"<b>{escape(b2b.ml_quote)}</b>{ml_tag}</span>"
+        )
+    if clvs:
+        if star is not None or b2b is not None:
             parts.append("<br>")
         items = "; ".join(
             f"<b>{escape(c.selection)}</b> {_american(c.american)} ({escape(c.book)}, {escape(c.kind)}"
@@ -680,6 +693,28 @@ def _skater_watch_block(ctx: ReportContext) -> str:
         )
     else:
         sections.append("<p class='sbnote'>No qualifying +CLV / stale-book games on tonight's slate.</p>")
+
+    if watch.b2b_fav_games:
+        brows = []
+        for b in watch.b2b_fav_games:
+            u_flag = "<b>+CLV</b>" + (" (STALE)" if b.under_stale else "") if b.under_pos_clv else "watch"
+            ml_flag = "<b>+CLV</b>" if b.ml_pos_clv else "watch"
+            brows.append(
+                f"<tr><td><b>{escape(b.matchup)}</b></td>"
+                f"<td>{escape(b.under_quote)}</td><td>{u_flag}</td>"
+                f"<td>{escape(b.ml_quote)}</td><td>{ml_flag}</td>"
+                f"<td>{escape(b.goalie_note)}</td></tr>"
+            )
+        sections.append(
+            "<p class='ctx'><b>Rested Home Fav vs. Away B2B Watch (Under + Home ML)</b> "
+            "<span class='muted'>(away played yesterday, home rested &gt;50% ML; +CLV = live stale or &ge; +1.5% steam)</span></p>"
+            "<table><tr><th>game</th><th>Under quote</th><th>Under +CLV</th>"
+            "<th>Home ML quote</th><th>ML +CLV</th><th>goalies</th></tr>"
+            + "".join(brows)
+            + "</table>"
+        )
+    else:
+        sections.append("<p class='sbnote'>No rested home favorites vs. away B2B on tonight's slate.</p>")
 
     if watch.audit_rows:
         arows = []

@@ -34,13 +34,15 @@ import re
 import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date as Date
+from datetime import timedelta
 from pathlib import Path
 
 import pandas as pd
 
 from engine_common.bands import CALL_SE, MIN_N
+from nhl_engine.audit import ledger as ledger_mod
 from nhl_engine.audit.ledger import LedgerRow
 from nhl_engine.data.availability import Availability, current_out, read_log
 from nhl_engine.data.capture import QuoteRow, read_day
@@ -181,11 +183,28 @@ class WatchAuditRow:
 
 
 @dataclass(frozen=True)
+class B2BFavGame:
+    matchup: str
+    home_team: str
+    away_team: str
+    home_ml_consensus: float
+    ml_quote: str
+    ml_pos_clv: bool
+    ml_move_prob: float | None
+    under_quote: str
+    under_pos_clv: bool
+    under_stale: bool
+    under_move_prob: float | None
+    goalie_note: str
+
+
+@dataclass(frozen=True)
 class SkaterWatchReport:
     star_out_games: list[StarOutGame]
     pos_clv_games: list[PosClvGame]
     audit_rows: list[WatchAuditRow]
     impact_source: str
+    b2b_fav_games: list[B2BFavGame] = field(default_factory=list)
 
 
 def build_skater_impacts(
@@ -747,6 +766,117 @@ def pick_tonight_pos_clv(
     return out
 
 
+def _teams_played_on(
+    data_dir: Path,
+    target_date: Date,
+    graded: Sequence[LedgerRow],
+) -> set[str]:
+    """Teams that played on ``target_date`` (from graded/initial ledgers or archived quotes)."""
+    iso = target_date.isoformat()
+    teams: set[str] = set()
+    for r in graded:
+        if r.slate_date == iso:
+            teams.add(r.away)
+            teams.add(r.home)
+    if teams:
+        return teams
+    for prefix in ("graded", "initial"):
+        p = data_dir / "ledger" / f"{prefix}_{iso}.json"
+        if p.exists():
+            for r in ledger_mod.load_rows(p):
+                teams.add(r.away)
+                teams.add(r.home)
+            if teams:
+                return teams
+    for q in read_day(data_dir, target_date):
+        parts = [x.strip() for x in q.matchup.split("@")]
+        if len(parts) == 2:
+            teams.add(parts[0])
+            teams.add(parts[1])
+    return teams
+
+
+def pick_tonight_b2b_favs(
+    card: SlateCard,
+    quotes: Sequence[QuoteRow],
+    played_yesterday: set[str],
+    *,
+    steam_min: float = STEAM_MOVE_MIN,
+) -> list[B2BFavGame]:
+    """Identify tonight's Rested Home Favorites vs. Away B2B (Home ML + Total Under watch)."""
+    if not played_yesterday:
+        return []
+    series = _consensus_from_quotes(quotes)
+    live_lines = _live_total_lines_by_book(quotes) if quotes else None
+    flagged: list[B2BFavGame] = []
+
+    for game in card.games:
+        if game.away not in played_yesterday or game.home in played_yesterday:
+            continue
+        ml_rows = [
+            r
+            for r in game.rows
+            if r.market == "game_ml" and r.side == game.home and r.book in EXEC_BOOKS
+        ]
+        if not ml_rows:
+            continue
+        best_ml = max(ml_rows, key=lambda r: r.american)
+        if best_ml.consensus <= 0.50:
+            continue
+
+        m_key = game.matchup.replace(" ", "")
+        ml_hist = series.get((m_key, "game_ml", None, game.home), [])
+        ml_open = ml_hist[0][1] if ml_hist else None
+        ml_move = (best_ml.consensus - ml_open) if ml_open is not None else None
+        ml_stale_ev = best_ml.consensus * _profit(best_ml.american) - (1.0 - best_ml.consensus)
+        ml_pos_clv = (ml_stale_ev > 0.0) or (ml_move is not None and ml_move >= steam_min)
+        ml_quote = f"{game.home} ML {best_ml.american:+.0f} ({best_ml.book})"
+
+        curr_line, _curr_over, best_exec = _curr_main_total(game, live_lines=live_lines)
+        u_row = best_exec.get("under")
+        under_move: float | None = None
+        under_stale = False
+        under_pos_clv = False
+        if u_row is not None:
+            under_quote = f"Under {u_row.line:g} {u_row.american:+.0f} ({u_row.book})"
+            under_stale, _ = _is_stale_total(u_row, curr_line, "under")
+            u_hist = series.get((m_key, "game_total", u_row.line, "under"), [])
+            u_open = u_hist[0][1] if u_hist else None
+            under_move = (u_row.consensus - u_open) if u_open is not None else None
+            u_stale_ev = u_row.consensus * _profit(u_row.american) - (1.0 - u_row.consensus)
+            under_pos_clv = (
+                under_stale
+                or u_stale_ev > 0.0
+                or (under_move is not None and under_move >= steam_min)
+            )
+        else:
+            under_quote = f"Under {curr_line:g}" if curr_line is not None else "Under"
+
+        g_note = (
+            f"{game.away_in.starter.name} ({game.away_in.starter.status}) vs "
+            f"{game.home_in.starter.name} ({game.home_in.starter.status})"
+        )
+        flagged.append(
+            B2BFavGame(
+                matchup=game.matchup,
+                home_team=game.home,
+                away_team=game.away,
+                home_ml_consensus=round(best_ml.consensus, 4),
+                ml_quote=ml_quote,
+                ml_pos_clv=ml_pos_clv,
+                ml_move_prob=round(ml_move, 4) if ml_move is not None else None,
+                under_quote=under_quote,
+                under_pos_clv=under_pos_clv,
+                under_stale=under_stale,
+                under_move_prob=round(under_move, 4) if under_move is not None else None,
+                goalie_note=g_note,
+            )
+        )
+
+    flagged.sort(key=lambda g: (not (g.under_pos_clv or g.ml_pos_clv), -g.home_ml_consensus))
+    return flagged
+
+
 def _close_ev_for(row: LedgerRow) -> float | None:
     if row.close_consensus is None:
         return None
@@ -816,16 +946,27 @@ def audit_season(
     """Season-to-date graded audit with game-level net aggregation & replay/OOS split."""
     cutoff = before_slate.isoformat() if before_slate is not None else "9999-99-99"
     tot_by_game: dict[tuple[str, str], list[LedgerRow]] = defaultdict(list)
+    home_ml_by_game: dict[tuple[str, str], LedgerRow] = {}
+    team_dates: dict[str, set[str]] = defaultdict(set)
     clv_items: list[tuple[str, str, float, float | None, float | None]] = []
     seen_clv: set[tuple[str, str, str, str]] = set()
 
     for r in graded:
-        if r.outcome not in ("win", "loss", "push") or r.slate_date >= cutoff:
+        if r.slate_date >= cutoff:
+            continue
+        if r.outcome in ("win", "loss", "push"):
+            team_dates[r.away].add(r.slate_date)
+            team_dates[r.home].add(r.slate_date)
+        if r.outcome not in ("win", "loss", "push"):
             continue
         if r.book not in EXEC_BOOKS or is_prop(r.market):
             continue
         if r.market in ("game_total", "game_total_alt"):
             tot_by_game[(r.slate_date, r.matchup)].append(r)
+        if r.market == "game_ml" and r.side == r.home:
+            gk = (r.slate_date, r.matchup)
+            if gk not in home_ml_by_game or r.american > home_ml_by_game[gk].american:
+                home_ml_by_game[gk] = r
         if (
             r.outcome in ("win", "loss")
             and r.market in ("game_ml", "game_total")
@@ -878,7 +1019,48 @@ def audit_season(
         "rx_uncertainty": [],
         "star_pos_clv": [],
         "star_nonpos_clv": [],
+        "b2b_ml_all": [],
+        "b2b_ml_pos_clv": [],
+        "b2b_under_all": [],
+        "b2b_under_pos_clv": [],
     }
+
+    # Audit Rested Home Favorite vs. Away B2B (Home ML + Total Under, All vs +CLV).
+    for (night, matchup), ml_row in sorted(home_ml_by_game.items()):
+        if ml_row.consensus <= 0.50:
+            continue
+        try:
+            prev_iso = (Date.fromisoformat(night) - timedelta(days=1)).isoformat()
+        except ValueError:
+            continue
+        away_b2b = prev_iso in team_dates[ml_row.away]
+        home_b2b = prev_iso in team_dates[ml_row.home]
+        if not away_b2b or home_b2b:
+            continue
+        if ml_row.outcome in ("win", "loss"):
+            ml_item = (
+                night,
+                ml_row.outcome,
+                float(ml_row.pnl or 0.0),
+                ml_row.clv,
+                _close_ev_for(ml_row),
+            )
+            cohorts["b2b_ml_all"].append(ml_item)
+            if ml_row.clv is not None and ml_row.clv > 0:
+                cohorts["b2b_ml_pos_clv"].append(ml_item)
+        u_entry = main_tot.get((night, matchup, "under"))
+        if u_entry is not None and u_entry[0].outcome in ("win", "loss"):
+            u_row = u_entry[0]
+            u_item = (
+                night,
+                u_row.outcome,
+                float(u_row.pnl or 0.0),
+                u_row.clv,
+                _close_ev_for(u_row),
+            )
+            cohorts["b2b_under_all"].append(u_item)
+            if u_row.clv is not None and u_row.clv > 0:
+                cohorts["b2b_under_pos_clv"].append(u_item)
 
     for af in avail_files:
         night = af.stem
@@ -1001,6 +1183,10 @@ def audit_season(
     rows.extend(_split_rows("Rx: UNCERTAINTY", cohorts["rx_uncertainty"]))
     rows.extend(_split_rows("Star-Out w/ +CLV (>0)", cohorts["star_pos_clv"]))
     rows.extend(_split_rows("Star-Out w/ <=0 CLV", cohorts["star_nonpos_clv"]))
+    rows.extend(_split_rows("B2B Rested Fav Under — All", cohorts["b2b_under_all"]))
+    rows.extend(_split_rows("B2B Rested Fav Under — +CLV", cohorts["b2b_under_pos_clv"]))
+    rows.extend(_split_rows("B2B Rested Fav ML — All", cohorts["b2b_ml_all"]))
+    rows.extend(_split_rows("B2B Rested Fav ML — +CLV", cohorts["b2b_ml_pos_clv"]))
     rows.append(_summarize_audit("Card +CLV >= +2% (ML+Tot)", "all", clv_items))
     return rows
 
@@ -1030,6 +1216,7 @@ def build_watch(
 ) -> SkaterWatchReport:
     """Build the complete graded-only NHL Star-Out & +CLV watch report for ``card``."""
     by_id, by_name = load_skater_impacts(mp, season, rapm_5v5=rapm_5v5)
+    graded_list = list(graded)
     day_quotes = list(quotes) if quotes is not None else read_day(data_dir, card.slate_date)
     avail = read_log(data_dir, card.slate_date)
     prior_out = _prior_out_by_team(data_dir, card.slate_date)
@@ -1037,8 +1224,10 @@ def build_watch(
         card, avail, day_quotes, by_id, by_name, prior_out=prior_out
     )
     clv_games = pick_tonight_pos_clv(card, day_quotes)
+    played_yest = _teams_played_on(data_dir, card.slate_date - timedelta(days=1), graded_list)
+    b2b_games = pick_tonight_b2b_favs(card, day_quotes, played_yest)
     audit_rows = audit_season(
-        data_dir, graded, by_id, by_name, before_slate=card.slate_date
+        data_dir, graded_list, by_id, by_name, before_slate=card.slate_date
     )
     impact_src = "RAPM+MoneyPuck" if rapm_5v5 else "MoneyPuck (prior-season 5v5+PP/PK xG)"
     return SkaterWatchReport(
@@ -1046,10 +1235,12 @@ def build_watch(
         pos_clv_games=clv_games,
         audit_rows=audit_rows,
         impact_source=impact_src,
+        b2b_fav_games=b2b_games,
     )
 
 
 __all__ = [
+    "B2BFavGame",
     "GAME_DELTA_MIN",
     "OFF_STAR_DELTA",
     "OOS_START_DATE",
@@ -1069,6 +1260,7 @@ __all__ = [
     "has_star_scratch",
     "load_skater_impacts",
     "match_skater",
+    "pick_tonight_b2b_favs",
     "pick_tonight_pos_clv",
     "pick_tonight_star_outs",
 ]
