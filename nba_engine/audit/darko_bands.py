@@ -106,7 +106,7 @@ class _TotSnap:
     lines: dict[str, float]  # book -> total line (from under rows)
     under_odds: dict[str, tuple[float, float]]  # book -> (line, american)
     over_odds: dict[str, tuple[float, float]]  # book -> (line, american)
-    pairs: list[tuple[float, float, float]]  # (line, under_am, over_am)
+    pairs: dict[tuple[str, float], tuple[float, float]]  # (book, line) -> (under_am, over_am)
 
 
 def _read_day_total_snaps(
@@ -144,7 +144,7 @@ def _read_day_total_snaps(
                         continue
                     snap = ev_snaps.get(eid)
                     if snap is None:
-                        snap = _TotSnap(ts=ts, lines={}, under_odds={}, over_odds={}, pairs=[])
+                        snap = _TotSnap(ts=ts, lines={}, under_odds={}, over_odds={}, pairs={})
                         ev_snaps[eid] = snap
                     book = r.get("book", "")
                     side = r.get("side", "")
@@ -155,7 +155,9 @@ def _read_day_total_snaps(
                         opp = r.get("opposite_american")
                         if opp:
                             try:
-                                snap.pairs.append((line, am, float(opp)))
+                                k = (book, line)
+                                if mkt == "game_total" or k not in snap.pairs:
+                                    snap.pairs[k] = (am, float(opp))
                             except ValueError:
                                 pass
                     elif side == "over" and mkt == "game_total":
@@ -182,7 +184,7 @@ def _best_exec(snap: _TotSnap, side: str) -> tuple[str, float, float] | None:
 
 def _close_fair(snap: _TotSnap, side: str, line: float) -> float | None:
     probs: list[float] = []
-    for p_line, u_am, o_am in snap.pairs:
+    for (_, p_line), (u_am, o_am) in snap.pairs.items():
         if abs(p_line - line) >= 1e-6:
             continue
         pu, po = _implied(u_am), _implied(o_am)
