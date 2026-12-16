@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-16T17:00:39Z,2026-12-16,22473e82c56f0132a1d7b7f6a17369b2,MIA @ MEM,MIA,Nikola Jovic,Day-To-Day,,-0.5706,11.98,0.26,0.06,-0.07,-0.25,0.31,,
