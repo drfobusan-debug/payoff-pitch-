@@ -56,7 +56,7 @@ from engine_common.podcasts.run import read_feeds, run_within
 from engine_common.podcasts.shows import NBA
 from engine_runtime import altlines as alt_rt
 from engine_runtime import faststart
-from nba_engine import alarm, podcast, state
+from nba_engine import alarm, clv_picks, podcast, state
 from nba_engine.audit import altlines, ledger, schedule_bands, scorecard
 from nba_engine.audit import props as prop_reads
 from nba_engine.config import cache_dir, data_dir, load_config, output_dir
@@ -1294,6 +1294,73 @@ def cmd_board(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_clv_picks(args: argparse.Namespace) -> int:
+    """Research-only daily NBA +CLV scanner (DK/BetMGM vs sharp consensus).
+
+    Graded only — prices nothing, sets no gate, places no bet. Reads the day's
+    archived quotes, saves a snapshot for ``clv-audit``, and optionally emails.
+    """
+    root = data_dir()
+    day = _parse_date(args.date)
+    if not args.no_sync:
+        state.auto_pull(root)
+    pdir = clv_picks.picks_dir(root)
+    sent = pdir / f"{day.isoformat()}.sent"
+    if args.email and sent.exists() and not args.force:
+        print(f"{day}: research +CLV scan already emailed")
+        return 0
+    rows = capture.read_day(root, day)
+    if not rows and not args.force:
+        print(f"{day}: no archived quotes yet; research +CLV scan skipped")
+        return 0
+    report = clv_picks.scan_day(day.isoformat(), rows, tips_by_event=_ledger_tips(root, day))
+    path = clv_picks.save_report(report, root)
+    text = clv_picks.render_scan_text(report)
+    (pdir / f"{day.isoformat()}.txt").write_text(text)
+    print(text)
+    print(f"wrote {path}")
+    if args.email:
+        try:
+            res = send_package(
+                load_config(),
+                subject=report.subject,
+                html_body=clv_picks.render_scan_html(report),
+                text_body=text,
+                to=args.to,
+            )
+            sent.write_text(datetime.now(timezone.utc).isoformat())
+            print(f"emailed {res.recipient}")
+        except EmailNotConfigured as exc:
+            log.warning("clv-picks email skipped: %s", exc)
+    return 0
+
+
+def cmd_clv_audit(args: argparse.Namespace) -> int:
+    """Grade saved NBA +CLV scan snapshots against ESPN finals and closing sharp lines."""
+    root = data_dir()
+    day = _parse_date(args.date)
+    if not args.no_sync:
+        state.auto_pull(root)
+    report = clv_picks.audit_picks(root, day)
+    text = clv_picks.render_audit_text(report)
+    pdir = clv_picks.picks_dir(root)
+    (pdir / f"audit_{day.isoformat()}.txt").write_text(text)
+    print(text)
+    if args.email:
+        try:
+            res = send_package(
+                load_config(),
+                subject=report.subject,
+                html_body=clv_picks.render_audit_html(report),
+                text_body=text,
+                to=args.to,
+            )
+            print(f"emailed {res.recipient}")
+        except EmailNotConfigured as exc:
+            log.warning("clv-audit email skipped: %s", exc)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="nba-engine")
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -1463,6 +1530,27 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-seconds", type=float, help="stop the feed read (downloads, Whisper) after this long"
     )
     pod.set_defaults(func=cmd_podcast)
+
+    cp = sub.add_parser(
+        "clv-picks",
+        help="research-only daily NBA +CLV scan (DK/BetMGM vs sharp consensus)",
+    )
+    cp.add_argument("--date", help="slate date (ET), default today")
+    cp.add_argument("--email", action="store_true", help="email the daily +CLV scan")
+    cp.add_argument("--to", help="recipient (default NBAE_EMAIL_TO / GMAIL_USER)")
+    cp.add_argument("--force", action="store_true", help="re-send even if already emailed today")
+    cp.add_argument("--no-sync", action="store_true", help="do not pull engine-state")
+    cp.set_defaults(func=cmd_clv_picks)
+
+    ca = sub.add_parser(
+        "clv-audit",
+        help="grade saved NBA +CLV scan picks against ESPN finals and closing sharp lines",
+    )
+    ca.add_argument("--date", help="as-of date (ET), default today")
+    ca.add_argument("--email", action="store_true", help="email the +CLV audit")
+    ca.add_argument("--to", help="recipient (default NBAE_EMAIL_TO / GMAIL_USER)")
+    ca.add_argument("--no-sync", action="store_true", help="do not pull engine-state")
+    ca.set_defaults(func=cmd_clv_audit)
     return parser
 
 

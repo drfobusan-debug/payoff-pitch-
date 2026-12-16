@@ -1,0 +1,164 @@
+"""Tests for research-only NBA daily +CLV scanner and graded audit."""
+
+from __future__ import annotations
+
+from datetime import date as Date
+from pathlib import Path
+
+from nba_engine import clv_picks
+from nba_engine.data import boxes, capture
+from nba_engine.data.capture import QuoteRow
+from nba_engine.schemas import GameResult
+
+
+def _q(
+    *,
+    ts: str = "2026-12-16T18:00:00Z",
+    day: str = "2026-12-16",
+    matchup: str = "MIA @ MEM",
+    eid: str = "g1",
+    market: str = "game_ats",
+    side: str = "home",
+    entity: str = "MEM",
+    line: float = 2.5,
+    book: str = "betmgm",
+    american: float = -115.0,
+    opp: float = -105.0,
+) -> QuoteRow:
+    return QuoteRow(
+        captured_at=ts,
+        game_date=day,
+        matchup=matchup,
+        event_id=eid,
+        market=market,
+        side=side,
+        entity=entity,
+        line=line,
+        book=book,
+        american=american,
+        opposite_american=opp,
+        source="oddsapi",
+    )
+
+
+def test_ats_requires_one_point_vs_sharp_and_juice_cap() -> None:
+    rows = [
+        # Sharp consensus at +1.5 (MEM)
+        _q(book="circasports", line=1.5, american=-110.0),
+        _q(book="lowvig", line=1.5, american=-105.0),
+        _q(book="betonlineag", line=1.5, american=-108.0),
+        # BetMGM at +2.5 (-118) -> +1.0 pt edge, clears!
+        _q(book="betmgm", line=2.5, american=-118.0),
+        # Game 2: only +0.5 pt ATS edge -> rejected
+        _q(eid="g2", matchup="CLE @ ORL", book="circasports", line=4.0, american=-110.0),
+        _q(eid="g2", matchup="CLE @ ORL", book="lowvig", line=4.0, american=-105.0),
+        _q(eid="g2", matchup="CLE @ ORL", book="draftkings", line=4.5, american=-110.0),
+        # Game 3: +1.0 pt edge but juice -130 -> rejected
+        _q(eid="g3", matchup="UTA @ CHI", book="circasports", line=0.0, american=-110.0),
+        _q(eid="g3", matchup="UTA @ CHI", book="lowvig", line=0.0, american=-106.0),
+        _q(eid="g3", matchup="UTA @ CHI", book="betmgm", line=1.0, american=-130.0),
+    ]
+    rep = clv_picks.scan_day("2026-12-16", rows)
+    assert rep.games == 3
+    assert len(rep.picks) == 1
+    p = rep.picks[0]
+    assert p.event_id == "g1"
+    assert p.book == "betmgm"
+    assert p.edge_pts == 1.0
+    assert p.trigger == "sharp_edge"
+
+
+def test_totals_sharp_edge_steam_and_reject_worse_than_sharp() -> None:
+    rows = [
+        # Game 1: Over 226.5 at BetMGM vs sharp 227.5 -> +1.0 pt edge
+        _q(eid="t1", market="game_total", side="over", entity="", book="circasports", line=227.5),
+        _q(eid="t1", market="game_total", side="over", entity="", book="lowvig", line=227.5),
+        _q(eid="t1", market="game_total", side="over", entity="", book="betmgm", line=226.5, american=-112.0),
+        # Game 2: Under steamed 220 -> 218.5 (+1.5 pt toward Under), DK still at sharp 218.5 -> qualifies via steam
+        _q(ts="2026-12-16T14:00:00Z", eid="t2", matchup="WAS @ BOS", market="game_total", side="under", entity="", book="circasports", line=220.0),
+        _q(ts="2026-12-16T14:00:00Z", eid="t2", matchup="WAS @ BOS", market="game_total", side="under", entity="", book="lowvig", line=220.0),
+        _q(ts="2026-12-16T18:00:00Z", eid="t2", matchup="WAS @ BOS", market="game_total", side="under", entity="", book="circasports", line=218.5),
+        _q(ts="2026-12-16T18:00:00Z", eid="t2", matchup="WAS @ BOS", market="game_total", side="under", entity="", book="lowvig", line=218.5),
+        _q(ts="2026-12-16T18:00:00Z", eid="t2", matchup="WAS @ BOS", market="game_total", side="under", entity="", book="draftkings", line=218.5, american=-110.0),
+        # Game 3: Under steamed 220 -> 218.5, but DK overshot to 218.0 (-0.5 pt worse than sharp) -> REJECTED
+        _q(ts="2026-12-16T14:00:00Z", eid="t3", matchup="PHX @ DET", market="game_total", side="under", entity="", book="circasports", line=220.0),
+        _q(ts="2026-12-16T14:00:00Z", eid="t3", matchup="PHX @ DET", market="game_total", side="under", entity="", book="lowvig", line=220.0),
+        _q(ts="2026-12-16T18:00:00Z", eid="t3", matchup="PHX @ DET", market="game_total", side="under", entity="", book="circasports", line=218.5),
+        _q(ts="2026-12-16T18:00:00Z", eid="t3", matchup="PHX @ DET", market="game_total", side="under", entity="", book="lowvig", line=218.5),
+        _q(ts="2026-12-16T18:00:00Z", eid="t3", matchup="PHX @ DET", market="game_total", side="under", entity="", book="draftkings", line=218.0, american=-110.0),
+    ]
+    rep = clv_picks.scan_day("2026-12-16", rows)
+    by_eid = {p.event_id: p for p in rep.picks}
+    assert set(by_eid) == {"t1", "t2"}
+    assert by_eid["t1"].edge_pts == 1.0
+    assert by_eid["t2"].trigger == "steam"
+    assert by_eid["t2"].steam_pts == 1.5
+    assert "t3" not in by_eid
+
+
+def test_save_load_render_and_audit_grading(tmp_path: Path) -> None:
+    day = Date(2026, 12, 15)
+    card_rows = [
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_ats", side="home", book="circasports", line=1.5),
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_ats", side="home", book="lowvig", line=1.5),
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_ats", side="home", book="betmgm", line=2.5, american=-110.0),
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_total", side="over", entity="", book="circasports", line=227.5),
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_total", side="over", entity="", book="lowvig", line=227.5),
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_total", side="over", entity="", book="betmgm", line=226.5, american=-110.0),
+    ]
+    rep = clv_picks.scan_day("2026-12-15", card_rows)
+    saved = clv_picks.save_report(rep, tmp_path)
+    reloaded = clv_picks.load_report(saved)
+    assert reloaded == rep
+    assert "MEM +2.5" in clv_picks.render_scan_text(rep)
+    assert "MEM +2.5" in clv_picks.render_scan_html(rep)
+
+    # Write closing sharp quotes (MEM closed +1.0 -> +1.5 pt CLV; Total closed 228.0 -> +1.5 pt CLV)
+    close_rows = [
+        _q(ts="2026-12-15T23:55:00Z", day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_ats", side="home", book="circasports", line=1.0),
+        _q(ts="2026-12-15T23:55:00Z", day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_ats", side="home", book="lowvig", line=1.0),
+        _q(ts="2026-12-15T23:55:00Z", day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_total", side="over", entity="", book="circasports", line=228.0),
+        _q(ts="2026-12-15T23:55:00Z", day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_total", side="over", entity="", book="lowvig", line=228.0),
+    ]
+    capture.write_snapshot(close_rows, tmp_path, day, label="close-g1", captured_at="2026-12-15T23:55:00Z")
+
+    # Write ESPN final: MIA 112 @ MEM 111 (MEM +2.5 WINS, Over 226.5 LOSS since total=223)
+    boxes.write_results(
+        tmp_path,
+        day,
+        [
+            GameResult(
+                espn_id="e1",
+                game_date=day,
+                away="MIA",
+                home="MEM",
+                state="STATUS_FINAL",
+                away_q=(28, 28, 28, 28),
+                home_q=(27, 28, 28, 28),
+            )
+        ],
+    )
+
+    audit = clv_picks.audit_picks(tmp_path, Date(2026, 12, 16))
+    assert audit.yesterday_summary.wins == 1
+    assert audit.yesterday_summary.losses == 1
+    assert audit.yesterday_summary.clv_beat == 2
+    assert audit.yesterday_summary.avg_clv_pts == 1.5
+    assert audit.ats_summary.wins == 1
+    assert audit.total_summary.losses == 1
+    txt = clv_picks.render_audit_text(audit)
+    assert "closed +CLV 2/2" in txt
+    assert "Yesterday's Picks" in clv_picks.render_audit_html(audit)
+
+
+def test_post_tip_and_out_of_sync_live_quotes_are_ignored() -> None:
+    # Sharp books quoted pre-game at 224.0 (23:00Z); BetMGM kept quoting in-play at 233.5 (03:50Z)
+    rows = [
+        _q(ts="2026-12-15T23:00:00Z", eid="g_live", market="game_total", side="under", entity="", book="circasports", line=224.0),
+        _q(ts="2026-12-15T23:00:00Z", eid="g_live", market="game_total", side="under", entity="", book="lowvig", line=224.0),
+        _q(ts="2026-12-16T03:50:00Z", eid="g_live", market="game_total", side="under", entity="", book="betmgm", line=233.5, american=-105.0),
+    ]
+    # Rejected by timestamp-sync guard even without tips_by_event
+    assert clv_picks.scan_day("2026-12-15", rows).picks == ()
+    # Also rejected by tips_by_event pre-tip filter
+    assert clv_picks.scan_day("2026-12-15", rows, tips_by_event={"g_live": "2026-12-16T00:00:00Z"}).picks == ()
