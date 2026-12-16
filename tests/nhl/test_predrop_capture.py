@@ -110,3 +110,37 @@ def test_capture_predrop_rosters_logs_scratches_with_market_and_dedups(tmp_path:
         tmp_path, slate, nhl, rows, seen_at="2026-12-16T23:30:00Z"
     )
     assert again == []
+
+
+def test_pregame_play_by_play_does_not_poison_final_cache(tmp_path: Path, monkeypatch) -> None:
+    from nhl_engine.data import nhlapi
+
+    calls = []
+
+    class _Resp:
+        def __init__(self, payload: dict) -> None:
+            self._payload = payload
+
+        def raise_for_status(self) -> None:
+            pass
+
+        def json(self) -> dict:
+            return self._payload
+
+    def _fake_get(url: str, timeout: int = 20):
+        calls.append(url)
+        if len(calls) == 1:
+            return _Resp({"gameState": "PRE", "rosterSpots": []})
+        return _Resp({"gameState": "FINAL", "rosterSpots": [{"playerId": 1}]})
+
+    monkeypatch.setattr(nhlapi.http, "get", _fake_get)
+    client = nhlapi.NHLAPIClient(cache_dir=tmp_path)
+
+    pre = client.play_by_play(2026020500, final=False)
+    assert pre == {"gameState": "PRE", "rosterSpots": []}
+    # Final read must not reuse the pregame response; subsequent final read hits disk cache
+    fin1 = client.play_by_play(2026020500, final=True)
+    fin2 = client.play_by_play(2026020500, final=True)
+    assert fin1 == {"gameState": "FINAL", "rosterSpots": [{"playerId": 1}]}
+    assert fin2 == fin1
+    assert len(calls) == 2
