@@ -279,15 +279,15 @@ class Pipeline:
         starters: StarterBook = {}
         if self.cfg.injury_feed:
             injuries = fetch_injury_report()
-            if injuries or bowl_active:
-                # Usage decides what an absence is worth, so the feed is only read
-                # against who had been taking the snaps before this week.
-                starters = self.cfbd.fetch_starters(season, self._slate_week(season, slate_date))
-                if injuries:
-                    self.news = fetch_news(cache=self.cfg.cache_dir / "injury_news.json")
-                logger.info(
-                    "injury feed: %d teams, usage book %d teams", len(injuries), len(starters)
-                )
+            if injuries:
+                self.news = fetch_news(cache=self.cfg.cache_dir / "injury_news.json")
+        if injuries or (bowl_active and winter_portal):
+            # Usage decides what an absence is worth, so injury and bowl-portal
+            # absences are only read against who had been taking the snaps.
+            starters = self.cfbd.fetch_starters(season, self._slate_week(season, slate_date))
+            logger.info(
+                "injury feed: %d teams, usage book %d teams", len(injuries), len(starters)
+            )
         # Fetched every run (disk-cached): priced by marking/Markov when enabled,
         # and always read by the card's unit matchups, so a reused pipeline never
         # carries another season's book forward.

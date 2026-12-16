@@ -223,3 +223,52 @@ def test_regular_season_game_on_dec_12_skips_bowl_pricing(monkeypatch) -> None:
     reg_pairs = pipe._regular_season_pairs(2026, date(2026, 12, 12))
     assert frozenset({"navy", "army"}) in reg_pairs
     assert frozenset({"tulsa", "kennesaw state"}) not in reg_pairs
+
+
+def test_bowl_portal_qb_priced_even_when_injury_feed_disabled(monkeypatch) -> None:
+    from cfb_engine.data.advanced import AdvancedBook
+    from cfb_engine.schemas import Slate
+
+    cfg = Config(
+        injury_feed=False,
+        ensemble=False,
+        efficiency=False,
+        vsin_splits=False,
+        espn_color=False,
+        model=ModelParams(n_sims=1000, bowl_market_blend=0.60, bowl_qb_out_pts=2.2),
+    )
+    pipe = Pipeline(cfg)
+    game = _make_game()
+    odds = _make_odds(home_spread=-4.0, total=53.5)
+    ratings = RatingBook(
+        ratings={
+            "tulsa": TeamRating("Tulsa", offense=30.0, defense=24.0),
+            "kennesaw state": TeamRating("Kennesaw State", offense=25.0, defense=27.0),
+        },
+        league_avg=26.5,
+    )
+    wp = build_winter_portal_book(
+        [{"firstName": "Baylor", "lastName": "Hayes", "origin": "Tulsa", "position": "QB", "stars": 3, "transferDate": "2026-12-01T12:00:00.000Z"}],
+        season=2026,
+        through_date="2026-12-15",
+    )
+    starters = {
+        "tulsa": Starter(player_id="p1", name="Baylor Hayes", attempts=200, share=0.85, missed_last_week=False),
+    }
+    monkeypatch.setattr(pipe.cfbd, "available", lambda: False)
+    monkeypatch.setattr(pipe.cfbd, "fetch_ratings", lambda season: ratings)
+    monkeypatch.setattr(pipe.cfbd, "fetch_schedule", lambda season: [])
+    monkeypatch.setattr(pipe.cfbd, "fetch_portal", lambda season: {})
+    monkeypatch.setattr(pipe.cfbd, "fetch_winter_portal", lambda season, d: wp)
+    monkeypatch.setattr(pipe.cfbd, "fetch_starters", lambda season, w: starters)
+    monkeypatch.setattr(
+        pipe.cfbd, "fetch_advanced", lambda season: AdvancedBook({}, 0.0, 0.0, 0.0, 0.0)
+    )
+    recs = pipe.run(
+        date(2026, 12, 15),
+        slate=Slate(slate_date=date(2026, 12, 15), games=[game]),
+        board={game.matchup(): odds},
+        early=True,
+    )
+    tls_ats = next(r for r in recs if r.market == "game_ats" and r.selection.startswith("TLS"))
+    assert any("TLS bowl QB out (Baylor Hayes, portal): -0.9 ratings-side" in r for r in tls_ats.reasons)
