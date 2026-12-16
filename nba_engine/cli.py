@@ -528,7 +528,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
     cfg = load_config()
     root = data_dir()
     if cfg.state_sync and not args.no_sync:
-        state.auto_pull(root, trees=("ledger",))
+        state.auto_pull(root, trees=("ledger", "darko"))
     days = _ledger_days(root, args.since, args.until)
     season_days = days
     if args.recent and not (args.since or args.until):
