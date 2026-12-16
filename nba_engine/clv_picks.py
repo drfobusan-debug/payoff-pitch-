@@ -31,7 +31,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from nba_engine.audit import ledger, props, schedule_bands, settle
-from nba_engine.data import boxes, capture
+from nba_engine.data import boxes, capture, darko
 from nba_engine.data.boxes import norm_name
 from nba_engine.data.capture import QuoteRow
 from nba_engine.data.oddsapi import parse_utc
@@ -132,6 +132,8 @@ class ClvPick:
     entity: str = ""
     prob_edge_pct: float | None = None
     bands: tuple[str, ...] = ()
+    darko_verdict: str = ""  # confirm | layoff | neutral | "" (unevaluated)
+    darko_note: str = ""
 
     @property
     def is_prop(self) -> bool:
@@ -168,7 +170,7 @@ class ScanReport:
 @dataclass(frozen=True)
 class GradedPick:
     pick: ClvPick
-    outcome: str  # win | loss | push | ungraded
+    outcome: str  # win | loss | push | void | ungraded
     pnl: float | None
     close_sharp_line: float | None
     realised_clv_pts: float | None
@@ -202,6 +204,8 @@ class AuditReport:
     pra_summary: AuditSummary
     pra_z_summary: AuditSummary
     watchlist_summary: AuditSummary
+    darko_clean_summary: AuditSummary
+    darko_layoff_summary: AuditSummary
 
     @property
     def subject(self) -> str:
@@ -456,6 +460,8 @@ def scan_day(
     schedule: schedule_bands.Schedule | None = None,
     watched: Sequence[tuple[str, str]] | None = None,
     pra_z_leaders: Sequence[PraZLeader] = (),
+    darko_players: Sequence[darko.DarkoPlayer] = (),
+    active_injuries: Sequence[darko.ActiveInjury] = (),
 ) -> ScanReport:
     """Scan one slate's archived pre-tip quotes for observable NBA +CLV spots."""
     now_dt = parse_utc(now_utc) if now_utc else None
@@ -478,6 +484,7 @@ def scan_day(
     watch_norm = {(norm_name(name), mkt) for name, mkt in watch_pairs}
     pra_z_map = {norm_name(e.name): e for e in pra_z_leaders}
     watch_notes: list[str] = []
+    delta_cache: dict[tuple[str, str], darko.GameInjuryDelta] = {}
 
     game_candidates: dict[tuple[str, str], ClvPick] = {}
     pra_candidates: list[ClvPick] = []
@@ -605,6 +612,45 @@ def scan_day(
         vig_penalty = max(0.0, (-110.0 - eam) / 20.0)
         score = edge * 3.0 + mkt_bonus + band_bonus + watch_bonus + prob_bonus + steam_bonus - vig_penalty
 
+        dk_verdict = ""
+        dk_note = ""
+        if darko_players:
+            if not is_prop and away and home:
+                dkey = (away, home)
+                if dkey not in delta_cache:
+                    delta_cache[dkey] = darko.game_injury_delta(
+                        away, home, darko_players, active_injuries
+                    )
+                side_arg = (
+                    (side if side in (away, home) else (away if side == "away" else home))
+                    if mkt == "game_ats"
+                    else side
+                )
+                dk_verdict, dk_note = darko.evaluate_game_pick(
+                    mkt, side_arg, away, home, delta_cache[dkey]
+                )
+            elif is_prop and ent:
+                dk_verdict, dk_note = darko.evaluate_prop_under(
+                    ent, away, home, darko_players, active_injuries
+                )
+
+        blurb = _blurb(
+            market=mkt,
+            book=eb,
+            line_str=line_str,
+            american=eam,
+            sharp_line=sh_line,
+            sharp_books=sh_bks,
+            edge_pts=edge,
+            prob_edge_pct=p_edge,
+            open_line=open_line,
+            steam_pts=steam,
+            trigger=trigger,
+            bands=bands,
+        )
+        if dk_note:
+            blurb = f"{blurb} {dk_note}"
+
         pick = ClvPick(
             slate_date=day,
             event_id=eid,
@@ -623,23 +669,12 @@ def scan_day(
             steam_pts=round(steam, 2) if steam is not None else None,
             trigger=trigger,
             score=round(score, 2),
-            blurb=_blurb(
-                market=mkt,
-                book=eb,
-                line_str=line_str,
-                american=eam,
-                sharp_line=sh_line,
-                sharp_books=sh_bks,
-                edge_pts=edge,
-                prob_edge_pct=p_edge,
-                open_line=open_line,
-                steam_pts=steam,
-                trigger=trigger,
-                bands=bands,
-            ),
+            blurb=blurb,
             entity=ent,
             prob_edge_pct=p_edge,
             bands=bands,
+            darko_verdict=dk_verdict,
+            darko_note=dk_note,
         )
         if not is_prop:
             prev = game_candidates.get((eid, mkt))
@@ -725,6 +760,8 @@ def load_report(path: Path) -> ScanReport:
                 float(p["prob_edge_pct"]) if p.get("prob_edge_pct") is not None else None
             ),
             bands=tuple(p.get("bands", ())),
+            darko_verdict=str(p.get("darko_verdict", "")),
+            darko_note=str(p.get("darko_note", "")),
         )
         for p in raw.get("picks", [])
     )
@@ -774,10 +811,15 @@ def render_scan_text(report: ScanReport) -> str:
         steam_bit = f" | steam {p.steam_pts:+.1f}pt" if p.steam_pts is not None else ""
         prob_bit = f" | prob {p.prob_edge_pct:+.1f}%" if p.prob_edge_pct is not None else ""
         band_bit = f" | BAND: {', '.join(p.bands)}" if p.bands else ""
+        dk_bit = (
+            f" | [DARKO: {p.darko_verdict.upper()}]"
+            if p.darko_verdict in ("confirm", "layoff")
+            else ""
+        )
         sh_str = f"{p.sharp_line:+g}" if p.market == "game_ats" else f"{p.sharp_line:g}"
         lines.append(
             f"{i}. [{_section_tag(p)}] {p.label} ({p.book} {p.american:+.0f}) "
-            f"| ref {sh_str} | edge {p.edge_pts:+.1f}pt{prob_bit}{steam_bit}{band_bit}"
+            f"| ref {sh_str} | edge {p.edge_pts:+.1f}pt{prob_bit}{steam_bit}{band_bit}{dk_bit}"
         )
         lines.append(f"   {p.blurb}")
     if report.pra_z_leaders:
@@ -807,10 +849,15 @@ def _scan_table_html(title: str, picks: Sequence[ClvPick]) -> str:
             if p.bands
             else ""
         )
+        dk_badge = ""
+        if p.darko_verdict == "confirm":
+            dk_badge = " <span style='background:#e6f4ea;color:#137333;padding:1px 4px;border-radius:3px;font-size:10.5px;font-weight:600'>CONFIRM</span>"
+        elif p.darko_verdict == "layoff":
+            dk_badge = " <span style='background:#fce8e6;color:#c5221f;padding:1px 4px;border-radius:3px;font-size:10.5px;font-weight:600'>LAY OFF</span>"
         rows_html.append(
             "<tr>"
             f"<td>{html.escape(p.matchup)}</td>"
-            f"<td><b>{html.escape(p.label)}</b> ({html.escape(p.book)} {p.american:+.0f}){band_html}</td>"
+            f"<td><b>{html.escape(p.label)}</b> ({html.escape(p.book)} {p.american:+.0f}){dk_badge}{band_html}</td>"
             f"<td>{sh_str}</td>"
             f"<td><b>{p.edge_pts:+.1f} pt</b></td>"
             f"<td>{prob}</td>"
@@ -858,17 +905,20 @@ def _z_table_html(leaders: Sequence[PraZLeader]) -> str:
 
 
 def render_scan_html(report: ScanReport) -> str:
-    game_picks = [p for p in report.picks if not p.is_prop]
-    watch_picks = [p for p in report.picks if p.trigger == "watchlist"]
-    pra_z_picks = [p for p in report.picks if p.trigger == "pra_z_clv"]
+    clean = [p for p in report.picks if p.darko_verdict != "layoff"]
+    layoffs = [p for p in report.picks if p.darko_verdict == "layoff"]
+    game_picks = [p for p in clean if not p.is_prop]
+    watch_picks = [p for p in clean if p.trigger == "watchlist"]
+    pra_z_picks = [p for p in clean if p.trigger == "pra_z_clv"]
     pra_picks = [
-        p for p in report.picks if p.is_prop and p.trigger not in ("watchlist", "pra_z_clv")
+        p for p in clean if p.is_prop and p.trigger not in ("watchlist", "pra_z_clv")
     ]
     sections = (
         _scan_table_html("Game Spreads & Totals (+CLV)", game_picks)
         + _scan_table_html("Tracked Watchlist Player Props (Under)", watch_picks)
         + _scan_table_html("PRA Under Z-Screen + +CLV (Monitored)", pra_z_picks)
         + _scan_table_html("PRA Unders (+CLV)", pra_picks)
+        + _scan_table_html("Laid Off / Caution — DARKO Injury Flag (Avoid)", layoffs)
     )
     if not sections:
         sections = "<p>No NBA game lines or props cleared the pre-tip +CLV bar today.</p>"
@@ -1032,6 +1082,14 @@ def audit_picks(root: Path, as_of: Date) -> AuditReport:
         watchlist_summary=_summarize(
             "Watchlist Props", [g for g in all_graded if g.pick.trigger == "watchlist"]
         ),
+        darko_clean_summary=_summarize(
+            "DARKO Clean / Confirmed",
+            [g for g in all_graded if g.pick.darko_verdict in ("confirm", "neutral")],
+        ),
+        darko_layoff_summary=_summarize(
+            "DARKO Laid Off (Avoid)",
+            [g for g in all_graded if g.pick.darko_verdict == "layoff"],
+        ),
     )
 
 
@@ -1057,6 +1115,8 @@ def render_audit_text(report: AuditReport) -> str:
         _fmt_summary(report.pra_summary),
         _fmt_summary(report.pra_z_summary),
         _fmt_summary(report.watchlist_summary),
+        _fmt_summary(report.darko_clean_summary),
+        _fmt_summary(report.darko_layoff_summary),
         "",
         f"== Yesterday's picks ({report.yesterday}) ==",
     ]
@@ -1103,6 +1163,8 @@ def render_audit_html(report: AuditReport) -> str:
                 report.pra_summary,
                 report.pra_z_summary,
                 report.watchlist_summary,
+                report.darko_clean_summary,
+                report.darko_layoff_summary,
             )
         )
         + "</table>"
