@@ -33,7 +33,7 @@ from datetime import date as Date
 from pathlib import Path
 
 from nba_engine.config import AlarmParams
-from nba_engine.data import teamnames
+from nba_engine.data import darko, teamnames
 from nba_engine.data.capture import QuoteRow
 from nba_engine.data.espn_injuries import FeedRow
 from nba_engine.data.injuries import InjuryRow
@@ -250,8 +250,74 @@ def read_alerts(data_dir: Path, day: Date) -> list[Alert]:
     directory = alerts_dir(data_dir, day)
     out: list[Alert] = []
     for path in sorted(directory.glob("*.csv")) if directory.is_dir() else []:
+        if path.name.startswith("darko_"):
+            continue
         with path.open(newline="") as fh:
             out.extend(Alert(**{k: r.get(k, "") for k in FIELDS}) for r in csv.DictReader(fh))
+    return out
+
+
+def write_impacts(
+    impacts: list[darko.AlertImpact], data_dir: Path, day: Date, stamp: str
+) -> Path | None:
+    """Archive DARKO injury-impact & stale-book lag reads beside the day's alerts."""
+    if not impacts:
+        return None
+    body = "\n".join("|".join(str(v) for v in asdict(i).values()) for i in impacts)
+    fp = hashlib.sha256(body.encode()).hexdigest()[:10]
+    directory = alerts_dir(data_dir, day)
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"darko_{stamp.replace(':', '').replace('-', '')}_{fp}.csv"
+    with path.open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=darko.IMPACT_FIELDS)
+        writer.writeheader()
+        for imp in impacts:
+            writer.writerow(asdict(imp))
+    return path
+
+
+def read_impacts(data_dir: Path, day: Date) -> list[darko.AlertImpact]:
+    directory = alerts_dir(data_dir, day)
+    out: list[darko.AlertImpact] = []
+    for path in sorted(directory.glob("darko_*.csv")) if directory.is_dir() else []:
+        with path.open(newline="") as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    out.append(
+                        darko.AlertImpact(
+                            detected_at=r.get("detected_at", ""),
+                            game_date=r.get("game_date", ""),
+                            event_id=r.get("event_id", ""),
+                            matchup=r.get("matchup", ""),
+                            team=r.get("team", ""),
+                            player=r.get("player", ""),
+                            before=r.get("before", ""),
+                            after=r.get("after", ""),
+                            dpm=float(r["dpm"]),
+                            x_minutes=float(r["x_minutes"]),
+                            delta_p=float(r["delta_p"]),
+                            expected_spread=float(r["expected_spread"]),
+                            expected_total=float(r["expected_total"]),
+                            actual_spread_move=(
+                                float(r["actual_spread_move"])
+                                if r.get("actual_spread_move") not in (None, "")
+                                else None
+                            ),
+                            unpriced_gap=(
+                                float(r["unpriced_gap"])
+                                if r.get("unpriced_gap") not in (None, "")
+                                else None
+                            ),
+                            stale_book=r.get("stale_book", ""),
+                            lag_pts=(
+                                float(r["lag_pts"])
+                                if r.get("lag_pts") not in (None, "")
+                                else None
+                            ),
+                        )
+                    )
+                except (KeyError, ValueError):
+                    continue
     return out
 
 
@@ -381,9 +447,11 @@ __all__ = [
     "official_alerts",
     "pending",
     "read_alerts",
+    "read_impacts",
     "reference",
     "settle",
     "settled_alerts",
     "unsettled",
     "write_alerts",
+    "write_impacts",
 ]

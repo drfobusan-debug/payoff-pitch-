@@ -38,8 +38,9 @@ TREES: dict[str, tuple[str, ...]] = {
     "alerts": ("*/*.csv",),
     "params": ("*/*.json",),
     "ledger": ("*/*.csv.gz",),
+    "darko": ("*.csv.gz",),
 }
-LIVE: tuple[str, ...] = ("prices", "injuries", "alerts", "ledger")
+LIVE: tuple[str, ...] = ("prices", "injuries", "alerts", "ledger", "darko")
 _PUSH_ATTEMPTS = 3
 log = logging.getLogger(__name__)
 

@@ -60,7 +60,7 @@ from nba_engine import alarm, clv_picks, podcast, state
 from nba_engine.audit import altlines, ledger, schedule_bands, scorecard
 from nba_engine.audit import props as prop_reads
 from nba_engine.config import cache_dir, data_dir, load_config, output_dir
-from nba_engine.data import boxes, capture, espn_injuries, history, injuries, pbp
+from nba_engine.data import boxes, capture, darko, espn_injuries, history, injuries, pbp
 from nba_engine.data.capture import ALL_MARKETS, CORE_MARKETS, EVENT_MARKETS, GAME_MARKETS
 from nba_engine.data.espn import ESPNClient, parse_box
 from nba_engine.data.oddsapi import SLATE_TZ, OddsAPIClient, parse_utc
@@ -228,6 +228,9 @@ def cmd_capture(args: argparse.Namespace) -> int:
         if not written:
             print(f"{slate_date}: no game tips in the close window without a close")
     else:
+        if not darko.snapshot_path(root, slate_date).exists():
+            if darko.ensure_snapshot(root, slate_date):
+                written.append(darko.snapshot_path(root, slate_date).name)
         slate, rows = client.fetch_board(
             slate_date=slate_date, horizon_hours=cfg.capture.horizon_hours, captured_at=taken
         )
@@ -400,7 +403,7 @@ def _audit_lines(
     out.append("")
     sched = schedule_bands.schedule_from(root, rows)
     out += ["", *schedule_bands.lines(schedule_bands.read_bands(rows, sched))]
-    out += ["", *prop_reads.lines(rows)]
+    out += ["", *prop_reads.lines(rows, data_dir=root)]
     out += ["", *_fast_start_lines(root, rows, days)]
     out += [
         "",
@@ -816,12 +819,11 @@ def cmd_watch(args: argparse.Namespace) -> int:
     by_id = {g.event_id: g for g in games}
     board = [r for r in rows if r.game_date == day.isoformat()]
     found: list[alarm.Alert] = []
+    ref = alarm.reference(boards, prior)
     path = capture.write_snapshot(board, root, day, label="board", captured_at=taken)
     if path is not None:
         written.append(path.name)
-        found += alarm.move_alerts(
-            alarm.reference(boards, prior), alarm.consensus(board), by_id, cfg.alarm, taken
-        )
+        found += alarm.move_alerts(ref, alarm.consensus(board), by_id, cfg.alarm, taken)
 
     feed = espn_injuries.fetch_feed()
     if feed is not None:
@@ -859,6 +861,32 @@ def cmd_watch(args: argparse.Namespace) -> int:
     path = alarm.write_alerts(live, root, day, taken)
     if path is not None:
         written.append(path.name)
+    inj_live = [a for a in live if a.kind in ("injury", "injury_official")]
+    if inj_live:
+        dk_players = darko.ensure_snapshot(root, day)
+        if dk_players:
+            impacts = [
+                imp
+                for a in inj_live
+                if (
+                    imp := darko.alert_impact(
+                        detected_at=a.detected_at,
+                        game_date=a.game_date,
+                        event_id=a.event_id,
+                        matchup=a.matchup,
+                        detail=a.detail,
+                        before=a.before,
+                        after=a.after,
+                        players=dk_players,
+                        prev_home_spread=ref.get(a.event_id, {}).get("spread"),
+                        cur_rows=board,
+                    )
+                )
+                is not None
+            ]
+            imp_path = alarm.write_impacts(impacts, root, day, taken)
+            if imp_path is not None:
+                written.append(imp_path.name)
     written += _capture_closes(client, root, day)
     written += _early_pass(client, root, day, games)
 
@@ -1320,6 +1348,8 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
         now_utc=_stamp(_utcnow()),
         schedule=clv_picks.build_schedule(root, day, {r.matchup for r in rows}),
         pra_z_leaders=clv_picks.pra_under_z_leaders(root, day),
+        darko_players=darko.ensure_snapshot(root, day),
+        active_injuries=darko.load_active_injuries(root, day),
     )
     path = clv_picks.save_report(report, root)
     text = clv_picks.render_scan_text(report)
