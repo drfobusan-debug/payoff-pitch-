@@ -345,21 +345,36 @@ def daily_pos_clv(
     def _book_label(book: str) -> str:
         return {"draftkings": "DraftKings", "betmgm": "BetMGM"}.get(book, book)
 
-    def _median_novig(q_list: list[dict[str, str]], side_a: str, side_b: str, *, line: float | None = None) -> tuple[float, float] | None:
+    def _median_novig(
+        q_list: list[dict[str, str]],
+        side_a: str,
+        side_b: str,
+        *,
+        line: float | None = None,
+        opposite_sign: bool = False,
+        allowed_books: set[str] | None = None,
+    ) -> tuple[float, float] | None:
         by_book: dict[str, dict[str, float]] = defaultdict(dict)
         for q in q_list:
+            bk = q["book"]
+            if allowed_books is not None and bk not in allowed_books:
+                continue
+            sd = q["side"]
+            if sd not in (side_a, side_b):
+                continue
             if line is not None:
                 try:
                     ql = float(q["line"])
                 except (ValueError, TypeError):
                     continue
-                if abs(ql) != abs(line):
+                expected = (-line if (opposite_sign and sd == side_b) else line)
+                if ql != expected:
                     continue
             try:
                 am = float(q["american"])
             except (ValueError, TypeError):
                 continue
-            by_book[q["book"]][q["side"]] = am
+            by_book[bk][sd] = am
         probs_a: list[float] = []
         for sides in by_book.values():
             if side_a in sides and side_b in sides:
@@ -498,8 +513,14 @@ def daily_pos_clv(
                             continue
                         best_bk, best_ln, best_am = max(cands, key=lambda x: (x[1], x[2]))
                         gap = best_ln - cons_line
-                        nv = _median_novig(ats_q, home, away, line=best_ln)
-                        fair_p = (nv[0] if team == home else nv[1]) if nv is not None else None
+                        nv = _median_novig(
+                            ats_q,
+                            team,
+                            away if team == home else home,
+                            line=best_ln,
+                            opposite_sign=True,
+                        )
+                        fair_p = nv[0] if nv is not None else None
                         ev = (fair_p * _profit(best_am) - (1.0 - fair_p)) if fair_p is not None else -1.0
                         if gap >= line_gap_min:
                             plays.append(
