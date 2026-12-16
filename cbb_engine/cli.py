@@ -32,6 +32,7 @@ from cbb_engine import (
     email,
     history,
     pace,
+    pick_audit,
     pilot,
     podcast,
     state,
@@ -450,6 +451,27 @@ def _season_bands(root: Path, season: list[ledger.Row], day: Date) -> list[BandR
         return None
 
 
+def _season_bands_and_picks(
+    root: Path,
+    season: list[ledger.Row],
+    day: Date,
+    screen_graded: Sequence[teamscreen.Graded] | None = None,
+) -> tuple[list[BandRead] | None, list[pick_audit.PickAuditRead] | None]:
+    """Compute graded-only bands and band/screen/pos-CLV pick & 2-pick parlay reads from one context."""
+    try:
+        ctx, _ = _season_ctx(root, season, day)
+        reads = bands.read_bands(season, ctx)
+    except Exception:
+        log.warning("CBB bands failed; the audit goes out without them", exc_info=True)
+        return None, None
+    try:
+        picks = pick_audit.evaluate(season, ctx, screen_graded=screen_graded or ())
+    except Exception:
+        log.warning("CBB pick/parlay audit failed; the audit goes out without it", exc_info=True)
+        picks = None
+    return reads, picks
+
+
 def _called_by_day(
     root: Path, season: list[ledger.Row], boards: Mapping[Date, Sequence[espn.Game]]
 ) -> dict[Date, dict[str, teamgroups.Called]]:
@@ -695,7 +717,9 @@ def cmd_audit(args: argparse.Namespace) -> int:
             espn.sync_killshots(data_dir(), archived)
         except Exception:
             log.warning("CBB kill-shot sync failed; audit continues with cached killshots", exc_info=True)
-    reads = _season_bands(root, season, day)
+    screen_graded = _screen_graded(root, day)
+    screens = teamscreen.season_reads(screen_graded) if screen_graded is not None else None
+    reads, pick_reads = _season_bands_and_picks(root, season, day, screen_graded)
     groups, fast, pace_weeks = _team_groups(root, season, day)
     rep["v_promotion"] = views.v_promotion(season)
     rep["v_bands"] = bands.render(reads).splitlines() if reads is not None else ["bands unavailable (see log)"]
@@ -708,7 +732,8 @@ def cmd_audit(args: argparse.Namespace) -> int:
         by_day,
         day,
         bands=reads,
-        screens=_screen_reads(root, day),
+        screens=screens,
+        picks=pick_reads,
         groups=groups,
         fast=fast,
         pace_weeks=pace_weeks,
@@ -820,18 +845,24 @@ def _screen_season(
     return rows, teams, rank_on
 
 
-def _screen_reads(root: Path, day: Date) -> list[BandRead] | None:
-    """Each team screen's forward record through ``day`` against the no-vig baseline, then all pooled."""
+def _screen_graded(root: Path, day: Date) -> list[teamscreen.Graded] | None:
+    """Forward graded team-screen picks through ``day``."""
     try:
         rows, teams, rank_on = _screen_season(root, day, through=True)
         names = sorted(rank_on(day.isoformat()))
         if not names:
             return None
         games = [g for g in _screen_games(root, rows, teams, names) if g.day <= day.isoformat()]
-        return teamscreen.season_reads(teamscreen.forward(games, rank_on))
+        return teamscreen.forward(games, rank_on)
     except Exception:
         log.warning("CBB team-screen record failed; the audit goes out without it", exc_info=True)
         return None
+
+
+def _screen_reads(root: Path, day: Date) -> list[BandRead] | None:
+    """Each team screen's forward record through ``day`` against the no-vig baseline, then all pooled."""
+    graded = _screen_graded(root, day)
+    return teamscreen.season_reads(graded) if graded is not None else None
 
 
 def cmd_screens(args: argparse.Namespace) -> int:

@@ -18,7 +18,7 @@ from datetime import timedelta
 from html import escape
 from typing import cast
 
-from cbb_engine import pace, teamgroups, teamscreen
+from cbb_engine import pace, pick_audit, teamgroups, teamscreen
 from cbb_engine.bands import false_call_line, main_rows, one_slate_per_game
 from cbb_engine.data.capture import slate_date_of
 from engine_common import closecheck
@@ -415,6 +415,7 @@ def build(
     *,
     bands: Sequence[BandRead] | None = None,
     screens: Sequence[BandRead] | None = None,
+    picks: Sequence[pick_audit.PickAuditRead] | None = None,
     groups: Sequence[teamgroups.GroupRead] | None = None,
     fast: Sequence[faststart.Read] | None = None,
     pace_weeks: Sequence[pace.Week] | None = None,
@@ -515,6 +516,14 @@ def build(
     )
     s_sec.tables.append(
         Table(
+            "Single picks & 2-pick parlays: bands and positive CLV (graded only, flat 1u)",
+            pick_audit.HEAD,
+            pick_audit.table(picks or []),
+            ("" if picks is not None else "pick/parlay audit unavailable (see log). ") + pick_audit.NOTE,
+        )
+    )
+    s_sec.tables.append(
+        Table(
             f"Team groups: how well the close called each kind of game (one row per game; called at {BAND_MIN_N} games and 2 SE)",
             teamgroups.HEAD,
             teamgroups.table(groups or []),
@@ -608,6 +617,14 @@ def build(
             f"{pooled.market_units:+.1f}u expected from luck alone (excess {pooled.excess:+.1f} ± {pooled.se:.1f}u): "
             f"{pooled.verdict}."
         )
+    for item in picks or []:
+        if item.label.startswith("band/screen + pos CLV:") and item.read.n:
+            b = item.read
+            se_str = f" ± {b.se:.1f}u" if b.n > 1 else "u"
+            findings.append(
+                f"Pick audit ({item.label}): {b.record}, {b.units:+.1f}u ({b.roi:+.1%} ROI, "
+                f"excess {b.excess:+.1f}{se_str}): {b.verdict}."
+            )
     sections = [w_sec, s_sec]
     if checklist_lines:
         sections.append(Section("Go/no-go checklist", list(checklist_lines)))

@@ -122,6 +122,7 @@ class Graded:
     outcome: str
     pnl: float
     expected: float = 0.0  # what the bet makes at its price if the side wins at its no-vig chance
+    side: str = ""  # monitored ledger side: "home" / "away" / "over" / "under"
 
 
 def evening(tip_utc: str) -> tuple[str, bool] | None:
@@ -361,7 +362,7 @@ def forward(
                         if r is None or r.outcome not in ("win", "loss", "push"):
                             continue
                         out.append(
-                            Graded(screen, day, team, g.event_id, g.night, r.outcome, r.pnl or 0.0, market_expected(r))
+                            Graded(screen, day, team, g.event_id, g.night, r.outcome, r.pnl or 0.0, market_expected(r), side)
                         )
     return out
 
