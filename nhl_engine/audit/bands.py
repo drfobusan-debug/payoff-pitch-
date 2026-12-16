@@ -175,7 +175,7 @@ def _side_bands(market: str, label: str) -> list[tuple[str, Hit]]:
             ("underdog < 35%", lambda r, c: r.consensus < 0.35),
             ("lean: home favourite >= 65%", lambda r, c: home(r) and r.consensus >= 0.65),
             (
-                f"home favourite >= 65% vs a visitor on its {ROAD_TRIP_MIN}rd+ straight road game",
+                f"lean: home favourite >= 65% vs a visitor on its {ROAD_TRIP_MIN}rd+ straight road game",
                 lambda r, c: home(r) and r.consensus >= 0.65 and _long_road(r, r.away, c),
             ),
         ]
@@ -211,7 +211,7 @@ BANDS: list[tuple[str, Hit]] = [
     ("60-min home favourite", _ml3(0, lambda r, c: r.side == r.home)),
     ("60-min away favourite", _ml3(0, lambda r, c: r.side == r.away)),
     (
-        f"60-min home, ML favourite >= 65%, visitor on its {ROAD_TRIP_MIN}rd+ straight road game",
+        f"60-min lean: home, ML favourite >= 65%, visitor on its {ROAD_TRIP_MIN}rd+ straight road game",
         _ml3_home_long_road,
     ),
     ("60-min underdog", _ml3(1, lambda r, c: True)),
@@ -235,12 +235,21 @@ LEANS: tuple[str, ...] = tuple(name for name, _ in BANDS if "lean" in name)
 _HITS = dict(BANDS)
 
 
+TONIGHT = ("game_ml", "game_ml3", "game_pl")
+
+
+def _bet(r: LedgerRow) -> str:
+    if r.market == "game_ml":
+        return "ML"
+    return "60-min" if r.market == "game_ml3" else f"{r.line:+g}"
+
+
 def tonight(rows: Iterable[LedgerRow], ctx: Context) -> dict[str, list[str]]:
-    """Each lean's qualifying sides on an ungraded card: ML and the +-1.5 puck line."""
+    """Each lean's qualifying sides on an ungraded card: ML, 60-min and the +-1.5 puck line."""
     seen: set[tuple[str, str, str]] = set()
     main: list[LedgerRow] = []
     for r in rows:
-        if r.entity or r.market not in ("game_ml", "game_pl") or r.side not in (r.home, r.away):
+        if r.entity or r.market not in TONIGHT or r.side not in (r.home, r.away):
             continue
         if r.market == "game_pl" and r.line not in (-1.5, 1.5):
             continue
@@ -248,14 +257,11 @@ def tonight(rows: Iterable[LedgerRow], ctx: Context) -> dict[str, list[str]]:
         if k not in seen:
             seen.add(k)
             main.append(r)
+    ctx = replace(ctx, home_ml=_home_ml(main))
     out: dict[str, list[str]] = {}
     for name in LEANS:
         hit = _HITS[name]
-        picks = [
-            f"{r.side} {'ML' if r.market == 'game_ml' else f'{r.line:+g}'} ({r.matchup})"
-            for r in main
-            if hit(r, ctx, -1)
-        ]
+        picks = [f"{r.side} {_bet(r)} ({r.matchup})" for r in main if hit(r, ctx, -1)]
         if picks:
             out[name] = picks
     return out

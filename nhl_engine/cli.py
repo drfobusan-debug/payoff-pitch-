@@ -78,7 +78,7 @@ from nhl_engine.data.skaters import PlayerLogClient
 from nhl_engine.data.teamnames import CODES, canonical
 from nhl_engine.features import lineup_feed, podcast_read, starters, strength
 from nhl_engine.market import board
-from nhl_engine.schemas import GameResult
+from nhl_engine.schemas import Game, GameResult
 
 log = logging.getLogger("nhl_engine")
 SLATE_TZ = ZoneInfo("America/New_York")
@@ -435,19 +435,23 @@ def cmd_card(args: argparse.Namespace) -> int:
                     for r in ledger.load_rows(p)
                     if not r.priced_late and r.slate_date < slate.isoformat()
                 ]
-                b2b, unread = _lean_b2b(sorted({r.slate_date for r in graded}), slate)
-                sctx = screens.Context(b2b=b2b)
+                nights = sorted({r.slate_date for r in graded})
+                b2b, unread = _lean_b2b(nights, slate)
+                long_road, road_unread = _lean_long_road(nights, slate)
+                sctx = screens.Context(b2b=b2b, long_road=long_road)
                 reads = {b.name: b for b in bands.read_bands(graded, sctx)}
                 ctx.leans = [reads[n] for n in bands.LEANS if n in reads]
                 _backfill_timing(root, graded)
                 ctx.promotions = scorecard.scorecard(graded).promotions()
                 ctx.lean_tonight = bands.tonight(card.rows, sctx)
-                if unread:
-                    for name in [n for n in ctx.lean_tonight if "back-to-back" in n]:
+                if unread or road_unread:
+                    for name in [
+                        n for n in ctx.lean_tonight if "back-to-back" in n or "road game" in n
+                    ]:
                         del ctx.lean_tonight[name]
                     ctx.lean_note = (
-                        "Tonight's back-to-backs are unread (NHL schedule unavailable), "
-                        "so the back-to-back leans list no sides tonight."
+                        "Tonight's back-to-backs and road trips are unread (NHL schedule "
+                        "unavailable), so those leans list no sides tonight."
                     )
             except Exception:  # noqa: BLE001 - the leans are a view; never lose the PDF
                 log.warning("graded-only leans unavailable", exc_info=True)
@@ -561,6 +565,29 @@ def _lean_b2b(nights: list[str], slate: Date) -> tuple[frozenset[str], bool]:
 
     b2b = screens.b2b_teams([*nights, slate.isoformat()], played)
     return b2b, bool(failed & {slate, slate - timedelta(days=1)})
+
+
+def _lean_long_road(nights: list[str], slate: Date) -> tuple[frozenset[str], bool]:
+    """Visitors on a long road trip, graded nights and the slate; True when tonight's are unread.
+
+    Past days come from the kept cache, as in ``_lean_b2b``.
+    """
+    fresh, kept = _nhlapi(), NHLAPIClient(cache_dir=cache_dir() / "nhlapi", cache_ttl=FOREVER)
+    unread = False
+
+    def schedule(day: Date) -> list[Game]:
+        nonlocal unread
+        client = fresh if day >= slate - timedelta(days=1) else kept
+        try:
+            games = client.schedule_or_none(day)
+        except Exception as exc:  # noqa: BLE001 - one bad night must not sink the card
+            log.warning("schedule for %s unavailable: %s", day, exc)
+            games = None
+        if day == slate and not games:
+            unread = True
+        return games or []
+
+    return screens.long_road_teams([*nights, slate.isoformat()], schedule), unread
 
 
 def _minutes_to_next_drop(day: Date, now: datetime | None = None) -> float | None:

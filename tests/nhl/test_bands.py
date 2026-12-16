@@ -222,9 +222,14 @@ def test_home_favourite_vs_a_long_road_trip_on_the_ml_and_60_minutes():
         _row(side="H", consensus=0.60, pnl=0.6, matchup="B @ H"),  # under 65%
         _row("game_ml3", "H", 0.50, 1.0, matchup="B @ H"),
     ]
-    ml = "ML home favourite >= 65% vs a visitor on its 3rd+ straight road game"
-    sixty = "60-min home, ML favourite >= 65%, visitor on its 3rd+ straight road game"
+    ml = "ML lean: home favourite >= 65% vs a visitor on its 3rd+ straight road game"
+    sixty = "60-min lean: home, ML favourite >= 65%, visitor on its 3rd+ straight road game"
     r = _reads(rows, ctx)
     assert (r[ml].n, r[ml].units) == (1, 0.4)
     assert (r[sixty].n, r[sixty].units) == (1, 0.8)
     assert _reads(rows)[ml].n == 0
+    for r in rows:
+        r.outcome = r.pnl = None
+    got = bands.tonight(rows, ctx)
+    assert got[ml] == ["H ML (A @ H)"] and got[sixty] == ["H 60-min (A @ H)"]
+    assert {ml, sixty} <= set(bands.LEANS)
