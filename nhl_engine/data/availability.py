@@ -30,11 +30,21 @@ import json
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import date as Date
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from nhl_engine.data.capture import QuoteRow, last_quotes
-from nhl_engine.data.nhlapi import RosterSpot
+from nhl_engine.data.nhlapi import NHLAPIClient, RosterSpot
+
+
+def _parse_utc(raw: str) -> datetime | None:
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
 
 STATUSES = ("out", "doubtful", "questionable", "scratched", "returning", "in")
 ROLES = ("G1", "G2", "F", "D", "")
@@ -119,11 +129,12 @@ def current_out(records: Sequence[Availability], team: str) -> dict[int, Availab
 
 
 def market_snapshot(rows: Sequence[QuoteRow], matchup: str) -> tuple[float | None, str]:
-    """Latest archived home moneyline for ``matchup`` (``AWAY@HOME``), any book."""
+    """Latest archived home moneyline for ``matchup`` (``AWAY @ HOME`` or ``AWAY@HOME``), any book."""
     best: QuoteRow | None = None
-    home = matchup.split("@")[-1]
+    home = matchup.split("@")[-1].strip()
+    target = matchup.replace(" ", "")
     for row in last_quotes(list(rows)).values():
-        if row.matchup == matchup and row.market == "game_ml" and row.side == home:
+        if row.matchup.replace(" ", "") == target and row.market == "game_ml" and row.side == home:
             if best is None or row.captured_at > best.captured_at:
                 best = row
     return (best.american, best.book) if best else (None, "")
@@ -166,14 +177,89 @@ def derive_from_rosters(
     return out
 
 
+MIN_POSTED_ROSTER_SPOTS = 15
+PREDROP_WINDOW_MIN = 90
+PREV_GAME_LOOKBACK_DAYS = 7
+
+
+def _last_game_id(nhl: NHLAPIClient, team: str, slate: Date, lookback_days: int) -> int | None:
+    """Most recent ``nhl_game_id`` for ``team`` strictly before ``slate``."""
+    for offset in range(1, lookback_days + 1):
+        day = slate - timedelta(days=offset)
+        for game in nhl.schedule(day):
+            if game.nhl_game_id is not None and team in (game.home, game.away):
+                return game.nhl_game_id
+    return None
+
+
+def capture_predrop_rosters(
+    data_dir: Path,
+    slate: Date,
+    nhl: NHLAPIClient,
+    rows: Sequence[QuoteRow],
+    *,
+    seen_at: str | None = None,
+    window_min: int = PREDROP_WINDOW_MIN,
+    lookback_days: int = PREV_GAME_LOOKBACK_DAYS,
+) -> list[Availability]:
+    """Log pre-drop NHL API roster scratches for games within ``window_min`` of puck drop.
+
+    Uses only free NHL API gamecenter endpoints (0 Odds API credits) and skips any
+    team whose gamecenter roster has fewer than ``MIN_POSTED_ROSTER_SPOTS`` players
+    posted so unannounced warmups never emit false scratches.
+    """
+    now_str = seen_at or now_utc()
+    now_dt = _parse_utc(now_str)
+    if now_dt is None:
+        return []
+    records: list[Availability] = []
+    for game in nhl.schedule(slate):
+        if game.nhl_game_id is None or not game.start_utc:
+            continue
+        drop = _parse_utc(game.start_utc)
+        if drop is None:
+            continue
+        mtd = (drop - now_dt).total_seconds() / 60.0
+        if not (0.0 < mtd <= window_min):
+            continue
+        tonight = nhl.roster(game.nhl_game_id, final=False)
+        if not tonight:
+            continue
+        market = market_snapshot(rows, game.matchup)
+        for team in (game.away, game.home):
+            if sum(1 for r in tonight if r.team == team) < MIN_POSTED_ROSTER_SPOTS:
+                continue
+            prev_gid = _last_game_id(nhl, team, slate, lookback_days)
+            if prev_gid is None:
+                continue
+            previous = nhl.roster(prev_gid, final=True)
+            if not previous:
+                continue
+            records.extend(
+                derive_from_rosters(
+                    slate,
+                    team,
+                    previous,
+                    tonight,
+                    minutes_to_drop=round(mtd, 1),
+                    market=market,
+                    seen_at=now_str,
+                )
+            )
+    return append(data_dir, records) if records else []
+
+
 __all__ = [
+    "MIN_POSTED_ROSTER_SPOTS",
     "NOT_SCORED",
+    "PREDROP_WINDOW_MIN",
     "PRICED_IN",
     "ROLES",
     "STATUSES",
     "Availability",
     "append",
     "availability_dir",
+    "capture_predrop_rosters",
     "current_out",
     "derive_from_rosters",
     "log_path",

@@ -96,7 +96,9 @@ class NHLAPIClient:
 
     def play_by_play(self, game_id: int, *, final: bool = True) -> dict | None:
         data = self._get_json(
-            f"{BASE}/gamecenter/{game_id}/play-by-play", ttl=FOREVER if final else None
+            f"{BASE}/gamecenter/{game_id}/play-by-play",
+            ttl=FOREVER if final else None,
+            use_cache=final,
         )
         return data if isinstance(data, dict) else None
 
@@ -104,6 +106,7 @@ class NHLAPIClient:
         data = self._get_json(
             f"{STATS_BASE}/shiftcharts?cayenneExp=gameId={game_id}",
             ttl=FOREVER if final else None,
+            use_cache=final,
         )
         return parse_shifts(data) if isinstance(data, dict) else []
 
@@ -111,10 +114,10 @@ class NHLAPIClient:
         pbp = self.play_by_play(game_id, final=final)
         return parse_roster_spots(pbp) if pbp else []
 
-    def _get_json(self, url: str, *, ttl: int | None = None) -> object:
+    def _get_json(self, url: str, *, ttl: int | None = None, use_cache: bool = True) -> object:
         cache = None
         ttl = self.cache_ttl if ttl is None else ttl
-        if self.cache_dir is not None:
+        if use_cache and self.cache_dir is not None:
             name = url.replace(BASE + "/", "").replace(STATS_BASE + "/", "stats_")
             for ch in "/?=":
                 name = name.replace(ch, "_")
