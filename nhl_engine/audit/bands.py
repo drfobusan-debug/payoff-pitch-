@@ -22,13 +22,14 @@ many were read.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from dataclasses import replace
 
 from engine_common.bands import CALL_SE, MIN_N, BandRead
 from engine_common.promotion import close_roi
 from nhl_engine.audit.grade import PUSH
 from nhl_engine.audit.grade import pnl as payout
 from nhl_engine.audit.ledger import LedgerRow
-from nhl_engine.audit.screens import Context
+from nhl_engine.audit.screens import ROAD_TRIP_MIN, Context
 
 SIDES = ("game_ml", "game_pl", "game_ml3")
 PROPS = ("g_saves", "sk_g")
@@ -39,6 +40,10 @@ GSAX_GAP = 0.17
 
 def _b2b(r: LedgerRow, team: str, ctx: Context) -> bool:
     return f"{r.slate_date}|{team}" in ctx.b2b
+
+
+def _long_road(r: LedgerRow, team: str, ctx: Context) -> bool:
+    return f"{r.slate_date}|{team}" in ctx.long_road
 
 
 def _opp(r: LedgerRow) -> str:
@@ -169,8 +174,30 @@ def _side_bands(market: str, label: str) -> list[tuple[str, Hit]]:
             ("near pick'em 45-55%", lambda r, c: 0.45 <= r.consensus < 0.55),
             ("underdog < 35%", lambda r, c: r.consensus < 0.35),
             ("lean: home favourite >= 65%", lambda r, c: home(r) and r.consensus >= 0.65),
+            (
+                f"home favourite >= 65% vs a visitor on its {ROAD_TRIP_MIN}rd+ straight road game",
+                lambda r, c: home(r) and r.consensus >= 0.65 and _long_road(r, r.away, c),
+            ),
         ]
     return [(f"{label} {name}", _side(market, f)) for name, f in bands]
+
+
+def _ml3_home_long_road(r: LedgerRow, ctx: Context, _rank: int) -> bool:
+    return (
+        r.market == "game_ml3"
+        and r.side == r.home
+        and ctx.home_ml.get((r.slate_date, r.matchup), 0.0) >= 0.65
+        and _long_road(r, r.away, ctx)
+    )
+
+
+def _home_ml(rows: Iterable[LedgerRow]) -> dict[tuple[str, str], float]:
+    """The home side's no-vig moneyline chance per game, for 60-minute bands cut on it."""
+    return {
+        (r.slate_date, r.matchup): r.consensus
+        for r in rows
+        if r.market == "game_ml" and r.side == r.home
+    }
 
 
 BANDS: list[tuple[str, Hit]] = [
@@ -183,6 +210,10 @@ BANDS: list[tuple[str, Hit]] = [
     ("60-min favourite", _ml3(0, lambda r, c: True)),
     ("60-min home favourite", _ml3(0, lambda r, c: r.side == r.home)),
     ("60-min away favourite", _ml3(0, lambda r, c: r.side == r.away)),
+    (
+        f"60-min home, ML favourite >= 65%, visitor on its {ROAD_TRIP_MIN}rd+ straight road game",
+        _ml3_home_long_road,
+    ),
     ("60-min underdog", _ml3(1, lambda r, c: True)),
     ("60-min draw", _ml3(2, lambda r, c: True)),
     ("Goalie saves Under", _prop("g_saves", lambda r: True)),
@@ -233,6 +264,7 @@ def tonight(rows: Iterable[LedgerRow], ctx: Context) -> dict[str, list[str]]:
 def read_bands(rows: Iterable[LedgerRow], ctx: Context) -> list[BandRead]:
     main = main_rows(rows)
     rank = _ml3_rank(main)
+    ctx = replace(ctx, home_ml=_home_ml(main))
     out: list[BandRead] = []
     for name, hit in BANDS:
         rs = [r for r in main if hit(r, ctx, rank.get((r.slate_date, r.matchup, r.side), -1))]

@@ -14,21 +14,27 @@ Context the ledger row does not carry is passed in:
 * ``b2b`` -- ``"slate|TEAM"`` for every team playing the second night of a
   back-to-back (it played the calendar day before);
 * ``late_news`` -- ``"slate|TEAM"`` for every team with an out/doubtful/scratched
-  skater first logged after the card was priced.
+  skater first logged after the card was priced;
+* ``long_road`` -- ``"slate|TEAM"`` for every visitor on at least its
+  ``ROAD_TRIP_MIN``-th straight road game.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date as Date
 from datetime import timedelta
 
 from nhl_engine.audit.ledger import LedgerRow
 from nhl_engine.data.availability import Availability
+from nhl_engine.schemas import Game
 
 MIN_N = 100
+ROAD_TRIP_MIN = 3
+#: Days of schedule read before the first night, so a trip already under way counts.
+ROAD_LOOKBACK_DAYS = 21
 GAME_MARKETS = frozenset(
     {
         "game_ml",
@@ -49,6 +55,9 @@ LATE_STATUSES = frozenset({"out", "doubtful", "scratched"})
 class Context:
     b2b: frozenset[str] = frozenset()
     late_news: frozenset[str] = frozenset()
+    long_road: frozenset[str] = frozenset()
+    #: (slate, matchup) -> home no-vig ML chance; ``bands.read_bands`` fills it.
+    home_ml: Mapping[tuple[str, str], float] = field(default_factory=dict)
 
 
 def _statuses(r: LedgerRow) -> tuple[str, str]:
@@ -174,6 +183,35 @@ def b2b_teams(nights: Iterable[str], played: Callable[[Date], set[str]]) -> froz
         day = Date.fromisoformat(night)
         tonight, before = played(day), played(day - timedelta(days=1))
         out |= {f"{night}|{t}" for t in tonight & before}
+    return frozenset(out)
+
+
+def long_road_teams(
+    nights: Iterable[str],
+    schedule: Callable[[Date], list[Game]],
+    min_games: int = ROAD_TRIP_MIN,
+    lookback_days: int = ROAD_LOOKBACK_DAYS,
+) -> frozenset[str]:
+    """``slate|TEAM`` for visitors on their ``min_games``-th+ straight road game.
+
+    The streak is read day by day off the schedule from ``lookback_days`` before
+    the first night; any home game resets it.
+    """
+    wanted = sorted(set(nights))
+    if not wanted:
+        return frozenset()
+    keep = set(wanted)
+    day = Date.fromisoformat(wanted[0]) - timedelta(days=lookback_days)
+    last = Date.fromisoformat(wanted[-1])
+    streak: dict[str, int] = {}
+    out: set[str] = set()
+    while day <= last:
+        for g in schedule(day):
+            streak[g.away] = streak.get(g.away, 0) + 1
+            streak[g.home] = 0
+            if day.isoformat() in keep and streak[g.away] >= min_games:
+                out.add(f"{day.isoformat()}|{g.away}")
+        day += timedelta(days=1)
     return frozenset(out)
 
 

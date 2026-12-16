@@ -926,18 +926,25 @@ def _screen_context(root: Path, rows: list[ledger.LedgerRow]) -> screens.Context
     """Back-to-backs off the NHL schedule and late skater news off the availability log."""
     nights = sorted({r.slate_date for r in rows})
     client = _nhlapi()
+    seen: dict[Date, list] = {}
+
+    def schedule(day: Date) -> list:
+        if day not in seen:
+            try:
+                seen[day] = client.schedule(day)
+            except Exception as exc:  # noqa: BLE001 - one bad night must not sink the report
+                log.warning("schedule for %s unavailable: %s", day, exc)
+                seen[day] = []
+        return seen[day]
 
     def played(day: Date) -> set[str]:
-        try:
-            return {t for g in client.schedule(day) for t in (g.home, g.away)}
-        except Exception as exc:  # noqa: BLE001 - one bad night must not sink the report
-            log.warning("schedule for %s unavailable: %s", day, exc)
-            return set()
+        return {t for g in schedule(day) for t in (g.home, g.away)}
 
     records = [a for n in nights for a in availability.read_log(root, Date.fromisoformat(n))]
     return screens.Context(
         b2b=screens.b2b_teams(nights, played),
         late_news=screens.late_news_teams(rows, records),
+        long_road=screens.long_road_teams(nights, schedule),
     )
 
 
