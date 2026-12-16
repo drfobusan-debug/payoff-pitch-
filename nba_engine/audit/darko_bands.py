@@ -431,9 +431,15 @@ def daily_pos_clv(
                             best_bk, best_ln, best_am = min(cands, key=lambda x: (x[1], -x[2]))
                             gap = cons_tot - best_ln
                             steam_for = tot_move
-                        nv = _median_novig(tot_q, "over", "under", line=best_ln)
-                        fair_p = (nv[1] if side == "under" else nv[0]) if nv is not None else None
-                        ev = (fair_p * _profit(best_am) - (1.0 - fair_p)) if fair_p is not None else -1.0
+                        best_ev_cand: tuple[float, str, float, float] | None = None
+                        for bk, ln, am in cands:
+                            nv = _median_novig(tot_q, "over", "under", line=ln)
+                            fair_p = (nv[1] if side == "under" else nv[0]) if nv is not None else None
+                            if fair_p is None:
+                                continue
+                            ev = fair_p * _profit(am) - (1.0 - fair_p)
+                            if ev > 0.0 and (best_ev_cand is None or ev > best_ev_cand[0]):
+                                best_ev_cand = (ev, bk, ln, am)
                         if gap >= line_gap_min:
                             plays.append(
                                 PosClvPlay(
@@ -448,16 +454,17 @@ def daily_pos_clv(
                                     kind="stale_line",
                                 )
                             )
-                        elif ev > 0.0:
+                        elif best_ev_cand is not None:
+                            ev, ev_bk, ev_ln, ev_am = best_ev_cand
                             plays.append(
                                 PosClvPlay(
                                     event_id=eid,
                                     matchup=matchup,
                                     market="Total",
-                                    selection=f"{side.title()} {best_ln:g}",
-                                    book=_book_label(best_bk),
-                                    line=best_ln,
-                                    american=best_am,
+                                    selection=f"{side.title()} {ev_ln:g}",
+                                    book=_book_label(ev_bk),
+                                    line=ev_ln,
+                                    american=ev_am,
                                     detail=f"stale +{ev * 100:.1f}% EV vs consensus",
                                     kind="stale_ev",
                                 )
@@ -513,15 +520,17 @@ def daily_pos_clv(
                             continue
                         best_bk, best_ln, best_am = max(cands, key=lambda x: (x[1], x[2]))
                         gap = best_ln - cons_line
-                        nv = _median_novig(
-                            ats_q,
-                            team,
-                            away if team == home else home,
-                            line=best_ln,
-                            opposite_sign=True,
-                        )
-                        fair_p = nv[0] if nv is not None else None
-                        ev = (fair_p * _profit(best_am) - (1.0 - fair_p)) if fair_p is not None else -1.0
+                        opp_team = away if team == home else home
+                        best_ev_cand: tuple[float, str, float, float] | None = None
+                        for bk, ln, am in cands:
+                            nv = _median_novig(
+                                ats_q, team, opp_team, line=ln, opposite_sign=True
+                            )
+                            if nv is None:
+                                continue
+                            ev = nv[0] * _profit(am) - (1.0 - nv[0])
+                            if ev > 0.0 and (best_ev_cand is None or ev > best_ev_cand[0]):
+                                best_ev_cand = (ev, bk, ln, am)
                         if gap >= line_gap_min:
                             plays.append(
                                 PosClvPlay(
@@ -536,16 +545,17 @@ def daily_pos_clv(
                                     kind="stale_line",
                                 )
                             )
-                        elif ev > 0.0:
+                        elif best_ev_cand is not None:
+                            ev, ev_bk, ev_ln, ev_am = best_ev_cand
                             plays.append(
                                 PosClvPlay(
                                     event_id=eid,
                                     matchup=matchup,
                                     market="ATS",
-                                    selection=f"{team} {best_ln:+g}",
-                                    book=_book_label(best_bk),
-                                    line=best_ln,
-                                    american=best_am,
+                                    selection=f"{team} {ev_ln:+g}",
+                                    book=_book_label(ev_bk),
+                                    line=ev_ln,
+                                    american=ev_am,
                                     detail=f"stale +{ev * 100:.1f}% EV vs consensus",
                                     kind="stale_ev",
                                 )
