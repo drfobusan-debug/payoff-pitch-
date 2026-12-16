@@ -18,3 +18,4 @@ done
 # evening's card, after this Monday morning send.
 nba-engine grade || true
 nba-engine audit --recent 7 --email "$@"
+nba-engine clv-audit --no-sync --email || echo "research +CLV audit failed; the audit is unaffected" >&2

@@ -284,6 +284,28 @@ def test_lean_b2b_counts_an_empty_slate_schedule_as_unread(monkeypatch):
     assert cli._lean_b2b([], Date(2026, 10, 21))[1]
 
 
+def test_lean_long_road_flags_an_unread_slate(monkeypatch):
+    from nhl_engine import cli
+    from nhl_engine.schemas import Game
+
+    def fake_schedule(day: Date):
+        if day == Date(2026, 10, 21):
+            return None
+        return [Game(game_date=day, home="X", away="A")] if day.day % 2 else []
+
+    class Fake:
+        def __init__(self, *a, **k):
+            pass
+
+        def schedule_or_none(self, day: Date):
+            return fake_schedule(day)
+
+    monkeypatch.setattr(cli, "NHLAPIClient", Fake)
+    monkeypatch.setattr(cli, "_nhlapi", lambda: Fake())
+    road, unread = cli._lean_long_road(["2026-10-15", "2026-10-19"], Date(2026, 10, 21))
+    assert unread and road >= {"2026-10-15|A", "2026-10-19|A"}
+
+
 def test_best_bets_rank_tier_then_edge_one_per_game_market():
     a = _row("game_ml", "H", 0.03, buy=True)
     b = _row("game_ml", "A", 0.05, buy=True)

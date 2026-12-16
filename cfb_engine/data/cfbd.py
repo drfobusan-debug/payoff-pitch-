@@ -38,7 +38,12 @@ import requests
 
 from cfb_engine.data.advanced import AdvancedBook, parse_advanced
 from cfb_engine.data.depth import DepthBook, build_depth_book
-from cfb_engine.data.portal import PortalBook, build_portal_book
+from cfb_engine.data.portal import (
+    PortalBook,
+    WinterPortalBook,
+    build_portal_book,
+    build_winter_portal_book,
+)
 from cfb_engine.data.roster import (
     ProductionBook,
     RosterBook,
@@ -282,8 +287,11 @@ class CFBDClient:
         year = params.get("year")
         if isinstance(year, (int, str)):
             try:
-                if int(year) < current_season():
+                yr = int(year)
+                if yr < current_season():
                     return LONG_TTL
+                if path == "/player/portal" and yr > current_season():
+                    return self.cache_ttl
             except ValueError:
                 pass
         return ENDPOINT_TTL.get(path, self.cache_ttl)
@@ -683,6 +691,16 @@ class CFBDClient:
             return {}
         rows = [row for row in data if isinstance(row, dict)]
         return build_portal_book(rows, season)
+
+    def fetch_winter_portal(self, season: int, through_date: Date) -> WinterPortalBook:
+        """Winter transfer-portal exits (CFBD ``year = season + 1``) for bowl games."""
+        if not self.available():
+            return {}
+        data = self._get("/player/portal", year=season + 1)
+        if not isinstance(data, list):
+            return {}
+        rows = [row for row in data if isinstance(row, dict)]
+        return build_winter_portal_book(rows, season, through_date=through_date.isoformat())
 
     def fetch_player_production(self, season: int) -> ProductionBook:
         """Per-player season PPA, garbage time excluded (the transfer join's key)."""

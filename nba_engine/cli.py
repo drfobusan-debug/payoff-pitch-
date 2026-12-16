@@ -56,7 +56,7 @@ from engine_common.podcasts.run import read_feeds, run_within
 from engine_common.podcasts.shows import NBA
 from engine_runtime import altlines as alt_rt
 from engine_runtime import faststart
-from nba_engine import alarm, podcast, state
+from nba_engine import alarm, clv_picks, podcast, state
 from nba_engine.audit import altlines, darko_bands, ledger, schedule_bands, scorecard
 from nba_engine.audit import props as prop_reads
 from nba_engine.config import cache_dir, data_dir, load_config, output_dir
@@ -228,6 +228,9 @@ def cmd_capture(args: argparse.Namespace) -> int:
         if not written:
             print(f"{slate_date}: no game tips in the close window without a close")
     else:
+        if not darko.snapshot_path(root, slate_date).exists():
+            if darko.ensure_snapshot(root, slate_date):
+                written.append(darko.snapshot_path(root, slate_date).name)
         slate, rows = client.fetch_board(
             slate_date=slate_date, horizon_hours=cfg.capture.horizon_hours, captured_at=taken
         )
@@ -403,7 +406,7 @@ def _audit_lines(
     darko_reads = darko_bands.read_bands(root, rows)
     if darko_reads:
         out += ["", *darko_bands.lines(darko_reads)]
-    out += ["", *prop_reads.lines(rows)]
+    out += ["", *prop_reads.lines(rows, data_dir=root)]
     out += ["", *_fast_start_lines(root, rows, days)]
     out += [
         "",
@@ -528,7 +531,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
     cfg = load_config()
     root = data_dir()
     if cfg.state_sync and not args.no_sync:
-        state.auto_pull(root, trees=("ledger",))
+        state.auto_pull(root, trees=("ledger", "darko"))
     days = _ledger_days(root, args.since, args.until)
     season_days = days
     if args.recent and not (args.since or args.until):
@@ -734,7 +737,7 @@ def cmd_card(args: argparse.Namespace) -> int:
         if graded
         else []
     )
-    darko.ensure(root, day, offline=args.offline)
+    darko.ensure_snapshot(root, day, fetch=not args.offline)
     darko_picks = darko_bands.daily_picks(root, day, rows, ctx)
     darko_audit = darko_bands.read_bands(root, graded) if graded else []
     card = build_card(
@@ -829,12 +832,11 @@ def cmd_watch(args: argparse.Namespace) -> int:
     by_id = {g.event_id: g for g in games}
     board = [r for r in rows if r.game_date == day.isoformat()]
     found: list[alarm.Alert] = []
+    ref = alarm.reference(boards, prior)
     path = capture.write_snapshot(board, root, day, label="board", captured_at=taken)
     if path is not None:
         written.append(path.name)
-        found += alarm.move_alerts(
-            alarm.reference(boards, prior), alarm.consensus(board), by_id, cfg.alarm, taken
-        )
+        found += alarm.move_alerts(ref, alarm.consensus(board), by_id, cfg.alarm, taken)
 
     feed = espn_injuries.fetch_feed()
     if feed is not None:
@@ -872,6 +874,33 @@ def cmd_watch(args: argparse.Namespace) -> int:
     path = alarm.write_alerts(live, root, day, taken)
     if path is not None:
         written.append(path.name)
+    inj_live = [a for a in live if a.kind in ("injury", "injury_official")]
+    if inj_live:
+        dk_players = darko.ensure_snapshot(root, day)
+        if dk_players:
+            prev_cons = alarm.consensus(boards[-1]) if boards else {}
+            impacts = [
+                imp
+                for a in inj_live
+                if (
+                    imp := darko.alert_impact(
+                        detected_at=a.detected_at,
+                        game_date=a.game_date,
+                        event_id=a.event_id,
+                        matchup=a.matchup,
+                        detail=a.detail,
+                        before=a.before,
+                        after=a.after,
+                        players=dk_players,
+                        prev_home_spread=prev_cons.get(a.event_id, {}).get("spread"),
+                        cur_rows=board,
+                    )
+                )
+                is not None
+            ]
+            imp_path = alarm.write_impacts(impacts, root, day, taken)
+            if imp_path is not None:
+                written.append(imp_path.name)
     written += _capture_closes(client, root, day)
     written += _early_pass(client, root, day, games)
 
@@ -1307,6 +1336,105 @@ def cmd_board(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_clv_picks(args: argparse.Namespace) -> int:
+    """Research-only daily NBA +CLV scanner (DK/BetMGM vs sharp consensus).
+
+    Graded only — prices nothing, sets no gate, places no bet. Reads the day's
+    archived quotes, saves a snapshot for ``clv-audit``, and optionally emails.
+    """
+    root = data_dir()
+    day = _parse_date(args.date)
+    if not args.no_sync:
+        state.auto_pull(root)
+    pdir = clv_picks.picks_dir(root)
+    sent = pdir / f"{day.isoformat()}.sent"
+    if sent.exists() and not args.force:
+        print(f"{day}: research +CLV scan already emailed; keeping sent snapshot")
+        return 0
+    rows = capture.read_day(root, day)
+    if not rows and not args.force:
+        print(f"{day}: no archived quotes yet; research +CLV scan skipped")
+        return 0
+    report = clv_picks.scan_day(
+        day.isoformat(),
+        rows,
+        tips_by_event=_ledger_tips(root, day),
+        now_utc=_stamp(_utcnow()),
+        schedule=clv_picks.build_schedule(root, day, {r.matchup for r in rows}),
+        pra_z_leaders=clv_picks.pra_under_z_leaders(root, day),
+        darko_players=darko.ensure_snapshot(root, day),
+        active_injuries=darko.load_active_injuries(root, day),
+    )
+    path = clv_picks.save_report(report, root)
+    text = clv_picks.render_scan_text(report)
+    (pdir / f"{day.isoformat()}.txt").write_text(text)
+    attachments: list[tuple[str, bytes]] = []
+    try:
+        pdf_bytes = clv_picks.render_scan_pdf(report)
+        pdf_name = f"nba_clv_picks_{day.isoformat()}.pdf"
+        (pdir / pdf_name).write_bytes(pdf_bytes)
+        attachments.append((pdf_name, pdf_bytes))
+    except (ImportError, OSError) as exc:
+        log.warning("clv-picks PDF skipped: %s", exc)
+    print(text)
+    print(f"wrote {path}")
+    if args.email:
+        try:
+            res = send_package(
+                load_config(),
+                subject=report.subject,
+                html_body=clv_picks.render_scan_html(report),
+                text_body=text,
+                to=args.to,
+                attachments=attachments or None,
+            )
+            sent.write_text(datetime.now(timezone.utc).isoformat())
+            print(f"emailed {res.recipient}")
+        except EmailNotConfigured as exc:
+            log.warning("clv-picks email skipped: %s", exc)
+    return 0
+
+
+def cmd_clv_audit(args: argparse.Namespace) -> int:
+    """Grade saved NBA +CLV scan snapshots against ESPN finals and closing sharp lines."""
+    root = data_dir()
+    day = _parse_date(args.date)
+    if not args.no_sync:
+        state.auto_pull(root)
+    pdir = clv_picks.picks_dir(root)
+    sent = pdir / f"audit_{day.isoformat()}.sent"
+    if args.email and sent.exists() and not args.force:
+        print(f"{day}: research +CLV audit already emailed")
+        return 0
+    report = clv_picks.audit_picks(root, day)
+    text = clv_picks.render_audit_text(report)
+    (pdir / f"audit_{day.isoformat()}.txt").write_text(text)
+    attachments: list[tuple[str, bytes]] = []
+    try:
+        pdf_bytes = clv_picks.render_audit_pdf(report)
+        pdf_name = f"nba_clv_audit_{day.isoformat()}.pdf"
+        (pdir / pdf_name).write_bytes(pdf_bytes)
+        attachments.append((pdf_name, pdf_bytes))
+    except (ImportError, OSError) as exc:
+        log.warning("clv-audit PDF skipped: %s", exc)
+    print(text)
+    if args.email:
+        try:
+            res = send_package(
+                load_config(),
+                subject=report.subject,
+                html_body=clv_picks.render_audit_html(report),
+                text_body=text,
+                to=args.to,
+                attachments=attachments or None,
+            )
+            sent.write_text(datetime.now(timezone.utc).isoformat())
+            print(f"emailed {res.recipient}")
+        except EmailNotConfigured as exc:
+            log.warning("clv-audit email skipped: %s", exc)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="nba-engine")
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -1476,6 +1604,28 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-seconds", type=float, help="stop the feed read (downloads, Whisper) after this long"
     )
     pod.set_defaults(func=cmd_podcast)
+
+    cp = sub.add_parser(
+        "clv-picks",
+        help="research-only daily NBA +CLV scan (DK/BetMGM vs sharp consensus)",
+    )
+    cp.add_argument("--date", help="slate date (ET), default today")
+    cp.add_argument("--email", action="store_true", help="email the daily +CLV scan")
+    cp.add_argument("--to", help="recipient (default NBAE_EMAIL_TO / GMAIL_USER)")
+    cp.add_argument("--force", action="store_true", help="re-send even if already emailed today")
+    cp.add_argument("--no-sync", action="store_true", help="do not pull engine-state")
+    cp.set_defaults(func=cmd_clv_picks)
+
+    ca = sub.add_parser(
+        "clv-audit",
+        help="grade saved NBA +CLV scan picks against ESPN finals and closing sharp lines",
+    )
+    ca.add_argument("--date", help="as-of date (ET), default today")
+    ca.add_argument("--email", action="store_true", help="email the +CLV audit")
+    ca.add_argument("--to", help="recipient (default NBAE_EMAIL_TO / GMAIL_USER)")
+    ca.add_argument("--force", action="store_true", help="re-send even if already emailed today")
+    ca.add_argument("--no-sync", action="store_true", help="do not pull engine-state")
+    ca.set_defaults(func=cmd_clv_audit)
     return parser
 
 

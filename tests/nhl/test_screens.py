@@ -9,6 +9,7 @@ import pytest
 from nhl_engine.audit import ledger_report, screens
 from nhl_engine.audit.ledger import LedgerRow
 from nhl_engine.data.availability import Availability
+from nhl_engine.schemas import Game
 
 
 def _row(
@@ -153,3 +154,32 @@ def test_audit_report_renders_the_screens():
     md = ledger_report.render_md(audit, as_of="t")
     assert "## Graded-only screens" in md and "| goalie_probable |" in md
     assert "goalie_probable" in ledger_report.render_html(audit, as_of="t")
+
+
+def test_long_road_counts_straight_road_games_and_resets_at_home():
+    def g(day, away, home):
+        return Game(game_date=day, home=home, away=away)
+
+    games = {
+        Date(2026, 10, 1): [g(Date(2026, 10, 1), "A", "X")],
+        Date(2026, 10, 3): [g(Date(2026, 10, 3), "A", "Y")],
+        Date(2026, 10, 5): [g(Date(2026, 10, 5), "A", "H"), g(Date(2026, 10, 5), "B", "Z")],
+        Date(2026, 10, 7): [g(Date(2026, 10, 7), "X", "A")],
+        Date(2026, 10, 9): [g(Date(2026, 10, 9), "A", "H")],
+    }
+    got = screens.long_road_teams(
+        ["2026-10-05", "2026-10-09"], lambda d: games.get(d, []), lookback_days=7
+    )
+    assert got == frozenset({"2026-10-05|A"})
+
+
+def test_long_road_does_not_carry_over_the_offseason():
+    def g(day):
+        return [Game(game_date=day, home="X", away="A")]
+
+    games = {Date(2026, 4, 10): g(Date(2026, 4, 10)), Date(2026, 4, 12): g(Date(2026, 4, 12))}
+    games[Date(2026, 10, 7)] = g(Date(2026, 10, 7))
+    nights = ["2026-04-12", "2026-10-07"]
+    assert screens.long_road_teams(nights, lambda d: games.get(d, []), min_games=2) == frozenset(
+        {"2026-04-12|A"}
+    )

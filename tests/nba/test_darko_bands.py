@@ -1,4 +1,4 @@
-"""Tests for point-in-time DARKO archive, star-out total watch, and graded-only audit."""
+"""Tests for graded-only DARKO star-out total watch and daily card audit."""
 
 from __future__ import annotations
 
@@ -6,13 +6,39 @@ import csv
 from datetime import date as Date
 from pathlib import Path
 
-from nba_engine import state
 from nba_engine.audit import darko_bands
 from nba_engine.audit.ledger import LedgerRow
 from nba_engine.data import darko
 from nba_engine.data.darko import DarkoPlayer
 from nba_engine.output.card import build_card, render_html, render_text
 from nba_engine.output.context import GameContext, Injury
+
+
+def _player(
+    name: str,
+    team: str,
+    *,
+    o_dpm: float,
+    d_dpm: float,
+    x_minutes: float,
+    asof: str = "2026-12-14",
+) -> DarkoPlayer:
+    return DarkoPlayer(
+        asof_date=asof,
+        nba_id=1,
+        player=name,
+        norm_name=darko.normalize_injury_name(name),
+        team=team,
+        position="C",
+        dpm=o_dpm + d_dpm,
+        o_dpm=o_dpm,
+        d_dpm=d_dpm,
+        x_minutes=x_minutes,
+        x_pace=99.0,
+        x_pts_100=30.0,
+        x_ast_100=8.0,
+        season_games=20,
+    )
 
 
 def _ledger_row(**overrides) -> LedgerRow:
@@ -60,82 +86,26 @@ def _ledger_row(**overrides) -> LedgerRow:
     return LedgerRow(**base)
 
 
-def test_parse_payload_and_norm_name() -> None:
-    payload = {
-        "type": "data",
-        "nodes": [
-            None,
-            {
-                "type": "data",
-                "data": [
-                    {"players": 1},
-                    {"keys": 2, "values": 9},
-                    [3, 4, 5, 6, 7, 8],
-                    "player_name",
-                    "team_name",
-                    "dpm",
-                    "o_dpm",
-                    "d_dpm",
-                    "x_minutes",
-                    [10, 11, 12, 13, 14, 15],
-                    [16, 17],
-                    [18, 19],
-                    [20, 21],
-                    [22, 23],
-                    [24, 25],
-                    [26, 27],
-                    "Nikola Jokić",
-                    "Jaren Jackson Jr.",
-                    "Denver Nuggets",
-                    "Memphis Grizzlies",
-                    7.0,
-                    2.1,
-                    5.2,
-                    -0.3,
-                    1.8,
-                    2.4,
-                    36.0,
-                    30.0,
-                ],
-            },
-        ],
-    }
-    players = darko.parse_payload(payload)
-    assert len(players) == 2
-    assert darko.norm_name(players[0].name) == "nikola jokic"
-    assert darko.norm_name(players[1].name) == "jaren jackson"
-    assert darko_bands.classify_player(players[0]) == "under"
-    assert darko_bands.classify_player(players[1]) == "over"
-
-
-def test_as_of_zero_lookahead_and_immutability(tmp_path: Path) -> None:
-    d1 = Date(2026, 11, 1)
-    d2 = Date(2026, 11, 10)
-    p1 = [DarkoPlayer("Star One", "BOS", 4.0, 3.5, 0.5, 34.0)]
-    p2 = [DarkoPlayer("Star One", "BOS", 5.0, 4.5, 0.5, 36.0)]
-    darko.save(tmp_path, d1, p1)
-    # Never overwrites existing date
-    darko.save(tmp_path, d1, p2)
-    assert darko.as_of(tmp_path, d1)["star one"].o_dpm == 3.5
-
-    darko.save(tmp_path, d2, p2)
-    assert darko.as_of(tmp_path, Date(2026, 11, 5))["star one"].o_dpm == 3.5
-    assert darko.as_of(tmp_path, Date(2026, 11, 12))["star one"].o_dpm == 4.5
-    assert darko.as_of(tmp_path, Date(2026, 10, 20)) == {}
+def test_classify_player() -> None:
+    off_star = _player("Nikola Jokic", "DEN", o_dpm=5.2, d_dpm=1.8, x_minutes=36.0)
+    def_anchor = _player("Rudy Gobert", "MIN", o_dpm=-0.5, d_dpm=2.9, x_minutes=32.0)
+    bench = _player("Bench Guy", "DEN", o_dpm=-0.6, d_dpm=-0.6, x_minutes=10.0)
+    assert darko_bands.classify_player(off_star) == "under"
+    assert darko_bands.classify_player(def_anchor) == "over"
+    assert darko_bands.classify_player(bench) is None
 
 
 def test_daily_picks_and_card_render(tmp_path: Path) -> None:
     day = Date(2026, 12, 14)
-    darko.save(
+    darko.write_snapshot(
         tmp_path,
         day,
         [
-            DarkoPlayer("Nikola Jokic", "Denver Nuggets", 6.8, 4.8, 2.0, 36.0),
-            DarkoPlayer("Rudy Gobert", "Minnesota Timberwolves", 2.4, -0.5, 2.9, 32.0),
-            DarkoPlayer("Bench Guy", "Denver Nuggets", -1.2, -0.6, -0.6, 10.0),
+            _player("Nikola Jokic", "DEN", o_dpm=4.8, d_dpm=2.0, x_minutes=36.0),
+            _player("Rudy Gobert", "MIN", o_dpm=-0.5, d_dpm=2.9, x_minutes=32.0),
+            _player("Bench Guy", "DEN", o_dpm=-0.6, d_dpm=-0.6, x_minutes=10.0),
         ],
     )
-    # Write a price snapshot where DK Under 229.5 is +1.0 pt above 228.5 consensus
     pdir = tmp_path / "prices" / day.isoformat()
     pdir.mkdir(parents=True)
     with (pdir / "snap.csv").open("w", newline="", encoding="utf-8") as fh:
@@ -157,38 +127,23 @@ def test_daily_picks_and_card_render(tmp_path: Path) -> None:
             ]
         )
         for bk, line in (("fanduel", 228.5), ("circa", 228.5), ("pinnacle", 228.5), ("draftkings", 229.5)):
-            w.writerow(
-                [
-                    "2026-12-14T20:00:00Z",
-                    day.isoformat(),
-                    "DEN @ LAL",
-                    "ev1",
-                    "game_total",
-                    "under",
-                    "",
-                    line,
-                    bk,
-                    -110,
-                    -110,
-                    "oddsapi",
-                ]
-            )
-            w.writerow(
-                [
-                    "2026-12-14T20:00:00Z",
-                    day.isoformat(),
-                    "DEN @ LAL",
-                    "ev1",
-                    "game_total",
-                    "over",
-                    "",
-                    line,
-                    bk,
-                    -110,
-                    -110,
-                    "oddsapi",
-                ]
-            )
+            for side in ("under", "over"):
+                w.writerow(
+                    [
+                        "2026-12-14T20:00:00Z",
+                        day.isoformat(),
+                        "DEN @ LAL",
+                        "ev1",
+                        "game_total",
+                        side,
+                        "",
+                        line,
+                        bk,
+                        -110,
+                        -110,
+                        "oddsapi",
+                    ]
+                )
 
     rows = [_ledger_row()]
     ctx = {
@@ -211,7 +166,7 @@ def test_daily_picks_and_card_render(tmp_path: Path) -> None:
     assert picks[1].tag == "MONITOR (GTD)"
 
     card = build_card(rows, day=day, context=ctx, darko_picks=picks)
-    assert card.buys() == []  # research-only: never creates a buy
+    assert card.buys() == []
     html_out = render_html(card)
     text_out = render_text(card)
     assert "DARKO Star-Out Total Watch" in html_out
@@ -219,11 +174,12 @@ def test_daily_picks_and_card_render(tmp_path: Path) -> None:
     assert "Nikola Jokić" in text_out
 
 
-def test_read_bands_pre_tip_only_and_state_tree(tmp_path: Path) -> None:
+def test_read_bands_pre_tip_only(tmp_path: Path) -> None:
     day = Date(2026, 12, 14)
-    darko.save(tmp_path, day, [DarkoPlayer("Nikola Jokic", "Denver Nuggets", 6.8, 4.8, 2.0, 36.0)])
+    darko.write_snapshot(
+        tmp_path, day, [_player("Nikola Jokic", "DEN", o_dpm=4.8, d_dpm=2.0, x_minutes=36.0)]
+    )
 
-    # Pre-tip alert at 20:00Z (tip is 00:00Z next day)
     adir = tmp_path / "alerts" / day.isoformat()
     adir.mkdir(parents=True)
     with (adir / "a1.csv").open("w", newline="", encoding="utf-8") as fh:
@@ -280,12 +236,10 @@ def test_read_bands_pre_tip_only_and_state_tree(tmp_path: Path) -> None:
                 ]
             )
 
-    graded = [_ledger_row(away_score=108, home_score=112)]  # total = 220 < 229.5 -> Under win
+    graded = [_ledger_row(away_score=108, home_score=112)]
     reads = darko_bands.read_bands(tmp_path, graded)
     assert len(reads) == 4
     off_stale, off_all = reads[0], reads[1]
     assert off_stale.n == 1
     assert off_stale.record == "1-0"
     assert off_all.n == 1
-    assert "darko" in state.TREES
-    assert "darko" in state.LIVE

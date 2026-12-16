@@ -36,11 +36,11 @@ TREES: dict[str, tuple[str, ...]] = {
     "injuries": ("*/*.pdf", "*/*.csv"),
     "history": ("events/*.json.gz", "raw/*/*.json.gz"),
     "alerts": ("*/*.csv",),
-    "darko": ("*.json",),
     "params": ("*/*.json",),
     "ledger": ("*/*.csv.gz",),
+    "darko": ("*.csv.gz",),
 }
-LIVE: tuple[str, ...] = ("prices", "injuries", "alerts", "darko", "ledger")
+LIVE: tuple[str, ...] = ("prices", "injuries", "alerts", "ledger", "darko")
 _PUSH_ATTEMPTS = 3
 log = logging.getLogger(__name__)
 

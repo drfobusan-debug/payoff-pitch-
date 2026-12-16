@@ -1,61 +1,143 @@
-"""Point-in-time DARKO DPM snapshots from darko.app, archived immutably per slate.
+"""Point-in-time DARKO DPM archive and injury-adjusted lineup delta engine.
 
-Display and graded-only research: nothing here touches pricing, gates, or buys.
-Snapshots live under ``<data_dir>/darko/<YYYY-MM-DD>.json`` and are read strictly
-via ``as_of(data_dir, day)`` (latest snapshot dated ``<= day``) so historical
-replays never look ahead.
+Fetches the public daily DARKO player projection feed (``darko.app/__data.json``)
+with optional ``?asof=YYYY-MM-DD`` point-in-time queries and archives an immutable
+gzipped CSV snapshot per slate day under ``<data_dir>/darko/<YYYY-MM-DD>.csv.gz``.
+
+Research-only / display & layoff utility:
+* Quantifies expected spread and total swings from official NBA + ESPN injury
+  status transitions using DARKO ``dpm``, ``o_dpm``, ``d_dpm``, ``x_minutes``
+  and ``x_pace``.
+* Detects stale execution books (DraftKings / BetMGM lagging consensus in the
+  direction of an injury swing).
+* Evaluates daily ``+CLV`` game and prop-Under candidates for ``confirm`` vs
+  ``layoff`` flags (e.g. missing star on the picked ATS side, or a high-usage
+  teammate Out creating a usage/minutes vacuum against a player prop Under).
 """
 
 from __future__ import annotations
 
-import json
+import csv
+import gzip
 import logging
-import re
-import unicodedata
-from dataclasses import asdict, dataclass
+import os
+import statistics
+import tempfile
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, dataclass, fields
 from datetime import date as Date
+from datetime import timedelta
 from pathlib import Path
-from typing import Any
 
 import requests
 
-DARKO_URL = "https://www.darko.app/__data.json"
-TIMEOUT_S = 15
-_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; payoff-pitch/1.0)"}
-_SUFFIX_RE = re.compile(r"\b(jr|sr|ii|iii|iv|v)\b")
-_NON_ALNUM_RE = re.compile(r"[^a-z0-9 ]+")
-_WS_RE = re.compile(r"\s+")
+from mlb_engine.data import http
+from nba_engine.data import espn_injuries, injuries, teamnames
+from nba_engine.data.boxes import norm_name
+from nba_engine.data.capture import QuoteRow
 
 log = logging.getLogger(__name__)
+
+URL = "https://darko.app/__data.json"
+EXEC_BOOKS: tuple[str, ...] = ("draftkings", "betmgm")
+
+# Availability base rates (master_plan.md §5b)
+P_PLAY: dict[str, float] = {
+    "": 1.00,
+    "available": 1.00,
+    "active": 1.00,
+    "probable": 0.92,
+    "questionable": 0.74,
+    "day-to-day": 0.74,
+    "doubtful": 0.14,
+    "out": 0.003,
+}
+
+# Standard NBA bench replacement baseline (per 100 possessions)
+DPM_REP = -1.5
+ODPM_REP = -0.75
+DDPM_REP = -0.75
+
+# Empirical thresholds from Step 1 archived 2026-27 injury-alert validation
+STALE_BOOK_LAG_PTS = 0.75
+GAME_SWING_LAYOFF_PTS = 1.5
+GAME_SWING_CONFIRM_PTS = 1.5
+UNCERTAIN_STAR_LAYOFF_PTS = 2.5
+UNCERTAIN_TOTAL_LAYOFF_PTS = 3.0
 
 
 @dataclass(frozen=True)
 class DarkoPlayer:
-    """One player's point-in-time DARKO DPM profile."""
-
-    name: str
+    asof_date: str
+    nba_id: int
+    player: str
+    norm_name: str
     team: str
+    position: str
     dpm: float
     o_dpm: float
     d_dpm: float
-    x_min: float
+    x_minutes: float
+    x_pace: float
+    x_pts_100: float
+    x_ast_100: float
+    season_games: int
 
     @property
-    def est_total_drop(self) -> float:
-        """Expected game-total drop (points) when this player sits: ``(O-DPM - D-DPM) * xMin / 48``.
-
-        Positive values mean losing the player lowers expected game scoring (Under lean);
-        negative values mean losing a defensive anchor raises expected scoring (Over lean).
-        """
-        return (self.o_dpm - self.d_dpm) * (self.x_min / 48.0)
+    def x_pa(self) -> float:
+        """Projected Points + Assists per game from DARKO per-100 rates, minutes and pace."""
+        return (self.x_pts_100 + self.x_ast_100) * (self.x_minutes / 48.0) * (self.x_pace / 100.0)
 
 
-def norm_name(name: str) -> str:
-    """Fold accents, punctuation, and generational suffixes for cross-feed matching."""
-    folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
-    s = _NON_ALNUM_RE.sub("", folded.lower().strip())
-    s = _SUFFIX_RE.sub("", s)
-    return _WS_RE.sub(" ", s).strip()
+FIELDS = tuple(f.name for f in fields(DarkoPlayer))
+
+
+@dataclass(frozen=True)
+class ActiveInjury:
+    team: str
+    player: str
+    norm_name: str
+    status: str
+    source: str  # "official" | "espn"
+    reason: str = ""
+
+
+@dataclass(frozen=True)
+class GameInjuryDelta:
+    away: str
+    home: str
+    away_out_pts: float
+    home_out_pts: float
+    net_home_swing: float  # away_out_pts - home_out_pts (>0 favors home ATS/ML)
+    net_total_swing: float  # >0 leans Over, <0 leans Under
+    away_uncertain_pts: float
+    home_uncertain_pts: float
+    away_key_out: tuple[str, ...]
+    home_key_out: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class AlertImpact:
+    detected_at: str
+    game_date: str
+    event_id: str
+    matchup: str
+    team: str
+    player: str
+    before: str
+    after: str
+    dpm: float
+    x_minutes: float
+    delta_p: float
+    expected_spread: float  # home spread convention (<0 = home stronger)
+    expected_total: float
+    actual_spread_move: float | None
+    unpriced_gap: float | None
+    stale_book: str
+    lag_pts: float | None
+
+
+IMPACT_FIELDS = tuple(f.name for f in fields(AlertImpact))
 
 
 def darko_dir(data_dir: Path) -> Path:
@@ -63,148 +145,572 @@ def darko_dir(data_dir: Path) -> Path:
 
 
 def snapshot_path(data_dir: Path, day: Date) -> Path:
-    return darko_dir(data_dir) / f"{day.isoformat()}.json"
+    return darko_dir(data_dir) / f"{day.isoformat()}.csv.gz"
 
 
-def _float(val: Any) -> float:
-    try:
-        return float(val) if val is not None else 0.0
-    except (TypeError, ValueError):
-        return 0.0
+def normalize_injury_name(raw: str) -> str:
+    """Convert ``'Last, First'`` (official NBA PDF) or ``'First Last'`` to canonical ``norm_name``."""
+    s = (raw or "").strip()
+    if "," in s:
+        last, _, first = s.partition(",")
+        s = f"{first.strip()} {last.strip()}"
+    return norm_name(s)
 
 
-def parse_payload(payload: dict[str, Any]) -> list[DarkoPlayer]:
-    """Decode darko.app's SvelteKit ``__data.json`` devalue table into ``DarkoPlayer`` rows."""
-    nodes = payload.get("nodes") or []
-    if len(nodes) < 2 or not isinstance(nodes[1], dict):
-        return []
-    arr = nodes[1].get("data") or []
-    if not arr or not isinstance(arr[0], dict):
-        return []
+def play_prob(status: str) -> float:
+    return P_PLAY.get((status or "").strip().lower(), 1.0)
 
-    def res(x: Any) -> Any:
-        return arr[x] if isinstance(x, int) and 0 <= x < len(arr) else x
 
-    meta = arr[0]
-    pm = res(meta.get("players"))
-    if not isinstance(pm, dict):
-        return []
-    keys = [str(res(k)) for k in (res(pm.get("keys")) or [])]
-    val_indices = res(pm.get("values")) or []
-    cols = [[res(v) for v in (res(ci) or [])] for ci in val_indices]
-    if not keys or not cols or len(cols) != len(keys):
-        return []
+def parse_darko_payload(payload: object, fallback_date: str = "") -> tuple[str, list[DarkoPlayer]]:
+    """Parse SvelteKit ``darko.app/__data.json`` columnar payload into ``DarkoPlayer`` rows."""
+    if not isinstance(payload, dict):
+        return fallback_date, []
+    nodes = payload.get("nodes")
+    if not isinstance(nodes, list) or len(nodes) < 2 or not isinstance(nodes[1], dict):
+        return fallback_date, []
+    data = nodes[1].get("data")
+    if not isinstance(data, list) or not data or not isinstance(data[0], dict):
+        return fallback_date, []
+    root = data[0]
+    asof = fallback_date
+    rt_idx = root.get("ratingsThrough")
+    if isinstance(rt_idx, int) and 0 <= rt_idx < len(data) and isinstance(data[rt_idx], str):
+        asof = data[rt_idx]
+    else:
+        ao_idx = root.get("asOf")
+        if isinstance(ao_idx, int) and 0 <= ao_idx < len(data) and isinstance(data[ao_idx], dict):
+            d_idx = data[ao_idx].get("dataDate") or data[ao_idx].get("date")
+            if isinstance(d_idx, int) and 0 <= d_idx < len(data) and isinstance(data[d_idx], str):
+                asof = data[d_idx]
+
+    p_idx = root.get("players")
+    if not isinstance(p_idx, int) or not (0 <= p_idx < len(data)):
+        return asof, []
+    p_obj = data[p_idx]
+    if not isinstance(p_obj, dict):
+        return asof, []
+    keys_idx = p_obj.get("keys")
+    vals_idx = p_obj.get("values")
+    if not (isinstance(keys_idx, int) and isinstance(vals_idx, int)):
+        return asof, []
+    keys = [str(data[i]) for i in data[keys_idx]]
+    cols = [[data[j] for j in data[c_idx]] for c_idx in data[vals_idx]]
+    if not cols:
+        return asof, []
     n = len(cols[0])
     out: list[DarkoPlayer] = []
     for i in range(n):
-        row = {keys[j]: cols[j][i] for j in range(len(keys)) if i < len(cols[j])}
+        row = {keys[c]: cols[c][i] for c in range(min(len(keys), len(cols)))}
         name = str(row.get("player_name") or "").strip()
-        if not name:
+        if not name or row.get("dpm") is None:
             continue
+        team_raw = str(row.get("team_name") or "").strip()
+        tm = teamnames.code_for(team_raw) or team_raw
         out.append(
             DarkoPlayer(
-                name=name,
-                team=str(row.get("team_name") or "").strip(),
-                dpm=_float(row.get("dpm")),
-                o_dpm=_float(row.get("o_dpm")),
-                d_dpm=_float(row.get("d_dpm")),
-                x_min=_float(row.get("x_minutes")),
+                asof_date=asof,
+                nba_id=int(row.get("nba_id") or 0),
+                player=name,
+                norm_name=norm_name(name),
+                team=tm,
+                position=str(row.get("position") or ""),
+                dpm=round(float(row["dpm"]), 4),
+                o_dpm=round(float(row.get("o_dpm") or 0.0), 4),
+                d_dpm=round(float(row.get("d_dpm") or 0.0), 4),
+                x_minutes=round(float(row.get("x_minutes") or 0.0), 3),
+                x_pace=round(float(row.get("x_pace") or 100.0), 3),
+                x_pts_100=round(float(row.get("x_pts_100") or 0.0), 3),
+                x_ast_100=round(float(row.get("x_ast_100") or 0.0), 3),
+                season_games=int(row.get("season_games") or 0),
             )
         )
-    return out
+    return asof, out
 
 
-def fetch(day: Date, *, timeout: int = TIMEOUT_S) -> list[DarkoPlayer]:
-    """Fetch DARKO DPM ratings as of ``day`` from darko.app."""
-    resp = requests.get(
-        DARKO_URL,
-        params={"asof": day.isoformat()},
-        headers=_HEADERS,
-        timeout=timeout,
-    )
-    resp.raise_for_status()
-    return parse_payload(resp.json())
+def fetch_darko(asof: Date | None = None, timeout: int = 20) -> tuple[str, list[DarkoPlayer]] | None:
+    """Fetch live or point-in-time DARKO player ratings from ``darko.app``."""
+    session = http.session(user_agent="nba-engine/0.1", timeout=timeout)
+    params = {"asof": asof.isoformat()} if asof is not None else None
+    try:
+        resp = session.get(URL, params=params)
+        resp.raise_for_status()
+        payload = resp.json()
+    except (requests.RequestException, ValueError) as exc:
+        log.warning("DARKO fetch failed: %s", exc)
+        return None
+    fallback = asof.isoformat() if asof is not None else ""
+    asof_str, players = parse_darko_payload(payload, fallback_date=fallback)
+    return (asof_str, players) if players else None
 
 
-def save(data_dir: Path, day: Date, players: list[DarkoPlayer]) -> Path:
-    """Write ``<data_dir>/darko/<day>.json`` once; never overwrite an existing snapshot."""
+def write_snapshot(data_dir: Path, day: Date, players: Sequence[DarkoPlayer]) -> Path | None:
+    """Write immutable gzipped CSV snapshot if not already present."""
+    if not players:
+        return None
     path = snapshot_path(data_dir, day)
     if path.exists():
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps([asdict(p) for p in players]), encoding="utf-8")
-    tmp.replace(path)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
+    )
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        with gzip.open(tmp, "wt", encoding="utf-8", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=FIELDS)
+            writer.writeheader()
+            for p in players:
+                writer.writerow(asdict(p))
+        tmp.replace(path)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
     return path
 
 
-def load(path: Path) -> dict[str, DarkoPlayer]:
-    """Read one archived snapshot into a ``norm_name -> DarkoPlayer`` index."""
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    out: dict[str, DarkoPlayer] = {}
-    for item in raw:
-        p = DarkoPlayer(
-            name=str(item["name"]),
-            team=str(item.get("team", "")),
-            dpm=_float(item.get("dpm")),
-            o_dpm=_float(item.get("o_dpm")),
-            d_dpm=_float(item.get("d_dpm")),
-            x_min=_float(item.get("x_min")),
-        )
-        out[norm_name(p.name)] = p
-    return out
-
-
-def available_dates(data_dir: Path) -> list[Date]:
-    d = darko_dir(data_dir)
-    if not d.is_dir():
+def read_snapshot(path: Path) -> list[DarkoPlayer]:
+    if not path.exists():
         return []
-    out: list[Date] = []
-    for p in sorted(d.glob("*.json")):
-        try:
-            out.append(Date.fromisoformat(p.stem))
-        except ValueError:
-            continue
+    out: list[DarkoPlayer] = []
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            try:
+                out.append(
+                    DarkoPlayer(
+                        asof_date=r.get("asof_date", ""),
+                        nba_id=int(r.get("nba_id") or 0),
+                        player=r.get("player", ""),
+                        norm_name=r.get("norm_name") or norm_name(r.get("player", "")),
+                        team=r.get("team", ""),
+                        position=r.get("position", ""),
+                        dpm=float(r["dpm"]),
+                        o_dpm=float(r.get("o_dpm") or 0.0),
+                        d_dpm=float(r.get("d_dpm") or 0.0),
+                        x_minutes=float(r.get("x_minutes") or 0.0),
+                        x_pace=float(r.get("x_pace") or 100.0),
+                        x_pts_100=float(r.get("x_pts_100") or 0.0),
+                        x_ast_100=float(r.get("x_ast_100") or 0.0),
+                        season_games=int(r.get("season_games") or 0),
+                    )
+                )
+            except (KeyError, ValueError):
+                continue
     return out
 
 
-def as_of(data_dir: Path, day: Date) -> dict[str, DarkoPlayer]:
-    """Latest archived DARKO snapshot dated ``<= day``, or ``{}`` when none exists."""
-    dates = [d for d in available_dates(data_dir) if d <= day]
-    if not dates:
-        return {}
-    return load(snapshot_path(data_dir, dates[-1]))
+def latest_snapshot_before(
+    data_dir: Path, day: Date, *, max_lookback: int = 7, inclusive: bool = True
+) -> list[DarkoPlayer]:
+    """Read the newest cached DARKO snapshot on or before ``day`` within ``max_lookback`` days."""
+    start = 0 if inclusive else 1
+    for back in range(start, max_lookback + 1):
+        p = snapshot_path(data_dir, day - timedelta(days=back))
+        if p.exists():
+            return read_snapshot(p)
+    return []
 
 
-def ensure(data_dir: Path, day: Date, *, offline: bool = False) -> Path | None:
-    """Return ``day``'s snapshot path, fetching from darko.app if missing and not offline."""
+def ensure_snapshot(data_dir: Path, day: Date, *, fetch: bool = True) -> list[DarkoPlayer]:
+    """Return ``day``'s DARKO snapshot (fetching & archiving once if missing), with cached fallback."""
     path = snapshot_path(data_dir, day)
     if path.exists():
-        return path
-    if offline:
+        return read_snapshot(path)
+    if fetch:
+        fetched = fetch_darko(asof=day)
+        if fetched is not None:
+            asof_str, players = fetched
+            if asof_str and asof_str > day.isoformat():
+                log.warning(
+                    "darko snapshot for %s returned future ratingsThrough=%s; refusing to archive",
+                    day.isoformat(),
+                    asof_str,
+                )
+            else:
+                write_snapshot(data_dir, day, players)
+                return players
+    return latest_snapshot_before(data_dir, day, max_lookback=7, inclusive=False)
+
+
+def index_players(
+    players: Sequence[DarkoPlayer],
+) -> tuple[dict[tuple[str, str], DarkoPlayer], dict[str, DarkoPlayer]]:
+    """Build ``(team, norm_name)`` and unique ``norm_name`` lookup tables."""
+    by_team: dict[tuple[str, str], DarkoPlayer] = {}
+    counts: dict[str, int] = {}
+    single: dict[str, DarkoPlayer] = {}
+    for p in players:
+        by_team[(p.team, p.norm_name)] = p
+        counts[p.norm_name] = counts.get(p.norm_name, 0) + 1
+        single[p.norm_name] = p
+    unique = {k: v for k, v in single.items() if counts.get(k) == 1}
+    return by_team, unique
+
+
+def lookup_player(
+    name: str,
+    team: str,
+    by_team: Mapping[tuple[str, str], DarkoPlayer],
+    unique: Mapping[str, DarkoPlayer],
+) -> DarkoPlayer | None:
+    key = normalize_injury_name(name)
+    if not key:
         return None
-    try:
-        players = fetch(day)
-        if not players:
-            log.warning("darko %s returned 0 players; skipping archive", day)
-            return None
-        return save(data_dir, day, players)
-    except Exception as exc:  # noqa: BLE001 - research feed must never block the card
-        log.warning("darko fetch failed for %s: %s", day, exc)
+    hit = by_team.get((team, key))
+    if hit is not None:
+        return hit
+    return unique.get(key)
+
+
+def load_active_injuries(data_dir: Path, day: Date) -> list[ActiveInjury]:
+    """Merge the latest official NBA injury report and ESPN injury feed for ``day``.
+
+    Official NBA status takes precedence over ESPN when both list the same player.
+    """
+    merged: dict[tuple[str, str], ActiveInjury] = {}
+    feed_path = espn_injuries.latest_feed_path(data_dir, day, lookback=1)
+    if feed_path is not None:
+        for fr in espn_injuries.read_feed(feed_path):
+            key = normalize_injury_name(fr.player)
+            if not fr.team or not key:
+                continue
+            merged[(fr.team, key)] = ActiveInjury(
+                team=fr.team,
+                player=fr.player,
+                norm_name=key,
+                status=fr.status,
+                source="espn",
+                reason=fr.comment,
+            )
+    for ir in injuries.read_latest(data_dir, day):
+        tm = teamnames.code_for(ir.team) or ir.team
+        key = normalize_injury_name(ir.player)
+        if not tm or not key:
+            continue
+        merged[(tm, key)] = ActiveInjury(
+            team=tm,
+            player=ir.player,
+            norm_name=key,
+            status=ir.status,
+            source="official",
+            reason=ir.reason,
+        )
+    return sorted(merged.values(), key=lambda x: (x.team, x.player))
+
+
+def player_spread_impact(player: DarkoPlayer, miss_prob: float) -> float:
+    """Expected team point loss (positive = team gets weaker) if player misses with ``miss_prob``."""
+    if miss_prob <= 0 or player.x_minutes <= 0:
+        return 0.0
+    above_rep = max(0.0, player.dpm - DPM_REP)
+    return miss_prob * (player.x_minutes / 48.0) * (player.x_pace / 100.0) * above_rep
+
+
+def player_total_impact(player: DarkoPlayer, miss_prob: float) -> float:
+    """Expected game total shift if player misses: losing high O-DPM lowers total, high D-DPM raises it."""
+    if miss_prob <= 0 or player.x_minutes <= 0:
+        return 0.0
+    off_loss = max(0.0, player.o_dpm - ODPM_REP)
+    def_loss = max(0.0, player.d_dpm - DDPM_REP)
+    return miss_prob * (player.x_minutes / 48.0) * (def_loss - off_loss)
+
+
+def game_injury_delta(
+    away: str,
+    home: str,
+    players: Sequence[DarkoPlayer],
+    active: Sequence[ActiveInjury],
+) -> GameInjuryDelta:
+    """Aggregate DARKO injury-adjusted spread & total swings for ``away @ home``."""
+    by_team, unique = index_players(players)
+
+    def _side(team: str) -> tuple[float, float, float, tuple[str, ...]]:
+        out_pts = 0.0
+        tot_shift = 0.0
+        uncertain_pts = 0.0
+        notes: list[tuple[float, str]] = []
+        for inj in active:
+            if inj.team != team:
+                continue
+            mp = 1.0 - play_prob(inj.status)
+            if mp <= 0.05:
+                continue
+            pl = lookup_player(inj.player, team, by_team, unique)
+            if pl is None:
+                log.debug("DARKO unmatched injury player: %s %s", team, inj.player)
+                continue
+            spr = player_spread_impact(pl, mp)
+            tot = player_total_impact(pl, mp)
+            out_pts += spr
+            tot_shift += tot
+            st_low = inj.status.strip().lower()
+            if st_low in ("questionable", "day-to-day", "doubtful"):
+                full_spr = player_spread_impact(pl, 1.0)
+                if full_spr >= 1.5:
+                    uncertain_pts += full_spr
+            if spr >= 0.75:
+                notes.append((spr, f"{pl.player} ({inj.status}, -{spr:.1f} pts)"))
+        notes.sort(key=lambda x: -x[0])
+        return (
+            round(out_pts, 2),
+            round(tot_shift, 2),
+            round(uncertain_pts, 2),
+            tuple(lbl for _, lbl in notes[:3]),
+        )
+
+    a_out, a_tot, a_unc, a_notes = _side(away)
+    h_out, h_tot, h_unc, h_notes = _side(home)
+    return GameInjuryDelta(
+        away=away,
+        home=home,
+        away_out_pts=a_out,
+        home_out_pts=h_out,
+        net_home_swing=round(a_out - h_out, 2),
+        net_total_swing=round(a_tot + h_tot, 2),
+        away_uncertain_pts=a_unc,
+        home_uncertain_pts=h_unc,
+        away_key_out=a_notes,
+        home_key_out=h_notes,
+    )
+
+
+def evaluate_game_pick(
+    market: str,
+    side: str,
+    away: str,
+    home: str,
+    delta: GameInjuryDelta,
+) -> tuple[str, str]:
+    """Return ``(verdict, note)`` (``confirm`` | ``layoff`` | ``neutral``) for a game ATS/Total pick."""
+    if market == "game_ats":
+        bet_home = side == home
+        side_swing = delta.net_home_swing if bet_home else -delta.net_home_swing
+        own_unc = delta.home_uncertain_pts if bet_home else delta.away_uncertain_pts
+        own_out = delta.home_key_out if bet_home else delta.away_key_out
+        opp_out = delta.away_key_out if bet_home else delta.home_key_out
+        if side_swing <= -GAME_SWING_LAYOFF_PTS:
+            who = ", ".join(own_out) or f"{side} injuries"
+            return (
+                "layoff",
+                f"DARKO LAY OFF: lineup swing {side_swing:+.1f} pts against {side} ({who}).",
+            )
+        if own_unc >= UNCERTAIN_STAR_LAYOFF_PTS:
+            who = ", ".join(own_out) or f"{side} Q/D stars"
+            return (
+                "layoff",
+                f"DARKO LAY OFF: {own_unc:.1f} pts of Questionable/Doubtful star uncertainty on {side} ({who}).",
+            )
+        if side_swing >= GAME_SWING_CONFIRM_PTS:
+            who = ", ".join(opp_out) or "opponent injuries"
+            return (
+                "confirm",
+                f"DARKO CONFIRM: lineup swing {side_swing:+.1f} pts favors {side} ({who}).",
+            )
+        return ("neutral", "")
+
+    if market == "game_total":
+        side_swing = delta.net_total_swing if side == "over" else -delta.net_total_swing
+        tot_unc = delta.away_uncertain_pts + delta.home_uncertain_pts
+        if side_swing <= -GAME_SWING_LAYOFF_PTS:
+            return (
+                "layoff",
+                f"DARKO LAY OFF: O/D-DPM injury shift {delta.net_total_swing:+.1f} pts opposes {side.title()}.",
+            )
+        if tot_unc >= UNCERTAIN_TOTAL_LAYOFF_PTS:
+            return (
+                "layoff",
+                f"DARKO LAY OFF: {tot_unc:.1f} pts of Questionable/Doubtful star uncertainty in game.",
+            )
+        if side_swing >= GAME_SWING_CONFIRM_PTS:
+            return (
+                "confirm",
+                f"DARKO CONFIRM: O/D-DPM injury shift {delta.net_total_swing:+.1f} pts supports {side.title()}.",
+            )
+        return ("neutral", "")
+
+    return ("neutral", "")
+
+
+def evaluate_prop_under(
+    player_name: str,
+    away: str,
+    home: str,
+    players: Sequence[DarkoPlayer],
+    active: Sequence[ActiveInjury],
+) -> tuple[str, str]:
+    """Evaluate a player prop Under for teammate usage vacuums or missing defensive anchors."""
+    by_team, unique = index_players(players)
+    key = normalize_injury_name(player_name)
+    target = (
+        by_team.get((away, key))
+        or by_team.get((home, key))
+        or unique.get(key)
+    )
+    if target is None:
+        return ("neutral", "")
+    team = target.team
+    opp = home if team == away else (away if team == home else "")
+
+    teammate_vac: list[str] = []
+    opp_def_out: list[str] = []
+    for inj in active:
+        st_low = inj.status.strip().lower()
+        if st_low not in ("out", "doubtful"):
+            continue
+        if inj.norm_name == target.norm_name and inj.team == team:
+            return (
+                "layoff",
+                f"DARKO LAY OFF: {target.player} listed {inj.status} (DNP/void risk).",
+            )
+        pl = lookup_player(inj.player, inj.team, by_team, unique)
+        if pl is None:
+            continue
+        if inj.team == team and pl.x_minutes >= 24.0 and pl.o_dpm >= 0.5:
+            teammate_vac.append(f"{pl.player} ({inj.status}, O-DPM {pl.o_dpm:+.1f})")
+        elif opp and inj.team == opp and pl.x_minutes >= 24.0 and pl.d_dpm >= 1.5:
+            opp_def_out.append(f"{pl.player} ({inj.status}, D-DPM {pl.d_dpm:+.1f})")
+
+    if teammate_vac:
+        return (
+            "layoff",
+            f"DARKO LAY OFF: teammate usage/minutes vacuum vs Under ({', '.join(teammate_vac[:2])}).",
+        )
+    if opp_def_out:
+        return (
+            "layoff",
+            f"DARKO LAY OFF: opponent defensive anchor out vs Under ({', '.join(opp_def_out[:2])}).",
+        )
+    return (
+        "confirm",
+        f"DARKO CONFIRM: clean rotation (DPM {target.dpm:+.1f}, xMin {target.x_minutes:.0f}, xPace {target.x_pace:.1f}).",
+    )
+
+
+def alert_impact(
+    *,
+    detected_at: str,
+    game_date: str,
+    event_id: str,
+    matchup: str,
+    detail: str,
+    before: str,
+    after: str,
+    players: Sequence[DarkoPlayer],
+    prev_home_spread: float | None,
+    cur_rows: Sequence[QuoteRow],
+) -> AlertImpact | None:
+    """Compute DARKO expected move, unpriced gap, and DK/BetMGM stale-book lag for an injury alert."""
+    away, _, home = matchup.partition(" @ ")
+    if not (away and home):
         return None
+    head = detail.split(":")[0].strip()
+    parts = head.split(" ", 1)
+    if len(parts) != 2:
+        return None
+    tm, pname = parts[0].strip(), parts[1].strip()
+    if tm not in (away, home):
+        return None
+
+    by_team, unique = index_players(players)
+    pl = lookup_player(pname, tm, by_team, unique)
+    if pl is None:
+        return None
+
+    dp = play_prob(after) - play_prob(before)
+    if abs(dp) < 1e-6:
+        return None
+
+    full_spr = player_spread_impact(pl, 1.0)
+    exp_team_delta = dp * full_spr  # >0 = team got stronger
+    exp_home_spread = round(-exp_team_delta if tm == home else exp_team_delta, 2)
+    exp_total = round(-dp * player_total_impact(pl, 1.0), 2)
+
+    ev_rows = [
+        r
+        for r in cur_rows
+        if r.event_id == event_id and r.market == "game_ats" and r.line is not None
+    ]
+    home_lines: list[float] = [
+        r.line
+        for r in ev_rows
+        if r.side == home and r.opposite_american is not None and r.line is not None
+    ]
+    cur_home_spread = statistics.median(home_lines) if home_lines else None
+    actual_move = (
+        round(cur_home_spread - prev_home_spread, 2)
+        if (cur_home_spread is not None and prev_home_spread is not None)
+        else None
+    )
+    unpriced = round(exp_home_spread - actual_move, 2) if actual_move is not None else None
+
+    stale_book = ""
+    lag_pts: float | None = None
+    if cur_home_spread is not None and abs(exp_home_spread) >= 0.5:
+        want_side = home if exp_home_spread < 0 else away
+        cons_side = cur_home_spread if want_side == home else -cur_home_spread
+        exec_quotes: list[tuple[str, float, float]] = [
+            (r.book, r.line, r.american)
+            for r in ev_rows
+            if r.side == want_side
+            and r.book in EXEC_BOOKS
+            and r.line is not None
+            and r.american >= -125
+        ]
+        if exec_quotes:
+            best_bk, best_ln, _ = max(exec_quotes, key=lambda x: (x[1], x[2]))
+            lag = round(best_ln - cons_side, 2)
+            lag_pts = lag
+            if lag >= STALE_BOOK_LAG_PTS:
+                stale_book = best_bk
+
+    return AlertImpact(
+        detected_at=detected_at,
+        game_date=game_date,
+        event_id=event_id,
+        matchup=matchup,
+        team=tm,
+        player=pl.player,
+        before=before,
+        after=after,
+        dpm=pl.dpm,
+        x_minutes=pl.x_minutes,
+        delta_p=round(dp, 3),
+        expected_spread=exp_home_spread,
+        expected_total=exp_total,
+        actual_spread_move=actual_move,
+        unpriced_gap=unpriced,
+        stale_book=stale_book,
+        lag_pts=lag_pts,
+    )
 
 
 __all__ = [
-    "DARKO_URL",
+    "DPM_REP",
+    "FIELDS",
+    "IMPACT_FIELDS",
+    "P_PLAY",
+    "STALE_BOOK_LAG_PTS",
+    "ActiveInjury",
+    "AlertImpact",
     "DarkoPlayer",
-    "as_of",
-    "available_dates",
+    "GameInjuryDelta",
+    "alert_impact",
     "darko_dir",
-    "ensure",
-    "fetch",
-    "load",
-    "norm_name",
-    "parse_payload",
-    "save",
+    "ensure_snapshot",
+    "evaluate_game_pick",
+    "evaluate_prop_under",
+    "fetch_darko",
+    "game_injury_delta",
+    "index_players",
+    "latest_snapshot_before",
+    "load_active_injuries",
+    "lookup_player",
+    "normalize_injury_name",
+    "parse_darko_payload",
+    "play_prob",
+    "player_spread_impact",
+    "player_total_impact",
+    "read_snapshot",
     "snapshot_path",
+    "write_snapshot",
 ]

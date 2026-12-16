@@ -4,9 +4,9 @@ Splits DARKO offense vs. defense (``O-DPM`` vs. ``D-DPM``) on pre-tip injury
 transitions and checks whether DraftKings or BetMGM sits stale (``>= 0.5`` pts
 better than consensus) at alert/card time:
 
-* Offensive star Out (``est_total_drop = (O-DPM - D-DPM) * xMin / 48 >= 1.0``)
+* Offensive star Out (``est_total_drop = (O-DPM - D-DPM) * x_minutes / 48 >= 1.0``)
   -> **Under**.
-* Defensive anchor Out (``D-DPM >= 1.0``, ``D-DPM > O-DPM``, ``xMin >= 22``)
+* Defensive anchor Out (``D-DPM >= 1.0``, ``D-DPM > O-DPM``, ``x_minutes >= 22``)
   -> **Over**.
 
 Nothing in this module prices, gates, tiers, or buys a bet.
@@ -39,6 +39,7 @@ STALE_GAP_PTS = 0.5
 EXEC_BOOKS = ("draftkings", "betmgm")
 ALERT_WINDOW_PRE_S = -60
 ALERT_WINDOW_POST_S = 1800
+DARKO_LOOKBACK_DAYS = 14
 
 _ALERT_RE = re.compile(r"^([A-Z]{2,4})\s+(.+?):\s+(.*?)\s*->\s*(.*?)$")
 _OUT_STATUSES = {"out"}
@@ -68,11 +69,20 @@ class DarkoPick:
     tag: str  # "ACTIVE (stale)" | "WATCH (Out)" | "MONITOR (GTD)"
 
 
+def est_total_drop(p: DarkoPlayer) -> float:
+    """Expected game-total drop (points) when ``p`` sits: ``(O-DPM - D-DPM) * x_minutes / 48``."""
+    return (p.o_dpm - p.d_dpm) * (p.x_minutes / 48.0)
+
+
 def classify_player(p: DarkoPlayer) -> str | None:
     """Return ``"under"`` for an offensive star, ``"over"`` for a defensive anchor, else ``None``."""
-    if p.est_total_drop >= MIN_TOTAL_DROP:
+    if est_total_drop(p) >= MIN_TOTAL_DROP:
         return "under"
-    if p.d_dpm >= DEF_ANCHOR_MIN_DDPM and p.d_dpm > p.o_dpm and p.x_min >= DEF_ANCHOR_MIN_XMIN:
+    if (
+        p.d_dpm >= DEF_ANCHOR_MIN_DDPM
+        and p.d_dpm > p.o_dpm
+        and p.x_minutes >= DEF_ANCHOR_MIN_XMIN
+    ):
         return "over"
     return None
 
@@ -179,18 +189,28 @@ def _close_fair(snap: _TotSnap, side: str) -> float | None:
     return statistics.median(probs) if probs else None
 
 
+def _has_snapshots(data_dir: Path) -> bool:
+    d = darko.darko_dir(data_dir)
+    return d.is_dir() and any(d.glob("*.csv.gz"))
+
+
 def daily_picks(
     data_dir: Path,
     day: Date,
     rows: Sequence[LedgerRow],
     context_map: Mapping[str, GameContext],
     *,
-    darko_map: Mapping[str, DarkoPlayer] | None = None,
+    players: Sequence[DarkoPlayer] | None = None,
 ) -> list[DarkoPick]:
     """Identify today's DARKO star-out total watch games and check for stale DK/BetMGM totals."""
-    dk = darko_map if darko_map is not None else darko.as_of(data_dir, day)
-    if not dk:
+    dk_players = (
+        list(players)
+        if players is not None
+        else darko.latest_snapshot_before(data_dir, day, max_lookback=DARKO_LOOKBACK_DAYS, inclusive=True)
+    )
+    if not dk_players:
         return []
+    by_team, by_name = darko.index_players(dk_players)
 
     by_ev_rows: dict[str, list[LedgerRow]] = defaultdict(list)
     tips: dict[str, datetime] = {}
@@ -215,7 +235,6 @@ def daily_picks(
             if latest_snap is not None and latest_snap.lines
             else None
         )
-        # Fallback to ledger main total line if prices/<day>/ is absent
         if cons_tot is None:
             tot_rows = [
                 r
@@ -231,10 +250,10 @@ def daily_picks(
             st_low = inj.status.strip().lower()
             if st_low not in _OUT_STATUSES and st_low not in _GTD_STATUSES:
                 continue
-            key = darko.norm_name(inj.player)
+            key = darko.normalize_injury_name(inj.player)
             if key in seen_players:
                 continue
-            player = dk.get(key)
+            player = darko.lookup_player(inj.player, inj.team, by_team, by_name)
             if player is None:
                 continue
             side = classify_player(player)
@@ -287,8 +306,8 @@ def daily_picks(
                     status=inj.status,
                     o_dpm=player.o_dpm,
                     d_dpm=player.d_dpm,
-                    x_min=player.x_min,
-                    est_total_drop=player.est_total_drop,
+                    x_min=player.x_minutes,
+                    est_total_drop=est_total_drop(player),
                     side=side,
                     consensus_total=cons_tot,
                     exec_book=exec_book,
@@ -306,10 +325,9 @@ def daily_picks(
 
 def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRead]:
     """Replay archived pre-tip ``-> Out`` alerts with point-in-time DARKO into graded-only ``BandRead``s."""
-    if not darko.available_dates(data_dir):
+    if not _has_snapshots(data_dir):
         return []
 
-    # Collect tip_utc and final total score per (slate_date, event_id) from graded_rows
     tips_by_day: dict[str, dict[str, datetime]] = defaultdict(dict)
     scores: dict[tuple[str, str], float] = {}
     for r in graded_rows:
@@ -339,21 +357,26 @@ def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRea
         ),
     }
 
-    darko_cache: dict[Date, dict[str, DarkoPlayer]] = {}
+    darko_cache: dict[
+        Date, tuple[dict[tuple[str, str], DarkoPlayer], dict[str, DarkoPlayer]]
+    ] = {}
     for day_str in sorted(tips_by_day):
         adir = data_dir / "alerts" / day_str
         if not adir.is_dir():
             continue
         day = Date.fromisoformat(day_str)
-        dk = darko_cache.get(day)
-        if dk is None:
-            dk = darko.as_of(data_dir, day)
-            darko_cache[day] = dk
-        if not dk:
+        cached = darko_cache.get(day)
+        if cached is None:
+            ps = darko.latest_snapshot_before(
+                data_dir, day, max_lookback=DARKO_LOOKBACK_DAYS, inclusive=True
+            )
+            cached = darko.index_players(ps) if ps else ({}, {})
+            darko_cache[day] = cached
+        by_team, by_name = cached
+        if not by_team and not by_name:
             continue
 
         tips = tips_by_day[day_str]
-        # Collect unique pre-tip -> Out alerts matched to DARKO
         day_alerts: list[tuple[datetime, str, DarkoPlayer, str]] = []
         seen: set[tuple[str, str]] = set()
         for af in sorted(adir.glob("*.csv")):
@@ -365,7 +388,7 @@ def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRea
                         m = _ALERT_RE.match(row.get("detail", ""))
                         if not m:
                             continue
-                        _, player_name, bef, aft = m.groups()
+                        team, player_name, bef, aft = m.groups()
                         if aft.strip().lower() != "out" or bef.strip().lower() == "out":
                             continue
                         eid = row.get("event_id", "")
@@ -373,10 +396,10 @@ def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRea
                         tip = tips.get(eid)
                         if ts is None or tip is None or ts >= tip:
                             continue
-                        pkey = darko.norm_name(player_name)
+                        pkey = darko.normalize_injury_name(player_name)
                         if (eid, pkey) in seen:
                             continue
-                        player = dk.get(pkey)
+                        player = darko.lookup_player(player_name, team, by_team, by_name)
                         if player is None:
                             continue
                         side = classify_player(player)
@@ -393,12 +416,11 @@ def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRea
         wanted = {eid for _, eid, _, _ in day_alerts}
         snaps_by_ev = _read_day_total_snaps(data_dir, day_str, tips, wanted)
 
-        # Deduplicate per (event_id, side) keeping strongest DARKO player on that side
         best_alert: dict[tuple[str, str], tuple[datetime, DarkoPlayer]] = {}
         for ts, eid, player, side in day_alerts:
             k = (eid, side)
             prev = best_alert.get(k)
-            if prev is None or abs(player.est_total_drop) > abs(prev[1].est_total_drop):
+            if prev is None or abs(est_total_drop(player)) > abs(est_total_drop(prev[1])):
                 best_alert[k] = (ts, player)
 
         for (eid, side), (ts, _player) in sorted(best_alert.items()):
@@ -465,6 +487,7 @@ __all__ = [
     "DarkoPick",
     "classify_player",
     "daily_picks",
+    "est_total_drop",
     "lines",
     "read_bands",
 ]
