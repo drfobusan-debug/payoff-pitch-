@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102705",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "09b345abe465d6ad8ab4f8f82e33b8d86c4649ff",
+ "picks": [
+  {
+   "pick_id": "382fd67a4ba1",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-102705",
+   "episode_title": "Indiana vs. BYU Prediction: College Football Playoff December 18, 2026",
+   "published": "2026-12-16T06:06:51+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "BYU",
+   "opponent": "Indiana",
+   "side": null,
+   "line": null,
+   "price": -117.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "BYU ML (-117)",
+   "reason": "https://vsin.com/college-football/indiana-vs-byu-prediction-college-football-playoff-december-18-2026/",
+   "description": "BYU ML (-117)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

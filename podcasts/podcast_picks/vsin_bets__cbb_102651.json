@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102651",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "1df42c70ba0208e28f53ce6fa5d6c98d385b5b91",
+ "picks": [
+  {
+   "pick_id": "fcc31ec20448",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102651",
+   "episode_title": "Memphis vs. Texas Basketball Prediction: Wednesday, December 16, 2026",
+   "published": "2026-12-16T02:01:22+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Memphis",
+   "opponent": "Texas",
+   "side": "over",
+   "line": 161.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 161.5",
+   "reason": "https://vsin.com/college-basketball/memphis-vs-texas-basketball-prediction-wednesday-december-16-2026/",
+   "description": "Over 161.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

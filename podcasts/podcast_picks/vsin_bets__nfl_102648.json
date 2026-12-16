@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-102648",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "8af169fc231a886740aea5fe6d95de7362ec2087",
+ "picks": [
+  {
+   "pick_id": "71a07edb6abb",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-102648",
+   "episode_title": "49ers vs. Chargers Predictions: Week 15 Thursday Night Football odds, picks, and player props",
+   "published": "2026-12-16T04:42:53+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -114.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Kittle Over 53.5 Receiving Yards (-114)",
+   "reason": "https://vsin.com/nfl/49ers-vs-chargers-predictions-week-15-thursday-night-football-odds-picks-and-player-props/",
+   "description": "Kittle Over 53.5 Receiving Yards (-114)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "44c94452765b",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-102648",
+   "episode_title": "49ers vs. Chargers Predictions: Week 15 Thursday Night Football odds, picks, and player props",
+   "published": "2026-12-16T04:42:53+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": 135.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Anytime TD (+135 - 0.5 units)",
+   "reason": "https://vsin.com/nfl/49ers-vs-chargers-predictions-week-15-thursday-night-football-odds-picks-and-player-props/",
+   "description": "Anytime TD (+135 - 0.5 units)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

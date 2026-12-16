@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102670",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "7635e7fb21417c733d25314d15e6e87446ad0eb0",
+ "picks": [
+  {
+   "pick_id": "7e7089e7a5cc",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102670",
+   "episode_title": "UConn vs. FAU Prediction: Boca Raton Bowl December 18, 2026",
+   "published": "2026-12-16T02:35:36+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "UConn",
+   "opponent": "FAU",
+   "side": "over",
+   "line": 68.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 68",
+   "reason": "https://vsin.com/college-football/uconn-vs-fau-prediction-boca-raton-bowl-december-18-2026/",
+   "description": "Over 68",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
