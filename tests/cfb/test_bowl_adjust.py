@@ -192,3 +192,34 @@ def test_neutral_site_bowl_does_not_over_subtract_hfa() -> None:
     tls_ml = next(r for r in recs if r.market == "game_ml" and r.selection.startswith("TLS"))
     # Equal teams at a neutral site with a pick'em spread must stay ~50%, not biased -1.44 pts away.
     assert abs(tls_ml.model_prob - 0.5) < 0.03
+
+
+def test_regular_season_game_on_dec_12_skips_bowl_pricing(monkeypatch) -> None:
+    from cfb_engine.data.cfbd import GameMeta
+
+    cfg = Config(model=ModelParams(n_sims=1000, bowl_expires="2027-01-25"))
+    pipe = Pipeline(cfg)
+    schedule = [
+        GameMeta(
+            home="Navy",
+            away="Army",
+            start_date="2026-12-12T20:00:00.000Z",
+            neutral_site=True,
+            venue_id=None,
+            week=16,
+            season_type="regular",
+        ),
+        GameMeta(
+            home="Tulsa",
+            away="Kennesaw State",
+            start_date="2026-12-12T23:00:00.000Z",
+            neutral_site=True,
+            venue_id=None,
+            week=1,
+            season_type="postseason",
+        ),
+    ]
+    monkeypatch.setattr(pipe.cfbd, "fetch_schedule", lambda season: schedule)
+    reg_pairs = pipe._regular_season_pairs(2026, date(2026, 12, 12))
+    assert frozenset({"navy", "army"}) in reg_pairs
+    assert frozenset({"tulsa", "kennesaw state"}) not in reg_pairs

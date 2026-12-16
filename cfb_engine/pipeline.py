@@ -196,6 +196,20 @@ class Pipeline:
             return False
         return (slate_date.month == 12 and slate_date.day >= 12) or slate_date.month == 1
 
+    def _regular_season_pairs(self, season: int, slate_date: Date) -> set[frozenset[str]]:
+        """Team pairs scheduled as regular-season games on ``slate_date`` (e.g. Army-Navy)."""
+        out: set[frozenset[str]] = set()
+        for meta in self.cfbd.fetch_schedule(season):
+            if meta.season_type != "regular":
+                continue
+            try:
+                day = Date.fromisoformat(meta.start_date[:10])
+            except ValueError:
+                continue
+            if abs((day - slate_date).days) <= 1:
+                out.add(frozenset({school_key(meta.home), school_key(meta.away)}))
+        return out
+
     def run(
         self,
         slate_date: Date,
@@ -255,6 +269,7 @@ class Pipeline:
         if portal:
             logger.info("portal book: %d teams", len(portal))
         bowl_active = self._is_bowl_slate(slate_date)
+        regular_pairs = self._regular_season_pairs(season, slate_date) if bowl_active else set()
         winter_portal: WinterPortalBook = {}
         if bowl_active:
             winter_portal = self.cfbd.fetch_winter_portal(season, slate_date)
@@ -319,6 +334,8 @@ class Pipeline:
             odds = board.get(game.matchup())
             if odds is None:
                 continue
+            pair = frozenset({school_key(game.home.name), school_key(game.away.name)})
+            game_bowl = bowl_active and pair not in regular_pairs
             recs.extend(
                 self._price_game(
                     game,
@@ -332,8 +349,8 @@ class Pipeline:
                     injuries,
                     starters,
                     season=season,
-                    bowl_active=bowl_active,
-                    winter_portal=winter_portal,
+                    bowl_active=game_bowl,
+                    winter_portal=winter_portal if game_bowl else None,
                 )
             )
         for r in recs:
