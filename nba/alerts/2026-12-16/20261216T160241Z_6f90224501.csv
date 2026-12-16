@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-16T16:02:41Z,2026-12-16,7e166451c3b8a399a026860b1dd00ab6,MIL @ HOU,settled,line steady over the last 2 poll(s),"{""ml"": 0.8677629201581297, ""spread"": -14.5, ""total"": 228.75}","{""ml"": 0.8677629201581297, ""spread"": -14.5, ""total"": 228.75}"
+2026-12-16T16:02:41Z,2026-12-16,8f086ea69c49c3442192198a95bc79e8,SAS @ TOR,settled,line steady over the last 2 poll(s),"{""ml"": 0.5109861135524697, ""spread"": -1.0, ""total"": 218.0}","{""ml"": 0.5109861135524697, ""spread"": -1.0, ""total"": 218.0}"
+2026-12-16T16:02:41Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,settled,line steady over the last 2 poll(s),"{""ml"": 0.5956689572123336, ""spread"": -3.5, ""total"": 229.5}","{""ml"": 0.5956689572123336, ""spread"": -3.5, ""total"": 229.5}"
