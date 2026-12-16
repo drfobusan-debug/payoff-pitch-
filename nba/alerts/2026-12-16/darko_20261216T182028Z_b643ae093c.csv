@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-16T18:20:28Z,2026-12-16,2d35573021ca035b35bd0414818bedd9,PHX @ DET,DET,Isaiah Joe,,Day-To-Day,1.1537,31.831,-0.26,0.44,-0.29,0.0,0.44,,
