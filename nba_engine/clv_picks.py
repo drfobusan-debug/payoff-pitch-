@@ -35,6 +35,7 @@ MIN_TOTAL_EDGE = 0.5  # pts better than sharp consensus
 MIN_TOTAL_STEAM = 1.0  # open->now steam toward side, still priced >= sharp
 MAX_JUICE = -125.0
 MAX_QUOTE_SKEW_SEC = 1800.0  # ignore exec quotes >30m out of sync with sharp quotes
+CLOSE_WINDOW_SEC = 3600.0  # only count pre-tip quotes within 60m of tip as closes
 
 
 def _payout(american: float) -> float:
@@ -246,9 +247,21 @@ def scan_day(
     rows: Sequence[QuoteRow],
     *,
     tips_by_event: Mapping[str, str] | None = None,
+    now_utc: str | None = None,
 ) -> ScanReport:
     """Scan one slate's archived pre-tip quotes for observable NBA +CLV spots."""
-    first, last, matchups = _first_and_last(rows, tips_by_event=tips_by_event)
+    now_dt = parse_utc(now_utc) if now_utc else None
+    active_rows = rows
+    if tips_by_event and now_dt is not None:
+        started = {
+            eid
+            for eid, tip in tips_by_event.items()
+            if (tip_dt := parse_utc(tip)) is not None and tip_dt <= now_dt
+        }
+        if started:
+            active_rows = [r for r in rows if r.event_id not in started]
+
+    first, last, matchups = _first_and_last(active_rows, tips_by_event=tips_by_event)
     open_cons = _consensus_by_key(first)
     cur_cons = _consensus_by_key(last)
 
@@ -293,7 +306,10 @@ def scan_day(
                 continue
 
         if mkt == "game_ats":
-            team = away if side == "away" else home
+            if side in (away, home):
+                team = side
+            else:
+                team = away if side == "away" else home
             label = f"{team} {eln:+g}"
             line_str = f"{eln:+g}"
         else:
@@ -460,6 +476,8 @@ def _grade_pick(
     close_cons: Mapping[tuple[str, str, str], tuple[float, tuple[str, ...], bool]],
 ) -> GradedPick:
     g = finals.get(pick.matchup)
+    if g is None or not g.is_final:
+        return GradedPick(pick, "ungraded", None, None, None, "pending")
     close_info = close_cons.get((pick.event_id, pick.market, pick.side))
     close_line = close_info[0] if close_info is not None else None
     real_clv = (
@@ -467,12 +485,11 @@ def _grade_pick(
         if close_line is not None
         else None
     )
-    if g is None or not g.is_final:
-        return GradedPick(pick, "ungraded", None, close_line, real_clv, "pending")
     ascr, hscr = g.final_away, g.final_home
     score_str = f"{g.away} {ascr} @ {g.home} {hscr}"
     if pick.market == "game_ats":
-        margin = (ascr - hscr if pick.side == "away" else hscr - ascr) + pick.line
+        is_away = pick.side == "away" or pick.side == g.away
+        margin = (ascr - hscr if is_away else hscr - ascr) + pick.line
     else:
         tot = ascr + hscr
         margin = (tot - pick.line) if pick.side == "over" else (pick.line - tot)
@@ -533,7 +550,17 @@ def audit_picks(root: Path, as_of: Date) -> AuditReport:
             if r.tip_utc and (r.event_id not in tips or r.tip_utc < tips[r.event_id]):
                 tips[r.event_id] = r.tip_utc
         _, last_q, _ = _first_and_last(day_quotes, tips_by_event=tips)
-        close_cons = _consensus_by_key(last_q)
+        timely_q: dict[tuple[str, str, str, str], QuoteRow] = {}
+        for k, q in last_q.items():
+            tip = tips.get(q.event_id, "")
+            if tip:
+                q_dt, t_dt = parse_utc(q.captured_at), parse_utc(tip)
+                if q_dt is not None and t_dt is not None:
+                    gap = (t_dt - q_dt).total_seconds()
+                    if not (0 < gap <= CLOSE_WINDOW_SEC):
+                        continue
+            timely_q[k] = q
+        close_cons = _consensus_by_key(timely_q)
         for pick in rep.picks:
             gp = _grade_pick(pick, finals, close_cons)
             all_graded.append(gp)

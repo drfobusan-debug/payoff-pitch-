@@ -162,3 +162,65 @@ def test_post_tip_and_out_of_sync_live_quotes_are_ignored() -> None:
     assert clv_picks.scan_day("2026-12-15", rows).picks == ()
     # Also rejected by tips_by_event pre-tip filter
     assert clv_picks.scan_day("2026-12-15", rows, tips_by_event={"g_live": "2026-12-16T00:00:00Z"}).picks == ()
+
+
+def test_away_team_code_spread_label_and_grading(tmp_path: Path) -> None:
+    day = Date(2026, 12, 15)
+    # OddsAPI stores team code ("MIA") in QuoteRow.side, not "away"
+    rows = [
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_ats", side="MIA", book="circasports", line=2.5),
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_ats", side="MIA", book="lowvig", line=2.5),
+        _q(day="2026-12-15", matchup="MIA @ MEM", eid="g1", market="game_ats", side="MIA", book="draftkings", line=3.5, american=-110.0),
+    ]
+    rep = clv_picks.scan_day("2026-12-15", rows)
+    assert len(rep.picks) == 1
+    assert rep.picks[0].label == "MIA +3.5"
+    clv_picks.save_report(rep, tmp_path)
+
+    # MIA loses by 2 (108-110) -> MIA +3.5 WINS (whereas MEM +3.5 would also win, so test MIA losing by 5 -> LOSS!)
+    boxes.write_results(
+        tmp_path,
+        day,
+        [
+            GameResult(
+                espn_id="e1",
+                game_date=day,
+                away="MIA",
+                home="MEM",
+                state="STATUS_FINAL",
+                away_q=(25, 25, 25, 25),
+                home_q=(26, 26, 26, 27),
+            )
+        ],
+    )
+    audit = clv_picks.audit_picks(tmp_path, Date(2026, 12, 16))
+    assert audit.yesterday_summary.losses == 1
+    assert audit.yesterday_summary.wins == 0
+
+
+def test_started_games_excluded_and_ungraded_has_no_realised_clv(tmp_path: Path) -> None:
+    day = Date(2026, 12, 16)
+    rows = [
+        _q(ts="2026-12-16T17:00:00Z", day="2026-12-16", matchup="MIA @ MEM", eid="g_early", market="game_ats", side="MEM", book="circasports", line=1.5),
+        _q(ts="2026-12-16T17:00:00Z", day="2026-12-16", matchup="MIA @ MEM", eid="g_early", market="game_ats", side="MEM", book="lowvig", line=1.5),
+        _q(ts="2026-12-16T17:00:00Z", day="2026-12-16", matchup="MIA @ MEM", eid="g_early", market="game_ats", side="MEM", book="betmgm", line=2.5, american=-110.0),
+    ]
+    # Game tipped at 18:00Z; card runs at 19:00Z -> must be skipped
+    assert clv_picks.scan_day(
+        "2026-12-16",
+        rows,
+        tips_by_event={"g_early": "2026-12-16T18:00:00Z"},
+        now_utc="2026-12-16T19:00:00Z",
+    ).picks == ()
+
+    # Save before tip, audit before final -> realised_clv_pts must be None (not provisional quote)
+    rep = clv_picks.scan_day(
+        "2026-12-16",
+        rows,
+        tips_by_event={"g_early": "2026-12-16T23:00:00Z"},
+        now_utc="2026-12-16T17:30:00Z",
+    )
+    clv_picks.save_report(rep, tmp_path)
+    capture.write_snapshot(rows, tmp_path, day, label="card", captured_at="2026-12-16T17:00:00Z")
+    audit = clv_picks.audit_picks(tmp_path, day)
+    assert audit.season_summary.clv_n == 0

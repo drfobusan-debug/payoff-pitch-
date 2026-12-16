@@ -1306,14 +1306,19 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
         state.auto_pull(root)
     pdir = clv_picks.picks_dir(root)
     sent = pdir / f"{day.isoformat()}.sent"
-    if args.email and sent.exists() and not args.force:
-        print(f"{day}: research +CLV scan already emailed")
+    if sent.exists() and not args.force:
+        print(f"{day}: research +CLV scan already emailed; keeping sent snapshot")
         return 0
     rows = capture.read_day(root, day)
     if not rows and not args.force:
         print(f"{day}: no archived quotes yet; research +CLV scan skipped")
         return 0
-    report = clv_picks.scan_day(day.isoformat(), rows, tips_by_event=_ledger_tips(root, day))
+    report = clv_picks.scan_day(
+        day.isoformat(),
+        rows,
+        tips_by_event=_ledger_tips(root, day),
+        now_utc=_stamp(_utcnow()),
+    )
     path = clv_picks.save_report(report, root)
     text = clv_picks.render_scan_text(report)
     (pdir / f"{day.isoformat()}.txt").write_text(text)
