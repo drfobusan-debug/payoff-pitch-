@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-16T22:27:32Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,settled,line steady over the last 2 poll(s),"{""ml"": 0.6796998586637546, ""spread"": -6.5, ""total"": 227.5}","{""ml"": 0.6871410736579275, ""spread"": -6.5, ""total"": 227.5}"
