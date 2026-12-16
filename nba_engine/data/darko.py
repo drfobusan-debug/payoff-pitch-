@@ -20,7 +20,9 @@ from __future__ import annotations
 import csv
 import gzip
 import logging
+import os
 import statistics
+import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, fields
 from datetime import date as Date
@@ -249,13 +251,21 @@ def write_snapshot(data_dir: Path, day: Date, players: Sequence[DarkoPlayer]) ->
     if path.exists():
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".gz.tmp")
-    with gzip.open(tmp, "wt", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=FIELDS)
-        writer.writeheader()
-        for p in players:
-            writer.writerow(asdict(p))
-    tmp.replace(path)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
+    )
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        with gzip.open(tmp, "wt", encoding="utf-8", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=FIELDS)
+            writer.writeheader()
+            for p in players:
+                writer.writerow(asdict(p))
+        tmp.replace(path)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
     return path
 
 
