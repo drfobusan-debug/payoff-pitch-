@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from cbb_engine import bandwatch, dailypicks, dailypicks_audit
+from cbb_engine.data.injuries import Injury
+from cbb_engine.data.player_impact import PlayerImpact, norm_player
 from engine_common.bands import BandRead
 from engine_runtime import ledger, quotes
 
@@ -212,3 +214,167 @@ def test_picks_audit_grades_parlay_win_loss_and_season(tmp_path: Path) -> None:
         dailypicks_audit.AuditReport("2026-12-14", miss, miss)
     )
     assert "season" in text.lower() and "0-1" in text
+
+
+def _player(
+    name: str,
+    team: str,
+    *,
+    off_100: float = 2.0,
+    def_100: float = 2.0,
+    net_100: float | None = None,
+    min_share: float = 0.70,
+    source: str = "torvik",
+) -> PlayerImpact:
+    net = net_100 if net_100 is not None else (off_100 + def_100)
+    return PlayerImpact(
+        player=name,
+        norm_name=norm_player(name),
+        team=team,
+        conf="B10",
+        position="G",
+        off_100=off_100,
+        def_100=def_100,
+        net_100=net,
+        min_share=min_share,
+        prpg=3.5,
+        mpg=30.0,
+        gp=10,
+        source=source,
+    )
+
+
+def _inj(team: str, player: str, status: str, injury: str = "ankle") -> Injury:
+    return Injury(player=player, team=team, position="G", injury=injury, status=status)
+
+
+def test_torvik_bpm_filter_rejects_adverse_uncertain_and_overcooked_scratches() -> None:
+    called_ats = _called_read("weak game underdog ATS", 120, 60)
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
+    opener_ats = {("game_ats", "away"): 6.5}
+    opener_tot = {("game_total", "under"): 150.5}
+
+    # 1) Backed ATS team loses a high-BPM starter (~3.3 pt hit) -> rejected.
+    row_ats = _card("g_adv", "game_ats", "away", 5.5, p=0.52)
+    w_ats = _watch(called_ats.name, row_ats, read=called_ats, away="Oregon", home="USC")
+    star_out = [_player("Star Guard", "Oregon", net_100=5.0, min_share=0.70)]
+    inj_out = [_inj("Oregon", "Star Guard", "Out")]
+    assert dailypicks.score_leg(w_ats, opener=opener_ats, injuries=inj_out, players=star_out) is None
+
+    # 2) Under pick where a defensive anchor is Out (raises expected total by ~2.5 pts) -> rejected.
+    row_tot = _card("g_tot", "game_total", "under", 149.5, p=0.52)
+    w_tot = _watch(called_under.name, row_tot, read=called_under, away="Southern", home="Oregon")
+    def_anchor = [_player("Rim Protector", "Oregon", off_100=-1.0, def_100=4.5, net_100=3.5, min_share=0.70)]
+    inj_def = [_inj("Oregon", "Rim Protector", "Out", "knee")]
+    assert dailypicks.score_leg(w_tot, opener=opener_tot, injuries=inj_def, players=def_anchor) is None
+
+    # 3) High GTD/Questionable uncertainty (>= 2.0 pts uncertain mass) -> rejected.
+    mega_star = [_player("Mega Star", "USC", net_100=12.0, min_share=0.80)]
+    inj_q = [_inj("USC", "Mega Star", "Questionable", "hamstring")]
+    assert dailypicks.score_leg(w_ats, opener=opener_ats, injuries=inj_q, players=mega_star) is None
+
+    # 4) Severe overreaction: opponent rotation player Out (~0.95 pt BPM) but market steamed +3.5 pts -> rejected.
+    role_opp = [_player("Role Wing", "USC", net_100=1.5, min_share=0.40)]
+    inj_role = [_inj("USC", "Role Wing", "Out", "illness")]
+    steamed_row = _card("g_over", "game_ats", "away", 3.0, p=0.52)
+    w_over = _watch(called_ats.name, steamed_row, read=called_ats, away="Oregon", home="USC")
+    assert dailypicks.score_leg(w_over, opener=opener_ats, injuries=inj_role, players=role_opp) is None
+
+
+def test_torvik_bpm_filter_tags_undervalued_in_line_and_overreacting_and_renders() -> None:
+    called_ats = _called_read("weak game underdog ATS", 120, 60)
+    # Opponent star Out: net_100=5.0, min_share=0.70 -> ~3.34 pts expected toward backed side.
+    opp_star = [_player("Opp Star", "USC", net_100=5.0, min_share=0.70)]
+    inj_opp = [_inj("USC", "Opp Star", "Out")]
+
+    # Undervalued: expected ~+3.34 pts, market only moved +1.0 pt (gap +2.34 >= 0.75).
+    row_uv = _card("g_uv", "game_ats", "away", 5.5, p=0.52)
+    w_uv = _watch(called_ats.name, row_uv, read=called_ats, away="Oregon", home="USC")
+    leg_uv = dailypicks.score_leg(w_uv, opener={("game_ats", "away"): 6.5}, injuries=inj_opp, players=opp_star)
+    assert leg_uv is not None
+    assert leg_uv.injury_reaction == "undervalued"
+    assert leg_uv.injury_expected_pts is not None and leg_uv.injury_expected_pts > 2.0
+    assert "undervalued" in leg_uv.injury_note
+
+    # In line: expected ~+3.34 pts, market moved +3.0 pts (|gap| < 0.75).
+    row_il = _card("g_il", "game_ats", "away", 3.5, p=0.52)
+    w_il = _watch(called_ats.name, row_il, read=called_ats, away="Oregon", home="USC")
+    leg_il = dailypicks.score_leg(w_il, opener={("game_ats", "away"): 6.5}, injuries=inj_opp, players=opp_star)
+    assert leg_il is not None
+    assert leg_il.injury_reaction == "in line"
+
+    # Mildly overreacting: opponent rotation player Out (~0.95 pt BPM), market moved +2.0 pts (gap -1.05, < 2.0 reject bar).
+    opp_role = [_player("Role Wing", "USC", net_100=1.5, min_share=0.40)]
+    inj_role = [_inj("USC", "Role Wing", "Out", "illness")]
+    row_or = _card("g_or", "game_ats", "away", 4.5, p=0.52)
+    w_or = _watch(called_ats.name, row_or, read=called_ats, away="Oregon", home="USC")
+    leg_or = dailypicks.score_leg(w_or, opener={("game_ats", "away"): 6.5}, injuries=inj_role, players=opp_role)
+    assert leg_or is not None
+    assert leg_or.injury_reaction == "overreacting"
+
+    # Full build + render_text shows clean vs tagged legs.
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
+    w_clean = _watch(called_under.name, _card("g_cln", "game_total", "under", 145.5, tip="2026-12-14T02:00:00Z"),
+                     read=called_under, away="A2", home="H2")
+    rep = dailypicks.build(
+        "2026-12-14",
+        [w_uv, w_clean],
+        openers={"g_uv": {("game_ats", "away"): 6.5}, "g_cln": {("game_total", "under"): 146.5}},
+        injuries=inj_opp,
+        players=opp_star,
+    )
+    assert len(rep.parlays) == 1
+    text = dailypicks.render_text(rep)
+    assert "torvik bpm [undervalued]:" in text
+    assert "torvik bpm: clean" in text
+
+
+def test_unrated_injury_does_not_falsely_veto_steamed_leg() -> None:
+    called_ats = _called_read("weak game underdog ATS", 120, 60)
+    row = _card("g_unrated", "game_ats", "away", 4.0, p=0.52)
+    w = _watch(called_ats.name, row, read=called_ats, away="Oregon", home="USC")
+    # +2.5 pt favorable steam with an unrated Out player (no Torvik/EvanMiya match) must NOT veto.
+    leg = dailypicks.score_leg(
+        w,
+        opener={("game_ats", "away"): 6.5},
+        injuries=[_inj("USC", "Unknown Freshman", "Out")],
+        players=[],
+    )
+    assert leg is not None
+    assert leg.injury_reaction == "unrated"
+    assert "unrated" in leg.injury_note
+
+
+def test_already_priced_and_season_long_injuries_do_not_earn_undervalued_bonus() -> None:
+    called_ats = _called_read("weak game underdog ATS", 120, 60)
+    opp_star = [_player("Opp Star", "USC", net_100=5.0, min_share=0.70)]
+    row = _card("g_old", "game_ats", "away", 5.5, p=0.52)
+    w = _watch(called_ats.name, row, read=called_ats, away="Oregon", home="USC")
+    opener = {("game_ats", "away"): 6.5}
+
+    # Already Out yesterday -> already priced into today's opener -> clean (no undervalued bonus).
+    inj_out = [_inj("USC", "Opp Star", "Out")]
+    leg_old = dailypicks.score_leg(
+        w, opener=opener, injuries=inj_out, prior_injuries=inj_out, players=opp_star
+    )
+    leg_clean = dailypicks.score_leg(w, opener=opener)
+    assert leg_old is not None and leg_clean is not None
+    assert leg_old.injury_reaction == "clean"
+    assert leg_old.score == leg_clean.score
+
+    # Out for season -> always treated as already priced -> clean.
+    leg_szn = dailypicks.score_leg(
+        w, opener=opener, injuries=[_inj("USC", "Opp Star", "Out for season")], players=opp_star
+    )
+    assert leg_szn is not None
+    assert leg_szn.injury_reaction == "clean"
+
+    # Unchanged Questionable (below 2.0 pt uncertainty bar) on a +2.5 pt steamed game must NOT veto as overreaction.
+    inj_q = [_inj("USC", "Opp Star", "Questionable")]
+    steamed_row = _card("g_unchanged_q", "game_ats", "away", 4.0, p=0.52)
+    w_q = _watch(called_ats.name, steamed_row, read=called_ats, away="Oregon", home="USC")
+    leg_q = dailypicks.score_leg(
+        w_q, opener=opener, injuries=inj_q, prior_injuries=inj_q, players=opp_star
+    )
+    assert leg_q is not None
+    assert leg_q.injury_reaction == "in line"

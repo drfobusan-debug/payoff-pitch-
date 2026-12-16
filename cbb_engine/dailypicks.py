@@ -22,6 +22,10 @@ from pathlib import Path
 
 from cbb_engine import bandwatch, parlay_picks, teamscreen
 from cbb_engine.bands import MOVE_PTS
+from cbb_engine.data import player_impact
+from cbb_engine.data.injuries import Injury
+from cbb_engine.data.player_impact import PlayerImpact
+from cbb_engine.output import teamstats
 from engine_common.odds import american_to_prob
 from engine_runtime import ledger
 from engine_runtime import quotes as rt_quotes
@@ -35,6 +39,22 @@ MIN_BAND_N = 30  # thin bands are noise even when ROI > 0
 MIN_BAND_ROI = 0.05  # skip broad +1–2% catch-all underdog bands; keep high-ROI called bands
 CALLED_POS_VERDICTS = frozenset({"wins: clears the bar", "beats the fair, not the price"})
 LONGSHOT = 0.30  # no-vig chance; below this the ML/ATS price is loss-heavy
+
+# Torvik BPM/PRPG (or EvanMiya BPR) injury/scratch filter thresholds.
+INJURY_ADVERSE_REJECT_PTS = 1.0  # reject when BPM injury impact hurts our backed side by >= 1.0 pt
+INJURY_UNCERTAIN_REJECT_PTS = 2.0  # reject when GTD/Questionable/Doubtful BPM mass >= 2.0 pts
+INJURY_OVERREACT_REJECT_PTS = 2.0  # reject when open->card move outran BPM impact by >= 2.0 pts
+INJURY_REACTION_BAND_PTS = 0.75  # |expected - actual| < 0.75 => in line; >= +0.75 undervalued; <= -0.75 overreacting
+_SEASON_LONG_STATUSES = ("out for season", "redshirt")
+
+
+@dataclass(frozen=True)
+class InjuryCheck:
+    passed: bool
+    reaction: str  # "clean" | "undervalued" | "in line" | "overreacting" | "rejected"
+    expected_pts: float
+    uncertain_pts: float
+    note: str
 
 
 @dataclass(frozen=True)
@@ -58,6 +78,9 @@ class Leg:
     score: float
     label: str
     sharp_edge_pts: float | None = None
+    injury_reaction: str = "clean"
+    injury_expected_pts: float | None = None
+    injury_note: str = ""
 
 
 @dataclass(frozen=True)
@@ -148,14 +171,169 @@ def _loss_penalty(row: ledger.Row) -> float:
     return pen
 
 
+def assess_injuries(
+    w: bandwatch.Watch,
+    *,
+    actual_move: float | None,
+    injuries: Sequence[Injury] = (),
+    prior_injuries: Sequence[Injury] = (),
+    players: Sequence[PlayerImpact] = (),
+    player_index: tuple[
+        Mapping[tuple[str, str], PlayerImpact],
+        Mapping[str, PlayerImpact],
+        Sequence[str],
+    ]
+    | None = None,
+) -> InjuryCheck:
+    """Evaluate game injuries/scratches via Torvik BPM/PRPG (or EvanMiya BPR) and classify market reaction."""
+    if not injuries:
+        return InjuryCheck(True, "clean", 0.0, 0.0, "")
+    if player_index is not None:
+        by_team, unique, team_names = player_index
+    elif players:
+        by_team, unique, team_names = player_impact.index_players(players)
+    else:
+        by_team, unique, team_names = {}, {}, ()
+    home_key = teamstats.match_team(w.home, team_names) if team_names else None
+    away_key = teamstats.match_team(w.away, team_names) if team_names else None
+    prior_prob: dict[tuple[str, str], float] = {}
+    for pinj in prior_injuries:
+        pkey = player_impact.norm_player(pinj.player)
+        if not pkey:
+            continue
+        p_side = teamstats.match_team(pinj.team, team_names) if team_names else None
+        if p_side is None:
+            p_side = teamstats.match_team(pinj.team, [w.home, w.away]) or pinj.team
+        prior_prob[(p_side, pkey)] = min(prior_prob.get((p_side, pkey), 1.0), player_impact.play_prob(pinj.status))
+    r = w.row
+    expected_pts = 0.0
+    uncertain_pts = 0.0
+    rated_count = 0
+    fresh_rated_count = 0
+    details: list[str] = []
+    for inj in injuries:
+        status_low = (inj.status or "").strip().lower()
+        if any(tag in status_low for tag in _SEASON_LONG_STATUSES):
+            continue
+        p = player_impact.play_prob(inj.status)
+        if p >= 0.85:
+            continue
+        matched_side: str | None = None
+        side_key: str = ""
+        side_label: str = ""
+        if team_names:
+            inj_team = teamstats.match_team(inj.team, team_names)
+            if inj_team is not None and inj_team == home_key:
+                matched_side, side_key, side_label = "home", home_key, w.home
+            elif inj_team is not None and inj_team == away_key:
+                matched_side, side_key, side_label = "away", away_key, w.away
+        if matched_side is None:
+            direct = teamstats.match_team(inj.team, [w.home, w.away])
+            if direct == w.home:
+                matched_side, side_key, side_label = "home", home_key or w.home, w.home
+            elif direct == w.away:
+                matched_side, side_key, side_label = "away", away_key or w.away, w.away
+        if matched_side is None:
+            continue
+        pkey = player_impact.norm_player(inj.player)
+        prior_p = prior_prob.get((side_key, pkey), prior_prob.get((side_label, pkey), 1.0))
+        delta_miss = max(0.0, prior_p - p)
+        is_uncertain = 0.05 <= p <= 0.85
+        if delta_miss <= 0.0 and not is_uncertain:
+            continue
+        pl = player_impact.lookup_player(inj.player, side_key, by_team, unique, team_names)
+        if pl is None:
+            if p <= 0.15 and delta_miss > 0.0:
+                details.append(f"{side_label}: {inj.player} ({inj.status}, unmatched)")
+            continue
+        sp = player_impact.player_spread_impact(pl, delta_miss)
+        tot = player_impact.player_total_impact(pl, delta_miss)
+        unk_sp = player_impact.player_spread_impact(pl, 1.0 - p) if is_uncertain else 0.0
+        unk_tot = abs(player_impact.player_total_impact(pl, 1.0 - p)) if is_uncertain else 0.0
+        material = (
+            abs(sp) >= player_impact.NOISE_SPREAD_PTS
+            or abs(tot) >= player_impact.NOISE_SPREAD_PTS
+            or unk_sp >= player_impact.NOISE_SPREAD_PTS
+            or unk_tot >= player_impact.NOISE_SPREAD_PTS
+            or (delta_miss > 0.0 and pl.min_share >= player_impact.NOISE_MIN_SHARE)
+        )
+        if not material:
+            continue
+        rated_count += 1
+        if delta_miss > 0.0:
+            fresh_rated_count += 1
+        metric = "BPR" if pl.source == "evanmiya" else "BPM"
+        if r.market == ATS_MARKET:
+            on_backed = r.side == matched_side
+            expected_pts += -sp if on_backed else sp
+            if is_uncertain:
+                uncertain_pts += unk_sp
+            imp_str = f"est -{sp:.1f}pt"
+        elif r.market == TOTAL_MARKET:
+            side_shift = tot if r.side == "over" else -tot
+            expected_pts += side_shift
+            if is_uncertain:
+                uncertain_pts += unk_tot
+            imp_str = f"tot {tot:+.1f}pt"
+        else:
+            imp_str = f"est -{sp:.1f}pt"
+        details.append(
+            f"{side_label}: {inj.player} ({inj.status}, {metric} {pl.net_100:+.1f}, "
+            f"{100 * pl.min_share:.0f}% min, {imp_str})"
+        )
+    if not details:
+        return InjuryCheck(True, "clean", 0.0, 0.0, "")
+    joined = "; ".join(details)
+    expected_pts = round(expected_pts, 2)
+    uncertain_pts = round(uncertain_pts, 2)
+    if rated_count == 0:
+        return InjuryCheck(True, "unrated", 0.0, 0.0, f"{joined} | unrated (no BPM match)")
+    if uncertain_pts >= INJURY_UNCERTAIN_REJECT_PTS:
+        return InjuryCheck(False, "rejected", expected_pts, uncertain_pts, f"high GTD/Q uncertainty ({uncertain_pts:.1f}pt): {joined}")
+    if fresh_rated_count == 0:
+        return InjuryCheck(True, "in line", 0.0, uncertain_pts, f"{joined} | unchanged GTD/Q (no new BPM drop)")
+    if expected_pts <= -INJURY_ADVERSE_REJECT_PTS:
+        return InjuryCheck(False, "rejected", expected_pts, uncertain_pts, f"adverse BPM hit ({expected_pts:+.1f}pt): {joined}")
+    if actual_move is not None and (actual_move - expected_pts) >= INJURY_OVERREACT_REJECT_PTS:
+        return InjuryCheck(
+            False,
+            "rejected",
+            expected_pts,
+            uncertain_pts,
+            f"severe overreaction (mkt {actual_move:+.1f}pt vs exp {expected_pts:+.1f}pt): {joined}",
+        )
+    if actual_move is not None:
+        gap = expected_pts - actual_move
+        if gap >= INJURY_REACTION_BAND_PTS:
+            reaction = "undervalued"
+        elif gap <= -INJURY_REACTION_BAND_PTS:
+            reaction = "overreacting"
+        else:
+            reaction = "in line"
+        mkt_bit = f"mkt {actual_move:+.1f}pt vs exp {expected_pts:+.1f}pt -> {reaction}"
+    else:
+        reaction = "undervalued" if expected_pts >= INJURY_REACTION_BAND_PTS else "in line"
+        mkt_bit = f"exp {expected_pts:+.1f}pt (no open move) -> {reaction}"
+    return InjuryCheck(True, reaction, expected_pts, uncertain_pts, f"{joined} | {mkt_bit}")
+
+
 def score_leg(
     w: bandwatch.Watch,
     *,
     opener: Mapping[tuple[str, str], float] | None,
     sharp_line: float | None = None,
     refusal_bands: frozenset[str] = frozenset(),
+    injuries: Sequence[Injury] = (),
+    prior_injuries: Sequence[Injury] = (),
+    players: Sequence[PlayerImpact] = (),
+    player_index: tuple[
+        Mapping[tuple[str, str], PlayerImpact],
+        Mapping[str, PlayerImpact],
+        Sequence[str],
+    ]
+    | None = None,
 ) -> Leg | None:
-    """One high-ROI called band side → scored leg, or None if it fails the CLV/quality filters."""
+    """One high-ROI called band side → scored leg, or None if it fails the CLV/quality/BPM filters."""
     r, b = w.row, w.read
     if r.market in SKIP_MARKETS:
         return None
@@ -179,15 +357,30 @@ def score_leg(
             return None
     else:
         return None
+    inj_chk = assess_injuries(
+        w,
+        actual_move=clv,
+        injuries=injuries,
+        prior_injuries=prior_injuries,
+        players=players,
+        player_index=player_index,
+    )
+    if not inj_chk.passed:
+        return None
     edge = _fair_edge(r)
-    # Rank: band ROI (primary) + Totals preference + sharp edge + steam + fair edge − loss penalties.
+    # Rank: band ROI (primary) + Totals preference + sharp edge + steam + fair edge + BPM reaction − loss penalties.
     market_bonus = 4.0 if r.market == TOTAL_MARKET else 0.0
+    reaction_adj = (
+        1.5 if inj_chk.reaction == "undervalued"
+        else (-1.5 if inj_chk.reaction == "overreacting" else 0.0)
+    )
     score = (
         100.0 * b.roi
         + market_bonus
         + 4.0 * (sharp_edge or 0.0)
         + 3.0 * (clv or 0.0)
         + 40.0 * edge
+        + reaction_adj
         - 10.0 * _loss_penalty(r)
     )
     return Leg(
@@ -210,6 +403,9 @@ def score_leg(
         score=score,
         label=_label(w),
         sharp_edge_pts=sharp_edge,
+        injury_reaction=inj_chk.reaction,
+        injury_expected_pts=inj_chk.expected_pts if inj_chk.reaction != "clean" else None,
+        injury_note=inj_chk.note,
     )
 
 
@@ -254,6 +450,9 @@ def build(
     *,
     openers: Mapping[str, Mapping[tuple[str, str], float]] | None = None,
     day_quotes: Sequence[rt_quotes.Quote] | None = None,
+    injuries: Sequence[Injury] = (),
+    prior_injuries: Sequence[Injury] = (),
+    players: Sequence[PlayerImpact] = (),
     big_slate: int = BIG_SLATE,
 ) -> Report:
     """Build the day's research parlays from high-ROI called band watches."""
@@ -265,10 +464,12 @@ def build(
         if "loses" in w.read.verdict
     }
     sharp_snaps = parlay_picks.latest_sharp_snapshots(day_quotes)[0] if day_quotes else {}
+    player_index = player_impact.index_players(players) if players else None
     notes = [
         "Research only — not a live buy. High-ROI called bands (>= +5% ROI), CLV-aware, loss-minimising.",
         f"Totals preferred; ATS needs >= {MOVE_PTS:g} pt steam toward the side or >= {MOVE_PTS:g} pt edge vs sharp.",
         "No buying worse than sharp consensus; moneylines, catch-all bands, and refusal sides are skipped.",
+        "Torvik BPM/PRPG injury filter active: skips adverse/uncertain/overcooked scratches and tags remaining injuries (undervalued / in line / overreacting).",
     ]
     scored: list[Leg] = []
     for w in up:
@@ -281,6 +482,10 @@ def build(
             opener=opener,
             sharp_line=snap.sharp_line if snap is not None else None,
             refusal_bands=refusal_bands,
+            injuries=injuries,
+            prior_injuries=prior_injuries,
+            players=players,
+            player_index=player_index,
         )
         if leg is not None:
             scored.append(leg)
@@ -384,6 +589,10 @@ def render_text(rep: Report) -> str:
             lines.append(
                 f"     band: {leg.band} ({leg.band_record}, {100 * leg.band_roi:+.1f}% ROI, {leg.band_verdict})"
             )
+            if leg.injury_note and leg.injury_reaction != "clean":
+                lines.append(f"     torvik bpm [{leg.injury_reaction}]: {leg.injury_note}")
+            else:
+                lines.append("     torvik bpm: clean (no material injury/scratch)")
     lines.append("")
     lines.append("  Graded only / research. Attach the day's screens+bands PDF when present.")
     return "\n".join(lines)
@@ -391,9 +600,11 @@ def render_text(rep: Report) -> str:
 
 __all__ = [
     "BIG_SLATE",
+    "InjuryCheck",
     "Leg",
     "Parlay",
     "Report",
+    "assess_injuries",
     "build",
     "interim_clv_pts",
     "load",
