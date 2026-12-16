@@ -772,23 +772,19 @@ def _teams_played_on(
     target_date: Date,
     graded: Sequence[LedgerRow],
 ) -> set[str]:
-    """Teams that played on ``target_date`` (from graded/initial ledgers or archived quotes)."""
+    """Union of teams that played on ``target_date`` across graded/initial ledgers & quotes."""
     iso = target_date.isoformat()
     teams: set[str] = set()
     for r in graded:
         if r.slate_date == iso:
             teams.add(r.away)
             teams.add(r.home)
-    if teams:
-        return teams
     for prefix in ("graded", "initial"):
         p = data_dir / "ledger" / f"{prefix}_{iso}.json"
         if p.exists():
             for r in ledger_mod.load_rows(p):
                 teams.add(r.away)
                 teams.add(r.home)
-            if teams:
-                return teams
     for q in read_day(data_dir, target_date):
         parts = [x.strip() for x in q.matchup.split("@")]
         if len(parts) == 2:
@@ -1027,15 +1023,25 @@ def audit_season(
     }
 
     # Audit Rested Home Favorite vs. Away B2B (Home ML + Total Under, All vs +CLV).
+    graded_seq = list(graded) if not isinstance(graded, Sequence) else graded
+    played_cache: dict[str, set[str]] = {}
     for (night, matchup), ml_row in sorted(home_ml_by_game.items()):
         if ml_row.consensus <= 0.50:
             continue
         try:
-            prev_iso = (Date.fromisoformat(night) - timedelta(days=1)).isoformat()
+            prev_date = Date.fromisoformat(night) - timedelta(days=1)
         except ValueError:
             continue
-        away_b2b = prev_iso in team_dates[ml_row.away]
-        home_b2b = prev_iso in team_dates[ml_row.home]
+        prev_iso = prev_date.isoformat()
+        if prev_iso not in played_cache:
+            played_prev = set(_teams_played_on(data_dir, prev_date, graded_seq))
+            for team, dates in team_dates.items():
+                if prev_iso in dates:
+                    played_prev.add(team)
+            played_cache[prev_iso] = played_prev
+        played_prev = played_cache[prev_iso]
+        away_b2b = ml_row.away in played_prev
+        home_b2b = ml_row.home in played_prev
         if not away_b2b or home_b2b:
             continue
         if ml_row.outcome in ("win", "loss"):
