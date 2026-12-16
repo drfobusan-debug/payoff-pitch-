@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-16T17:50:28Z,2026-12-16,7cf4e4adc40a4d2ac7eeaae1ef52e091,LAC @ CHA,total_move,total 212.5 -> 211,212.5,211
+2026-12-16T17:50:28Z,2026-12-16,2b68e7dbac365b07cf0f50bb3b6ae033,DAL @ BKN,injury,DAL P.J. Washington: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-16T17:50:28Z,2026-12-16,2b68e7dbac365b07cf0f50bb3b6ae033,DAL @ BKN,injury,DAL Jett Howard: Day-To-Day -> Out,Day-To-Day,Out
