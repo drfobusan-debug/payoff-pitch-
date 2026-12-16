@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-16T23:30:41Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,GSW,De'Anthony Melton,,Day-To-Day,0.0238,21.081,-0.26,-0.17,0.18,0.0,-0.17,,
