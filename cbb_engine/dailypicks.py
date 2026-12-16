@@ -209,6 +209,7 @@ def assess_injuries(
     expected_pts = 0.0
     uncertain_pts = 0.0
     rated_count = 0
+    fresh_rated_count = 0
     details: list[str] = []
     for inj in injuries:
         status_low = (inj.status or "").strip().lower()
@@ -259,6 +260,8 @@ def assess_injuries(
         if not material:
             continue
         rated_count += 1
+        if delta_miss > 0.0:
+            fresh_rated_count += 1
         metric = "BPR" if pl.source == "evanmiya" else "BPM"
         if r.market == ATS_MARKET:
             on_backed = r.side == matched_side
@@ -281,14 +284,16 @@ def assess_injuries(
     if not details:
         return InjuryCheck(True, "clean", 0.0, 0.0, "")
     joined = "; ".join(details)
-    if rated_count == 0:
-        return InjuryCheck(True, "unrated", 0.0, 0.0, f"{joined} | unrated (no BPM match)")
     expected_pts = round(expected_pts, 2)
     uncertain_pts = round(uncertain_pts, 2)
-    if expected_pts <= -INJURY_ADVERSE_REJECT_PTS:
-        return InjuryCheck(False, "rejected", expected_pts, uncertain_pts, f"adverse BPM hit ({expected_pts:+.1f}pt): {joined}")
+    if rated_count == 0:
+        return InjuryCheck(True, "unrated", 0.0, 0.0, f"{joined} | unrated (no BPM match)")
     if uncertain_pts >= INJURY_UNCERTAIN_REJECT_PTS:
         return InjuryCheck(False, "rejected", expected_pts, uncertain_pts, f"high GTD/Q uncertainty ({uncertain_pts:.1f}pt): {joined}")
+    if fresh_rated_count == 0:
+        return InjuryCheck(True, "in line", 0.0, uncertain_pts, f"{joined} | unchanged GTD/Q (no new BPM drop)")
+    if expected_pts <= -INJURY_ADVERSE_REJECT_PTS:
+        return InjuryCheck(False, "rejected", expected_pts, uncertain_pts, f"adverse BPM hit ({expected_pts:+.1f}pt): {joined}")
     if actual_move is not None and (actual_move - expected_pts) >= INJURY_OVERREACT_REJECT_PTS:
         return InjuryCheck(
             False,

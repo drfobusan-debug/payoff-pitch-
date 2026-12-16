@@ -368,3 +368,13 @@ def test_already_priced_and_season_long_injuries_do_not_earn_undervalued_bonus()
     )
     assert leg_szn is not None
     assert leg_szn.injury_reaction == "clean"
+
+    # Unchanged Questionable (below 2.0 pt uncertainty bar) on a +2.5 pt steamed game must NOT veto as overreaction.
+    inj_q = [_inj("USC", "Opp Star", "Questionable")]
+    steamed_row = _card("g_unchanged_q", "game_ats", "away", 4.0, p=0.52)
+    w_q = _watch(called_ats.name, steamed_row, read=called_ats, away="Oregon", home="USC")
+    leg_q = dailypicks.score_leg(
+        w_q, opener=opener, injuries=inj_q, prior_injuries=inj_q, players=opp_star
+    )
+    assert leg_q is not None
+    assert leg_q.injury_reaction == "in line"
