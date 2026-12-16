@@ -1,42 +1,42 @@
 {
   "Fresno State @ South Alabama|game_ats|Fresno State": {
     "american": 104.0,
-    "captured_at": "2026-12-16T13:53:49Z",
+    "captured_at": "2026-12-16T14:00:37Z",
     "kickoff_utc": "2026-12-17T00:30:00Z",
     "line": -3.5,
     "no_vig_prob": 0.48561822936122523
   },
   "Fresno State @ South Alabama|game_ats|South Alabama": {
     "american": -108.0,
-    "captured_at": "2026-12-16T13:53:49Z",
+    "captured_at": "2026-12-16T14:00:37Z",
     "kickoff_utc": "2026-12-17T00:30:00Z",
     "line": 3.5,
     "no_vig_prob": 0.5143817706387748
   },
   "Fresno State @ South Alabama|game_ml|Fresno State": {
     "american": -156.0,
-    "captured_at": "2026-12-16T13:53:49Z",
+    "captured_at": "2026-12-16T14:00:37Z",
     "kickoff_utc": "2026-12-17T00:30:00Z",
     "line": null,
     "no_vig_prob": 0.6065654392328026
   },
   "Fresno State @ South Alabama|game_ml|South Alabama": {
     "american": 153.0,
-    "captured_at": "2026-12-16T13:53:49Z",
+    "captured_at": "2026-12-16T14:00:37Z",
     "kickoff_utc": "2026-12-17T00:30:00Z",
     "line": null,
     "no_vig_prob": 0.3934345607671974
   },
   "Fresno State @ South Alabama|game_total|Over": {
     "american": -106.0,
-    "captured_at": "2026-12-16T13:53:49Z",
+    "captured_at": "2026-12-16T14:00:37Z",
     "kickoff_utc": "2026-12-17T00:30:00Z",
     "line": 54.5,
     "no_vig_prob": 0.509663905550795
   },
   "Fresno State @ South Alabama|game_total|Under": {
     "american": 102.0,
-    "captured_at": "2026-12-16T13:53:49Z",
+    "captured_at": "2026-12-16T14:00:37Z",
     "kickoff_utc": "2026-12-17T00:30:00Z",
     "line": 54.5,
     "no_vig_prob": 0.490336094449205
