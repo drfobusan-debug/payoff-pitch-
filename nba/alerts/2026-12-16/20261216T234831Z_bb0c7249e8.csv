@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-16T23:48:31Z,2026-12-16,049474ab261099ef149b8dd94d7668fa,WAS @ BOS,settled,line steady over the last 2 poll(s),"{""ml"": 0.7904043861751047, ""spread"": -10.5, ""total"": 217.5}","{""ml"": 0.7904043861751047, ""spread"": -10.5, ""total"": 217.25}"
+2026-12-16T23:48:31Z,2026-12-16,7cf4e4adc40a4d2ac7eeaae1ef52e091,LAC @ CHA,settled,line steady over the last 3 poll(s),"{""ml"": 0.6092362344582594, ""spread"": -4.5, ""total"": 211.0}","{""ml"": 0.6092362344582594, ""spread"": -4.5, ""total"": 210.75}"
+2026-12-16T23:48:31Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,settled,line steady over the last 2 poll(s),"{""ml"": 0.6852695914580589, ""spread"": -7.0, ""total"": 225.5}","{""ml"": 0.6853932584269663, ""spread"": -7.0, ""total"": 225.75}"

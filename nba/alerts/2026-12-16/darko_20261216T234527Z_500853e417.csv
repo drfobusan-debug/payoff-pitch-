@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-16T23:45:27Z,2026-12-16,049474ab261099ef149b8dd94d7668fa,WAS @ BOS,BOS,Paul George,,Out,2.8969,30.639,-0.997,2.65,0.22,0.0,2.65,,0.0
+2026-12-16T23:45:27Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,GSW,De'Anthony Melton,Day-To-Day,Out,0.0238,21.081,-0.737,-0.48,0.5,0.0,-0.48,,
+2026-12-16T23:45:27Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,GSW,Draymond Green,Day-To-Day,,-1.1156,23.33,0.26,0.05,-0.32,0.0,0.05,,

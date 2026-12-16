@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-16T23:45:27Z,2026-12-16,7cf4e4adc40a4d2ac7eeaae1ef52e091,LAC @ CHA,spread_move,home spread -3.5 -> -4.5,-3.5,-4.5
+2026-12-16T23:45:27Z,2026-12-16,049474ab261099ef149b8dd94d7668fa,WAS @ BOS,injury,BOS Paul George: not listed -> Out,,Out
+2026-12-16T23:45:27Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,injury,GSW De'Anthony Melton: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-16T23:45:27Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,injury,GSW Draymond Green: Day-To-Day -> cleared,Day-To-Day,
