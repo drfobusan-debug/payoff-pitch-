@@ -23,7 +23,9 @@ from statistics import mean, median, stdev
 
 from cbb_engine import history
 from cbb_engine.audit import pnl
-from cbb_engine.data import capture, espn, torvik
+from cbb_engine.data import capture, espn, player_impact, torvik
+from cbb_engine.data.injuries import Injury
+from cbb_engine.data.player_impact import PlayerImpact
 from cbb_engine.data.vsin_splits import Public
 from cbb_engine.output import teamstats
 from engine_common.bands import MIN_N, BandRead, expected_false_calls
@@ -77,6 +79,10 @@ class Team:
     def_combo_watch: bool | None = None  # both drb_sd and three_d_sd >= DEF_COMBO_FLOOR and score >= DEF_COMBO_Z
     drb_sd: float | None = None  # SOS-adjusted DRB% SD from D-I median (None under DEF_COMBO_MIN_GAMES)
     ks_for_sd: float | None = None  # pre-game Kill Shots/game SD from D-I mean (None under KS_MIN_GAMES)
+    star_out_pts: float | None = None  # expected spread pts missing from Out/Doubtful players (BPR/BPM)
+    unknown_bpr_mass: float | None = None  # expected spread pts of GTD/Questionable uncertainty (H3)
+    def_anchor_out: bool | None = None  # elite defensive anchor (high DBPR/DBPM big) ruled Out
+    top_heavy_star_risk: bool | None = None  # >= 40% of positive BPR/BPM in one GTD/Out player
 
 
 @dataclass(frozen=True)
@@ -285,6 +291,28 @@ BANDS: tuple[tuple[str, Pred], ...] = (
         lambda r, c: _ats(r) and bool(_me(r, c).def_combo_watch)),
     ("fade poor SOS-DRB% favourite (<= -0.5 SD) ATS", _fade_poor_drb_fav),
     ("fade poor kill-shot favourite (KS_for <= -0.67 SD) ATS", _fade_poor_ks_fav),
+    (
+        "mid-major ATS vs unpriced star Out (>= 1.5 pts)",
+        lambda r, c: _ats(r)
+        and _both_mid_major(c)
+        and (_them(r, c).star_out_pts or 0.0) >= player_impact.MAJOR_SPREAD_PTS
+        and (
+            c.opener.get((r.market, r.side)) is None
+            or r.line is None
+            or abs(r.line - c.opener[(r.market, r.side)])
+            < 0.5 * (_them(r, c).star_out_pts or 0.0)
+        ),
+    ),
+    (
+        "elite defensive anchor Out: Over",
+        lambda r, c: r.market == "game_total"
+        and r.side == "over"
+        and bool(c.home.def_anchor_out or c.away.def_anchor_out),
+    ),
+    (
+        "fade top-heavy favourite (>= 40% BPR in GTD/Out star) ATS",
+        lambda r, c: _ats(r) and not _fav(r, c) and bool(_them(r, c).top_heavy_star_risk),
+    ),
 )
 
 
@@ -302,6 +330,9 @@ CLEAN_STARTS: Mapping[str, str] = {
     "strong DRB% + 3P-rate D combo (both >= 0.5 SD, comb >= 2.0) ATS": "2026-12-10",
     "fade poor SOS-DRB% favourite (<= -0.5 SD) ATS": "2026-12-10",
     "fade poor kill-shot favourite (KS_for <= -0.67 SD) ATS": "2026-12-11",
+    "mid-major ATS vs unpriced star Out (>= 1.5 pts)": "2026-12-16",
+    "elite defensive anchor Out: Over": "2026-12-16",
+    "fade top-heavy favourite (>= 40% BPR in GTD/Out star) ATS": "2026-12-16",
 }
 
 
@@ -812,6 +843,8 @@ def context(
     public: Mapping[str, Mapping[tuple[str, str], Public]] | None = None,
     adjt: Mapping[str, float] | None = None,
     killshots: Sequence[espn.KillShotGame] = (),
+    injuries: Sequence[Injury] = (),
+    players: Sequence[PlayerImpact] = (),
 ) -> dict[str, GameCtx]:
     """Pre-tip context per event from the day's ESPN board (AP rank, venue, conference flag),
     earlier boards (rest), Torvik logs before ``day`` (last game a loss), conference membership,
@@ -834,6 +867,12 @@ def context(
     pace_of = adjt or {}
     mean_pace = sum(pace_of.values()) / len(pace_of) if pace_of else None
     tv = sorted(set(last) | set(confs) | set(thirds) | set(tv_rank) | set(pace_of))
+    by_team, unique_pl, pl_teams = player_impact.index_players(players) if players else ({}, {}, ())
+    listed_inj = (
+        [(teamstats.match_team(i.team, pl_teams or tv), i) for i in injuries]
+        if (injuries and players)
+        else []
+    )
     games = boards.get(day, ())
     out: dict[str, GameCtx] = {}
 
@@ -848,11 +887,20 @@ def context(
         if ks_sd is None and ks_names:
             kt = teamstats.match_team(name, ks_names)
             ks_sd = ks_sd_of.get(kt) if kt else None
+        prof = (
+            player_impact.team_injury_profile(t, listed_inj, players, by_team, unique_pl, pl_teams)
+            if (t and listed_inj)
+            else None
+        )
         return Team(adjt=pace_of.get(t) if t else None, ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
                     two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3,
                     def_combo=combo.get(t) if t else None, def_combo_watch=combo_watch.get(t) if t else None,
-                    drb_sd=drb_sd_of.get(t) if t else None, ks_for_sd=ks_sd)
+                    drb_sd=drb_sd_of.get(t) if t else None, ks_for_sd=ks_sd,
+                    star_out_pts=prof.star_out_pts if prof else None,
+                    unknown_bpr_mass=prof.unknown_bpr_mass if prof else None,
+                    def_anchor_out=prof.def_anchor_out if prof else None,
+                    top_heavy_star_risk=prof.top_heavy_star_risk if prof else None)
 
     for eid, (home, away) in teams.items():
         hit = history.match_oriented(home, away, games)

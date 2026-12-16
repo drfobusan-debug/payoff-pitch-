@@ -13,6 +13,8 @@ from __future__ import annotations
 import csv
 import io
 import logging
+import os
+import tempfile
 from dataclasses import dataclass
 from datetime import date as Date
 from pathlib import Path
@@ -27,6 +29,7 @@ FILES: dict[str, str] = {
     "team_results": "{season}_team_results.csv",
     "super_sked": "{season}_super_sked.csv",
     "game_logs": "getgamestats.php?year={season}&csv=1",
+    "player_stats": "getadvstats.php?year={season}&csv=1",
 }
 
 
@@ -73,7 +76,15 @@ class TorvikClient:
             return None
         path = file_path(root, name, day)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+        os.close(fd)
+        tmp = Path(tmp_name)
+        try:
+            tmp.write_text(text)
+            tmp.replace(path)
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            raise
         return path
 
 

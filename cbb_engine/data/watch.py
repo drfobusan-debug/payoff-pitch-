@@ -11,12 +11,15 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from collections.abc import Sequence
 from datetime import date as Date
 from pathlib import Path
 
 import requests
 
+from cbb_engine.data import injuries, player_impact
 from cbb_engine.data.espn import Game
+from cbb_engine.data.player_impact import PlayerImpact
 from mlb_engine.data import http
 
 log = logging.getLogger(__name__)
@@ -40,11 +43,26 @@ def fetch_rotowire(timeout: int = 25) -> str | None:
 
 
 def tick(
-    root: Path, day: Date, games: list[Game], rotowire_html: str | None, *, at: str
+    root: Path,
+    day: Date,
+    games: list[Game],
+    rotowire_html: str | None,
+    *,
+    at: str,
+    injury_payload: list[dict[str, object]] | None = None,
+    players: Sequence[PlayerImpact] = (),
 ) -> list[dict[str, object]]:
-    """Archive this look, compare with the last one, return the hits."""
+    """Archive this look, compare with the last one, return the hits.
+
+    When structured ``injury_payload`` (RotoWire JSON) is supplied, per-player status
+    transitions are sized via ``player_impact``: ``noise`` transitions (``|Δspread| < 0.5``
+    and ``min_share < 0.30``) are archived to ``hits.jsonl`` without firing
+    ``featured_pull_forward``, while ``material``/``major`` transitions and ESPN status
+    changes trigger pull-forward as before.
+    """
     d = _dir(root, day)
     hits: list[dict[str, object]] = []
+    should_pull_forward = False
     state_path = d / "last_state.json"
     prev: dict[str, str] = json.loads(state_path.read_text()) if state_path.exists() else {}
     cur: dict[str, str] = {g.espn_id: g.state for g in games}
@@ -53,11 +71,42 @@ def tick(
             hits.append(
                 {"at": at, "kind": "espn_status", "espn_id": eid, "from": prev[eid], "to": st}
             )
+            should_pull_forward = True
+    if injury_payload is not None:
+        prev_path, prev_inj = injuries.latest(root, day)
+        cur_inj = injuries.parse(injury_payload)
+        if prev_path is None or cur_inj != prev_inj:
+            injuries.archive(root, day, injury_payload, at=at)
+        if prev_path is not None and cur_inj != prev_inj:
+            for tr in player_impact.diff_injuries(prev_inj, cur_inj, players):
+                hits.append(
+                    {
+                        "at": at,
+                        "kind": "injury_transition",
+                        "team": tr.team,
+                        "player": tr.player,
+                        "from": tr.before,
+                        "to": tr.after,
+                        "delta_p": tr.delta_p,
+                        "spread_pts": tr.spread_pts,
+                        "total_pts": tr.total_pts,
+                        "min_share": tr.min_share,
+                        "tier": tr.tier,
+                        "source": tr.source,
+                        "net_100": tr.net_100,
+                        "off_100": tr.off_100,
+                        "def_100": tr.def_100,
+                    }
+                )
+                if tr.tier in ("material", "major"):
+                    should_pull_forward = True
     if rotowire_html is not None:
         digest = hashlib.sha256(rotowire_html.encode()).hexdigest()
         (d / f"rotowire_{at.replace(':', '')}.html").write_text(rotowire_html)
         if prev.get("_rotowire") not in (None, digest):
             hits.append({"at": at, "kind": "rotowire_change", "sha": digest})
+            if injury_payload is None:
+                should_pull_forward = True
         cur["_rotowire"] = digest
     elif "_rotowire" in prev:
         cur["_rotowire"] = prev["_rotowire"]
@@ -66,6 +115,7 @@ def tick(
         with (d / "hits.jsonl").open("a") as fh:
             for h in hits:
                 fh.write(json.dumps(h) + "\n")
+    if should_pull_forward:
         (d / "featured_pull_forward").write_text(at)
     return hits
 
