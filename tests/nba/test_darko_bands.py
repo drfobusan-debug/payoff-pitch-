@@ -309,3 +309,12 @@ def test_read_bands_official_alert_post_alert_only_and_matching_close_line(tmp_p
     assert off_stale.n == 1
     assert off_stale.record == "1-0"
     assert off_stale.close_rois == []
+
+    # When closing snapshot also carries alt_total for the original 229.5 line, close_roi is computed
+    with (pdir / "p2_close.csv").open("a", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["2026-12-14T23:55:00Z", day.isoformat(), "DEN @ LAL", "ev1", "alt_total", "under", "", 229.5, "pinnacle", -135, 115, "oddsapi"])
+
+    reads_alt = darko_bands.read_bands(tmp_path, [_ledger_row(away_score=108, home_score=112)])
+    assert len(reads_alt[0].close_rois) == 1
+    assert reads_alt[0].close_rois[0] > 0

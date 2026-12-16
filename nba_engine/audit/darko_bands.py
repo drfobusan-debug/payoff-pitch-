@@ -125,7 +125,8 @@ def _read_day_total_snaps(
         try:
             with pf.open(encoding="utf-8", newline="") as fh:
                 for r in csv.DictReader(fh):
-                    if r.get("market") != "game_total":
+                    mkt = r.get("market", "")
+                    if mkt not in ("game_total", "alt_total"):
                         continue
                     eid = r.get("event_id", "")
                     if wanted_events is not None and eid not in wanted_events:
@@ -148,15 +149,16 @@ def _read_day_total_snaps(
                     book = r.get("book", "")
                     side = r.get("side", "")
                     if side == "under":
-                        snap.lines[book] = line
-                        snap.under_odds[book] = (line, am)
+                        if mkt == "game_total":
+                            snap.lines[book] = line
+                            snap.under_odds[book] = (line, am)
                         opp = r.get("opposite_american")
                         if opp:
                             try:
                                 snap.pairs.append((line, am, float(opp)))
                             except ValueError:
                                 pass
-                    elif side == "over":
+                    elif side == "over" and mkt == "game_total":
                         snap.over_odds[book] = (line, am)
         except OSError:
             continue
