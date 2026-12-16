@@ -306,6 +306,7 @@ def pra_under_z_leaders(
     ldir = root / "ledger"
     if not ldir.exists():
         return ()
+    target_season = season_of(before_day)
     days: list[Date] = []
     for p in ldir.iterdir():
         if not p.is_dir():
@@ -314,7 +315,7 @@ def pra_under_z_leaders(
             d = Date.fromisoformat(p.name)
         except ValueError:
             continue
-        if d < before_day:
+        if d < before_day and season_of(d) == target_season:
             days.append(d)
     if not days:
         return ()
@@ -535,7 +536,7 @@ def scan_day(
                 if (
                     edge >= 0.5
                     or (p_edge is not None and p_edge >= 0.0)
-                    or (steam is not None and steam >= 0.5)
+                    or (steam is not None and steam >= 0.5 and (p_edge is None or p_edge >= 0.0))
                 ):
                     trig = "watchlist"
                     bnds = (BAND_PRA_UNDER,) if mkt == "pl_pra" else ()
@@ -544,7 +545,7 @@ def scan_day(
                 if z_entry is not None and (
                     edge >= 0.5
                     or (p_edge is not None and p_edge >= 0.0)
-                    or (steam is not None and steam >= 0.5)
+                    or (steam is not None and steam >= 0.5 and (p_edge is None or p_edge >= 0.0))
                 ):
                     trig = "pra_z_clv"
                     bnds = (
