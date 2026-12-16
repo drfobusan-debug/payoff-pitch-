@@ -978,8 +978,19 @@ def audit_season(
                 )
 
     # Deduplicate (book, line) preferring game_total over game_total_alt; pick main line.
+    # Filter withdrawn total lines as of each game's priced_at (matching live card selection).
+    quotes_by_night: dict[str, list[QuoteRow]] = {}
     main_tot: dict[tuple[str, str, str], tuple[LedgerRow, float]] = {}
     for (night, matchup), rs in tot_by_game.items():
+        if night not in quotes_by_night:
+            try:
+                quotes_by_night[night] = read_day(data_dir, Date.fromisoformat(night))
+            except ValueError:
+                quotes_by_night[night] = []
+        day_q = quotes_by_night[night]
+        priced_at = max((r.priced_at or "" for r in rs), default="")
+        q_asof = [q for q in day_q if not priced_at or q.captured_at <= priced_at] if day_q else []
+        live_lines = _live_total_lines_by_book(q_asof) if q_asof else None
         dedup: dict[tuple[str, float, str], LedgerRow] = {}
         for r in rs:
             if r.line is None:
@@ -994,7 +1005,10 @@ def audit_season(
         line = min(overs, key=lambda r: abs(r.consensus - 0.5)).line
         assert line is not None
         best = _best_exec_totals(
-            main_rows, line, allowed_markets=("game_total", "game_total_alt")
+            main_rows,
+            line,
+            live_lines=live_lines,
+            allowed_markets=("game_total", "game_total_alt"),
         )
         for side_key, row in best.items():
             main_tot[(night, matchup, side_key)] = (row, line)
