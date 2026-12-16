@@ -132,7 +132,7 @@ class ClvPick:
     entity: str = ""
     prob_edge_pct: float | None = None
     bands: tuple[str, ...] = ()
-    darko_verdict: str = "neutral"  # confirm | layoff | neutral
+    darko_verdict: str = ""  # confirm | layoff | neutral | "" (unevaluated)
     darko_note: str = ""
 
     @property
@@ -612,7 +612,7 @@ def scan_day(
         vig_penalty = max(0.0, (-110.0 - eam) / 20.0)
         score = edge * 3.0 + mkt_bonus + band_bonus + watch_bonus + prob_bonus + steam_bonus - vig_penalty
 
-        dk_verdict = "neutral"
+        dk_verdict = ""
         dk_note = ""
         if darko_players:
             if not is_prop and away and home:
@@ -760,7 +760,7 @@ def load_report(path: Path) -> ScanReport:
                 float(p["prob_edge_pct"]) if p.get("prob_edge_pct") is not None else None
             ),
             bands=tuple(p.get("bands", ())),
-            darko_verdict=str(p.get("darko_verdict", "neutral")),
+            darko_verdict=str(p.get("darko_verdict", "")),
             darko_note=str(p.get("darko_note", "")),
         )
         for p in raw.get("picks", [])
@@ -1084,7 +1084,7 @@ def audit_picks(root: Path, as_of: Date) -> AuditReport:
         ),
         darko_clean_summary=_summarize(
             "DARKO Clean / Confirmed",
-            [g for g in all_graded if g.pick.darko_verdict != "layoff"],
+            [g for g in all_graded if g.pick.darko_verdict in ("confirm", "neutral")],
         ),
         darko_layoff_summary=_summarize(
             "DARKO Laid Off (Avoid)",
