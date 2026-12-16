@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-16T21:45:29Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,GSW,Stephen Curry,Day-To-Day,Out,2.9261,29.836,-0.737,-1.98,-2.42,0.0,-1.98,,0.0
