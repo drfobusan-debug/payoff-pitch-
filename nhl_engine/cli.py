@@ -139,6 +139,14 @@ def cmd_capture(args: argparse.Namespace) -> int:
         )
     else:
         event_rows = []
+    scratches: list[availability.Availability] = []
+    try:
+        nhl = NHLAPIClient(cache_dir=cache_dir() / "nhlapi")
+        scratches = availability.capture_predrop_rosters(
+            root, slate_date, nhl, rows, seen_at=taken
+        )
+    except Exception as exc:  # noqa: BLE001 - roster check never blocks price capture
+        print(f"pre-drop roster capture skipped ({exc})", file=sys.stderr)
     wrote = [p.name for p in written if p is not None]
     print(
         json.dumps(
@@ -147,12 +155,13 @@ def cmd_capture(args: argparse.Namespace) -> int:
                 "games": len(slate.games),
                 "board_rows": len(rows),
                 "event_rows": len(event_rows),
+                "predrop_scratches": len(scratches),
                 "written": wrote,
                 "credits_remaining": client.credits_remaining,
             }
         )
     )
-    if cfg.state_sync and not args.no_sync and wrote:
+    if cfg.state_sync and not args.no_sync and (wrote or scratches):
         state.auto_push(root, f"nhl: capture {slate_date} {taken}")
     return 0
 
