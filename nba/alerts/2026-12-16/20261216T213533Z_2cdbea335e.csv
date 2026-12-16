@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-16T21:35:33Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,ml_move,home ml 0.609 -> 0.655,0.609,0.655
+2026-12-16T21:35:33Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,spread_move,home spread -4.5 -> -5.5,-4.5,-5.5
+2026-12-16T21:35:33Z,2026-12-16,acd153129308ebf0636ee9f5f501fb72,GSW @ IND,total_move,total 229.5 -> 226.75,229.5,226.75
+2026-12-16T21:35:33Z,2026-12-16,e746cc4d682ab4de0e5f5f8d43e995c2,UTA @ CHI,spread_move,home spread -1 -> 0,-1,0
