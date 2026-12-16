@@ -152,12 +152,20 @@ class PraZLeader:
 
 
 @dataclass(frozen=True)
+class DarkoSlateFlag:
+    matchup: str
+    badge: str
+    summary: str
+
+
+@dataclass(frozen=True)
 class ScanReport:
     slate_date: str
     games: int
     picks: tuple[ClvPick, ...]
     notes: tuple[str, ...]
     pra_z_leaders: tuple[PraZLeader, ...] = ()
+    darko_flags: tuple[DarkoSlateFlag, ...] = ()
 
     @property
     def subject(self) -> str:
@@ -485,6 +493,36 @@ def scan_day(
     pra_z_map = {norm_name(e.name): e for e in pra_z_leaders}
     watch_notes: list[str] = []
     delta_cache: dict[tuple[str, str], darko.GameInjuryDelta] = {}
+    gauge_by_event: dict[str, darko.DarkoGameGauge] = {}
+    darko_flags: list[DarkoSlateFlag] = []
+    if darko_players:
+        for eid, matchup in sorted(matchups.items(), key=lambda kv: kv[1]):
+            away, _, home = matchup.partition(" @ ")
+            if not (away and home):
+                continue
+            sp_move: float | None = None
+            h_open = open_cons.get((eid, "game_ats", home, ""))
+            h_cur = cur_cons.get((eid, "game_ats", home, ""))
+            if h_open is not None and h_cur is not None:
+                sp_move = round(h_cur[0] - h_open[0], 2)
+            else:
+                a_open = open_cons.get((eid, "game_ats", away, ""))
+                a_cur = cur_cons.get((eid, "game_ats", away, ""))
+                if a_open is not None and a_cur is not None:
+                    sp_move = round(-(a_cur[0] - a_open[0]), 2)
+            gauge = darko.assess_game_filter(
+                away, home, darko_players, active_injuries, spread_move=sp_move
+            )
+            gauge_by_event[eid] = gauge
+            delta_cache[(away, home)] = gauge.delta
+            if gauge.flagged:
+                darko_flags.append(
+                    DarkoSlateFlag(
+                        matchup=matchup,
+                        badge=gauge.badge_text(),
+                        summary=gauge.summary_line(),
+                    )
+                )
 
     game_candidates: dict[tuple[str, str], ClvPick] = {}
     pra_candidates: list[ClvPick] = []
@@ -627,7 +665,7 @@ def scan_day(
                     else side
                 )
                 dk_verdict, dk_note = darko.evaluate_game_pick(
-                    mkt, side_arg, away, home, delta_cache[dkey]
+                    mkt, side_arg, away, home, delta_cache[dkey], gauge=gauge_by_event.get(eid)
                 )
             elif is_prop and ent:
                 dk_verdict, dk_note = darko.evaluate_prop_under(
@@ -718,6 +756,7 @@ def scan_day(
         picks=picks,
         notes=tuple(notes),
         pra_z_leaders=tuple(pra_z_leaders),
+        darko_flags=tuple(darko_flags),
     )
 
 
@@ -777,12 +816,21 @@ def load_report(path: Path) -> ScanReport:
         )
         for e in raw.get("pra_z_leaders", [])
     )
+    dk_flags = tuple(
+        DarkoSlateFlag(
+            matchup=str(f["matchup"]),
+            badge=str(f["badge"]),
+            summary=str(f["summary"]),
+        )
+        for f in raw.get("darko_flags", [])
+    )
     return ScanReport(
         slate_date=raw["slate_date"],
         games=int(raw.get("games", 0)),
         picks=picks,
         notes=tuple(raw.get("notes", [])),
         pra_z_leaders=z_leaders,
+        darko_flags=dk_flags,
     )
 
 
@@ -804,6 +852,11 @@ def render_scan_text(report: ScanReport) -> str:
     for n in report.notes:
         lines.append(f"  * {n}")
     lines.append("")
+    if report.darko_flags:
+        lines.append("== DARKO Do-Not-Bet Slate Filter (Fake Value / Overreaction / Uncertainty) ==")
+        for f in report.darko_flags:
+            lines.append(f"  {f.matchup} [{f.badge}]: {f.summary}")
+        lines.append("")
     if not report.picks:
         lines.append("No NBA game lines or props cleared the pre-tip +CLV bar today.")
         return "\n".join(lines) + "\n"
@@ -904,6 +957,26 @@ def _z_table_html(leaders: Sequence[PraZLeader]) -> str:
     )
 
 
+def _darko_flags_table_html(flags: Sequence[DarkoSlateFlag]) -> str:
+    if not flags:
+        return ""
+    rows = [
+        f"<tr><td><b>{html.escape(f.matchup)}</b></td>"
+        f"<td style='color:#9c2c2c;font-weight:700'>{html.escape(f.badge)}</td>"
+        f"<td>{html.escape(f.summary)}</td></tr>"
+        for f in flags
+    ]
+    return (
+        "<h3 style='margin:14px 0 6px 0;font-size:14px'>"
+        "DARKO Do-Not-Bet Slate Filter (Fake Value / Overreaction / Uncertainty)</h3>"
+        "<table border='1' cellpadding='5' cellspacing='0' "
+        "style='border-collapse:collapse;font-size:12px;width:100%'>"
+        "<tr style='background:#f9ecec'><th>Matchup</th><th>Flag</th><th>Why</th></tr>"
+        + "".join(rows)
+        + "</table>"
+    )
+
+
 def render_scan_html(report: ScanReport) -> str:
     clean = [p for p in report.picks if p.darko_verdict != "layoff"]
     layoffs = [p for p in report.picks if p.darko_verdict == "layoff"]
@@ -914,7 +987,8 @@ def render_scan_html(report: ScanReport) -> str:
         p for p in clean if p.is_prop and p.trigger not in ("watchlist", "pra_z_clv")
     ]
     sections = (
-        _scan_table_html("Game Spreads & Totals (+CLV)", game_picks)
+        _darko_flags_table_html(report.darko_flags)
+        + _scan_table_html("Game Spreads & Totals (+CLV)", game_picks)
         + _scan_table_html("Tracked Watchlist Player Props (Under)", watch_picks)
         + _scan_table_html("PRA Under Z-Screen + +CLV (Monitored)", pra_z_picks)
         + _scan_table_html("PRA Unders (+CLV)", pra_picks)

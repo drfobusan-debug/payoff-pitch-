@@ -21,7 +21,7 @@ import requests
 
 from nba_engine import alarm
 from nba_engine.audit.ledger import LedgerRow
-from nba_engine.data import boxes, capture, espn_injuries, injuries, teamnames
+from nba_engine.data import boxes, capture, darko, espn_injuries, injuries, teamnames
 from nba_engine.data.espn import SITE, ESPNClient
 from nba_engine.data.oddsapi import parse_utc
 from nba_engine.models.schedule import REST_CAP, schedule, season_of
@@ -119,6 +119,7 @@ class GameContext:
     espn_feed: str = ""  # file stamp of the ESPN feed read
     alarm: str = ""  # the news alarm's day for this game, one line
     teams: tuple[TeamStats | None, ...] = ()  # away, home; season to date
+    darko: darko.DarkoGameGauge | None = None  # market-adjustment filter (display only)
 
     def moves_text(self, home: str) -> str:
         """``12:43 PM ET → 6:05 PM ET: ML LAL 57.1% → 60.3% · ...``; "" with no board held."""
@@ -319,6 +320,18 @@ def gather(
     except Exception as exc:  # noqa: BLE001 - context only; the card goes out regardless
         log.warning("season team ratings not built: %s", exc)
         table = {}
+    dk_players: list[darko.DarkoPlayer] = []
+    active_inj: list[darko.ActiveInjury] = []
+    try:
+        dk_players = (
+            darko.latest_snapshot_before(root, day)
+            if fetch is None
+            else darko.ensure_snapshot(root, day)
+        )
+        if dk_players:
+            active_inj = darko.load_active_injuries(root, day)
+    except Exception as exc:  # noqa: BLE001 - context only; the card goes out regardless
+        log.warning("DARKO filter skipped: %s", exc)
     out: dict[str, GameContext] = {}
     for g in games:
         teams = (g.away, g.home)
@@ -326,6 +339,15 @@ def gather(
             i for t in teams for i in feed.get(t, [])
         ]
         mv, opened, now = moved.get(g.event_id, ([], "", ""))
+        sp_mv = next((m for m in mv if m.key == "spread"), None)
+        spread_move = (sp_mv.now - sp_mv.open) if sp_mv is not None else None
+        gauge = (
+            darko.assess_game_filter(
+                g.away, g.home, dk_players, active_inj, spread_move=spread_move
+            )
+            if dk_players
+            else None
+        )
         out[g.event_id] = GameContext(
             injuries=tuple(hurt),
             rest=tuple(rests[(g.event_id, t)] for t in teams),
@@ -336,6 +358,7 @@ def gather(
             espn_feed=feed_at,
             alarm=alarms.get(g.event_id, ""),
             teams=tuple(table.get(t) for t in teams),
+            darko=gauge,
         )
     return out
 

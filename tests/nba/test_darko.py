@@ -417,3 +417,169 @@ def test_props_darko_pra_bands_splits_discovery_and_forward_oos(tmp_path: Path) 
         assert by_name["PRA Under | xPA/Line<.72"].n == 1
         assert by_name["PRA Under | xMin < 26"].n == 1
         assert by_name["PRA Under | CLV+2 & DK"].n == 1
+
+
+def test_darko_gauge_flags_fake_value_when_line_move_matches_star_out() -> None:
+    players = _sample_darko_players()
+    # Nikola Jokic (DEN, home) Out -> ~5.6 pts impact; spread moved +3.5 against DEN (-5.0 -> -1.5)
+    active = [darko.ActiveInjury("DEN", "Nikola Jokic", "nikola jokic", "Out", "official")]
+    gauge = darko.assess_game_filter("MIN", "DEN", players, active, spread_move=3.5)
+    assert darko.FLAG_FAKE_VALUE in gauge.flags
+    assert darko.FLAG_OVERREACTION not in gauge.flags
+    assert "FAKE VALUE (DEN)" in gauge.summary_line()
+    # Betting depleted DEN should lay off; betting MIN should not be laid off by FAKE_VALUE
+    v_den, _ = darko.evaluate_game_pick("game_ats", "DEN", "MIN", "DEN", gauge.delta, gauge=gauge)
+    v_min, _ = darko.evaluate_game_pick("game_ats", "MIN", "MIN", "DEN", gauge.delta, gauge=gauge)
+    assert v_den == "layoff"
+    assert v_min == "confirm"
+
+
+def test_darko_gauge_flags_overreaction_when_move_exceeds_low_darko_out() -> None:
+    players = [
+        darko.DarkoPlayer(
+            asof_date="2026-12-16",
+            nba_id=10,
+            player="Big Name Roleplayer",
+            norm_name="big name roleplayer",
+            team="DEN",
+            position="G",
+            dpm=-0.5,  # only +1.0 above replacement -> ~0.5 pts impact at 24 min
+            o_dpm=-0.2,
+            d_dpm=-0.3,
+            x_minutes=24.0,
+            x_pace=100.0,
+            x_pts_100=18.0,
+            x_ast_100=4.0,
+            season_games=20,
+        )
+    ]
+    active = [
+        darko.ActiveInjury("DEN", "Big Name Roleplayer", "big name roleplayer", "Out", "official")
+    ]
+    # Spread moved +2.5 against DEN when DARKO impact is only ~0.5 pts
+    gauge = darko.assess_game_filter("MIN", "DEN", players, active, spread_move=2.5)
+    assert darko.FLAG_OVERREACTION in gauge.flags
+    assert darko.FLAG_FAKE_VALUE not in gauge.flags
+    assert "OVERREACTION (DEN)" in gauge.summary_line()
+    # Chasing steam on MIN should lay off; fading the overreaction on DEN is not laid off
+    v_chase, note = darko.evaluate_game_pick(
+        "game_ats", "MIN", "MIN", "DEN", gauge.delta, gauge=gauge
+    )
+    v_fade, _ = darko.evaluate_game_pick(
+        "game_ats", "DEN", "MIN", "DEN", gauge.delta, gauge=gauge
+    )
+    assert v_chase == "layoff"
+    assert "OVERREACTION" in note
+    assert v_fade != "layoff"
+
+
+def test_darko_gauge_flags_multi_starter_gtd_uncertainty() -> None:
+    names = ("Starter One", "Starter Two", "Starter Three")
+    players = [
+        darko.DarkoPlayer(
+            asof_date="2026-12-16",
+            nba_id=100 + i,
+            player=name,
+            norm_name=name.lower(),
+            team="DEN" if i < 2 else "MIN",
+            position="F",
+            dpm=0.3,  # +1.8 above rep -> ~1.13 pts at 30 min (each < 1.5, sum ~3.4 >= 3.0)
+            o_dpm=0.2,
+            d_dpm=0.1,
+            x_minutes=30.0,
+            x_pace=100.0,
+            x_pts_100=18.0,
+            x_ast_100=4.0,
+            season_games=20,
+        )
+        for i, name in enumerate(names)
+    ]
+    active = [
+        darko.ActiveInjury(p.team, p.player, p.norm_name, "Questionable", "official")
+        for p in players
+    ]
+    gauge = darko.assess_game_filter("MIN", "DEN", players, active, spread_move=0.0)
+    assert darko.FLAG_UNCERTAINTY in gauge.flags
+    assert gauge.gtd_uncertainty_pts >= 3.0
+    v_ats, _ = darko.evaluate_game_pick("game_ats", "DEN", "MIN", "DEN", gauge.delta, gauge=gauge)
+    v_tot, _ = darko.evaluate_game_pick("game_total", "over", "MIN", "DEN", gauge.delta, gauge=gauge)
+    assert v_ats == "layoff"
+    assert v_tot == "layoff"
+
+
+def test_darko_gauge_clean_when_no_injuries_even_with_spread_move() -> None:
+    players = _sample_darko_players()
+    gauge = darko.assess_game_filter("MIN", "DEN", players, [], spread_move=2.5)
+    assert not gauge.flagged
+    assert gauge.badge_text() == "CLEAN"
+
+
+def test_card_renders_darko_do_not_bet_filter_in_html_and_text() -> None:
+    from nba_engine.output import card as nba_card
+    from nba_engine.output.context import GameContext
+
+    players = _sample_darko_players()
+    active = [darko.ActiveInjury("DEN", "Nikola Jokic", "nikola jokic", "Out", "official")]
+    gauge = darko.assess_game_filter("MIN", "DEN", players, active, spread_move=3.5)
+    row = ledger.LedgerRow(
+        slate_date="2026-12-16",
+        tip_utc="2026-12-17T02:00:00Z",
+        event_id="ev1",
+        espn_id="",
+        matchup="MIN @ DEN",
+        market="game_ats",
+        ot_rule="inc_ot",
+        side="DEN",
+        entity="",
+        line=-1.5,
+        book="draftkings",
+        american=-110.0,
+        opposite_american=-110.0,
+        exec_books=2,
+        exec_prices="draftkings:-110",
+        books=4,
+        paired_books=4,
+        fair=0.5,
+        model_prob=None,
+        edge=None,
+        ev=None,
+        tier="Pass",
+        gates="no_model",
+        priced_at="2026-12-16T18:00:00Z",
+        pass_tag="am",
+        versions="",
+    )
+    sc = nba_card.build_card([row], day=Date(2026, 12, 16), context={"ev1": GameContext(darko=gauge)})
+    html_out = nba_card.render_html(sc)
+    text_out = nba_card.render_text(sc)
+    assert "DARKO Do-Not-Bet Filter" in html_out
+    assert "FAKE VALUE" in html_out
+    assert "DARKO filter" in html_out
+    assert "DARKO Do-Not-Bet Filter (1 flagged):" in text_out
+    assert "FAKE VALUE" in text_out
+
+
+def test_clv_picks_surfaces_darko_slate_flags_and_round_trips(tmp_path: Path) -> None:
+    players = _sample_darko_players()
+    active = [darko.ActiveInjury("DEN", "Nikola Jokic", "nikola jokic", "Out", "official")]
+    # Open DEN -5.0 -> Current DEN -1.5 (+3.5 move matching Jokic Out)
+    rows = [
+        _quote(eid="ev1", matchup="MIN @ DEN", market="game_ats", side="DEN", book="circasports", line=-5.0, captured_at="2026-12-16T14:00:00Z"),
+        _quote(eid="ev1", matchup="MIN @ DEN", market="game_ats", side="DEN", book="lowvig", line=-5.0, captured_at="2026-12-16T14:00:00Z"),
+        _quote(eid="ev1", matchup="MIN @ DEN", market="game_ats", side="DEN", book="circasports", line=-1.5, captured_at="2026-12-16T19:00:00Z"),
+        _quote(eid="ev1", matchup="MIN @ DEN", market="game_ats", side="DEN", book="lowvig", line=-1.5, captured_at="2026-12-16T19:00:00Z"),
+        _quote(eid="ev1", matchup="MIN @ DEN", market="game_ats", side="DEN", book="draftkings", line=-0.5, captured_at="2026-12-16T19:00:00Z"),
+    ]
+    report = clv_picks.scan_day(
+        "2026-12-16",
+        rows,
+        darko_players=players,
+        active_injuries=active,
+    )
+    assert len(report.darko_flags) == 1
+    assert report.darko_flags[0].badge == "FAKE VALUE"
+    saved = clv_picks.save_report(report, tmp_path)
+    loaded = clv_picks.load_report(saved)
+    assert loaded.darko_flags == report.darko_flags
+    assert "DARKO Do-Not-Bet Slate Filter" in clv_picks.render_scan_html(loaded)
+    assert "DARKO Do-Not-Bet Slate Filter" in clv_picks.render_scan_text(loaded)

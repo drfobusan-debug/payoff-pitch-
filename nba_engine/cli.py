@@ -709,7 +709,7 @@ def cmd_card(args: argparse.Namespace) -> int:
     for noisy in ("weasyprint", "fontTools"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     if cfg.state_sync and not args.no_sync:
-        state.auto_pull(root, trees=("prices", "injuries", "alerts", "ledger"))
+        state.auto_pull(root, trees=("prices", "injuries", "alerts", "ledger", "darko"))
     rows = ledger.of_record(ledger.passes(root, day))
     if not rows:
         print(f"{day}: no priced ledger pass to card; record one with `capture --record TAG`")
