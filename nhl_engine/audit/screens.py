@@ -35,6 +35,8 @@ MIN_N = 100
 ROAD_TRIP_MIN = 3
 #: Days of schedule read before the first night, so a trip already under way counts.
 ROAD_LOOKBACK_DAYS = 21
+#: A league-wide break this long (the offseason) ends every road trip.
+ROAD_RESET_DAYS = 14
 GAME_MARKETS = frozenset(
     {
         "game_ml",
@@ -195,7 +197,8 @@ def long_road_teams(
     """``slate|TEAM`` for visitors on their ``min_games``-th+ straight road game.
 
     The streak is read day by day off the schedule from ``lookback_days`` before
-    the first night; any home game resets it.
+    the first night; any home game resets it, and so does a league-wide break of
+    ``ROAD_RESET_DAYS`` (the offseason).
     """
     wanted = sorted(set(nights))
     if not wanted:
@@ -205,8 +208,13 @@ def long_road_teams(
     last = Date.fromisoformat(wanted[-1])
     streak: dict[str, int] = {}
     out: set[str] = set()
+    idle = 0
     while day <= last:
-        for g in schedule(day):
+        games = schedule(day)
+        idle = 0 if games else idle + 1
+        if idle >= ROAD_RESET_DAYS:
+            streak.clear()
+        for g in games:
             streak[g.away] = streak.get(g.away, 0) + 1
             streak[g.home] = 0
             if day.isoformat() in keep and streak[g.away] >= min_games:

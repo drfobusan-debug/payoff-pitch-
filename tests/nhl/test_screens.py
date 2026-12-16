@@ -171,3 +171,15 @@ def test_long_road_counts_straight_road_games_and_resets_at_home():
         ["2026-10-05", "2026-10-09"], lambda d: games.get(d, []), lookback_days=7
     )
     assert got == frozenset({"2026-10-05|A"})
+
+
+def test_long_road_does_not_carry_over_the_offseason():
+    def g(day):
+        return [Game(game_date=day, home="X", away="A")]
+
+    games = {Date(2026, 4, 10): g(Date(2026, 4, 10)), Date(2026, 4, 12): g(Date(2026, 4, 12))}
+    games[Date(2026, 10, 7)] = g(Date(2026, 10, 7))
+    nights = ["2026-04-12", "2026-10-07"]
+    assert screens.long_road_teams(nights, lambda d: games.get(d, []), min_games=2) == frozenset(
+        {"2026-04-12|A"}
+    )
