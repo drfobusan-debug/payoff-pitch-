@@ -17,10 +17,12 @@ import os
 import tempfile
 from dataclasses import dataclass
 from datetime import date as Date
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 
+from cbb_engine.data.capture import ET
 from mlb_engine.data import http
 
 log = logging.getLogger(__name__)
@@ -71,6 +73,15 @@ class TorvikClient:
         return text
 
     def archive(self, root: Path, name: str, day: Date) -> Path | None:
+        if name == "player_stats":
+            today_et = datetime.now(timezone.utc).astimezone(ET).date()
+            if day < today_et:
+                log.warning(
+                    "Refusing to archive current-season Torvik player_stats under past date %s (today ET %s)",
+                    day.isoformat(),
+                    today_et.isoformat(),
+                )
+                return None
         text = self.fetch(name, season_of(day))
         if text is None:
             return None
