@@ -420,6 +420,7 @@ def daily_pos_clv(
                         tot_move = curr_tot_common - open_tot
                     else:
                         open_tot = None
+                        curr_tot_common = cons_tot
                         tot_move = 0.0
                     for side in ("under", "over"):
                         cands = [
@@ -485,7 +486,7 @@ def daily_pos_clv(
                                     book=_book_label(best_bk),
                                     line=best_ln,
                                     american=best_am,
-                                    detail=f"steam {open_tot:g}->{cons_tot:g}",
+                                    detail=f"steam {open_tot:g}->{curr_tot_common:g}",
                                     kind="steam",
                                 )
                             )
