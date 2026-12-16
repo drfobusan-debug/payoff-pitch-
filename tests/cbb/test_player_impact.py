@@ -239,6 +239,26 @@ def test_watch_tick_tiered_pull_forward(tmp_path: Path) -> None:
     assert float(str(major_hits[0]["spread_pts"])) <= -4.0
     assert watch.pull_forward(tmp_path, day)
 
+    # Tick 5: late-night Eastern slate team absent from ESPN's day board but present in slate_teams
+    # DOES trigger featured_pull_forward when its star goes Out
+    late_payload = list(card_payload) + [
+        {"player": "Idle Star", "team": "Gonzaga", "position": "F", "injury": "Knee", "status": "Doubtful"}
+    ]
+    hits_late = watch.tick(
+        tmp_path,
+        day,
+        [drake_game],
+        "<html>v4</html>",
+        at="2026-12-17T00:15:00Z",
+        injury_payload=late_payload,
+        players=players,
+        slate_teams=("Gonzaga Bulldogs", "Saint Mary's Gaels"),
+    )
+    late_hits = [h for h in hits_late if h["kind"] == "injury_transition"]
+    assert len(late_hits) == 1
+    assert late_hits[0]["on_slate"] is True
+    assert watch.pull_forward(tmp_path, day)
+
 
 def test_torvik_refuses_backdated_player_stats_archive(tmp_path: Path) -> None:
     client = torvik.TorvikClient()

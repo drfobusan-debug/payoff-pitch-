@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import date as Date
 from pathlib import Path
 
@@ -43,9 +43,9 @@ def fetch_rotowire(timeout: int = 25) -> str | None:
     return resp.text
 
 
-def _on_slate(team: str, games: Sequence[Game]) -> bool:
-    """True when ``team`` matches any home/away team on today's ESPN scoreboard."""
-    slate_teams = sorted({g.home for g in games} | {g.away for g in games})
+def _on_slate(team: str, games: Sequence[Game], extra_teams: Iterable[str] = ()) -> bool:
+    """True when ``team`` matches any home/away team on today's ESPN board or Eastern slate."""
+    slate_teams = sorted({g.home for g in games} | {g.away for g in games} | set(extra_teams))
     if not slate_teams:
         return False
     if teamstats.match_team(team, slate_teams) is not None:
@@ -62,6 +62,7 @@ def tick(
     at: str,
     injury_payload: list[dict[str, object]] | None = None,
     players: Sequence[PlayerImpact] = (),
+    slate_teams: Iterable[str] = (),
 ) -> list[dict[str, object]]:
     """Archive this look, compare with the last one, return the hits.
 
@@ -93,7 +94,7 @@ def tick(
             inj_state_path.write_text(json.dumps(injury_payload))
         if has_prev_inj and cur_inj != prev_inj:
             for tr in player_impact.diff_injuries(prev_inj, cur_inj, players):
-                on_slate = _on_slate(tr.team, games)
+                on_slate = _on_slate(tr.team, games, slate_teams)
                 hits.append(
                     {
                         "at": at,

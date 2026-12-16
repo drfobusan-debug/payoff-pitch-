@@ -305,6 +305,7 @@ def cmd_watch(args: argparse.Namespace) -> int:
     html = None if args.no_rotowire else watch.fetch_rotowire()
     inj_payload = None if args.no_rotowire else injuries.fetch()
     _, players = player_impact.load_as_of(root, day)
+    manifest_teams = [t for pair in _manifest_teams(runtime_root(), day).values() for t in pair]
     hits = watch.tick(
         root,
         day,
@@ -313,6 +314,7 @@ def cmd_watch(args: argparse.Namespace) -> int:
         at=at,
         injury_payload=inj_payload,
         players=players,
+        slate_teams=manifest_teams,
     )
     for h in hits:
         print("HIT", json.dumps(h))
