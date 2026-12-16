@@ -1,0 +1,128 @@
+{
+  "Arizona State @ Washington|game_ats|Arizona State": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 6.0,
+    "no_vig_prob": 0.4925838825127046
+  },
+  "Arizona State @ Washington|game_ats|Washington": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -6.0,
+    "no_vig_prob": 0.5074161174872953
+  },
+  "Arizona State @ Washington|game_ml|Arizona State": {
+    "american": 200.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.33039608456215314
+  },
+  "Arizona State @ Washington|game_ml|Washington": {
+    "american": -225.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6696039154378468
+  },
+  "Arizona State @ Washington|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.0,
+    "no_vig_prob": 0.5
+  },
+  "Arizona State @ Washington|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.0,
+    "no_vig_prob": 0.5
+  },
+  "Delaware @ Miami (OH)|game_ats|Delaware": {
+    "american": 101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.48712046920879903
+  },
+  "Delaware @ Miami (OH)|game_ats|Miami (OH)": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.512879530791201
+  },
+  "Delaware @ Miami (OH)|game_ml|Delaware": {
+    "american": -141.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.568344533167817
+  },
+  "Delaware @ Miami (OH)|game_ml|Miami (OH)": {
+    "american": 127.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.431655466832183
+  },
+  "Delaware @ Miami (OH)|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.5004543169088637
+  },
+  "Delaware @ Miami (OH)|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.4995456830911363
+  },
+  "Toledo @ Georgia Southe|game_ats|Georgia Southe": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.5,
+    "no_vig_prob": 0.4923966736785874
+  },
+  "Toledo @ Georgia Southe|game_ats|Toledo": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.5,
+    "no_vig_prob": 0.5076033263214127
+  },
+  "Toledo @ Georgia Southe|game_ml|Georgia Southe": {
+    "american": -275.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.712725445576904
+  },
+  "Toledo @ Georgia Southe|game_ml|Toledo": {
+    "american": 250.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2872745544230961
+  },
+  "Toledo @ Georgia Southe|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.5089561692015662
+  },
+  "Toledo @ Georgia Southe|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.4910438307984338
+  }
+}
