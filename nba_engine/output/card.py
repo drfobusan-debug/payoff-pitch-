@@ -29,6 +29,7 @@ from engine_common.podcasts.render import game_block as podcast_game_block
 from engine_common.podcasts.render import records_block as podcast_records_block
 from engine_common.promotion import BAR_TEXT, MIN_BUYS, Promotion
 from nba_engine.audit import scorecard
+from nba_engine.audit.darko_bands import DarkoPick
 from nba_engine.audit.ledger import LedgerRow, timely_close
 from nba_engine.audit.settle import LOSS, WIN
 from nba_engine.data import teamnames
@@ -221,6 +222,8 @@ class SlateCard:
     graded_rows: int = 0
     integrity: scorecard.Integrity | None = None
     bands: tuple[BandRead, ...] = ()
+    darko_picks: tuple[DarkoPick, ...] = ()
+    darko_bands: tuple[BandRead, ...] = ()
     promotions: tuple[Promotion, ...] = ()
     closecheck: tuple[closecheck.BucketRead, ...] = ()
 
@@ -255,6 +258,8 @@ def build_card(
     preseason: bool = False,
     draws: int = 400,
     bands: Sequence[BandRead] = (),
+    darko_picks: Sequence[DarkoPick] = (),
+    darko_bands: Sequence[BandRead] = (),
 ) -> SlateCard:
     """Group the rows of record by game, in tip-off order. Reads rows, never writes them."""
     ordered = board_order(rows)
@@ -287,6 +292,8 @@ def build_card(
         graded_rows=len(graded),
         integrity=scorecard.integrity(graded) if graded else None,
         bands=tuple(bands),
+        darko_picks=tuple(darko_picks),
+        darko_bands=tuple(darko_bands),
         promotions=tuple(_promotions(graded)),
         closecheck=tuple(_closecheck(graded)),
     )
@@ -838,6 +845,68 @@ def _bands_table(card: SlateCard) -> str:
     )
 
 
+def _darko_watch_section(card: SlateCard) -> str:
+    """Today's DARKO star-out total watch games plus the season-to-date graded audit."""
+    if not card.darko_picks and not card.darko_bands:
+        return ""
+    parts = [
+        "<h2>DARKO Star-Out Total Watch (Research / Paper Only)</h2>",
+        "<p class='muted'>Graded only, never prices or buys a bet: splits DARKO offense vs."
+        " defense (O-DPM vs. D-DPM) on Out/GTD players and flags DraftKings/BetMGM totals"
+        " lagging consensus by 0.5+ pts.</p>",
+    ]
+    if card.darko_picks:
+        prows = []
+        for p in card.darko_picks:
+            book_str = (
+                f"{BOOK_SHORT.get(p.exec_book, p.exec_book)} {p.exec_line:g} "
+                f"{american_text(p.exec_american)}"
+                if p.exec_line is not None
+                else "—"
+            )
+            cons_str = f"{p.consensus_total:g}" if p.consensus_total is not None else "—"
+            gap_str = f"{p.stale_gap:+.1f}p" if p.stale_gap is not None else "—"
+            swing_str = (
+                f"{-p.est_total_drop:+.1f}p"
+                if p.side == "under"
+                else f"+{abs(p.est_total_drop):.1f}p"
+            )
+            prows.append(
+                f"<tr><td>{_e(et_clock(p.tip_utc))}</td><td>{_e(p.matchup)}</td>"
+                f"<td>{_e(p.team)} {_e(p.player)} ({_e(p.status)})</td>"
+                f"<td>O {p.o_dpm:+.1f} / D {p.d_dpm:+.1f} · {p.x_min:.0f}m</td>"
+                f"<td>{_e(swing_str)}</td><td><b>{_e(p.side.title())}</b></td>"
+                f"<td>{_e(book_str)} vs {_e(cons_str)} ({_e(gap_str)})</td>"
+                f"<td>{_e(p.tag)}</td></tr>"
+            )
+        parts.append(
+            "<h3>Today's flagged games</h3>"
+            "<table class='record'><thead><tr><th>Tip</th><th>Game</th><th>Player</th>"
+            "<th>DARKO</th><th>Est. Swing</th><th>Lean</th><th>DK/MGM vs Cons (Gap)</th>"
+            "<th>Status</th></tr></thead>"
+            f"<tbody>{''.join(prows)}</tbody></table>"
+        )
+    else:
+        parts.append("<p class='muted'>No DARKO star-out total spots flagged on today's slate.</p>")
+
+    if card.darko_bands:
+        brows = "".join(
+            f"<tr><td>{_e(b.name)}</td><td>{b.n}</td><td>{_e(b.record)}</td><td>{b.units:+.1f}</td>"
+            f"<td>{signed_pct(b.roi)}</td><td>{f'{b.se:.1f}' if b.n > 1 else 'n/a'}</td>"
+            f"<td>{b.halves[0]:+.1f} / {b.halves[1]:+.1f}</td><td>{_e(b.verdict)}</td></tr>"
+            for b in card.darko_bands
+        )
+        parts.append(
+            "<h3>Season-to-date DARKO total audit</h3>"
+            f"<p class='muted'>Flat 1u at alert-time DK/BetMGM price; call at {MIN_N}+ games,"
+            f" {CALL_SE:g} SE with both halves agreeing.</p>"
+            "<table class='record'><thead><tr><th>Band</th><th>Games</th><th>W-L</th><th>Units</th>"
+            "<th>ROI</th><th>SE (u)</th><th>Halves</th><th>Verdict</th></tr></thead>"
+            f"<tbody>{brows}</tbody></table>"
+        )
+    return "".join(parts)
+
+
 def render_html(card: SlateCard, podcast: PodcastView | None = None) -> str:
     """The card as HTML. ``podcast`` adds the shows' bets under each game and their
     records at the back; it never changes a row."""
@@ -884,7 +953,8 @@ def render_html(card: SlateCard, podcast: PodcastView | None = None) -> str:
         f"<style>{_STYLE}{PODCAST_CSS if podcast else ''}</style></head>"
         f"<body>{masthead}<p class='lead'>{lead}</p>{''.join(notes)}{_darko_filter_box(card)}{body}"
         f"{_slate_bets(card)}{_summary_table(card)}{_record_table(card)}"
-        f"{_integrity_line(card)}{_promotion_line(card)}{_closecheck_table(card)}{_bands_table(card)}"
+        f"{_integrity_line(card)}{_promotion_line(card)}{_closecheck_table(card)}"
+        f"{_darko_watch_section(card)}{_bands_table(card)}"
         f"{podcast_records_block(podcast, [g.matchup for g in card.games])}{fine}</body></html>"
     )
 
@@ -923,6 +993,22 @@ def render_text(card: SlateCard) -> str:
             f"  {et_clock(r.tip_utc)} {r.matchup}: {side_label(r)} {line_text(r)}"
             f" {american_text(r.american)} {r.book}, EV {signed_pct(r.ev)}"
         )
+    if card.darko_picks or card.darko_bands:
+        lines.append("")
+        lines.append("DARKO Star-Out Total Watch (research / paper only):")
+        for p in card.darko_picks:
+            gap = f"{p.stale_gap:+.1f}p" if p.stale_gap is not None else "n/a"
+            bk = f"{BOOK_SHORT.get(p.exec_book, p.exec_book)} {p.exec_line:g}" if p.exec_line is not None else "—"
+            lines.append(
+                f"  [{p.tag}] {et_clock(p.tip_utc)} {p.matchup}: {p.team} {p.player} ({p.status}) "
+                f"O {p.o_dpm:+.1f}/D {p.d_dpm:+.1f} -> {p.side.title()} ({bk}, gap {gap})"
+            )
+        if not card.darko_picks:
+            lines.append("  No DARKO star-out total spots flagged today.")
+        for b in card.darko_bands:
+            lines.append(
+                f"  Audit {b.name}: n={b.n} {b.record} {b.units:+.1f}u ({signed_pct(b.roi)}) -> {b.verdict}"
+            )
     return "\n".join(lines) + "\n"
 
 

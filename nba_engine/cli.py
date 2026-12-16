@@ -57,7 +57,7 @@ from engine_common.podcasts.shows import NBA
 from engine_runtime import altlines as alt_rt
 from engine_runtime import faststart
 from nba_engine import alarm, clv_picks, podcast, state
-from nba_engine.audit import altlines, ledger, schedule_bands, scorecard
+from nba_engine.audit import altlines, darko_bands, ledger, schedule_bands, scorecard
 from nba_engine.audit import props as prop_reads
 from nba_engine.config import cache_dir, data_dir, load_config, output_dir
 from nba_engine.data import boxes, capture, darko, espn_injuries, history, injuries, pbp
@@ -403,6 +403,9 @@ def _audit_lines(
     out.append("")
     sched = schedule_bands.schedule_from(root, rows)
     out += ["", *schedule_bands.lines(schedule_bands.read_bands(rows, sched))]
+    darko_reads = darko_bands.read_bands(root, rows)
+    if darko_reads:
+        out += ["", *darko_bands.lines(darko_reads)]
     out += ["", *prop_reads.lines(rows, data_dir=root)]
     out += ["", *_fast_start_lines(root, rows, days)]
     out += [
@@ -528,7 +531,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
     cfg = load_config()
     root = data_dir()
     if cfg.state_sync and not args.no_sync:
-        state.auto_pull(root, trees=("ledger", "darko"))
+        state.auto_pull(root, trees=("ledger", "darko", "alerts", "prices"))
     days = _ledger_days(root, args.since, args.until)
     season_days = days
     if args.recent and not (args.since or args.until):
@@ -709,7 +712,7 @@ def cmd_card(args: argparse.Namespace) -> int:
     for noisy in ("weasyprint", "fontTools"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     if cfg.state_sync and not args.no_sync:
-        state.auto_pull(root, trees=("prices", "injuries", "alerts", "ledger", "darko"))
+        state.auto_pull(root, trees=("prices", "injuries", "alerts", "darko", "ledger"))
     rows = ledger.of_record(ledger.passes(root, day))
     if not rows:
         print(f"{day}: no priced ledger pass to card; record one with `capture --record TAG`")
@@ -734,8 +737,18 @@ def cmd_card(args: argparse.Namespace) -> int:
         if graded
         else []
     )
+    darko.ensure_snapshot(root, day, fetch=not args.offline)
+    darko_picks = darko_bands.daily_picks(root, day, rows, ctx)
+    darko_audit = darko_bands.read_bands(root, graded) if graded else []
     card = build_card(
-        rows, day=day, context=ctx, graded=graded, preseason=cfg.preseason, bands=bands
+        rows,
+        day=day,
+        context=ctx,
+        graded=graded,
+        preseason=cfg.preseason,
+        bands=bands,
+        darko_picks=darko_picks,
+        darko_bands=darko_audit,
     )
     if cfg.state_sync and not args.no_sync:
         podcast_state.auto_pull(store_dir())
