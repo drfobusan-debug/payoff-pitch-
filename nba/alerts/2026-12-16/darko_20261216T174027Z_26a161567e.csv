@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-16T17:40:27Z,2026-12-16,e746cc4d682ab4de0e5f5f8d43e995c2,UTA @ CHI,CHI,Leonard Miller,Out,,-0.556,3.181,0.997,-0.06,0.02,0.0,-0.06,,

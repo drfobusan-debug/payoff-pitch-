@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-16T17:44:28Z,2026-12-16,e746cc4d682ab4de0e5f5f8d43e995c2,UTA @ CHI,settled,line steady over the last 4 poll(s),"{""ml"": 0.5059812279972276, ""spread"": -0.5, ""total"": 236.5}","{""ml"": 0.5059812279972276, ""spread"": 0.0, ""total"": 236.5}"
