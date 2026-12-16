@@ -65,6 +65,20 @@ GAME_SWING_CONFIRM_PTS = 1.5
 UNCERTAIN_STAR_LAYOFF_PTS = 2.5
 UNCERTAIN_TOTAL_LAYOFF_PTS = 3.0
 
+# DARKO "Do Not Bet" market-adjustment filter thresholds
+FAKE_VALUE_MIN_MOVE_PTS = 1.5
+FAKE_VALUE_MIN_DARKO_PTS = 1.5
+FAKE_VALUE_RATIO = 0.60
+FAKE_VALUE_UNMOVED_DARKO_PTS = 2.5
+OVERREACTION_MIN_MOVE_PTS = 1.5
+OVERREACTION_EXCESS_PTS = 1.5
+OVERREACTION_RATIO = 2.0
+GTD_STARTER_MIN_PTS = 0.75
+
+FLAG_FAKE_VALUE = "FAKE_VALUE"
+FLAG_OVERREACTION = "OVERREACTION"
+FLAG_UNCERTAINTY = "UNCERTAINTY"
+
 
 @dataclass(frozen=True)
 class DarkoPlayer:
@@ -114,6 +128,48 @@ class GameInjuryDelta:
     home_uncertain_pts: float
     away_key_out: tuple[str, ...]
     home_key_out: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class DarkoGameGauge:
+    """Market-adjustment 'Do Not Bet' filter read for one NBA game.
+
+    Compares the day's consensus spread move (``now - open``, home convention)
+    against DARKO injury impact and sums multi-starter GTD uncertainty to flag:
+    * ``FAKE_VALUE``   -- line moved for a real DARKO reason (do not fade the move on stale ratings)
+    * ``OVERREACTION`` -- line moved far beyond DARKO injury impact (do not chase steam / potential fade)
+    * ``UNCERTAINTY``  -- multiple starters or star(s) GTD/Q/D create coin-flip lineup variance
+    """
+
+    away: str
+    home: str
+    spread_move: float | None  # home spread now - open (>0 = line moved against home)
+    darko_expected_move: float  # home_out_pts - away_out_pts (>0 = home got weaker)
+    gtd_uncertainty_pts: float
+    gtd_players: tuple[str, ...]
+    flags: tuple[str, ...]  # subset of (FAKE_VALUE, OVERREACTION, UNCERTAINTY)
+    reasons: tuple[str, ...]
+    delta: GameInjuryDelta
+
+    @property
+    def flagged(self) -> bool:
+        return bool(self.flags)
+
+    def badge_text(self) -> str:
+        if not self.flags:
+            return "CLEAN"
+        return " · ".join(f.replace("_", " ") for f in self.flags)
+
+    def summary_line(self) -> str:
+        if self.reasons:
+            return "; ".join(self.reasons)
+        bits: list[str] = []
+        if abs(self.darko_expected_move) >= 0.5:
+            weaker = self.home if self.darko_expected_move > 0 else self.away
+            bits.append(f"net injury swing {abs(self.darko_expected_move):.1f} pts vs {weaker}")
+        if self.gtd_uncertainty_pts >= 0.75:
+            bits.append(f"GTD uncertainty {self.gtd_uncertainty_pts:.1f} pts")
+        return f"CLEAN ({', '.join(bits)})" if bits else "CLEAN"
 
 
 @dataclass(frozen=True)
@@ -474,12 +530,124 @@ def game_injury_delta(
     )
 
 
+def assess_game_filter(
+    away: str,
+    home: str,
+    players: Sequence[DarkoPlayer],
+    active: Sequence[ActiveInjury],
+    *,
+    spread_move: float | None = None,
+    delta: GameInjuryDelta | None = None,
+) -> DarkoGameGauge:
+    """Classify one game under the DARKO 'Do Not Bet' market-adjustment filter.
+
+    ``spread_move`` is the home spread move ``now - open`` (positive means the
+    market moved *against* ``home``, e.g. ``-5.0 -> -1.5`` is ``+3.5``).
+    """
+    d = delta if delta is not None else game_injury_delta(away, home, players, active)
+    by_team, unique = index_players(players)
+
+    # Sum GTD/Questionable/Day-To-Day/Doubtful impact across rotation players on
+    # both teams so multiple GTD starters add up even when each is below 1.5 pts.
+    gtd_by_team: dict[str, float] = {away: 0.0, home: 0.0}
+    gtd_items: list[tuple[float, str]] = []
+    listed_teams: set[str] = set()
+    for inj in active:
+        if inj.team not in (away, home):
+            continue
+        st_low = inj.status.strip().lower()
+        if play_prob(st_low) < 0.99:
+            listed_teams.add(inj.team)
+        if st_low not in ("questionable", "day-to-day", "doubtful"):
+            continue
+        pl = lookup_player(inj.player, inj.team, by_team, unique)
+        if pl is None:
+            continue
+        full_spr = player_spread_impact(pl, 1.0)
+        if full_spr >= GTD_STARTER_MIN_PTS:
+            gtd_by_team[inj.team] += full_spr
+            short_st = "D" if st_low == "doubtful" else "Q"
+            gtd_items.append((full_spr, f"{pl.player} ({inj.team} {short_st}, {full_spr:.1f})"))
+    gtd_items.sort(key=lambda x: -x[0])
+    gtd_total = round(gtd_by_team[away] + gtd_by_team[home], 2)
+    gtd_players = tuple(lbl for _, lbl in gtd_items[:4])
+
+    # Home-spread convention: >0 means home lost more DARKO points than away.
+    exp_move = round(d.home_out_pts - d.away_out_pts, 2)
+    flags: list[str] = []
+    reasons: list[str] = []
+
+    if spread_move is not None and abs(spread_move) >= FAKE_VALUE_MIN_MOVE_PTS:
+        moved_against = home if spread_move > 0 else away
+        same_dir = spread_move * exp_move > 0
+        aligned = exp_move if same_dir else 0.0
+        who_list = d.home_key_out if moved_against == home else d.away_key_out
+        who = ", ".join(who_list[:2]) or f"{moved_against} injuries"
+
+        if (
+            same_dir
+            and abs(exp_move) >= FAKE_VALUE_MIN_DARKO_PTS
+            and abs(exp_move) >= FAKE_VALUE_RATIO * abs(spread_move)
+        ):
+            flags.append(FLAG_FAKE_VALUE)
+            reasons.append(
+                f"FAKE VALUE ({moved_against}): spread moved {spread_move:+.1f} vs {moved_against}; "
+                f"DARKO justifies {exp_move:+.1f} ({who}) — line moved for a reason"
+            )
+        else:
+            excess = abs(spread_move) - abs(aligned)
+            if (
+                moved_against in listed_teams
+                and abs(spread_move) >= OVERREACTION_MIN_MOVE_PTS
+                and excess >= OVERREACTION_EXCESS_PTS
+                and abs(spread_move) >= OVERREACTION_RATIO * max(0.5, abs(aligned))
+            ):
+                flags.append(FLAG_OVERREACTION)
+                reasons.append(
+                    f"OVERREACTION ({moved_against}): spread moved {spread_move:+.1f} vs {moved_against}, "
+                    f"but DARKO injury impact is only {aligned:+.1f} — don't chase steam (potential fade)"
+                )
+    elif abs(exp_move) >= FAKE_VALUE_UNMOVED_DARKO_PTS:
+        depleted = home if exp_move > 0 else away
+        who_list = d.home_key_out if depleted == home else d.away_key_out
+        who = ", ".join(who_list[:2]) or f"{depleted} injuries"
+        flags.append(FLAG_FAKE_VALUE)
+        reasons.append(
+            f"FAKE VALUE ({depleted}): {abs(exp_move):.1f} pts net DARKO out ({who}) "
+            f"— season ratings overrate {depleted}"
+        )
+
+    if (
+        gtd_total >= UNCERTAIN_TOTAL_LAYOFF_PTS
+        or max(gtd_by_team[away], gtd_by_team[home]) >= UNCERTAIN_STAR_LAYOFF_PTS
+    ):
+        flags.append(FLAG_UNCERTAINTY)
+        who = ", ".join(gtd_players) or "GTD starters"
+        reasons.append(
+            f"UNCERTAINTY: {gtd_total:.1f} pts of GTD/Q/D DARKO impact ({who}) — pass until lineups clear"
+        )
+
+    return DarkoGameGauge(
+        away=away,
+        home=home,
+        spread_move=round(spread_move, 2) if spread_move is not None else None,
+        darko_expected_move=exp_move,
+        gtd_uncertainty_pts=gtd_total,
+        gtd_players=gtd_players,
+        flags=tuple(flags),
+        reasons=tuple(reasons),
+        delta=d,
+    )
+
+
 def evaluate_game_pick(
     market: str,
     side: str,
     away: str,
     home: str,
     delta: GameInjuryDelta,
+    *,
+    gauge: DarkoGameGauge | None = None,
 ) -> tuple[str, str]:
     """Return ``(verdict, note)`` (``confirm`` | ``layoff`` | ``neutral``) for a game ATS/Total pick."""
     if market == "game_ats":
@@ -488,6 +656,25 @@ def evaluate_game_pick(
         own_unc = delta.home_uncertain_pts if bet_home else delta.away_uncertain_pts
         own_out = delta.home_key_out if bet_home else delta.away_key_out
         opp_out = delta.away_key_out if bet_home else delta.home_key_out
+        if gauge is not None:
+            if FLAG_OVERREACTION in gauge.flags and gauge.spread_move is not None:
+                # Overreaction against home (spread_move > 0) means away is the chased steam side.
+                chased_side = away if gauge.spread_move > 0 else home
+                if side == chased_side:
+                    why = next((r for r in gauge.reasons if r.startswith("OVERREACTION")), "")
+                    return ("layoff", f"DARKO LAY OFF: {why}")
+            if FLAG_FAKE_VALUE in gauge.flags:
+                depleted = (
+                    (home if gauge.spread_move > 0 else away)
+                    if (gauge.spread_move is not None and abs(gauge.spread_move) >= FAKE_VALUE_MIN_MOVE_PTS)
+                    else (home if gauge.darko_expected_move > 0 else away)
+                )
+                if side == depleted:
+                    why = next((r for r in gauge.reasons if r.startswith("FAKE VALUE")), "")
+                    return ("layoff", f"DARKO LAY OFF: {why}")
+            if FLAG_UNCERTAINTY in gauge.flags:
+                why = next((r for r in gauge.reasons if r.startswith("UNCERTAINTY")), "")
+                return ("layoff", f"DARKO LAY OFF: {why}")
         if side_swing <= -GAME_SWING_LAYOFF_PTS:
             who = ", ".join(own_out) or f"{side} injuries"
             return (
@@ -511,6 +698,9 @@ def evaluate_game_pick(
     if market == "game_total":
         side_swing = delta.net_total_swing if side == "over" else -delta.net_total_swing
         tot_unc = delta.away_uncertain_pts + delta.home_uncertain_pts
+        if gauge is not None and FLAG_UNCERTAINTY in gauge.flags:
+            why = next((r for r in gauge.reasons if r.startswith("UNCERTAINTY")), "")
+            return ("layoff", f"DARKO LAY OFF: {why}")
         if side_swing <= -GAME_SWING_LAYOFF_PTS:
             return (
                 "layoff",
@@ -687,14 +877,19 @@ def alert_impact(
 __all__ = [
     "DPM_REP",
     "FIELDS",
+    "FLAG_FAKE_VALUE",
+    "FLAG_OVERREACTION",
+    "FLAG_UNCERTAINTY",
     "IMPACT_FIELDS",
     "P_PLAY",
     "STALE_BOOK_LAG_PTS",
     "ActiveInjury",
     "AlertImpact",
+    "DarkoGameGauge",
     "DarkoPlayer",
     "GameInjuryDelta",
     "alert_impact",
+    "assess_game_filter",
     "darko_dir",
     "ensure_snapshot",
     "evaluate_game_pick",

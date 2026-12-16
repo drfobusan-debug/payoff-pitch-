@@ -518,6 +518,8 @@ def _context(game: GameCard) -> str:
     out.append(f"<p class='ctx'><b>Line move, open → now</b> — {_e(moves)}</p>")
     if ctx.alarm:
         out.append(f"<p class='ctx'><b>News alarm</b> — {_e(ctx.alarm)}</p>")
+    if ctx.darko is not None:
+        out.append(f"<p class='ctx'><b>DARKO filter</b> — {_e(ctx.darko.summary_line())}</p>")
     return "".join(out)
 
 
@@ -690,6 +692,31 @@ def _slate_bets(card: SlateCard) -> str:
     )
 
 
+def _darko_filter_box(card: SlateCard) -> str:
+    """Top-of-card DARKO Do-Not-Bet filter summary (Fake Value / Overreaction / Uncertainty)."""
+    gauges = [(g, g.context.darko) for g in card.games if g.context.darko is not None]
+    if not gauges:
+        return ""
+    flagged = [(g, dk) for g, dk in gauges if dk.flagged]
+    if not flagged:
+        return (
+            "<div class='slatebets'><h2>DARKO Do-Not-Bet Filter</h2>"
+            "<p class='muted'>No games flagged for Fake Value, Overreaction, or GTD Uncertainty today.</p>"
+            "</div>"
+        )
+    rows = "".join(
+        f"<tr><td>{_e(g.tip_et)}</td><td><b>{_e(g.matchup)}</b></td>"
+        f"<td><b>{_e(dk.badge_text())}</b></td><td>{_e(dk.summary_line())}</td></tr>"
+        for g, dk in flagged
+    )
+    return (
+        "<div class='slatebets'><h2>DARKO Do-Not-Bet Filter</h2>"
+        f"<p class='sbnote'>{len(flagged)} of {len(gauges)} game(s) flagged — check before betting:</p>"
+        "<table class='record'><thead><tr><th>Tip</th><th>Game</th><th>Flag</th>"
+        f"<th>Why</th></tr></thead><tbody>{rows}</tbody></table></div>"
+    )
+
+
 def _summary_table(card: SlateCard) -> str:
     rows = []
     for g in card.games:
@@ -706,15 +733,16 @@ def _summary_table(card: SlateCard) -> str:
                 cells.append(f"{pick.side} {pct(pick.fair)}")
             else:
                 cells.append(f"{side_label(pick)} {line_text(pick)}")
+        dk_badge = g.context.darko.badge_text() if g.context.darko is not None else "—"
         rows.append(
             f"<tr><td>{_e(g.tip_et)}</td><td>{_e(g.matchup)}</td>"
             + "".join(f"<td>{_e(c)}</td>" for c in cells)
-            + f"<td>{len(g.rows)}</td><td>{len(g.buys())}</td></tr>"
+            + f"<td>{_e(dk_badge)}</td><td>{len(g.rows)}</td><td>{len(g.buys())}</td></tr>"
         )
     return (
         "<h2>The board in tip-off order</h2>"
         "<table class='record'><thead><tr><th>Tip</th><th>Game</th><th>Home ML fair</th>"
-        "<th>Spread</th><th>Total</th><th>Rows</th><th>Buys</th></tr></thead>"
+        "<th>Spread</th><th>Total</th><th>DARKO</th><th>Rows</th><th>Buys</th></tr></thead>"
         f"<tbody>{''.join(rows)}</tbody></table>"
     )
 
@@ -923,7 +951,7 @@ def render_html(card: SlateCard, podcast: PodcastView | None = None) -> str:
     return (
         "<!DOCTYPE html><html><head><meta charset='utf-8'>"
         f"<style>{_STYLE}{PODCAST_CSS if podcast else ''}</style></head>"
-        f"<body>{masthead}<p class='lead'>{lead}</p>{''.join(notes)}{body}"
+        f"<body>{masthead}<p class='lead'>{lead}</p>{''.join(notes)}{_darko_filter_box(card)}{body}"
         f"{_slate_bets(card)}{_summary_table(card)}{_record_table(card)}"
         f"{_integrity_line(card)}{_promotion_line(card)}{_closecheck_table(card)}"
         f"{_darko_watch_section(card)}{_bands_table(card)}"
@@ -934,8 +962,20 @@ def render_html(card: SlateCard, podcast: PodcastView | None = None) -> str:
 def render_text(card: SlateCard) -> str:
     """Plain-text card: the email's text part."""
     lines = [card.title(), PAPER_NOTE, ""]
+    flagged = [
+        (g, g.context.darko)
+        for g in card.games
+        if g.context.darko is not None and g.context.darko.flagged
+    ]
+    if flagged:
+        lines.append(f"DARKO Do-Not-Bet Filter ({len(flagged)} flagged):")
+        for g, dk in flagged:
+            lines.append(f"  {g.matchup} [{dk.badge_text()}]: {dk.summary_line()}")
+        lines.append("")
     for g in card.games:
         lines.append(f"{g.tip_et}  {g.title}")
+        if g.context.darko is not None and g.context.darko.flagged:
+            lines.append(f"  DARKO [{g.context.darko.badge_text()}]: {g.context.darko.summary_line()}")
         for market in MAIN_MARKETS:
             for r in g.main(market):
                 model = pct(r.model_prob) if r.model_prob is not None else NO_MODEL_TEXT
