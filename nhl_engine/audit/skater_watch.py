@@ -424,6 +424,31 @@ def _open_main_total(
     return line, prob
 
 
+def _line_advantage(row_line: float | None, consensus_line: float, side: str) -> float:
+    if row_line is None:
+        return -99.0
+    return (consensus_line - row_line) if side == "over" else (row_line - consensus_line)
+
+
+def _best_exec_totals(
+    rows: Sequence[LedgerRow], consensus_line: float
+) -> dict[str, LedgerRow]:
+    """Best DK/BetMGM ``game_total`` quote per side, allowing half-goal line advantages."""
+    best: dict[str, tuple[float, float, LedgerRow]] = {}
+    for r in rows:
+        if r.market != "game_total" or r.book not in EXEC_BOOKS or r.line is None:
+            continue
+        s = r.side.lower()
+        adv = _line_advantage(r.line, consensus_line, s)
+        # Prefer lines at or better than consensus (adv >= 0), ranked by line advantage then odds.
+        if adv < -1e-9:
+            continue
+        score = (adv, r.american)
+        if s not in best or score > (best[s][0], best[s][1]):
+            best[s] = (adv, r.american, r)
+    return {s: v[2] for s, v in best.items()}
+
+
 def _curr_main_total(
     game: GameCard,
 ) -> tuple[float | None, float | None, dict[str, LedgerRow]]:
@@ -436,15 +461,10 @@ def _curr_main_total(
     if not overs:
         return None, None, {}
     main_line = min(overs, key=lambda r: abs(r.consensus - 0.5)).line
+    assert main_line is not None
     same_line = [r for r in game.rows if r.market == "game_total" and r.line == main_line]
     over_prob = next((r.consensus for r in same_line if r.side.lower() == "over"), None)
-    best: dict[str, LedgerRow] = {}
-    for r in same_line:
-        s = r.side.lower()
-        if r.book not in EXEC_BOOKS:
-            continue
-        if s not in best or r.american > best[s].american:
-            best[s] = r
+    best = _best_exec_totals(game.rows, main_line)
     return main_line, over_prob, best
 
 
@@ -737,12 +757,9 @@ def audit_season(
             continue
         line = min(overs, key=lambda r: abs(r.consensus - 0.5)).line
         assert line is not None
-        for r in main_rows:
-            if r.line != line:
-                continue
-            k = (night, matchup, r.side.lower())
-            if k not in main_tot or r.american > main_tot[k][0].american:
-                main_tot[k] = (r, line)
+        best = _best_exec_totals(main_rows, line)
+        for side_key, row in best.items():
+            main_tot[(night, matchup, side_key)] = (row, line)
 
     avail_dir = data_dir / "availability"
     avail_files = sorted(avail_dir.glob("*.jsonl")) if avail_dir.exists() else []
