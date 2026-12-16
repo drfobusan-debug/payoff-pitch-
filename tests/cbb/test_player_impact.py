@@ -6,7 +6,7 @@ from datetime import date as Date
 from pathlib import Path
 
 from cbb_engine import bands
-from cbb_engine.data import player_impact, torvik, watch
+from cbb_engine.data import espn, injuries, player_impact, torvik, watch
 from cbb_engine.data.injuries import Injury
 from cbb_engine.data.player_impact import PlayerImpact
 from cbb_engine.output import pdf
@@ -110,6 +110,15 @@ def test_spread_and_od_total_impact_math() -> None:
 
 def test_watch_tick_tiered_pull_forward(tmp_path: Path) -> None:
     day = Date(2026, 12, 16)
+    drake_game = espn.Game(
+        espn_id="g1",
+        start_utc="2026-12-17T01:00:00Z",
+        home="Drake Bulldogs",
+        away="Bradley Braves",
+        neutral=False,
+        conference_game=True,
+        state="STATUS_SCHEDULED",
+    )
     star = PlayerImpact(
         player="Star Guard",
         norm_name="star guard",
@@ -122,6 +131,21 @@ def test_watch_tick_tiered_pull_forward(tmp_path: Path) -> None:
         min_share=0.80,
         prpg=5.5,
         mpg=33.0,
+        gp=10,
+        source="torvik",
+    )
+    off_slate_star = PlayerImpact(
+        player="Idle Star",
+        norm_name="idle star",
+        team="Gonzaga",
+        conf="WCC",
+        position="F",
+        off_100=6.0,
+        def_100=3.0,
+        net_100=9.0,
+        min_share=0.82,
+        prpg=6.0,
+        mpg=34.0,
         gp=10,
         source="torvik",
     )
@@ -140,15 +164,15 @@ def test_watch_tick_tiered_pull_forward(tmp_path: Path) -> None:
         gp=5,
         source="torvik",
     )
-    players = [star, bench]
+    players = [star, off_slate_star, bench]
 
     # Tick 1: baseline archive (no transitions yet)
     watch.tick(
         tmp_path,
         day,
-        [],
+        [drake_game],
         "<html>v1</html>",
-        at="2026-12-16T15:00:00Z",
+        at="2026-12-16T23:55:00Z",
         injury_payload=[],
         players=players,
     )
@@ -158,9 +182,9 @@ def test_watch_tick_tiered_pull_forward(tmp_path: Path) -> None:
     hits_noise = watch.tick(
         tmp_path,
         day,
-        [],
+        [drake_game],
         "<html>v2</html>",
-        at="2026-12-16T15:05:00Z",
+        at="2026-12-17T00:05:00Z",  # crosses UTC midnight on the same Eastern slate
         injury_payload=[
             {"player": "Deep Bench", "team": "Drake", "position": "F", "injury": "Ankle", "status": "Out"}
         ],
@@ -171,24 +195,56 @@ def test_watch_tick_tiered_pull_forward(tmp_path: Path) -> None:
     assert tr_hits[0]["tier"] == "noise"
     assert not watch.pull_forward(tmp_path, day)
 
-    # Tick 3: star guard goes Out -> "major" tier DOES trigger featured_pull_forward
+    # Tick 3: off-slate star (Gonzaga) goes Out -> logged with on_slate=False, does NOT pull forward
+    hits_off = watch.tick(
+        tmp_path,
+        day,
+        [drake_game],
+        "<html>v2b</html>",
+        at="2026-12-17T00:07:00Z",
+        injury_payload=[
+            {"player": "Deep Bench", "team": "Drake", "position": "F", "injury": "Ankle", "status": "Out"},
+            {"player": "Idle Star", "team": "Gonzaga", "position": "F", "injury": "Back", "status": "Out"},
+        ],
+        players=players,
+    )
+    off_hits = [h for h in hits_off if h["kind"] == "injury_transition"]
+    assert len(off_hits) == 1
+    assert off_hits[0]["on_slate"] is False
+    assert not watch.pull_forward(tmp_path, day)
+
+    # Simulate _card_pdf archiving the new scratch into injuries/<day>/ before the next watch tick:
+    # watch's own baseline (last_injuries.json) must still detect Star Guard going Out!
+    card_payload: list[dict[str, object]] = [
+        {"player": "Deep Bench", "team": "Drake", "position": "F", "injury": "Ankle", "status": "Out"},
+        {"player": "Idle Star", "team": "Gonzaga", "position": "F", "injury": "Back", "status": "Out"},
+        {"player": "Star Guard", "team": "Drake", "position": "PG", "injury": "Knee", "status": "Out"},
+    ]
+    injuries.archive(tmp_path, day, card_payload, at="2026-12-17T00:09:00Z")
+
+    # Tick 4: on-slate star guard goes Out -> "major" tier + on_slate=True DOES trigger pull-forward
     hits_major = watch.tick(
         tmp_path,
         day,
-        [],
+        [drake_game],
         "<html>v3</html>",
-        at="2026-12-16T15:10:00Z",
-        injury_payload=[
-            {"player": "Deep Bench", "team": "Drake", "position": "F", "injury": "Ankle", "status": "Out"},
-            {"player": "Star Guard", "team": "Drake", "position": "PG", "injury": "Knee", "status": "Out"},
-        ],
+        at="2026-12-17T00:10:00Z",
+        injury_payload=card_payload,
         players=players,
     )
     major_hits = [h for h in hits_major if h["kind"] == "injury_transition"]
     assert len(major_hits) == 1
     assert major_hits[0]["tier"] == "major"
+    assert major_hits[0]["on_slate"] is True
     assert float(str(major_hits[0]["spread_pts"])) <= -4.0
     assert watch.pull_forward(tmp_path, day)
+
+
+def test_torvik_refuses_backdated_player_stats_archive(tmp_path: Path) -> None:
+    client = torvik.TorvikClient()
+    res = client.archive(tmp_path, "player_stats", Date(2020, 1, 1))
+    assert res is None
+    assert not torvik.file_path(tmp_path, "player_stats", Date(2020, 1, 1)).exists()
 
 
 def test_stale_book_lag_and_pdf_badge() -> None:

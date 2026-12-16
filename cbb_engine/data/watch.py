@@ -20,6 +20,7 @@ import requests
 from cbb_engine.data import injuries, player_impact
 from cbb_engine.data.espn import Game
 from cbb_engine.data.player_impact import PlayerImpact
+from cbb_engine.output import teamstats
 from mlb_engine.data import http
 
 log = logging.getLogger(__name__)
@@ -40,6 +41,16 @@ def fetch_rotowire(timeout: int = 25) -> str | None:
         log.warning("RotoWire lineups failed: %s", exc)
         return None
     return resp.text
+
+
+def _on_slate(team: str, games: Sequence[Game]) -> bool:
+    """True when ``team`` matches any home/away team on today's ESPN scoreboard."""
+    slate_teams = sorted({g.home for g in games} | {g.away for g in games})
+    if not slate_teams:
+        return False
+    if teamstats.match_team(team, slate_teams) is not None:
+        return True
+    return any(teamstats.match_team(t, [team]) is not None for t in slate_teams)
 
 
 def tick(
@@ -82,6 +93,7 @@ def tick(
             inj_state_path.write_text(json.dumps(injury_payload))
         if has_prev_inj and cur_inj != prev_inj:
             for tr in player_impact.diff_injuries(prev_inj, cur_inj, players):
+                on_slate = _on_slate(tr.team, games)
                 hits.append(
                     {
                         "at": at,
@@ -95,13 +107,14 @@ def tick(
                         "total_pts": tr.total_pts,
                         "min_share": tr.min_share,
                         "tier": tr.tier,
+                        "on_slate": on_slate,
                         "source": tr.source,
                         "net_100": tr.net_100,
                         "off_100": tr.off_100,
                         "def_100": tr.def_100,
                     }
                 )
-                if tr.tier in ("material", "major"):
+                if tr.tier in ("material", "major") and on_slate:
                     should_pull_forward = True
     if rotowire_html is not None:
         digest = hashlib.sha256(rotowire_html.encode()).hexdigest()
