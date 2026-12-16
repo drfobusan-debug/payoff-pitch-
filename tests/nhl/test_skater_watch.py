@@ -445,3 +445,15 @@ def test_review_regressions_lookahead_push_halfgoal_pl_and_force_snapshot(tmp_pa
     assert alt_key[("off_star_under_all", "replay")].n == 1
     assert alt_key[("Star-Out w/ +CLV (>0)", "replay")].n == 1
     assert alt_key[("Rx: UNDERVALUED (Stale)", "replay")].n == 1
+
+    # 8. confirmed/confirmed goalie_status is recognized as confirmed (not UNCERTAINTY),
+    # and a star who flips questionable -> scratched is no longer marked UNCERTAINTY.
+    assert skater_watch._goalies_confirmed("confirmed/confirmed") is True
+    assert skater_watch._goalies_confirmed("confirmed/projected") is False
+    resolved_avail = [
+        Availability("2026-12-17", "TOR", 1, "Elite Scorer", "questionable", "rotowire", "", "2026-12-17T14:00:00Z"),
+        Availability("2026-12-17", "TOR", 1, "Elite Scorer", "scratched", "nhl_api_roster", "", "2026-12-17T20:30:00Z"),
+    ]
+    stars_res = skater_watch.pick_tonight_star_outs(card_half, resolved_avail, [], by_id, by_name)
+    assert len(stars_res) == 1
+    assert stars_res[0].reaction == "undervalued_stale"
