@@ -39,5 +39,7 @@ fi
 nba-engine grade || true
 nba-engine podcast --max-seconds "${PODCAST_MAX_SECONDS:-3600}" || echo "podcast read failed; the card prints without new picks" >&2
 nba-engine card --email ${ARGS[@]+"${ARGS[@]}"}
+nba-engine clv-audit --no-sync --email || echo "research +CLV audit failed; the card is unaffected" >&2
+nba-engine clv-picks --no-sync --email || echo "research +CLV scan failed; the card is unaffected" >&2
 echo
 echo "Package: ${NBAE_OUTPUT_DIR:-${NBAE_DATA_DIR:-$HOME/.nba_engine}/output}"
