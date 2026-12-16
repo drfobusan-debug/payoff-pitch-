@@ -740,6 +740,8 @@ def cmd_card(args: argparse.Namespace) -> int:
     darko.ensure_snapshot(root, day, fetch=not args.offline)
     darko_picks = darko_bands.daily_picks(root, day, rows, ctx)
     darko_audit = darko_bands.read_bands(root, graded) if graded else []
+    pos_clv_plays = darko_bands.daily_pos_clv(root, day, rows)
+    team_darko = darko_bands.team_darko_metrics(root, day)
     card = build_card(
         rows,
         day=day,
@@ -749,6 +751,8 @@ def cmd_card(args: argparse.Namespace) -> int:
         bands=bands,
         darko_picks=darko_picks,
         darko_bands=darko_audit,
+        pos_clv_plays=pos_clv_plays,
+        team_darko=team_darko,
     )
     if cfg.state_sync and not args.no_sync:
         podcast_state.auto_pull(store_dir())

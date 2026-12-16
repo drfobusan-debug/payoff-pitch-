@@ -318,3 +318,72 @@ def test_read_bands_official_alert_post_alert_only_and_matching_close_line(tmp_p
     reads_alt = darko_bands.read_bands(tmp_path, [_ledger_row(away_score=108, home_score=112)])
     assert len(reads_alt[0].close_rois) == 1
     assert reads_alt[0].close_rois[0] > 0
+
+
+def test_daily_pos_clv_team_darko_and_card_render(tmp_path: Path) -> None:
+    day = Date(2026, 12, 16)
+    darko.write_snapshot(
+        tmp_path,
+        day,
+        [
+            _player("Bam Adebayo", "MIA", o_dpm=1.2, d_dpm=2.0, x_minutes=34.0),
+            _player("Tyler Herro", "MIA", o_dpm=2.4, d_dpm=-0.8, x_minutes=34.0),
+            _player("Ja Morant", "MEM", o_dpm=3.0, d_dpm=-0.4, x_minutes=34.0),
+            _player("Jaren Jackson Jr.", "MEM", o_dpm=0.4, d_dpm=2.6, x_minutes=32.0),
+        ],
+    )
+    pdir = tmp_path / "prices" / day.isoformat()
+    pdir.mkdir(parents=True)
+    header = [
+        "captured_at", "game_date", "matchup", "event_id", "market", "side",
+        "entity", "line", "book", "american", "opposite_american", "source",
+    ]
+    with (pdir / "board_20261216T183000Z.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        # Sharp consensus Total = 226.5, DraftKings stale at 227.5 (-113)
+        for bk, ln, u_am, o_am in (
+            ("fanduel", 226.5, -110, -110),
+            ("pinnacle", 226.5, -108, -108),
+            ("betmgm", 226.5, -108, -110),
+            ("draftkings", 227.5, -113, -107),
+        ):
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_mm", "game_total", "under", "", ln, bk, u_am, o_am, "oddsapi"])
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_mm", "game_total", "over", "", ln, bk, o_am, u_am, "oddsapi"])
+        # Sharp consensus ATS = MEM +1.5, BetMGM stale at MEM +2.0 (-110)
+        for bk, h_ln in (("fanduel", 1.5), ("pinnacle", 1.5), ("draftkings", 1.5), ("betmgm", 2.0)):
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_mm", "game_ats", "MEM", "", h_ln, bk, -110, -110, "oddsapi"])
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_mm", "game_ats", "MIA", "", -h_ln, bk, -110, -110, "oddsapi"])
+        # Sharp consensus ML = MIA -130 / MEM +110, DraftKings stale at MIA -115
+        for bk, m_am, a_am in (("fanduel", 110, -130), ("pinnacle", 110, -130), ("draftkings", 100, -115)):
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_mm", "game_ml", "MEM", "", "", bk, m_am, a_am, "oddsapi"])
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_mm", "game_ml", "MIA", "", "", bk, a_am, m_am, "oddsapi"])
+
+    row = _ledger_row(
+        slate_date=day.isoformat(),
+        event_id="ev_mm",
+        matchup="MIA @ MEM",
+        tip_utc="2026-12-17T01:00:00Z",
+        line=227.5,
+    )
+    plays = darko_bands.daily_pos_clv(tmp_path, day, [row])
+    markets = {p.market for p in plays}
+    assert {"Total", "ATS", "ML"} <= markets
+
+    td = darko_bands.team_darko_metrics(tmp_path, day)
+    assert "MIA" in td and "MEM" in td
+    assert td["MIA"].top_player == "Bam Adebayo"
+    assert td["MEM"].top_player == "Jaren Jackson Jr."
+
+    card = build_card([row], day=day, pos_clv_plays=plays, team_darko=td)
+    html = render_html(card)
+    txt = render_text(card)
+    assert "<b>+CLV PLAY:" in html
+    assert "TOTAL Under 227.5" in html
+    assert "ATS MEM +2" in html
+    assert "ML MIA ML" in html
+    assert "<b>Team DARKO</b>" in html
+    assert "MIA: Net" in html and "MEM: Net" in html
+    assert "Daily +CLV Plays" in html
+    assert "+CLV PLAY:" in txt
+    assert "Team DARKO:" in txt
