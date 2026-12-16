@@ -376,23 +376,27 @@ def _consensus_from_quotes(
     quotes: Sequence[QuoteRow],
 ) -> dict[tuple[str, str, float | None, str], list[tuple[str, float]]]:
     """Group no-vig consensus probability by ``(matchup, market, line, side)`` per timestamp."""
-    pairs: dict[tuple[str, str, float | None, str, str], dict[str, float]] = defaultdict(dict)
+    pairs: dict[
+        tuple[str, str, float | None, str, str], dict[tuple[str, float | None], float]
+    ] = defaultdict(dict)
     for q in quotes:
         if q.market not in ("game_ml", "game_pl", "game_total", "game_total_alt"):
             continue
         m = q.matchup.replace(" ", "")
-        pairs[(m, q.market, q.line, q.captured_at, q.book)][q.side] = q.american
+        # Puck lines have opposite signed lines (-1.5 vs +1.5); pair them by |line|.
+        pair_ln = abs(q.line) if (q.market == "game_pl" and q.line is not None) else q.line
+        pairs[(m, q.market, pair_ln, q.captured_at, q.book)][(q.side, q.line)] = q.american
 
     by_ts: dict[tuple[str, str, float | None, str, str], list[float]] = defaultdict(list)
-    for (m, mkt, ln, cap, _book), sides in pairs.items():
+    for (m, mkt, _pair_ln, cap, _book), sides in pairs.items():
         if len(sides) != 2:
             continue
         items = list(sides.items())
         tot = american_to_prob(items[0][1]) + american_to_prob(items[1][1])
         if tot <= 0:
             continue
-        for side, am in items:
-            by_ts[(m, mkt, ln, side, cap)].append(american_to_prob(am) / tot)
+        for (side, signed_ln), am in items:
+            by_ts[(m, mkt, signed_ln, side, cap)].append(american_to_prob(am) / tot)
 
     series: dict[tuple[str, str, float | None, str], list[tuple[str, float]]] = defaultdict(list)
     for (m, mkt, ln, side, cap), vals in by_ts.items():
