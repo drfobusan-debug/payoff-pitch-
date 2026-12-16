@@ -413,8 +413,14 @@ def daily_pos_clv(
                         for q in (opn.get("game_total", []) if opn else [])
                         if q.get("line") not in ("", None)
                     }
-                    open_tot = statistics.median(open_tot_lines.values()) if open_tot_lines else None
-                    tot_move = (cons_tot - open_tot) if open_tot is not None else 0.0
+                    common_tot = set(book_tot_lines) & set(open_tot_lines)
+                    if len(common_tot) >= 2:
+                        open_tot = statistics.median(open_tot_lines[b] for b in common_tot)
+                        curr_tot_common = statistics.median(book_tot_lines[b] for b in common_tot)
+                        tot_move = curr_tot_common - open_tot
+                    else:
+                        open_tot = None
+                        tot_move = 0.0
                     for side in ("under", "over"):
                         cands = [
                             (bk, ln, am)
@@ -505,8 +511,13 @@ def daily_pos_clv(
                         for q in (opn.get("game_ats", []) if opn else [])
                         if q.get("side") == home and q.get("line") not in ("", None)
                     }
-                    open_home = statistics.median(open_home_lines.values()) if open_home_lines else None
-                    home_move = (cons_home - open_home) if open_home is not None else 0.0
+                    common_ats = set(home_lines) & set(open_home_lines)
+                    if len(common_ats) >= 2:
+                        open_home = statistics.median(open_home_lines[b] for b in common_ats)
+                        curr_home_common = statistics.median(home_lines[b] for b in common_ats)
+                        home_move = curr_home_common - open_home
+                    else:
+                        home_move = 0.0
                     for team, cons_line, steam_for in (
                         (home, cons_home, -home_move),
                         (away, -cons_home, home_move),
@@ -579,11 +590,14 @@ def daily_pos_clv(
             ml_q = cur.get("game_ml", [])
             if ml_q and away and home:
                 nv_now = _median_novig(ml_q, home, away)
-                nv_open = _median_novig(opn.get("game_ml", []), home, away) if opn else None
+                opn_ml = opn.get("game_ml", []) if opn else []
+                common_ml = {q["book"] for q in ml_q} & {q["book"] for q in opn_ml}
+                nv_now_c = _median_novig(ml_q, home, away, allowed_books=common_ml) if len(common_ml) >= 2 else None
+                nv_open_c = _median_novig(opn_ml, home, away, allowed_books=common_ml) if len(common_ml) >= 2 else None
                 if nv_now is not None:
-                    for team, fair_p, open_p in (
-                        (home, nv_now[0], nv_open[0] if nv_open else None),
-                        (away, nv_now[1], nv_open[1] if nv_open else None),
+                    for team, fair_p, now_c, open_c in (
+                        (home, nv_now[0], nv_now_c[0] if nv_now_c else None, nv_open_c[0] if nv_open_c else None),
+                        (away, nv_now[1], nv_now_c[1] if nv_now_c else None, nv_open_c[1] if nv_open_c else None),
                     ):
                         cands = [
                             (q["book"], float(q["american"]))
@@ -594,7 +608,7 @@ def daily_pos_clv(
                             continue
                         best_bk, best_am = max(cands, key=lambda x: x[1])
                         ev = fair_p * _profit(best_am) - (1.0 - fair_p)
-                        mv = (fair_p - open_p) if open_p is not None else 0.0
+                        mv = (now_c - open_c) if (now_c is not None and open_c is not None) else 0.0
                         if ev > 0.0:
                             plays.append(
                                 PosClvPlay(
