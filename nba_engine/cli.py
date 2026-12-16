@@ -1323,11 +1323,16 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
     path = clv_picks.save_report(report, root)
     text = clv_picks.render_scan_text(report)
     (pdir / f"{day.isoformat()}.txt").write_text(text)
-    pdf_bytes = clv_picks.render_scan_pdf(report)
-    pdf_name = f"nba_clv_picks_{day.isoformat()}.pdf"
-    (pdir / pdf_name).write_bytes(pdf_bytes)
+    attachments: list[tuple[str, bytes]] = []
+    try:
+        pdf_bytes = clv_picks.render_scan_pdf(report)
+        pdf_name = f"nba_clv_picks_{day.isoformat()}.pdf"
+        (pdir / pdf_name).write_bytes(pdf_bytes)
+        attachments.append((pdf_name, pdf_bytes))
+    except (ImportError, OSError) as exc:
+        log.warning("clv-picks PDF skipped: %s", exc)
     print(text)
-    print(f"wrote {path} and {pdir / pdf_name}")
+    print(f"wrote {path}")
     if args.email:
         try:
             res = send_package(
@@ -1336,7 +1341,7 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
                 html_body=clv_picks.render_scan_html(report),
                 text_body=text,
                 to=args.to,
-                attachments=[(pdf_name, pdf_bytes)],
+                attachments=attachments or None,
             )
             sent.write_text(datetime.now(timezone.utc).isoformat())
             print(f"emailed {res.recipient}")
@@ -1359,9 +1364,14 @@ def cmd_clv_audit(args: argparse.Namespace) -> int:
     report = clv_picks.audit_picks(root, day)
     text = clv_picks.render_audit_text(report)
     (pdir / f"audit_{day.isoformat()}.txt").write_text(text)
-    pdf_bytes = clv_picks.render_audit_pdf(report)
-    pdf_name = f"nba_clv_audit_{day.isoformat()}.pdf"
-    (pdir / pdf_name).write_bytes(pdf_bytes)
+    attachments: list[tuple[str, bytes]] = []
+    try:
+        pdf_bytes = clv_picks.render_audit_pdf(report)
+        pdf_name = f"nba_clv_audit_{day.isoformat()}.pdf"
+        (pdir / pdf_name).write_bytes(pdf_bytes)
+        attachments.append((pdf_name, pdf_bytes))
+    except (ImportError, OSError) as exc:
+        log.warning("clv-audit PDF skipped: %s", exc)
     print(text)
     if args.email:
         try:
@@ -1371,7 +1381,7 @@ def cmd_clv_audit(args: argparse.Namespace) -> int:
                 html_body=clv_picks.render_audit_html(report),
                 text_body=text,
                 to=args.to,
-                attachments=[(pdf_name, pdf_bytes)],
+                attachments=attachments or None,
             )
             sent.write_text(datetime.now(timezone.utc).isoformat())
             print(f"emailed {res.recipient}")

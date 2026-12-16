@@ -30,7 +30,7 @@ from datetime import date as Date
 from datetime import timedelta
 from pathlib import Path
 
-from nba_engine.audit import ledger, props, schedule_bands
+from nba_engine.audit import ledger, props, schedule_bands, settle
 from nba_engine.data import boxes, capture
 from nba_engine.data.boxes import norm_name
 from nba_engine.data.capture import QuoteRow
@@ -417,7 +417,8 @@ def scan_day(
         away, _, home = matchup.partition(" @ ")
         sharp_ts = max(last[(eid, mkt, side, ent, b)].captured_at for b in sh_bks)
 
-        best_exec: tuple[str, float, float, float, float | None] | None = None
+        qualified_exec: list[tuple[str, float, float, float, float | None, float | None, str, tuple[str, ...]]] = []
+        any_exec: tuple[str, float, float, float, float | None] | None = None
         for eb in EXEC_BOOKS:
             q = last.get((eid, mkt, side, ent, eb))
             if q is None or q.line is None or q.american < MAX_JUICE:
@@ -430,75 +431,66 @@ def scan_day(
                 fair = _fair_prob_at_line(last, key, q.line, sh_bks)
                 if fair is not None:
                     p_edge = round(100.0 * (fair - _implied(q.american)), 2)
-            rank_key = (edge, p_edge if p_edge is not None else -99.0, q.american)
-            prev_key = (
-                (best_exec[3], best_exec[4] if best_exec[4] is not None else -99.0, best_exec[2])
-                if best_exec is not None
-                else None
-            )
-            if prev_key is None or rank_key > prev_key:
-                best_exec = (eb, q.line, q.american, edge, p_edge)
-
-        if best_exec is None:
-            if is_watched:
-                watch_notes.append(
-                    f"Watchlist: {ent} {props.LABEL.get(mkt, mkt)} Under not priced <= {MAX_JUICE:.0f} on DK/BetMGM."
-                )
-            continue
-        eb, eln, eam, edge, p_edge = best_exec
-        steam = _steam_pts(mkt, side, open_line, eln) if open_line is not None else None
-
-        if edge < 0.0:
-            if is_watched:
-                watch_notes.append(
-                    f"Watchlist skipped: {ent} {props.LABEL.get(mkt, mkt)} Under {eln:g} "
-                    f"({eb} {eam:+.0f}) is {edge:+.1f} pt worse than consensus {sh_line:g}."
-                )
-            continue
-
-        trigger = ""
-        bands: tuple[str, ...] = ()
-        if mkt == "game_ats":
-            if edge >= MIN_ATS_EDGE:
-                trigger = "sharp_edge"
-                team = side if side in (away, home) else (away if side == "away" else home)
-                bands = _game_bands(schedule, day_dt, away, home, mkt, team, eln)
-            else:
+            steam = _steam_pts(mkt, side, open_line, q.line) if open_line is not None else None
+            if any_exec is None or (edge, q.american) > (any_exec[3], any_exec[2]):
+                any_exec = (eb, q.line, q.american, edge, p_edge)
+            if edge < 0.0:
                 continue
-        elif mkt == "game_total":
-            if edge >= MIN_TOTAL_EDGE:
-                trigger = "sharp_edge"
-            elif steam is not None and steam >= MIN_TOTAL_STEAM and edge >= 0.0:
-                trigger = "steam"
-            else:
-                continue
-            bands = _game_bands(schedule, day_dt, away, home, mkt, side, eln)
-        else:
-            # Player prop Under (pl_pra and/or watched player)
-            if is_watched:
-                qualifies_watch = (
+            trig = ""
+            bnds: tuple[str, ...] = ()
+            if mkt == "game_ats":
+                if edge >= MIN_ATS_EDGE:
+                    trig = "sharp_edge"
+                    team = side if side in (away, home) else (away if side == "away" else home)
+                    bnds = _game_bands(schedule, day_dt, away, home, mkt, team, q.line)
+            elif mkt == "game_total":
+                if edge >= MIN_TOTAL_EDGE:
+                    trig = "sharp_edge"
+                elif steam is not None and steam >= MIN_TOTAL_STEAM:
+                    trig = "steam"
+                if trig:
+                    bnds = _game_bands(schedule, day_dt, away, home, mkt, side, q.line)
+            elif is_watched:
+                if (
                     edge >= 0.5
                     or (p_edge is not None and p_edge >= 0.0)
                     or (steam is not None and steam >= 0.5)
-                )
-                if not qualifies_watch:
-                    p_txt = f", prob edge {p_edge:+.1f}%" if p_edge is not None else ""
-                    watch_notes.append(
-                        f"Watchlist flat/neg EV: {ent} {props.LABEL.get(mkt, mkt)} Under {eln:g} "
-                        f"({eb} {eam:+.0f}) vs {sh_line:g}{p_txt} — skipped."
-                    )
-                    continue
-                trigger = "watchlist"
-                bands = (BAND_PRA_UNDER,) if mkt == "pl_pra" else ()
+                ):
+                    trig = "watchlist"
+                    bnds = (BAND_PRA_UNDER,) if mkt == "pl_pra" else ()
             else:
-                # General PRA Under +CLV screen
                 if edge >= MIN_PRA_LINE_EDGE:
-                    trigger = "sharp_edge"
+                    trig = "sharp_edge"
                 elif p_edge is not None and p_edge >= MIN_PRA_PROB_EDGE:
-                    trigger = "prob_edge"
+                    trig = "prob_edge"
+                if trig:
+                    bnds = (BAND_PRA_UNDER,)
+            if trig:
+                qualified_exec.append((eb, q.line, q.american, edge, p_edge, steam, trig, bnds))
+
+        if not qualified_exec:
+            if is_watched:
+                if any_exec is None:
+                    watch_notes.append(
+                        f"Watchlist: {ent} {props.LABEL.get(mkt, mkt)} Under not priced <= {MAX_JUICE:.0f} on DK/BetMGM."
+                    )
+                elif any_exec[3] < 0.0:
+                    watch_notes.append(
+                        f"Watchlist skipped: {ent} {props.LABEL.get(mkt, mkt)} Under {any_exec[1]:g} "
+                        f"({any_exec[0]} {any_exec[2]:+.0f}) is {any_exec[3]:+.1f} pt worse than consensus {sh_line:g}."
+                    )
                 else:
-                    continue
-                bands = (BAND_PRA_UNDER,)
+                    p_txt = f", prob edge {any_exec[4]:+.1f}%" if any_exec[4] is not None else ""
+                    watch_notes.append(
+                        f"Watchlist flat/neg EV: {ent} {props.LABEL.get(mkt, mkt)} Under {any_exec[1]:g} "
+                        f"({any_exec[0]} {any_exec[2]:+.0f}) vs {sh_line:g}{p_txt} — skipped."
+                    )
+            continue
+
+        eb, eln, eam, edge, p_edge, steam, trigger, bands = max(
+            qualified_exec,
+            key=lambda x: (x[3], x[4] if x[4] is not None else -99.0, x[2]),
+        )
 
         if mkt == "game_ats":
             team = side if side in (away, home) else (away if side == "away" else home)
@@ -752,12 +744,11 @@ def _grade_pick(
     )
 
     if pick.is_prop:
-        target = norm_name(pick.entity)
-        pl = next((p for p in g.players if norm_name(p.name) == target), None)
+        pl = settle.find_player(pick.entity, g.players)
         if pl is None:
             return GradedPick(pick, "ungraded", None, close_line, real_clv, "no box line")
         if pl.dnp or pl.minutes == 0:
-            return GradedPick(pick, "push", 0.0, close_line, real_clv, "DNP (void)")
+            return GradedPick(pick, "void", None, close_line, real_clv, "DNP (void)")
         stat = _stat_for(pl, pick.market)
         if stat is None:
             return GradedPick(pick, "ungraded", None, close_line, real_clv, "n/a")

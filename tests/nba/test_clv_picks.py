@@ -301,8 +301,44 @@ def test_pra_under_watchlist_props_band_overlap_and_pdf(tmp_path: Path) -> None:
     assert audit.pra_summary.wins == 1
     assert audit.pra_summary.losses == 1
     assert audit.watchlist_summary.wins == 1
-    assert audit.watchlist_summary.pushes == 1
+    assert audit.watchlist_summary.n == 1  # DNP void excluded from staked count / ROI
     assert audit.band_clv_summary.wins == 2  # Jalen Green PRA Under + DET@ORL Under (204 < 218.5)
     assert audit.band_clv_summary.losses == 1  # Banchero PRA Under
     audit_pdf = clv_picks.render_audit_pdf(audit)
     assert audit_pdf.startswith(b"%PDF-")
+
+
+def test_player_alias_and_per_book_pra_eligibility(tmp_path: Path) -> None:
+    day = Date(2026, 12, 15)
+    # DK has +0.5 pt line (22.0 vs 21.5) which fails both >=+1pt and same-line prob test,
+    # while BetMGM has 21.5 at -105 vs consensus -145/+115 -> +5.1% prob edge and MUST qualify!
+    rows = [
+        _q(day="2026-12-15", matchup="WAS @ BOS", eid="a1", market="pl_pra", side="under", entity="Carlton Carrington", book="betonlineag", line=21.5, american=-145.0, opp=115.0),
+        _q(day="2026-12-15", matchup="WAS @ BOS", eid="a1", market="pl_pra", side="under", entity="Carlton Carrington", book="fanduel", line=21.5, american=-145.0, opp=115.0),
+        _q(day="2026-12-15", matchup="WAS @ BOS", eid="a1", market="pl_pra", side="under", entity="Carlton Carrington", book="draftkings", line=22.0, american=-115.0, opp=-105.0),
+        _q(day="2026-12-15", matchup="WAS @ BOS", eid="a1", market="pl_pra", side="under", entity="Carlton Carrington", book="betmgm", line=21.5, american=-105.0, opp=-115.0),
+    ]
+    rep = clv_picks.scan_day("2026-12-15", rows)
+    assert len(rep.picks) == 1
+    assert rep.picks[0].book == "betmgm"
+    clv_picks.save_report(rep, tmp_path)
+
+    # ESPN box lists him as "Bub Carrington" -> settle.find_player resolves alias!
+    boxes.write_results(
+        tmp_path,
+        day,
+        [
+            GameResult(
+                espn_id="e3",
+                game_date=day,
+                away="WAS",
+                home="BOS",
+                state="STATUS_FINAL",
+                away_q=(25, 25, 25, 25),
+                home_q=(26, 26, 26, 26),
+                players=(PlayerLine("9", "WAS", "Bub Carrington", 30, 10, 4, 4, 1),),  # PRA=18 -> WIN
+            )
+        ],
+    )
+    audit = clv_picks.audit_picks(tmp_path, Date(2026, 12, 16))
+    assert audit.pra_summary.wins == 1
