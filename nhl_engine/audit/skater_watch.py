@@ -786,7 +786,7 @@ def audit_season(
         for rec in recs:
             by_team[rec.team].append(rec)
 
-        fresh_delta_by_team: dict[str, float] = defaultdict(float)
+        fresh_events_by_team: dict[str, list[tuple[str, float]]] = defaultdict(list)
         for team, team_recs in by_team.items():
             names_today = {_norm_name(r.name) for r in team_recs}
             for rec in team_recs:
@@ -799,17 +799,31 @@ def audit_season(
                 imp = match_skater(rec, by_id, by_name)
                 if imp is None or imp.role_tag == "depth":
                     continue
-                fresh_delta_by_team[team] += imp.est_total_delta
+                fresh_events_by_team[team].append((rec.seen_at or "", imp.est_total_delta))
             seen_team.add(team)
             prev_out[team] = names_today
 
         # Game-level net aggregation across both teams (cancels conflicting signals).
+        # Only count scratches known at or before the graded row's priced_at (no lookahead).
         night_matchups = {m for (n, m, _) in main_tot if n == night}
         for matchup in night_matchups:
             parts = [p.strip() for p in matchup.split("@")]
             if len(parts) != 2:
                 continue
-            net_delta = fresh_delta_by_team.get(parts[0], 0.0) + fresh_delta_by_team.get(parts[1], 0.0)
+            events = fresh_events_by_team.get(parts[0], []) + fresh_events_by_team.get(parts[1], [])
+            if not events:
+                continue
+            sample_entry = main_tot.get((night, matchup, "under")) or main_tot.get(
+                (night, matchup, "over")
+            )
+            if sample_entry is None:
+                continue
+            priced_at = sample_entry[0].priced_at or ""
+            net_delta = sum(
+                delta
+                for seen_at, delta in events
+                if not seen_at or not priced_at or seen_at <= priced_at
+            )
             if abs(net_delta) < GAME_DELTA_MIN:
                 continue
             side = "under" if net_delta < 0 else "over"
@@ -817,8 +831,10 @@ def audit_season(
             if entry is None:
                 continue
             row, cons_line = entry
+            if row.outcome not in ("win", "loss"):
+                continue
             is_stale, _ = _is_stale_total(row, cons_line, side)
-            item = (night, row.outcome or "", float(row.pnl or 0.0), row.clv, _close_ev_for(row))
+            item = (night, row.outcome, float(row.pnl or 0.0), row.clv, _close_ev_for(row))
             if side == "under":
                 cohorts["off_under_all"].append(item)
                 if is_stale:
