@@ -308,12 +308,17 @@ def ensure_snapshot(data_dir: Path, day: Date, *, fetch: bool = True) -> list[Da
         return read_snapshot(path)
     if fetch:
         fetched = fetch_darko(asof=day)
-        if fetched is None:
-            fetched = fetch_darko()
         if fetched is not None:
-            _, players = fetched
-            write_snapshot(data_dir, day, players)
-            return players
+            asof_str, players = fetched
+            if asof_str and asof_str > day.isoformat():
+                log.warning(
+                    "darko snapshot for %s returned future ratingsThrough=%s; refusing to archive",
+                    day.isoformat(),
+                    asof_str,
+                )
+            else:
+                write_snapshot(data_dir, day, players)
+                return players
     return latest_snapshot_before(data_dir, day, max_lookback=7, inclusive=False)
 
 
