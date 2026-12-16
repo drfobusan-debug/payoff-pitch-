@@ -772,22 +772,32 @@ def _teams_played_on(
     target_date: Date,
     graded: Sequence[LedgerRow],
 ) -> set[str]:
-    """Union of teams that played on ``target_date`` across graded/initial ledgers & quotes."""
+    """Union of teams that played on ``target_date`` across graded/initial ledgers & quotes.
+
+    Excludes matchups explicitly marked ``void`` (postponed/cancelled) in the graded ledger.
+    """
     iso = target_date.isoformat()
     teams: set[str] = set()
-    for r in graded:
-        if r.slate_date == iso:
+    voided: set[tuple[str, str]] = set()
+    graded_day = [r for r in graded if r.slate_date == iso]
+    graded_path = data_dir / "ledger" / f"graded_{iso}.json"
+    if not graded_day and graded_path.exists():
+        graded_day = ledger_mod.load_rows(graded_path)
+    for r in graded_day:
+        if r.outcome == "void":
+            voided.add((r.away, r.home))
+        elif r.outcome in ("win", "loss", "push"):
             teams.add(r.away)
             teams.add(r.home)
-    for prefix in ("graded", "initial"):
-        p = data_dir / "ledger" / f"{prefix}_{iso}.json"
-        if p.exists():
-            for r in ledger_mod.load_rows(p):
+    init_path = data_dir / "ledger" / f"initial_{iso}.json"
+    if init_path.exists():
+        for r in ledger_mod.load_rows(init_path):
+            if (r.away, r.home) not in voided:
                 teams.add(r.away)
                 teams.add(r.home)
     for q in read_day(data_dir, target_date):
         parts = [x.strip() for x in q.matchup.split("@")]
-        if len(parts) == 2:
+        if len(parts) == 2 and (parts[0], parts[1]) not in voided:
             teams.add(parts[0])
             teams.add(parts[1])
     return teams
@@ -999,6 +1009,17 @@ def audit_season(
             if dk not in dedup or (r.market == "game_total" and dedup[dk].market != "game_total"):
                 dedup[dk] = r
         main_rows = [r for r in dedup.values() if r.market == "game_total"] or list(dedup.values())
+        if live_lines is not None:
+            active_rows = [
+                r
+                for r in main_rows
+                if (
+                    (r.matchup.replace(" ", ""), r.book) not in live_lines
+                    or r.line in live_lines[(r.matchup.replace(" ", ""), r.book)]
+                )
+            ]
+            if active_rows:
+                main_rows = active_rows
         overs = [r for r in main_rows if r.side.lower() == "over" and r.line is not None]
         if not overs:
             continue
