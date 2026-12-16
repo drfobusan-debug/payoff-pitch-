@@ -178,9 +178,11 @@ def _best_exec(snap: _TotSnap, side: str) -> tuple[str, float, float] | None:
     return min(cands, key=lambda x: (x[1], -x[2]))
 
 
-def _close_fair(snap: _TotSnap, side: str) -> float | None:
+def _close_fair(snap: _TotSnap, side: str, line: float) -> float | None:
     probs: list[float] = []
-    for _, u_am, o_am in snap.pairs:
+    for p_line, u_am, o_am in snap.pairs:
+        if abs(p_line - line) >= 1e-6:
+            continue
         pu, po = _implied(u_am), _implied(o_am)
         tot = pu + po
         if tot > 0:
@@ -447,7 +449,9 @@ def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRea
             if pnl is None:
                 continue
             close_snap = snaps[-1]
-            c_fair = _close_fair(close_snap, side) if close_snap.ts > t0_snap.ts else None
+            c_fair = (
+                _close_fair(close_snap, side, exec_line) if close_snap.ts > t0_snap.ts else None
+            )
             c_roi = close_roi(c_fair, exec_am) if c_fair is not None else None
 
             targets = ["off_all"] if side == "under" else ["def_all"]
