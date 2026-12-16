@@ -865,6 +865,7 @@ def cmd_watch(args: argparse.Namespace) -> int:
     if inj_live:
         dk_players = darko.ensure_snapshot(root, day)
         if dk_players:
+            prev_cons = alarm.consensus(boards[-1]) if boards else {}
             impacts = [
                 imp
                 for a in inj_live
@@ -878,7 +879,7 @@ def cmd_watch(args: argparse.Namespace) -> int:
                         before=a.before,
                         after=a.after,
                         players=dk_players,
-                        prev_home_spread=ref.get(a.event_id, {}).get("spread"),
+                        prev_home_spread=prev_cons.get(a.event_id, {}).get("spread"),
                         cur_rows=board,
                     )
                 )
