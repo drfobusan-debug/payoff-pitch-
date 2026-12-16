@@ -531,7 +531,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
     cfg = load_config()
     root = data_dir()
     if cfg.state_sync and not args.no_sync:
-        state.auto_pull(root, trees=("ledger", "darko"))
+        state.auto_pull(root, trees=("ledger", "darko", "alerts", "prices"))
     days = _ledger_days(root, args.since, args.until)
     season_days = days
     if args.recent and not (args.since or args.until):
@@ -712,7 +712,7 @@ def cmd_card(args: argparse.Namespace) -> int:
     for noisy in ("weasyprint", "fontTools"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     if cfg.state_sync and not args.no_sync:
-        state.auto_pull(root, trees=("prices", "injuries", "alerts", "ledger"))
+        state.auto_pull(root, trees=("prices", "injuries", "alerts", "darko", "ledger"))
     rows = ledger.of_record(ledger.passes(root, day))
     if not rows:
         print(f"{day}: no priced ledger pass to card; record one with `capture --record TAG`")
