@@ -24,6 +24,7 @@ from engine_common.podcasts.render import bet_line
 from engine_common.promotion import BAR_TEXT, MIN_BUYS, Promotion
 from nhl_engine.audit.ledger import LedgerRow
 from nhl_engine.audit.podcast_picks import HOSTS, UNATTRIBUTED, Pick, StatedRecord, Tally, tally
+from nhl_engine.audit.skater_watch import SkaterWatchReport, StarOutGame
 from nhl_engine.data.availability import current_out, read_log
 from nhl_engine.data.moneypuck import MoneyPuckClient, as_of
 from nhl_engine.data.teamnames import CODES
@@ -145,6 +146,7 @@ class ReportContext:
     promotions: list[Promotion] = field(default_factory=list)  # live markets vs the stake bar
     lean_tonight: dict[str, list[str]] = field(default_factory=dict)  # lean -> tonight's sides
     lean_note: str = ""  # why tonight's sides could not be read, when they could not
+    skater_watch: SkaterWatchReport | None = None  # graded-only RAPM/MoneyPuck star-out & +CLV watch
 
 
 def _key_skaters(props: PropContext | None, team: str) -> list[SkaterProjection]:
@@ -538,6 +540,7 @@ def _game_block(g: GameCard, ctx: ReportContext) -> str:
         _shape(g),
         _team_table(g, ctx),
         _out_line(g, ctx),
+        _watch_game_block(g, ctx),
         _players_line(g, ctx),
         _pod_block(g, ctx),
         _vsin_block(g, ctx),
@@ -572,6 +575,132 @@ def _stake_block(ctx: ReportContext) -> str:
         f"<p class='muted'>Stake bar: every market is still paper ({MIN_BUYS} graded buys,"
         f" {BAR_TEXT}). Waiting on: {waits}.</p>"
     )
+
+
+def _reaction_label(reaction: str) -> str:
+    return {
+        "undervalued": "UNDERVALUED",
+        "inline": "INLINE",
+        "overreacting": "OVERREACTING",
+    }.get(reaction, reaction.upper())
+
+
+def _watch_game_block(g: GameCard, ctx: ReportContext) -> str:
+    """Per-game slate callout for qualifying Star-Out (RAPM/MoneyPuck) and +CLV games."""
+    watch = ctx.skater_watch
+    if watch is None:
+        return ""
+    star: StarOutGame | None = next((s for s in watch.star_out_games if s.matchup == g.matchup), None)
+    clvs = [c for c in watch.pos_clv_games if c.matchup == g.matchup]
+    if star is None and not clvs:
+        return ""
+    parts = ["<div class='pod'>"]
+    if star is not None:
+        move_s = f"{star.actual_total_move:+.2f}g" if star.actual_total_move is not None else "n/a"
+        stale_s = " · <b>STALE DK/MGM</b>" if star.is_stale else ""
+        parts.append(
+            f"<span class='ptag'>Star-Out Watch · {_reaction_label(star.reaction)}</span> "
+            f"<span><b>{escape(star.source)}</b> est {star.est_total_delta:+.2f}g vs mkt {move_s} "
+            f"&rarr; <b>{escape(star.lean)}</b> ({escape(star.best_quote)}){stale_s}</span>"
+            f"<br><span class='muted'>Missing: {escape('; '.join(star.missing))} · "
+            f"Goalies: {escape(star.goalie_note)}</span>"
+        )
+    if clvs:
+        if star is not None:
+            parts.append("<br>")
+        items = "; ".join(
+            f"<b>{escape(c.selection)}</b> {_american(c.american)} ({escape(c.book)}, {escape(c.kind)}"
+            + (f", move {c.move_prob * 100:+.1f}%" if c.move_prob is not None else "")
+            + (f", stale EV {c.stale_ev * 100:+.1f}%" if c.stale_ev > 0 else "")
+            + ")"
+            for c in clvs[:4]
+        )
+        parts.append(f"<span class='ptag'>+CLV Watch</span> <span>{items}</span>")
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _skater_watch_block(ctx: ReportContext) -> str:
+    """Top-of-card graded-only Star-Out (RAPM/MoneyPuck), Daily +CLV, and Season Audit."""
+    watch = ctx.skater_watch
+    if watch is None:
+        return ""
+    sections = [
+        "<div class='slatebets'><h2>Star-Out (RAPM/MoneyPuck) &amp; Daily +CLV Watch (graded-only, not bets)</h2>",
+        f"<p class='sbnote'>Impact source: {escape(watch.impact_source)} (prior-season zero-lookahead, "
+        "skaters only, fresh scratches aggregated at game level). Market reaction compares expected goal "
+        "shift vs. morning-to-now total move (UNDERVALUED &lt;50%, INLINE 50-150%, OVERREACTING &gt;150%). "
+        "Never alters pricing, gates, or buys.</p>",
+    ]
+    if watch.star_out_games:
+        srows = []
+        for s in watch.star_out_games:
+            mv = f"{s.actual_total_move:+.2f}g" if s.actual_total_move is not None else "&mdash;"
+            stale = " (STALE)" if s.is_stale else ""
+            srows.append(
+                f"<tr><td><b>{escape(s.matchup)}</b></td>"
+                f"<td>{escape('; '.join(s.missing))}</td>"
+                f"<td class='num'>{s.est_total_delta:+.2f}g</td>"
+                f"<td class='num'>{mv}</td>"
+                f"<td><b>{_reaction_label(s.reaction)}</b></td>"
+                f"<td>{escape(s.best_quote)}{stale}</td></tr>"
+            )
+        sections.append(
+            "<table><tr><th>game</th><th>missing star(s)</th><th>RAPM/MP est</th>"
+            "<th>mkt move</th><th>reaction</th><th>lean &amp; quote</th></tr>"
+            + "".join(srows)
+            + "</table>"
+        )
+    else:
+        sections.append("<p class='sbnote'>No qualifying fresh star-out total games on tonight's slate.</p>")
+
+    if watch.pos_clv_games:
+        crows = []
+        for c in watch.pos_clv_games[:12]:
+            mv = f"{c.move_prob * 100:+.1f}%" if c.move_prob is not None else "&mdash;"
+            sev = f"{c.stale_ev * 100:+.1f}%" if c.stale_ev > 0 else "&mdash;"
+            crows.append(
+                f"<tr><td><b>{escape(c.matchup)}</b></td>"
+                f"<td>{escape(c.selection)}</td>"
+                f"<td>{escape(c.book)} {_american(c.american)}</td>"
+                f"<td class='num'>{mv}</td>"
+                f"<td class='num'>{sev}</td>"
+                f"<td>{escape(c.kind)}</td></tr>"
+            )
+        sections.append(
+            "<p class='ctx'><b>Daily +CLV / Stale-Book Watch</b> "
+            "<span class='muted'>(DK/BetMGM live +EV vs consensus or &ge; +1.5% morning-to-now steam)</span></p>"
+            "<table><tr><th>game</th><th>selection</th><th>book &amp; price</th>"
+            "<th>mkt move</th><th>stale EV</th><th>signal</th></tr>"
+            + "".join(crows)
+            + "</table>"
+        )
+    else:
+        sections.append("<p class='sbnote'>No qualifying +CLV / stale-book games on tonight's slate.</p>")
+
+    if watch.audit_rows:
+        arows = []
+        for a in watch.audit_rows:
+            clv_s = f"{a.avg_clv * 100:+.1f}%" if a.avg_clv is not None else "&mdash;"
+            croi_s = f"{a.close_roi * 100:+.1f}%" if a.close_roi is not None else "&mdash;"
+            arows.append(
+                f"<tr><td>{escape(a.name)}</td><td>{escape(a.split)}</td>"
+                f"<td class='num'>{a.n}</td><td>{escape(a.record)}</td>"
+                f"<td class='num'>{a.units:+.2f}u</td><td class='num'>{a.roi * 100:+.1f}%</td>"
+                f"<td class='num'>{clv_s}</td><td class='num'>{croi_s}</td>"
+                f"<td>{a.halves[0]:+.1f}/{a.halves[1]:+.1f}</td>"
+                f"<td>{escape(a.verdict)}</td></tr>"
+            )
+        sections.append(
+            "<p class='ctx'><b>Season-to-Date Graded Audit</b> "
+            "<span class='muted'>(replay &le; 2026-12-16 vs. forward OOS &ge; 2026-12-17)</span></p>"
+            "<table><tr><th>band</th><th>split</th><th>n</th><th>W-L</th><th>units</th>"
+            "<th>ROI</th><th>avg CLV</th><th>close ROI</th><th>halves</th><th>verdict</th></tr>"
+            + "".join(arows)
+            + "</table>"
+        )
+    sections.append("</div>")
+    return "".join(sections)
 
 
 def _leans_block(ctx: ReportContext) -> str:
@@ -695,7 +824,7 @@ def render_html(card: SlateCard, ctx: ReportContext) -> str:
     )
     return (
         f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head>"
-        f"<body>{head}{slate}{_stake_block(ctx)}{_leans_block(ctx)}{games}{unpriced}{fine}</body></html>"
+        f"<body>{head}{slate}{_stake_block(ctx)}{_skater_watch_block(ctx)}{_leans_block(ctx)}{games}{unpriced}{fine}</body></html>"
     )
 
 

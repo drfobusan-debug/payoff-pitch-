@@ -65,6 +65,7 @@ from nhl_engine.audit import (
     podcast_picks,
     scorecard,
     screens,
+    skater_watch,
     vsin_picks,
 )
 from nhl_engine.calibration import Calibrator, calibration_path
@@ -140,9 +141,26 @@ def cmd_capture(args: argparse.Namespace) -> int:
     else:
         event_rows = []
     scratches: list[availability.Availability] = []
+    post_scratch_snap = False
     try:
         nhl = NHLAPIClient(cache_dir=cache_dir() / "nhlapi")
         scratches = availability.capture_predrop_rosters(root, slate_date, nhl, rows)
+        if scratches:
+            mp = MoneyPuckClient(cache_dir=cache_dir())
+            by_id, by_name = skater_watch.load_skater_impacts(mp, season_of(slate_date))
+            if skater_watch.has_star_scratch(scratches, by_id, by_name):
+                post_taken = capture.now_utc()
+                _, post_rows = client.fetch_board(
+                    slate_date=slate_date,
+                    horizon_hours=cfg.capture.horizon_hours,
+                    captured_at=post_taken,
+                )
+                written.append(
+                    capture.write_snapshot(
+                        post_rows, root, slate_date, label="board", captured_at=post_taken
+                    )
+                )
+                post_scratch_snap = True
     except Exception as exc:  # noqa: BLE001 - roster check never blocks price capture
         print(f"pre-drop roster capture skipped ({exc})", file=sys.stderr)
     wrote = [p.name for p in written if p is not None]
@@ -154,6 +172,7 @@ def cmd_capture(args: argparse.Namespace) -> int:
                 "board_rows": len(rows),
                 "event_rows": len(event_rows),
                 "predrop_scratches": len(scratches),
+                "post_scratch_board": post_scratch_snap,
                 "written": wrote,
                 "credits_remaining": client.credits_remaining,
             }
@@ -417,7 +436,25 @@ def cmd_card(args: argparse.Namespace) -> int:
         only=only,
     )
     card.level_note = level_note
-    paths = outputs.write_all(card, output_dir())
+    graded: list[ledger.LedgerRow] = [
+        r
+        for p in sorted((root / "ledger").glob("graded_*.json"))
+        for r in ledger.load_rows(p)
+        if not r.priced_late and r.slate_date < slate.isoformat()
+    ]
+    watch: skater_watch.SkaterWatchReport | None = None
+    try:
+        watch = skater_watch.build_watch(
+            card,
+            data_dir=root,
+            mp=mp,
+            season=season,
+            graded=graded,
+            quotes=quotes,
+        )
+    except Exception:  # noqa: BLE001 - graded-only watch never sinks the card
+        log.warning("skater star-out / +CLV watch unavailable", exc_info=True)
+    paths = outputs.write_all(card, output_dir(), watch=watch)
     if not args.no_pdf:
         try:
             known = {t.code: t for g in card.games for t in (g.away_in, g.home_in)}
@@ -425,6 +462,7 @@ def cmd_card(args: argparse.Namespace) -> int:
                 mp, slate, season=season, cfg=cfg, prior=prior, known=known
             )
             ctx = report.build_context(card, mp=mp, data_dir=root, all_rates=rates)
+            ctx.skater_watch = watch
             ctx.podcast = podcast_read.load_read(root, slate)
             ctx.pod_picks = podcast_picks.load_picks(podcast_picks.picks_path(root, slate))
             ctx.pod_history = podcast_picks.load_all_picks(root)
@@ -436,12 +474,6 @@ def cmd_card(args: argparse.Namespace) -> int:
                 log.warning("VSiN best bets unavailable", exc_info=True)
             ctx.vsin_history = vsin_picks.load_all(root)
             try:
-                graded = [
-                    r
-                    for p in sorted((root / "ledger").glob("graded_*.json"))
-                    for r in ledger.load_rows(p)
-                    if not r.priced_late and r.slate_date < slate.isoformat()
-                ]
                 nights = sorted({r.slate_date for r in graded})
                 b2b, unread = _lean_b2b(nights, slate)
                 long_road, road_unread = _lean_long_road(nights, slate)
@@ -474,7 +506,7 @@ def cmd_card(args: argparse.Namespace) -> int:
             card.rows, ledger.predictions_path(root, slate), force=args.force
         )
         written = f"\nledger: {path} ({'written' if wrote else 'already existed, kept'})"
-    print(outputs.render_card(card), end="")
+    print(outputs.render_card(card, watch=watch), end="")
     print("outputs: " + ", ".join(str(p) for p in paths.values()) + written)
     if args.email:
         paths.update(ledger_report.latest(output_dir()))
