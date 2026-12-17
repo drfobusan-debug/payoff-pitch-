@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-17T00:32:43Z,2026-12-16,70168519507adc9713c8efb4db3d0947,NYK @ NOP,settled,line steady over the last 2 poll(s),"{""ml"": 0.31277881920919404, ""spread"": 6.5, ""total"": 225.5}","{""ml"": 0.3117348221920426, ""spread"": 6.5, ""total"": 225.5}"
