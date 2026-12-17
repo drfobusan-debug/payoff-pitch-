@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-17T18:30:41Z,2026-12-17,e70266663a38061d0040939fdb73dfbf,POR @ IND,IND,Tyrese Haliburton,Day-To-Day,Out,3.3486,27.271,-0.737,2.0,-1.13,0.0,2.0,,0.0
