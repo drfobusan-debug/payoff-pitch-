@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-17T00:12:33Z,2026-12-16,049474ab261099ef149b8dd94d7668fa,WAS @ BOS,settled,line steady over the last 2 poll(s),"{""ml"": 0.7764175380063152, ""spread"": -9.5, ""total"": 216.25}","{""ml"": 0.7719030742602819, ""spread"": -9.5, ""total"": 216.5}"
+2026-12-17T00:12:33Z,2026-12-16,22473e82c56f0132a1d7b7f6a17369b2,MIA @ MEM,settled,line steady over the last 2 poll(s),"{""ml"": 0.46936832800707146, ""spread"": 1.5, ""total"": 228.0}","{""ml"": 0.46936832800707146, ""spread"": 1.5, ""total"": 228.0}"
+2026-12-17T00:12:33Z,2026-12-16,e746cc4d682ab4de0e5f5f8d43e995c2,UTA @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.5, ""spread"": -1.0, ""total"": 236.5}","{""ml"": 0.5, ""spread"": -1.0, ""total"": 236.5}"

@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-17T00:10:29Z,2026-12-16,049474ab261099ef149b8dd94d7668fa,WAS @ BOS,spread_move,home spread -10.5 -> -9.5,-10.5,-9.5
+2026-12-17T00:10:29Z,2026-12-16,e746cc4d682ab4de0e5f5f8d43e995c2,UTA @ CHI,spread_move,home spread 0 -> -1,0,-1
+2026-12-17T00:10:29Z,2026-12-16,22473e82c56f0132a1d7b7f6a17369b2,MIA @ MEM,injury,MEM Quinten Post: Day-To-Day -> Out,Day-To-Day,Out
