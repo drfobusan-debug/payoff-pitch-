@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102822",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "2383a0243ccda9e17f0b84aa779ba36631779796",
+ "picks": [
+  {
+   "pick_id": "bb398f25464e",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102822",
+   "episode_title": "Iowa vs. Tennessee Prediction: CFP First Round Game December 19, 2026",
+   "published": "2026-12-16T19:41:23+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Tennessee",
+   "opponent": "Iowa",
+   "side": null,
+   "line": -4.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Tennessee -4.5",
+   "reason": "https://vsin.com/college-football/iowa-vs-tennessee-prediction-cfp-first-round-game-december-19-2026/",
+   "description": "Tennessee -4.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

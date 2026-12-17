@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102830",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "5651407b428d9e27f009b7264ae488dfe0a1ae10",
+ "picks": [
+  {
+   "pick_id": "6c67380b0bfa",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102830",
+   "episode_title": "Boise State vs. Texas Prediction: CFP First Round Game December 19, 2026",
+   "published": "2026-12-16T19:57:01+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Texas",
+   "opponent": "Boise State",
+   "side": null,
+   "line": -19.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Texas -19",
+   "reason": "https://vsin.com/college-football/boise-state-vs-texas-prediction-cfp-first-round-game-december-19-2026/",
+   "description": "Texas -19",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

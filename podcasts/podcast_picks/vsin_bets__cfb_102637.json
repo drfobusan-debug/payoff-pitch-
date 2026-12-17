@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102637",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "2ff3a759623179e4ac043ab5c0e1bfb98a7343c3",
+ "picks": [
+  {
+   "pick_id": "7aa966aee62b",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-102637",
+   "episode_title": "Cincinnati vs. Alabama Prediction: Gasparilla Bowl December 18, 2026",
+   "published": "2026-12-16T18:31:45+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Alabama",
+   "opponent": "Cincinnati",
+   "side": null,
+   "line": -14.5,
+   "price": -116.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Alabama -14.5 (-116)",
+   "reason": "https://vsin.com/college-football/cincinnati-vs-alabama-prediction-gasparilla-bowl-december-18-2026/",
+   "description": "Alabama -14.5 (-116)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
