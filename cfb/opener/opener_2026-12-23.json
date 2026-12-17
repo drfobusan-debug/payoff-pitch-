@@ -1,0 +1,170 @@
+{
+  "Liberty @ New Mexico|game_ats|Liberty": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.5089042175431885
+  },
+  "Liberty @ New Mexico|game_ats|New Mexico": {
+    "american": 104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.4910957824568116
+  },
+  "Liberty @ New Mexico|game_ml|Liberty": {
+    "american": -150.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5828946321333786
+  },
+  "Liberty @ New Mexico|game_ml|New Mexico": {
+    "american": 132.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4171053678666214
+  },
+  "Liberty @ New Mexico|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.0,
+    "no_vig_prob": 0.49525645004100316
+  },
+  "Liberty @ New Mexico|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.0,
+    "no_vig_prob": 0.5047435499589967
+  },
+  "Louisiana @ Jacksonville S|game_ats|Jacksonville S": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.5077601054297508
+  },
+  "Louisiana @ Jacksonville S|game_ats|Louisiana": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.49223989457024925
+  },
+  "Louisiana @ Jacksonville S|game_ml|Jacksonville S": {
+    "american": 130.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4325960510378755
+  },
+  "Louisiana @ Jacksonville S|game_ml|Louisiana": {
+    "american": -137.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5674039489621244
+  },
+  "Louisiana @ Jacksonville S|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.5005178342964777
+  },
+  "Louisiana @ Jacksonville S|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.4994821657035223
+  },
+  "Stanford @ Oregon State|game_ats|Oregon State": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.49927978177153925
+  },
+  "Stanford @ Oregon State|game_ats|Stanford": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.5007202182284607
+  },
+  "Stanford @ Oregon State|game_ml|Oregon State": {
+    "american": -125.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5451796952155268
+  },
+  "Stanford @ Oregon State|game_ml|Stanford": {
+    "american": 115.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4548203047844732
+  },
+  "Stanford @ Oregon State|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 65.5,
+    "no_vig_prob": 0.5043715287457515
+  },
+  "Stanford @ Oregon State|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 65.5,
+    "no_vig_prob": 0.4956284712542486
+  },
+  "UTSA @ Air Force|game_ats|Air Force": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -8.5,
+    "no_vig_prob": 0.5046271565253944
+  },
+  "UTSA @ Air Force|game_ats|UTSA": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 8.5,
+    "no_vig_prob": 0.49537284347460553
+  },
+  "UTSA @ Air Force|game_ml|Air Force": {
+    "american": -305.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.730943176051424
+  },
+  "UTSA @ Air Force|game_ml|UTSA": {
+    "american": 275.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.269056823948576
+  },
+  "UTSA @ Air Force|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.4994810828114168
+  },
+  "UTSA @ Air Force|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 53.5,
+    "no_vig_prob": 0.5005189171885833
+  }
+}
