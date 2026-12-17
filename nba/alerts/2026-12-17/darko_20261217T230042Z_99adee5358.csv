@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-17T23:00:42Z,2026-12-17,e70266663a38061d0040939fdb73dfbf,POR @ IND,IND,T.J. McConnell,Day-To-Day,,-1.5211,17.755,0.26,-0.0,0.0,0.0,-0.0,,
