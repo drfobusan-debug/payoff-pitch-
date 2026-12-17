@@ -744,6 +744,8 @@ def cmd_card(args: argparse.Namespace) -> int:
     live_rows = [r for r in rows if r.event_id in untipped] if untipped is not None else rows
     pos_clv_plays = darko_bands.daily_pos_clv(root, day, live_rows)
     team_darko = darko_bands.team_darko_metrics(root, day)
+    steam_buybacks = darko_bands.daily_steam_buybacks(root, day, live_rows)
+    steam_bands = darko_bands.read_steam_buyback_bands(root, graded) if graded else []
     card = build_card(
         rows,
         day=day,
@@ -755,6 +757,8 @@ def cmd_card(args: argparse.Namespace) -> int:
         darko_bands=darko_audit,
         pos_clv_plays=pos_clv_plays,
         team_darko=team_darko,
+        steam_buybacks=steam_buybacks,
+        steam_bands=steam_bands,
     )
     if cfg.state_sync and not args.no_sync:
         podcast_state.auto_pull(store_dir())

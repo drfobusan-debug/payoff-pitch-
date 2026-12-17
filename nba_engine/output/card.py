@@ -29,7 +29,12 @@ from engine_common.podcasts.render import game_block as podcast_game_block
 from engine_common.podcasts.render import records_block as podcast_records_block
 from engine_common.promotion import BAR_TEXT, MIN_BUYS, Promotion
 from nba_engine.audit import scorecard
-from nba_engine.audit.darko_bands import DarkoPick, PosClvPlay, TeamDarkoMetrics
+from nba_engine.audit.darko_bands import (
+    DarkoPick,
+    PosClvPlay,
+    SteamBuybackPlay,
+    TeamDarkoMetrics,
+)
 from nba_engine.audit.ledger import LedgerRow, timely_close
 from nba_engine.audit.settle import LOSS, WIN
 from nba_engine.data import teamnames
@@ -226,6 +231,8 @@ class SlateCard:
     darko_bands: tuple[BandRead, ...] = ()
     pos_clv_plays: tuple[PosClvPlay, ...] = ()
     team_darko: Mapping[str, TeamDarkoMetrics] = field(default_factory=dict)
+    steam_buybacks: tuple[SteamBuybackPlay, ...] = ()
+    steam_bands: tuple[BandRead, ...] = ()
     promotions: tuple[Promotion, ...] = ()
     closecheck: tuple[closecheck.BucketRead, ...] = ()
 
@@ -264,6 +271,8 @@ def build_card(
     darko_bands: Sequence[BandRead] = (),
     pos_clv_plays: Sequence[PosClvPlay] = (),
     team_darko: Mapping[str, TeamDarkoMetrics] = (),
+    steam_buybacks: Sequence[SteamBuybackPlay] = (),
+    steam_bands: Sequence[BandRead] = (),
 ) -> SlateCard:
     """Group the rows of record by game, in tip-off order. Reads rows, never writes them."""
     ordered = board_order(rows)
@@ -300,6 +309,8 @@ def build_card(
         darko_bands=tuple(darko_bands),
         pos_clv_plays=tuple(pos_clv_plays),
         team_darko=dict(team_darko) if team_darko else {},
+        steam_buybacks=tuple(steam_buybacks),
+        steam_bands=tuple(steam_bands),
         promotions=tuple(_promotions(graded)),
         closecheck=tuple(_closecheck(graded)),
     )
@@ -687,6 +698,26 @@ def _clv_and_team_darko(game: GameCard, card: SlateCard | None) -> str:
         out.append(
             "<p class='ctx'><b>+CLV play</b> — none (DK/BetMGM inline with consensus)</p>"
         )
+    sbs = [s for s in card.steam_buybacks if s.event_id == game.event_id]
+    for s in sbs:
+        cmp_op = ">=" if s.side == "under" else "<="
+        bits: list[str] = []
+        if s.at_open_line is not None and s.at_open_american is not None:
+            bits.append(
+                f"{cmp_op} open: {s.side.title()} {s.at_open_line:g} "
+                f"({american_text(s.at_open_american)}, {s.at_open_book})"
+            )
+        if s.plus1p_line is not None and s.plus1p_american is not None:
+            bits.append(
+                f"+1 poss: {s.side.title()} {s.plus1p_line:g} "
+                f"({american_text(s.plus1p_american)}, {s.plus1p_book})"
+            )
+        if bits:
+            out.append(
+                f"<p class='ctx'><b>Steamed buy-back (alt)</b> — Total steamed "
+                f"{s.open_line:g}\u2192{s.curr_line:g} ({s.side.title()}): "
+                f"{_e(' · '.join(bits))}</p>"
+            )
     td_bits: list[str] = []
     for team in (game.away, game.home):
         m = card.team_darko.get(team)
@@ -746,7 +777,7 @@ def _pos_clv_box(card: SlateCard) -> str:
     )
     return (
         "<div class='slatebets'><h2>Daily +CLV Plays — ML / ATS / Total (graded-only)</h2>"
-        "<p class='sbnote'>DK/BetMGM stale-book line or +EV vs. median consensus, or open-to-now steam. "
+        "<p class='sbnote'>DK/BetMGM live stale-book line or +EV vs. median consensus (already-priced steam excluded). "
         "Never alters pricing, gates, or buys.</p>"
         "<table><tr><th>Game</th><th>Market</th><th>+CLV Play</th><th>Book</th><th>Edge / Move</th></tr>"
         f"{rows_html}</table></div>"
@@ -968,6 +999,57 @@ def _darko_watch_section(card: SlateCard) -> str:
     return "".join(parts)
 
 
+def _steam_buyback_section(card: SlateCard) -> str:
+    """Graded-only steamed total alt-line buy-back watch and season audit."""
+    if not card.steam_buybacks and not card.steam_bands:
+        return ""
+    parts = [
+        "<h2>Steamed Total Buy-Back Watch (Alt Lines · Research / Paper Only)</h2>",
+        "<p class='muted'>When a total steams 1.5+ pts from open, monitors buying back to "
+        "the original opening number (e.g. Under &gt;= open) or +1 possession past open on "
+        "DK/BetMGM alt totals (even when juiced) vs. chasing the steamed main line.</p>",
+    ]
+    if card.steam_buybacks:
+        rows_html = ""
+        for s in card.steam_buybacks:
+            at_op = (
+                f"{s.side.title()} {s.at_open_line:g} {american_text(s.at_open_american)} ({s.at_open_book})"
+                if s.at_open_line is not None and s.at_open_american is not None
+                else "—"
+            )
+            p1 = (
+                f"{s.side.title()} {s.plus1p_line:g} {american_text(s.plus1p_american)} ({s.plus1p_book})"
+                if s.plus1p_line is not None and s.plus1p_american is not None
+                else "—"
+            )
+            rows_html += (
+                f"<tr><td>{_e(et_clock(s.tip_utc))}</td><td><b>{_e(s.matchup)}</b></td>"
+                f"<td>{s.open_line:g} \u2192 {s.curr_line:g} ({s.move_pts:+.1f}p)</td>"
+                f"<td>{_e(at_op)}</td><td>{_e(p1)}</td></tr>"
+            )
+        parts.append(
+            "<table class='record'><thead><tr><th>Tip</th><th>Game</th><th>Steam</th>"
+            "<th>Buy Back (&gt;= / &lt;= Open)</th><th>Buy +1 Poss Past Open</th></tr></thead>"
+            f"<tbody>{rows_html}</tbody></table>"
+        )
+    if card.steam_bands:
+        brows = "".join(
+            f"<tr><td>{_e(b.name)}</td><td>{b.n}</td><td>{_e(b.record)}</td><td>{b.units:+.1f}</td>"
+            f"<td>{signed_pct(b.roi)}</td><td>{f'{b.se:.1f}' if b.n > 1 else 'n/a'}</td>"
+            f"<td>{b.halves[0]:+.1f} / {b.halves[1]:+.1f}</td><td>{_e(b.verdict)}</td></tr>"
+            for b in card.steam_bands
+        )
+        parts.append(
+            "<h3>Season-to-date steamed total buy-back audit</h3>"
+            f"<p class='muted'>Flat 1u at pre-tip DK/BetMGM quotes; call at {MIN_N}+ games,"
+            f" {CALL_SE:g} SE with both halves agreeing.</p>"
+            "<table class='record'><thead><tr><th>Band</th><th>Games</th><th>W-L</th><th>Units</th>"
+            "<th>ROI</th><th>SE (u)</th><th>Halves</th><th>Verdict</th></tr></thead>"
+            f"<tbody>{brows}</tbody></table>"
+        )
+    return "".join(parts)
+
+
 def render_html(card: SlateCard, podcast: PodcastView | None = None) -> str:
     """The card as HTML. ``podcast`` adds the shows' bets under each game and their
     records at the back; it never changes a row."""
@@ -1015,7 +1097,7 @@ def render_html(card: SlateCard, podcast: PodcastView | None = None) -> str:
         f"<body>{masthead}<p class='lead'>{lead}</p>{''.join(notes)}{_pos_clv_box(card)}{_darko_filter_box(card)}{body}"
         f"{_slate_bets(card)}{_summary_table(card)}{_record_table(card)}"
         f"{_integrity_line(card)}{_promotion_line(card)}{_closecheck_table(card)}"
-        f"{_darko_watch_section(card)}{_bands_table(card)}"
+        f"{_darko_watch_section(card)}{_steam_buyback_section(card)}{_bands_table(card)}"
         f"{podcast_records_block(podcast, [g.matchup for g in card.games])}{fine}</body></html>"
     )
 
@@ -1042,6 +1124,14 @@ def render_text(card: SlateCard) -> str:
                 for p in g_clv
             )
             lines.append(f"  +CLV PLAY: {items}")
+        for s in [x for x in card.steam_buybacks if x.event_id == g.event_id]:
+            bits = []
+            if s.at_open_line is not None and s.at_open_american is not None:
+                bits.append(f"at-open {s.side.title()} {s.at_open_line:g} {american_text(s.at_open_american)} ({s.at_open_book})")
+            if s.plus1p_line is not None and s.plus1p_american is not None:
+                bits.append(f"+1poss {s.side.title()} {s.plus1p_line:g} {american_text(s.plus1p_american)} ({s.plus1p_book})")
+            if bits:
+                lines.append(f"  Steamed buy-back ({s.open_line:g}->{s.curr_line:g}): {' | '.join(bits)}")
         td_bits = [
             f"{m.team} Net {m.net_dpm:+.1f} (O {m.o_dpm:+.1f}/D {m.d_dpm:+.1f}, Pace {m.x_pace:.1f})"
             for t in (g.away, g.home)

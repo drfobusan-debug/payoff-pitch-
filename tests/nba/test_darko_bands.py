@@ -387,3 +387,74 @@ def test_daily_pos_clv_team_darko_and_card_render(tmp_path: Path) -> None:
     assert "Daily +CLV Plays" in html
     assert "+CLV PLAY:" in txt
     assert "Team DARKO:" in txt
+
+
+def test_straddle_suppressed_steam_excluded_and_buyback_watch(tmp_path: Path) -> None:
+    day = Date(2026, 12, 16)
+    pdir = tmp_path / "prices" / day.isoformat()
+    pdir.mkdir(parents=True)
+    header = [
+        "captured_at", "game_date", "matchup", "event_id", "market", "side",
+        "entity", "line", "book", "american", "opposite_american", "source",
+    ]
+    # Opening board at 16:00Z: total = 227.0 across books
+    with (pdir / "board_20261216T160000Z.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        for bk in ("fanduel", "pinnacle", "draftkings", "betmgm"):
+            w.writerow(["2026-12-16T16:00:00Z", day.isoformat(), "MIA @ MEM", "ev_st", "game_total", "under", "", 227.0, bk, -110, -110, "oddsapi"])
+            w.writerow(["2026-12-16T16:00:00Z", day.isoformat(), "MIA @ MEM", "ev_st", "game_total", "over", "", 227.0, bk, -110, -110, "oddsapi"])
+    # Latest board at 18:30Z: steamed down to 224.0; DK at 223.5 and BetMGM at 224.5 (whole-number straddle)
+    with (pdir / "board_20261216T183000Z.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        for bk, ln in (("fanduel", 224.0), ("pinnacle", 224.0), ("draftkings", 223.5), ("betmgm", 224.5)):
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_st", "game_total", "under", "", ln, bk, -110, -110, "oddsapi"])
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_st", "game_total", "over", "", ln, bk, -110, -110, "oddsapi"])
+    # Alt total snapshot: includes 225.5 (must be ignored since < 227), 227.5 (-138), and 230.0 (-175)
+    with (pdir / "alt_20261216T183000Z.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        for bk, ln, am in (
+            ("draftkings", 225.5, -120),
+            ("betmgm", 227.5, -138),
+            ("draftkings", 230.0, -175),
+        ):
+            w.writerow(["2026-12-16T18:30:00Z", day.isoformat(), "MIA @ MEM", "ev_st", "alt_total", "under", "", ln, bk, am, 100, "oddsapi"])
+
+    row = _ledger_row(
+        slate_date=day.isoformat(),
+        event_id="ev_st",
+        matchup="MIA @ MEM",
+        tip_utc="2026-12-17T01:00:00Z",
+        line=224.0,
+        away_score=106,
+        home_score=113,
+    )
+    # 1. Both-sides +-0.5 straddle AND already-priced steam must produce ZERO bold +CLV plays
+    plays = darko_bands.daily_pos_clv(tmp_path, day, [row])
+    assert plays == []
+
+    # 2. Steamed buy-back strictly recommends >= 227 (227.5) and +1 poss (230.0)
+    sbs = darko_bands.daily_steam_buybacks(tmp_path, day, [row])
+    assert len(sbs) == 1
+    assert sbs[0].side == "under"
+    assert sbs[0].at_open_line == 227.5
+    assert sbs[0].at_open_american == -138.0
+    assert sbs[0].plus1p_line == 230.0
+    assert sbs[0].plus1p_american == -175.0
+
+    # 3. Season audit grades all three cohorts (total = 219 -> all 3 win)
+    sbands = darko_bands.read_steam_buyback_bands(tmp_path, [row])
+    assert [b.n for b in sbands] == [1, 1, 1]
+    assert all(b.record == "1-0" for b in sbands)
+
+    # 4. Card HTML & TXT render the steamed buy-back line and section
+    card = build_card([row], day=day, pos_clv_plays=plays, steam_buybacks=sbs, steam_bands=sbands)
+    html = render_html(card)
+    txt = render_text(card)
+    assert "Steamed buy-back (alt)" in html
+    assert "Under 227.5 (-138, BetMGM)" in html
+    assert "Under 230 (-175, DraftKings)" in html
+    assert "Steamed Total Buy-Back Watch" in html
+    assert "Steamed buy-back (227->224):" in txt

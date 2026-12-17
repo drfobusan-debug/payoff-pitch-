@@ -15,6 +15,7 @@ Nothing in this module prices, gates, tiers, or buys a bet.
 from __future__ import annotations
 
 import csv
+import gzip
 import re
 import statistics
 from collections import defaultdict
@@ -43,6 +44,31 @@ DARKO_LOOKBACK_DAYS = 14
 _ALERT_RE = re.compile(r"^([A-Z]{2,4})\s+(.+?):\s+(.*?)\s*->\s*(.*?)$")
 _OUT_STATUSES = {"out"}
 _GTD_STATUSES = {"doubtful", "questionable", "day-to-day", "gtd"}
+
+
+@dataclass(frozen=True)
+class SteamBuybackPlay:
+    """Graded-only steamed total alt-line buy-back (>= open or +1 possession past open)."""
+
+    event_id: str
+    matchup: str
+    tip_utc: str
+    side: str  # "under" | "over"
+    open_line: float
+    curr_line: float
+    move_pts: float
+    at_open_book: str | None
+    at_open_line: float | None
+    at_open_american: float | None
+    plus1p_book: str | None
+    plus1p_line: float | None
+    plus1p_american: float | None
+
+
+def _open_csv(fp: Path):
+    if fp.suffix == ".gz":
+        return gzip.open(fp, "rt", newline="", encoding="utf-8")
+    return fp.open("r", newline="", encoding="utf-8")
 
 
 @dataclass(frozen=True)
@@ -309,15 +335,14 @@ def daily_pos_clv(
         return []
 
     day_dir = data_dir / "prices" / day.isoformat()
-    board_files = sorted(day_dir.glob("board_*.csv")) if day_dir.exists() else []
+    board_files = sorted(day_dir.glob("board_*.csv*")) if day_dir.exists() else []
 
-    # Collect earliest & latest pre-tip quotes per event from archived board snapshots.
-    first_snap: dict[str, dict[str, list[dict[str, str]]]] = {}
+    # Collect latest pre-tip quotes per event from archived board snapshots.
     last_snap: dict[str, dict[str, list[dict[str, str]]]] = {}
     for fp in board_files:
         per_ev: dict[str, list[dict[str, str]]] = defaultdict(list)
         try:
-            with fp.open(newline="", encoding="utf-8") as fh:
+            with _open_csv(fp) as fh:
                 for row in csv.DictReader(fh):
                     eid = row.get("event_id", "")
                     if eid not in by_ev_rows:
@@ -336,8 +361,6 @@ def daily_pos_clv(
             by_m: dict[str, list[dict[str, str]]] = defaultdict(list)
             for q in ev_q:
                 by_m[q["market"]].append(q)
-            if eid not in first_snap:
-                first_snap[eid] = by_m
             last_snap[eid] = by_m
 
     plays: list[PosClvPlay] = []
@@ -390,7 +413,6 @@ def daily_pos_clv(
         matchup = matchup_by_ev[eid]
         away, _, home = matchup.partition(" @ ")
         cur = last_snap.get(eid)
-        opn = first_snap.get(eid)
 
         if cur is not None:
             # --- 1. TOTAL ---
@@ -408,36 +430,24 @@ def daily_pos_clv(
                         exec_tot[(q["book"], q["side"].lower())] = (ln, am)
                 if book_tot_lines:
                     cons_tot = statistics.median(book_tot_lines.values())
-                    open_tot_lines = {
-                        q["book"]: float(q["line"])
-                        for q in (opn.get("game_total", []) if opn else [])
-                        if q.get("line") not in ("", None)
-                    }
-                    common_tot = set(book_tot_lines) & set(open_tot_lines)
-                    if len(common_tot) >= 2:
-                        open_tot = statistics.median(open_tot_lines[b] for b in common_tot)
-                        curr_tot_common = statistics.median(book_tot_lines[b] for b in common_tot)
-                        tot_move = curr_tot_common - open_tot
-                    else:
-                        open_tot = None
-                        curr_tot_common = cons_tot
-                        tot_move = 0.0
-                    for side in ("under", "over"):
-                        cands = [
-                            (bk, ln, am)
-                            for (bk, sd), (ln, am) in exec_tot.items()
-                            if sd == side
-                        ]
+                    u_cands = [(bk, ln, am) for (bk, sd), (ln, am) in exec_tot.items() if sd == "under"]
+                    o_cands = [(bk, ln, am) for (bk, sd), (ln, am) in exec_tot.items() if sd == "over"]
+                    u_gap = (max(c[1] for c in u_cands) - cons_tot) if u_cands else -99.0
+                    o_gap = (cons_tot - min(c[1] for c in o_cands)) if o_cands else -99.0
+                    straddle_tot = (
+                        u_gap >= line_gap_min
+                        and o_gap >= line_gap_min
+                        and max(u_gap, o_gap) < 1.0
+                    )
+                    for side, cands in (("under", u_cands), ("over", o_cands)):
                         if not cands:
                             continue
                         if side == "under":
                             best_bk, best_ln, best_am = max(cands, key=lambda x: (x[1], x[2]))
                             gap = best_ln - cons_tot
-                            steam_for = -tot_move
                         else:
                             best_bk, best_ln, best_am = min(cands, key=lambda x: (x[1], -x[2]))
                             gap = cons_tot - best_ln
-                            steam_for = tot_move
                         best_ev_cand: tuple[float, str, float, float] | None = None
                         for bk, ln, am in cands:
                             nv = _median_novig(tot_q, "over", "under", line=ln)
@@ -447,7 +457,7 @@ def daily_pos_clv(
                             ev = fair_p * _profit(am) - (1.0 - fair_p)
                             if ev > 0.0 and (best_ev_cand is None or ev > best_ev_cand[0]):
                                 best_ev_cand = (ev, bk, ln, am)
-                        if gap >= line_gap_min:
+                        if gap >= line_gap_min and not straddle_tot:
                             plays.append(
                                 PosClvPlay(
                                     event_id=eid,
@@ -476,20 +486,6 @@ def daily_pos_clv(
                                     kind="stale_ev",
                                 )
                             )
-                        elif steam_for >= steam_pts_min and gap >= 0.0:
-                            plays.append(
-                                PosClvPlay(
-                                    event_id=eid,
-                                    matchup=matchup,
-                                    market="Total",
-                                    selection=f"{side.title()} {best_ln:g}",
-                                    book=_book_label(best_bk),
-                                    line=best_ln,
-                                    american=best_am,
-                                    detail=f"steam {open_tot:g}->{curr_tot_common:g}",
-                                    kind="steam",
-                                )
-                            )
 
             # --- 2. ATS (SPREAD) ---
             ats_q = cur.get("game_ats", [])
@@ -507,27 +503,19 @@ def daily_pos_clv(
                         exec_ats[(q["book"], q["side"])] = (ln, am)
                 if home_lines:
                     cons_home = statistics.median(home_lines.values())
-                    open_home_lines = {
-                        q["book"]: float(q["line"])
-                        for q in (opn.get("game_ats", []) if opn else [])
-                        if q.get("side") == home and q.get("line") not in ("", None)
-                    }
-                    common_ats = set(home_lines) & set(open_home_lines)
-                    if len(common_ats) >= 2:
-                        open_home = statistics.median(open_home_lines[b] for b in common_ats)
-                        curr_home_common = statistics.median(home_lines[b] for b in common_ats)
-                        home_move = curr_home_common - open_home
-                    else:
-                        home_move = 0.0
-                    for team, cons_line, steam_for in (
-                        (home, cons_home, -home_move),
-                        (away, -cons_home, home_move),
+                    h_cands = [(bk, ln, am) for (bk, sd), (ln, am) in exec_ats.items() if sd == home]
+                    a_cands = [(bk, ln, am) for (bk, sd), (ln, am) in exec_ats.items() if sd == away]
+                    h_gap = (max(c[1] for c in h_cands) - cons_home) if h_cands else -99.0
+                    a_gap = (max(c[1] for c in a_cands) - (-cons_home)) if a_cands else -99.0
+                    straddle_ats = (
+                        h_gap >= line_gap_min
+                        and a_gap >= line_gap_min
+                        and max(h_gap, a_gap) < 1.0
+                    )
+                    for team, cons_line, cands in (
+                        (home, cons_home, h_cands),
+                        (away, -cons_home, a_cands),
                     ):
-                        cands = [
-                            (bk, ln, am)
-                            for (bk, sd), (ln, am) in exec_ats.items()
-                            if sd == team
-                        ]
                         if not cands:
                             continue
                         best_bk, best_ln, best_am = max(cands, key=lambda x: (x[1], x[2]))
@@ -543,7 +531,7 @@ def daily_pos_clv(
                             ev = nv[0] * _profit(am) - (1.0 - nv[0])
                             if ev > 0.0 and (best_ev_cand is None or ev > best_ev_cand[0]):
                                 best_ev_cand = (ev, bk, ln, am)
-                        if gap >= line_gap_min:
+                        if gap >= line_gap_min and not straddle_ats:
                             plays.append(
                                 PosClvPlay(
                                     event_id=eid,
@@ -572,34 +560,13 @@ def daily_pos_clv(
                                     kind="stale_ev",
                                 )
                             )
-                        elif steam_for >= steam_pts_min and gap >= 0.0:
-                            plays.append(
-                                PosClvPlay(
-                                    event_id=eid,
-                                    matchup=matchup,
-                                    market="ATS",
-                                    selection=f"{team} {best_ln:+g}",
-                                    book=_book_label(best_bk),
-                                    line=best_ln,
-                                    american=best_am,
-                                    detail=f"steam {steam_for:+.1f} pt toward {team}",
-                                    kind="steam",
-                                )
-                            )
 
             # --- 3. MONEYLINE ---
             ml_q = cur.get("game_ml", [])
             if ml_q and away and home:
                 nv_now = _median_novig(ml_q, home, away)
-                opn_ml = opn.get("game_ml", []) if opn else []
-                common_ml = {q["book"] for q in ml_q} & {q["book"] for q in opn_ml}
-                nv_now_c = _median_novig(ml_q, home, away, allowed_books=common_ml) if len(common_ml) >= 2 else None
-                nv_open_c = _median_novig(opn_ml, home, away, allowed_books=common_ml) if len(common_ml) >= 2 else None
                 if nv_now is not None:
-                    for team, fair_p, now_c, open_c in (
-                        (home, nv_now[0], nv_now_c[0] if nv_now_c else None, nv_open_c[0] if nv_open_c else None),
-                        (away, nv_now[1], nv_now_c[1] if nv_now_c else None, nv_open_c[1] if nv_open_c else None),
-                    ):
+                    for team, fair_p in ((home, nv_now[0]), (away, nv_now[1])):
                         cands = [
                             (q["book"], float(q["american"]))
                             for q in ml_q
@@ -609,7 +576,6 @@ def daily_pos_clv(
                             continue
                         best_bk, best_am = max(cands, key=lambda x: x[1])
                         ev = fair_p * _profit(best_am) - (1.0 - fair_p)
-                        mv = (now_c - open_c) if (now_c is not None and open_c is not None) else 0.0
                         if ev > 0.0:
                             plays.append(
                                 PosClvPlay(
@@ -622,20 +588,6 @@ def daily_pos_clv(
                                     american=best_am,
                                     detail=f"stale +{ev * 100:.1f}% EV vs consensus",
                                     kind="stale_ev",
-                                )
-                            )
-                        elif mv >= steam_prob_min and _implied(best_am) <= fair_p + 0.025:
-                            plays.append(
-                                PosClvPlay(
-                                    event_id=eid,
-                                    matchup=matchup,
-                                    market="ML",
-                                    selection=f"{team} ML",
-                                    book=_book_label(best_bk),
-                                    line=None,
-                                    american=best_am,
-                                    detail=f"steam {mv * 100:+.1f}% prob",
-                                    kind="steam",
                                 )
                             )
         else:
@@ -947,6 +899,295 @@ def read_bands(data_dir: Path, graded_rows: Iterable[LedgerRow]) -> list[BandRea
                     b.close_rois.append(c_roi)
 
     return [bands["off_stale"], bands["off_all"], bands["def_stale"], bands["def_all"]]
+
+
+def _pick_buyback_alts(
+    alt_cands: list[tuple[str, float, float]],
+    side: str,
+    open_line: float,
+) -> tuple[tuple[str, float, float] | None, tuple[str, float, float] | None]:
+    """Return (at_open, plus_1_poss) best DK/BetMGM alt quotes for a steamed total.
+
+    For a steamed Under (e.g. open 227 -> 224), only recommends ``line >= open_line``
+    (at_open in ``[open, open + 1.0]``, plus_1_poss in ``[open + 2.0, open + 3.5]``).
+    For a steamed Over (e.g. open 220 -> 223), only recommends ``line <= open_line``
+    (at_open in ``[open - 1.0, open]``, plus_1_poss in ``[open - 3.5, open - 2.0]``).
+    """
+    if side == "under":
+        ge_open = [x for x in alt_cands if open_line <= x[1] <= open_line + 1.0]
+        plus_1p = [x for x in alt_cands if (open_line + 2.0) <= x[1] <= (open_line + 3.5)]
+        target_1p = open_line + 3.0
+    else:
+        ge_open = [x for x in alt_cands if (open_line - 1.0) <= x[1] <= open_line]
+        plus_1p = [x for x in alt_cands if (open_line - 3.5) <= x[1] <= (open_line - 2.0)]
+        target_1p = open_line - 3.0
+    at_open = max(ge_open, key=lambda x: (-abs(x[1] - open_line), x[2])) if ge_open else None
+    p1 = max(plus_1p, key=lambda x: (-abs(x[1] - target_1p), x[2])) if plus_1p else None
+    return at_open, p1
+
+
+def daily_steam_buybacks(
+    data_dir: Path,
+    day: Date,
+    rows: Sequence[LedgerRow],
+    *,
+    min_steam_pts: float = 1.5,
+) -> list[SteamBuybackPlay]:
+    """Identify steamed totals (>= ``min_steam_pts`` on common books) and the best
+    DK/BetMGM alt-total buy-back quotes at ``>= open`` (or ``<= open`` for Over)
+    and ``+1 possession`` past the original opening number.
+    """
+    tips: dict[str, datetime] = {}
+    tip_str: dict[str, str] = {}
+    matchup_by_ev: dict[str, str] = {}
+    for r in rows:
+        matchup_by_ev[r.event_id] = r.matchup
+        if r.event_id not in tips and r.tip_utc:
+            tip_str[r.event_id] = r.tip_utc
+            t = parse_utc(r.tip_utc)
+            if t is not None:
+                tips[r.event_id] = t
+    if not matchup_by_ev:
+        return []
+
+    day_dir = data_dir / "prices" / day.isoformat()
+    if not day_dir.exists():
+        return []
+    bfiles = sorted(day_dir.glob("board_*.csv*"))
+    if len(bfiles) < 2:
+        return []
+
+    first_tot: dict[str, dict[str, float]] = {}
+    last_tot: dict[str, dict[str, float]] = {}
+    for fp in bfiles:
+        ev_main: dict[str, dict[str, float]] = defaultdict(dict)
+        try:
+            with _open_csv(fp) as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("market") != "game_total":
+                        continue
+                    eid = row.get("event_id", "")
+                    if eid not in matchup_by_ev:
+                        continue
+                    cap = parse_utc(row.get("captured_at", ""))
+                    tip = tips.get(eid)
+                    if cap is not None and tip is not None and cap >= tip:
+                        continue
+                    try:
+                        ln = float(row["line"])
+                    except (ValueError, TypeError):
+                        continue
+                    ev_main[eid][row["book"]] = ln
+        except OSError:
+            continue
+        for eid, bm in ev_main.items():
+            if eid not in first_tot:
+                first_tot[eid] = bm
+            last_tot[eid] = bm
+
+    last_alt: dict[tuple[str, str], list[tuple[str, float, float]]] = {}
+    for fp in sorted(day_dir.glob("*.csv*")):
+        if fp.name.startswith("board_"):
+            continue
+        ev_alt: dict[tuple[str, str], list[tuple[str, float, float]]] = defaultdict(list)
+        try:
+            with _open_csv(fp) as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("market") != "alt_total" or row.get("book") not in EXEC_BOOKS:
+                        continue
+                    eid = row.get("event_id", "")
+                    if eid not in matchup_by_ev:
+                        continue
+                    cap = parse_utc(row.get("captured_at", ""))
+                    tip = tips.get(eid)
+                    if cap is not None and tip is not None and cap >= tip:
+                        continue
+                    try:
+                        ln, am = float(row["line"]), float(row["american"])
+                    except (ValueError, TypeError):
+                        continue
+                    ev_alt[(eid, row["side"].lower())].append((row["book"], ln, am))
+        except OSError:
+            continue
+        for k, cands in ev_alt.items():
+            last_alt[k] = cands
+
+    def _book_label(book: str) -> str:
+        return {"draftkings": "DraftKings", "betmgm": "BetMGM"}.get(book, book)
+
+    out: list[SteamBuybackPlay] = []
+    for eid, cur_bm in last_tot.items():
+        opn_bm = first_tot.get(eid, {})
+        common = set(cur_bm) & set(opn_bm)
+        if len(common) < 2:
+            continue
+        opn = statistics.median(opn_bm[b] for b in common)
+        cur = statistics.median(cur_bm[b] for b in common)
+        mv = cur - opn
+        if abs(mv) < min_steam_pts:
+            continue
+        side = "under" if mv <= -min_steam_pts else "over"
+        at_open, p1 = _pick_buyback_alts(last_alt.get((eid, side), []), side, opn)
+        if at_open is None and p1 is None:
+            continue
+        out.append(
+            SteamBuybackPlay(
+                event_id=eid,
+                matchup=matchup_by_ev[eid],
+                tip_utc=tip_str.get(eid, ""),
+                side=side,
+                open_line=opn,
+                curr_line=cur,
+                move_pts=round(mv, 2),
+                at_open_book=_book_label(at_open[0]) if at_open else None,
+                at_open_line=at_open[1] if at_open else None,
+                at_open_american=at_open[2] if at_open else None,
+                plus1p_book=_book_label(p1[0]) if p1 else None,
+                plus1p_line=p1[1] if p1 else None,
+                plus1p_american=p1[2] if p1 else None,
+            )
+        )
+    out.sort(key=lambda p: (-abs(p.move_pts), p.matchup))
+    return out
+
+
+def read_steam_buyback_bands(
+    data_dir: Path,
+    graded: Sequence[LedgerRow],
+    *,
+    min_steam_pts: float = 1.5,
+) -> list[BandRead]:
+    """Season-to-date graded audit comparing steamed totals: chased main line vs.
+    buying back ``>= open`` vs. buying ``+1 possession`` past open on DK/BetMGM alt totals.
+    """
+    scores: dict[tuple[str, str], int] = {}
+    tips: dict[tuple[str, str], datetime] = {}
+    by_day: dict[str, set[str]] = defaultdict(set)
+    for r in graded:
+        if r.away_score is None or r.home_score is None or r.outcome == "void":
+            continue
+        k = (r.slate_date, r.event_id)
+        scores[k] = int(r.away_score) + int(r.home_score)
+        by_day[r.slate_date].add(r.event_id)
+        if k not in tips and r.tip_utc:
+            t = parse_utc(r.tip_utc)
+            if t is not None:
+                tips[k] = t
+
+    bands = {
+        "main": BandRead(name=f"Steam Total (>={min_steam_pts:g}p): Chased Main Line"),
+        "at_open": BandRead(name=f"Steam Total (>={min_steam_pts:g}p): Buy Back >= Open (Alt)"),
+        "plus1p": BandRead(name=f"Steam Total (>={min_steam_pts:g}p): Buy +1 Poss Past Open (Alt)"),
+    }
+
+    for dstr in sorted(by_day):
+        pdir = data_dir / "prices" / dstr
+        if not pdir.exists():
+            continue
+        bfiles = sorted(pdir.glob("board_*.csv*"))
+        if len(bfiles) < 2:
+            continue
+        eids = by_day[dstr]
+        first_tot: dict[str, dict[str, float]] = {}
+        last_tot: dict[str, dict[str, float]] = {}
+        last_exec_main: dict[tuple[str, str], list[tuple[str, float, float]]] = {}
+        for fp in bfiles:
+            ev_main: dict[str, dict[str, float]] = defaultdict(dict)
+            ev_exec: dict[tuple[str, str], list[tuple[str, float, float]]] = defaultdict(list)
+            try:
+                with _open_csv(fp) as fh:
+                    for row in csv.DictReader(fh):
+                        if row.get("market") != "game_total":
+                            continue
+                        eid = row.get("event_id", "")
+                        if eid not in eids:
+                            continue
+                        cap = parse_utc(row.get("captured_at", ""))
+                        tip = tips.get((dstr, eid))
+                        if cap is not None and tip is not None and cap >= tip:
+                            continue
+                        try:
+                            ln, am = float(row["line"]), float(row["american"])
+                        except (ValueError, TypeError):
+                            continue
+                        ev_main[eid][row["book"]] = ln
+                        if row["book"] in EXEC_BOOKS:
+                            ev_exec[(eid, row["side"].lower())].append((row["book"], ln, am))
+            except OSError:
+                continue
+            for eid, bm in ev_main.items():
+                if eid not in first_tot:
+                    first_tot[eid] = bm
+                last_tot[eid] = bm
+            for ek, cands in ev_exec.items():
+                last_exec_main[ek] = cands
+
+        last_alt: dict[tuple[str, str], list[tuple[str, float, float]]] = {}
+        for fp in sorted(pdir.glob("*.csv*")):
+            if fp.name.startswith("board_"):
+                continue
+            ev_alt: dict[tuple[str, str], list[tuple[str, float, float]]] = defaultdict(list)
+            try:
+                with _open_csv(fp) as fh:
+                    for row in csv.DictReader(fh):
+                        if row.get("market") != "alt_total" or row.get("book") not in EXEC_BOOKS:
+                            continue
+                        eid = row.get("event_id", "")
+                        if eid not in eids:
+                            continue
+                        cap = parse_utc(row.get("captured_at", ""))
+                        tip = tips.get((dstr, eid))
+                        if cap is not None and tip is not None and cap >= tip:
+                            continue
+                        try:
+                            ln, am = float(row["line"]), float(row["american"])
+                        except (ValueError, TypeError):
+                            continue
+                        ev_alt[(eid, row["side"].lower())].append((row["book"], ln, am))
+            except OSError:
+                continue
+            for ek, cands in ev_alt.items():
+                last_alt[ek] = cands
+
+        for eid in sorted(last_tot):
+            cur_bm = last_tot[eid]
+            opn_bm = first_tot.get(eid, {})
+            common = set(cur_bm) & set(opn_bm)
+            if len(common) < 2:
+                continue
+            opn = statistics.median(opn_bm[b] for b in common)
+            cur = statistics.median(cur_bm[b] for b in common)
+            mv = cur - opn
+            if abs(mv) < min_steam_pts:
+                continue
+            side = "under" if mv <= -min_steam_pts else "over"
+            tot_pts = scores[(dstr, eid)]
+
+            mc = last_exec_main.get((eid, side), [])
+            if mc:
+                _, m_ln, m_am = (
+                    max(mc, key=lambda x: (x[1], x[2]))
+                    if side == "under"
+                    else min(mc, key=lambda x: (x[1], -x[2]))
+                )
+                pnl = _grade_total(tot_pts, side, m_ln, m_am)
+                if pnl is not None:
+                    bands["main"].pnls.append(pnl)
+                    bands["main"].games.append(pnl)
+
+            at_open, p1 = _pick_buyback_alts(last_alt.get((eid, side), []), side, opn)
+            if at_open is not None:
+                pnl = _grade_total(tot_pts, side, at_open[1], at_open[2])
+                if pnl is not None:
+                    bands["at_open"].pnls.append(pnl)
+                    bands["at_open"].games.append(pnl)
+            if p1 is not None:
+                pnl = _grade_total(tot_pts, side, p1[1], p1[2])
+                if pnl is not None:
+                    bands["plus1p"].pnls.append(pnl)
+                    bands["plus1p"].games.append(pnl)
+
+    return [bands["main"], bands["at_open"], bands["plus1p"]]
 
 
 def lines(reads: list[BandRead]) -> list[str]:
