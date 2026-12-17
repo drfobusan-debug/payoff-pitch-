@@ -6,10 +6,10 @@
     "status": "confirmed"
   },
   "CAR": {
-    "name": "Pyotr Kochetkov",
-    "player_id": 8481611,
+    "name": "Brandon Bussi",
+    "player_id": 8483548,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "CBJ": {
     "name": "Cam Talbot",
@@ -24,10 +24,10 @@
     "status": "confirmed"
   },
   "DAL": {
-    "name": "Jake Oettinger",
-    "player_id": 8479979,
+    "name": "Casey DeSmith",
+    "player_id": 8479193,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "DET": {
     "name": "Michal Postava",
@@ -39,7 +39,7 @@
     "name": "Devon Levi",
     "player_id": 8482221,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "LAK": {
     "name": "Darcy Kuemper",
@@ -87,7 +87,7 @@
     "name": "Karel Vejmelka",
     "player_id": 8478872,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "WSH": {
     "name": "Logan Thompson",
