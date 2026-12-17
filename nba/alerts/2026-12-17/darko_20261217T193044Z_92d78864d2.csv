@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-17T19:30:44Z,2026-12-17,1dd29cca19d34e7c3ce46c2f17be593f,ATL @ DEN,DEN,Kris Dunn,Day-To-Day,Out,0.6608,20.652,-0.737,0.67,0.62,0.0,0.67,,0.0
+2026-12-17T19:30:44Z,2026-12-17,1dd29cca19d34e7c3ce46c2f17be593f,ATL @ DEN,DEN,Derrick Jones Jr.,Day-To-Day,Out,1.2131,26.773,-0.737,1.09,0.59,0.0,1.09,,0.0
+2026-12-17T19:30:44Z,2026-12-17,1dd29cca19d34e7c3ce46c2f17be593f,ATL @ DEN,DEN,Rui Hachimura,Day-To-Day,Out,-1.016,29.624,-0.737,0.21,-0.21,0.0,0.21,,
