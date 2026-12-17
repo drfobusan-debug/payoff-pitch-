@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-102974",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "c86511fb4d5d9f3fb4fa604a74261e68e8e7c4d6",
+ "picks": [
+  {
+   "pick_id": "f8551ef5d998",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102974",
+   "episode_title": "College Basketball Picks for Thursday, December 17 from Adam Burke",
+   "published": "2026-12-17T15:49:03+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Bethune-Cookman",
+   "opponent": null,
+   "side": null,
+   "line": 24.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Bethune-Cookman +24.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-thursday-december-17-from-adam-burke/",
+   "description": "Bethune-Cookman +24.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "a6fe56a69fdd",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102974",
+   "episode_title": "College Basketball Picks for Thursday, December 17 from Adam Burke",
+   "published": "2026-12-17T15:49:03+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "UC Davis",
+   "opponent": "Idaho State Bengals",
+   "side": null,
+   "line": -5.5,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "UC Davis -5.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-thursday-december-17-from-adam-burke/",
+   "description": "UC Davis -5.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
