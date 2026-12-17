@@ -29,7 +29,7 @@ from engine_common.podcasts.render import game_block as podcast_game_block
 from engine_common.podcasts.render import records_block as podcast_records_block
 from engine_common.promotion import BAR_TEXT, MIN_BUYS, Promotion
 from nba_engine.audit import scorecard
-from nba_engine.audit.darko_bands import DarkoPick
+from nba_engine.audit.darko_bands import DarkoPick, PosClvPlay, TeamDarkoMetrics
 from nba_engine.audit.ledger import LedgerRow, timely_close
 from nba_engine.audit.settle import LOSS, WIN
 from nba_engine.data import teamnames
@@ -224,6 +224,8 @@ class SlateCard:
     bands: tuple[BandRead, ...] = ()
     darko_picks: tuple[DarkoPick, ...] = ()
     darko_bands: tuple[BandRead, ...] = ()
+    pos_clv_plays: tuple[PosClvPlay, ...] = ()
+    team_darko: Mapping[str, TeamDarkoMetrics] = field(default_factory=dict)
     promotions: tuple[Promotion, ...] = ()
     closecheck: tuple[closecheck.BucketRead, ...] = ()
 
@@ -260,6 +262,8 @@ def build_card(
     bands: Sequence[BandRead] = (),
     darko_picks: Sequence[DarkoPick] = (),
     darko_bands: Sequence[BandRead] = (),
+    pos_clv_plays: Sequence[PosClvPlay] = (),
+    team_darko: Mapping[str, TeamDarkoMetrics] = (),
 ) -> SlateCard:
     """Group the rows of record by game, in tip-off order. Reads rows, never writes them."""
     ordered = board_order(rows)
@@ -294,6 +298,8 @@ def build_card(
         bands=tuple(bands),
         darko_picks=tuple(darko_picks),
         darko_bands=tuple(darko_bands),
+        pos_clv_plays=tuple(pos_clv_plays),
+        team_darko=dict(team_darko) if team_darko else {},
         promotions=tuple(_promotions(graded)),
         closecheck=tuple(_closecheck(graded)),
     )
@@ -665,11 +671,45 @@ def _game_bets(game: GameCard) -> str:
     )
 
 
-def _game_section(game: GameCard, podcast: PodcastView | None = None) -> str:
+def _clv_and_team_darko(game: GameCard, card: SlateCard | None) -> str:
+    """Per-game bold +CLV play callout (ML / ATS / Total) and team DARKO metrics."""
+    if card is None:
+        return ""
+    out: list[str] = []
+    mine = [p for p in card.pos_clv_plays if p.event_id == game.event_id]
+    if mine:
+        items = " · ".join(
+            f"{p.market.upper()} {p.selection} ({american_text(p.american)}, {p.book} — {p.detail})"
+            for p in mine
+        )
+        out.append(f"<p class='ctx'><b>+CLV PLAY: {_e(items)}</b></p>")
+    else:
+        out.append(
+            "<p class='ctx'><b>+CLV play</b> — none (DK/BetMGM inline with consensus)</p>"
+        )
+    td_bits: list[str] = []
+    for team in (game.away, game.home):
+        m = card.team_darko.get(team)
+        if m is not None:
+            td_bits.append(
+                f"{m.team}: Net {m.net_dpm:+.1f} (O {m.o_dpm:+.1f} / D {m.d_dpm:+.1f}, "
+                f"Pace {m.x_pace:.1f}, top {m.top_player} {m.top_dpm:+.1f})"
+            )
+    if td_bits:
+        out.append(f"<p class='ctx'><b>Team DARKO</b> — {_e(' · '.join(td_bits))}</p>")
+    return "".join(out)
+
+
+def _game_section(
+    game: GameCard,
+    podcast: PodcastView | None = None,
+    *,
+    card: SlateCard | None = None,
+) -> str:
     return (
         f"<div class='game'><div class='keep'><h2>{_e(game.title)}<span class='kick'>{_e(game.tip_et)}</span></h2>"
         f"{_market_line(game)}{_board_table(game)}</div>{_team_panel(game)}"
-        f"{_context(game)}<div class='keep'>{_others_line(game)}"
+        f"{_clv_and_team_darko(game, card)}{_context(game)}<div class='keep'>{_others_line(game)}"
         f"{_game_bets(game)}</div>{podcast_game_block(podcast, game.matchup)}</div>"
     )
 
@@ -689,6 +729,27 @@ def _slate_bets(card: SlateCard) -> str:
         "<div class='slatebets'><h2>Today's best bets</h2>"
         f"<p class='sbnote'>{len(buys)} buy(s), in tip-off order, strongest first within a game:</p>"
         f"<ul class='bets big'>{items}</ul></div>"
+    )
+
+
+def _pos_clv_box(card: SlateCard) -> str:
+    """Top-of-card summary of live +CLV plays (ML / ATS / Total) on today's slate."""
+    if not card.pos_clv_plays:
+        return ""
+    rows_html = "".join(
+        f"<tr><td><b>{_e(p.matchup)}</b></td>"
+        f"<td><b>{_e(p.market.upper())}</b></td>"
+        f"<td><b>{_e(p.selection)} {american_text(p.american)}</b></td>"
+        f"<td>{_e(p.book)}</td>"
+        f"<td>{_e(p.detail)}</td></tr>"
+        for p in card.pos_clv_plays
+    )
+    return (
+        "<div class='slatebets'><h2>Daily +CLV Plays — ML / ATS / Total (graded-only)</h2>"
+        "<p class='sbnote'>DK/BetMGM stale-book line or +EV vs. median consensus, or open-to-now steam. "
+        "Never alters pricing, gates, or buys.</p>"
+        "<table><tr><th>Game</th><th>Market</th><th>+CLV Play</th><th>Book</th><th>Edge / Move</th></tr>"
+        f"{rows_html}</table></div>"
     )
 
 
@@ -936,7 +997,7 @@ def render_html(card: SlateCard, podcast: PodcastView | None = None) -> str:
             " (no_model). Market numbers and EV against the consensus fair are shown as"
             " recorded.</p>"
         )
-    body = "".join(_game_section(g, podcast) for g in card.games)
+    body = "".join(_game_section(g, podcast, card=card) for g in card.games)
     passes = ", ".join(card.passes) or "none"
     fine = (
         "<p class='fine'>Methodology: the consensus fair is the median no-vig probability across"
@@ -951,7 +1012,7 @@ def render_html(card: SlateCard, podcast: PodcastView | None = None) -> str:
     return (
         "<!DOCTYPE html><html><head><meta charset='utf-8'>"
         f"<style>{_STYLE}{PODCAST_CSS if podcast else ''}</style></head>"
-        f"<body>{masthead}<p class='lead'>{lead}</p>{''.join(notes)}{_darko_filter_box(card)}{body}"
+        f"<body>{masthead}<p class='lead'>{lead}</p>{''.join(notes)}{_pos_clv_box(card)}{_darko_filter_box(card)}{body}"
         f"{_slate_bets(card)}{_summary_table(card)}{_record_table(card)}"
         f"{_integrity_line(card)}{_promotion_line(card)}{_closecheck_table(card)}"
         f"{_darko_watch_section(card)}{_bands_table(card)}"
@@ -974,6 +1035,20 @@ def render_text(card: SlateCard) -> str:
         lines.append("")
     for g in card.games:
         lines.append(f"{g.tip_et}  {g.title}")
+        g_clv = [p for p in card.pos_clv_plays if p.event_id == g.event_id]
+        if g_clv:
+            items = "; ".join(
+                f"{p.market.upper()} {p.selection} {american_text(p.american)} ({p.book}, {p.detail})"
+                for p in g_clv
+            )
+            lines.append(f"  +CLV PLAY: {items}")
+        td_bits = [
+            f"{m.team} Net {m.net_dpm:+.1f} (O {m.o_dpm:+.1f}/D {m.d_dpm:+.1f}, Pace {m.x_pace:.1f})"
+            for t in (g.away, g.home)
+            if (m := card.team_darko.get(t)) is not None
+        ]
+        if td_bits:
+            lines.append(f"  Team DARKO: {' | '.join(td_bits)}")
         if g.context.darko is not None and g.context.darko.flagged:
             lines.append(f"  DARKO [{g.context.darko.badge_text()}]: {g.context.darko.summary_line()}")
         for market in MAIN_MARKETS:

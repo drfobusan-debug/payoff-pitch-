@@ -717,6 +717,7 @@ def cmd_card(args: argparse.Namespace) -> int:
     if not rows:
         print(f"{day}: no priced ledger pass to card; record one with `capture --record TAG`")
         return 1
+    untipped: set[str] | None = None
     if args.late:
         now = datetime.now(timezone.utc)
         untipped = {r.event_id for r in rows if (t := parse_utc(r.tip_utc)) is not None and t > now}
@@ -740,6 +741,9 @@ def cmd_card(args: argparse.Namespace) -> int:
     darko.ensure_snapshot(root, day, fetch=not args.offline)
     darko_picks = darko_bands.daily_picks(root, day, rows, ctx)
     darko_audit = darko_bands.read_bands(root, graded) if graded else []
+    live_rows = [r for r in rows if r.event_id in untipped] if untipped is not None else rows
+    pos_clv_plays = darko_bands.daily_pos_clv(root, day, live_rows)
+    team_darko = darko_bands.team_darko_metrics(root, day)
     card = build_card(
         rows,
         day=day,
@@ -749,6 +753,8 @@ def cmd_card(args: argparse.Namespace) -> int:
         bands=bands,
         darko_picks=darko_picks,
         darko_bands=darko_audit,
+        pos_clv_plays=pos_clv_plays,
+        team_darko=team_darko,
     )
     if cfg.state_sync and not args.no_sync:
         podcast_state.auto_pull(store_dir())
