@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-17T00:37:33Z,2026-12-16,17d31bfbbb6873458ab165e698b20714,SAC @ OKC,settled,line steady over the last 2 poll(s),"{""ml"": 0.8503138466746085, ""spread"": -15.0, ""total"": 224.5}","{""ml"": 0.8503138466746085, ""spread"": -15.0, ""total"": 224.5}"
+2026-12-17T00:37:33Z,2026-12-16,7e166451c3b8a399a026860b1dd00ab6,MIL @ HOU,settled,line steady over the last 2 poll(s),"{""ml"": 0.8800000000000001, ""spread"": -16.5, ""total"": 231.25}","{""ml"": 0.8800000000000001, ""spread"": -16.5, ""total"": 231.25}"

@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-17T00:35:30Z,2026-12-16,7e166451c3b8a399a026860b1dd00ab6,MIL @ HOU,spread_move,home spread -15.5 -> -16.5,-15.5,-16.5
+2026-12-17T00:35:30Z,2026-12-16,7e166451c3b8a399a026860b1dd00ab6,MIL @ HOU,injury,MIL Kyle Kuzma: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-17T00:35:30Z,2026-12-16,17d31bfbbb6873458ab165e698b20714,SAC @ OKC,injury,OKC Isaiah Hartenstein: Day-To-Day -> Out,Day-To-Day,Out
