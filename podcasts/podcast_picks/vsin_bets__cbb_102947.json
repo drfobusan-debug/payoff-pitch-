@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-102947",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "326c82f4aaa26734f36ebc09f7195997d7a37878",
+ "picks": [
+  {
+   "pick_id": "72284478fbe7",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-102947",
+   "episode_title": "Illinois State vs. Murray State Basketball Prediction: Thursday, December 17, 2026",
+   "published": "2026-12-17T02:35:00+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Illinois State",
+   "opponent": "Murray State",
+   "side": null,
+   "line": 9.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Illinois State +9",
+   "reason": "https://vsin.com/college-basketball/illinois-state-vs-murray-state-basketball-prediction-thursday-december-17-2026/",
+   "description": "Illinois State +9",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
