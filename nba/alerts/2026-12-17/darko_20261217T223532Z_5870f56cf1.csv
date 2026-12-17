@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-17T22:35:32Z,2026-12-17,bbac99a30df5c40cf51a325fe9bc2847,DAL @ PHI,PHI,Jabari Walker,Day-To-Day,Out,-0.9024,10.791,-0.737,0.1,0.06,0.0,0.1,,
+2026-12-17T22:35:32Z,2026-12-17,bbac99a30df5c40cf51a325fe9bc2847,DAL @ PHI,PHI,Labaron Philon,Day-To-Day,,-2.8088,4.316,0.26,-0.0,-0.0,0.0,-0.0,,
