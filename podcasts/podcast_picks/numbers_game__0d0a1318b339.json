@@ -1,0 +1,41 @@
+{
+ "episode_guid": "002b36a6-80d1-48b6-aac5-2abc815f006d",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "2a1694b0451bf35ba0548c070928be77daadc060",
+ "picks": [
+  {
+   "pick_id": "00b59e0b2957",
+   "show": "numbers_game",
+   "show_name": "A Numbers Game (VSiN)",
+   "host": "Gill Alexander",
+   "episode_guid": "002b36a6-80d1-48b6-aac5-2abc815f006d",
+   "episode_title": "A Numbers Game | December 17, 2026 | Hour 3",
+   "published": "2026-12-17T13:17:23-05:00",
+   "kind": "lean",
+   "market": "game_ats",
+   "team": "Chargers",
+   "opponent": "49ers",
+   "side": null,
+   "line": 10.0,
+   "price": null,
+   "units": null,
+   "seconds": 1541,
+   "quote": "give me that double-digit points spread.",
+   "reason": "The Chargers might keep the game close despite being underdogs.",
+   "description": "Chargers +10",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb",
+  "nfl",
+  "mlb",
+  "nba",
+  "cbb",
+  "nhl"
+ ]
+}
