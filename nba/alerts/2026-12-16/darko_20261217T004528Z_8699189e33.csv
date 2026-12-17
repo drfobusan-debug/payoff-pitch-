@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-17T00:45:28Z,2026-12-16,16f867fb5d297f5c60361395cdce6950,LAL @ MIN,MIN,Jaylen Clark,Out,,-0.1453,7.502,0.997,-0.21,-0.19,0.5,-0.71,,
