@@ -1,0 +1,98 @@
+{
+  "BOS": {
+    "name": "Jeremy Swayman",
+    "player_id": 8480280,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CAR": {
+    "name": "Pyotr Kochetkov",
+    "player_id": 8481611,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CBJ": {
+    "name": "Cam Talbot",
+    "player_id": 8475660,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CGY": {
+    "name": "Dustin Wolf",
+    "player_id": 8481692,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DAL": {
+    "name": "Jake Oettinger",
+    "player_id": 8479979,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "Michal Postava",
+    "player_id": 8485545,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "EDM": {
+    "name": "Devon Levi",
+    "player_id": 8482221,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "LAK": {
+    "name": "Darcy Kuemper",
+    "player_id": 8475311,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NJD": {
+    "name": "Connor Hellebuyck",
+    "player_id": 8476945,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PIT": {
+    "name": "Sergei Murashov",
+    "player_id": 8483703,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SEA": {
+    "name": "Philipp Grubauer",
+    "player_id": 8475831,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "STL": {
+    "name": "Joel Hofer",
+    "player_id": 8480981,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TBL": {
+    "name": "Andrei Vasilevskiy",
+    "player_id": 8476883,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TOR": {
+    "name": "Anthony Stolarz",
+    "player_id": 8476932,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "UTA": {
+    "name": "Karel Vejmelka",
+    "player_id": 8478872,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WSH": {
+    "name": "Logan Thompson",
+    "player_id": 8480313,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
