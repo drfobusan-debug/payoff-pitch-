@@ -1,0 +1,6 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-17T00:40:29Z,2026-12-16,16f867fb5d297f5c60361395cdce6950,LAL @ MIN,ml_move,home ml 0.553 -> 0.504,0.553,0.504
+2026-12-17T00:40:29Z,2026-12-16,16f867fb5d297f5c60361395cdce6950,LAL @ MIN,spread_move,home spread -2.5 -> -1.5,-2.5,-1.5
+2026-12-17T00:40:29Z,2026-12-16,16f867fb5d297f5c60361395cdce6950,LAL @ MIN,total_move,total 224 -> 225.5,224,225.5
+2026-12-17T00:40:29Z,2026-12-16,7e166451c3b8a399a026860b1dd00ab6,MIL @ HOU,injury,HOU Alperen Sengun: Day-To-Day -> cleared,Day-To-Day,
+2026-12-17T00:40:29Z,2026-12-16,16f867fb5d297f5c60361395cdce6950,LAL @ MIN,injury,LAL Cameron Carr: not listed -> Day-To-Day,,Day-To-Day
