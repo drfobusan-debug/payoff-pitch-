@@ -14,6 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from cbb_engine import dailypicks, teamscreen
+from engine_common.promotion import close_roi
 from engine_runtime import ledger
 
 SPORT = "cbb"
@@ -25,6 +26,7 @@ class GradedLeg:
     outcome: str  # win | loss | push | void | pending
     pnl: float | None
     clv_consensus: float | None
+    close_ev: float | None = None
 
 
 @dataclass(frozen=True)
@@ -59,6 +61,23 @@ def _wl(parlays: Sequence[GradedParlay]) -> tuple[int, int, float]:
     return wins, losses, units
 
 
+def _singles_wl(parlays: Sequence[GradedParlay]) -> tuple[int, int, int, float]:
+    """Tally every individual parlay leg as a flat-1u single (wins, losses, pushes, units)."""
+    wins = losses = pushes = 0
+    units = 0.0
+    for p in parlays:
+        for g in p.legs:
+            if g.outcome == "win":
+                wins += 1
+                units += g.pnl or 0.0
+            elif g.outcome == "loss":
+                losses += 1
+                units += g.pnl if g.pnl is not None else -1.0
+            elif g.outcome == "push":
+                pushes += 1
+    return wins, losses, pushes, units
+
+
 def _row_for(
     rows: Mapping[tuple[str, str, str], ledger.Row], leg: dailypicks.Leg
 ) -> ledger.Row | None:
@@ -85,8 +104,13 @@ def _index(rows: Sequence[ledger.Row]) -> dict[tuple[str, str, str], ledger.Row]
 def grade_leg(leg: dailypicks.Leg, rows: Mapping[tuple[str, str, str], ledger.Row]) -> GradedLeg:
     r = _row_for(rows, leg)
     if r is None or not r.outcome:
-        return GradedLeg(leg, "pending", None, None)
-    return GradedLeg(leg, r.outcome, r.pnl, r.clv_consensus)
+        return GradedLeg(leg, "pending", None, None, None)
+    close_ev = (
+        close_roi(r.close_consensus, float(r.american))
+        if r.close_status == "pre_tip" and r.close_consensus is not None and r.american is not None
+        else None
+    )
+    return GradedLeg(leg, r.outcome, r.pnl, r.clv_consensus, close_ev)
 
 
 def grade_parlay(day: str, name: str, legs: tuple[dailypicks.Leg, dailypicks.Leg],
@@ -162,33 +186,46 @@ def build(
 def render_text(rep: AuditReport) -> str:
     lines = [
         f"CBB research-parlay audit — {rep.day}",
-        "  Research only. Flat 1u per 2-pick; push/void on either leg voids the parlay.",
+        "  Research only. Flat 1u per 2-pick (and per leg as singles); push/void on either leg voids the parlay.",
         "",
         "== Yesterday / audit day ==",
     ]
     lines.extend(_block(rep.daily) or ["  no picks file for this day"])
     d_w, d_l, d_u = _wl(rep.daily)
-    lines.append(f"  day total: {d_w}-{d_l} ({d_u:+.1f}u)")
+    ds_w, ds_l, ds_p, ds_u = _singles_wl(rep.daily)
+    lines.append(f"  day parlays: {d_w}-{d_l} ({d_u:+.1f}u)")
+    if ds_w + ds_l + ds_p:
+        rec = f"{ds_w}-{ds_l}-{ds_p}" if ds_p else f"{ds_w}-{ds_l}"
+        lines.append(f"  day singles (legs): {rec} ({ds_u:+.2f}u)")
     lines.append("")
     lines.append("== Season to date ==")
     s_w, s_l, s_u = _wl(rep.season)
     settled = [p for p in rep.season if p.outcome in ("win", "loss")]
     pending = sum(1 for p in rep.season if p.outcome == "pending")
     voided = sum(1 for p in rep.season if p.outcome == "void")
-    lines.append(f"  settled {s_w}-{s_l} ({s_u:+.1f}u); pending {pending}; void {voided}")
+    lines.append(f"  parlays settled {s_w}-{s_l} ({s_u:+.1f}u); pending {pending}; void {voided}")
     if settled:
         roi = s_u / len(settled)
-        lines.append(f"  ROI {100 * roi:+.1f}% on {len(settled)} settled parlay(s)")
-        clvs = [
-            g.clv_consensus
-            for p in settled
-            for g in p.legs
-            if g.clv_consensus is not None
-        ]
-        if clvs:
-            mean = sum(clvs) / len(clvs)
-            pos = sum(1 for c in clvs if c > 0)
-            lines.append(f"  leg CLV (consensus pts): mean {mean:+.2f}; +CLV legs {pos}/{len(clvs)}")
+        lines.append(f"  parlay ROI {100 * roi:+.1f}% on {len(settled)} settled parlay(s)")
+    ss_w, ss_l, ss_p, ss_u = _singles_wl(rep.season)
+    ss_dec = ss_w + ss_l
+    if ss_dec + ss_p:
+        rec = f"{ss_w}-{ss_l}-{ss_p}" if ss_p else f"{ss_w}-{ss_l}"
+        roi_str = f", ROI {100 * (ss_u / ss_dec):+.1f}%" if ss_dec else ""
+        lines.append(f"  singles (legs): {rec} ({ss_u:+.2f}u{roi_str} on {ss_dec} decided leg(s))")
+    close_evs = [
+        g.close_ev
+        for p in rep.season
+        for g in p.legs
+        if g.outcome in ("win", "loss", "push") and g.close_ev is not None
+    ]
+    if close_evs:
+        mean_ev = sum(close_evs) / len(close_evs)
+        beat = sum(1 for c in close_evs if c > 0.0)
+        lines.append(
+            f"  leg close EV (vs vig): mean {100 * mean_ev:+.1f}%; "
+            f"beat close vig {beat}/{len(close_evs)} ({100 * beat / len(close_evs):.0f}%)"
+        )
     lines.append("")
     lines.append("  Recent parlays:")
     for p in rep.season[-10:]:
@@ -208,10 +245,10 @@ def _block(parlays: Sequence[GradedParlay]) -> list[str]:
                      + (f" {p.pnl:+.2f}u" if p.pnl is not None and p.outcome in ("win", "loss") else ""))
         for g in p.legs:
             tip = teamscreen._tip_et(g.leg.tip_utc)  # noqa: SLF001
-            clv = f"{g.clv_consensus:+.2f}" if g.clv_consensus is not None else "n/a"
+            cev = f"{100 * g.close_ev:+.1f}%" if g.close_ev is not None else "n/a"
             lines.append(
                 f"     {tip} {g.leg.away} @ {g.leg.home}: {g.leg.label} → {g.outcome}"
-                f" (leg CLV {clv}; band {g.leg.band})"
+                f" (close EV {cev}; band {g.leg.band})"
             )
     return lines
 
