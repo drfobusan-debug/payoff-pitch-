@@ -516,7 +516,7 @@ def build(
     )
     s_sec.tables.append(
         Table(
-            "Single picks & 2-pick parlays: bands and positive CLV (graded only, flat 1u)",
+            "Single picks & 2-pick parlays: bands and positive close EV (graded only, flat 1u)",
             pick_audit.HEAD,
             pick_audit.table(picks or []),
             ("" if picks is not None else "pick/parlay audit unavailable (see log). ") + pick_audit.NOTE,
@@ -618,7 +618,7 @@ def build(
             f"{pooled.verdict}."
         )
     for item in picks or []:
-        if item.label.startswith("band/screen + pos CLV:") and item.read.n:
+        if item.label.startswith("band/screen + close EV > 0:") and item.read.n:
             b = item.read
             se_str = f" ± {b.se:.1f}u" if b.n > 1 else "u"
             findings.append(

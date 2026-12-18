@@ -18,8 +18,8 @@ def _row(
     american: float = -110.0,
     p_fair: float = 0.5,
     outcome: str = "win",
-    clv: float | None = 1.5,
-    close_fair: float | None = 0.52,
+    clv: float | None = 4.0,
+    close_fair: float | None = 0.54,
     tip_utc: str | None = None,
 ) -> ledger.Row:
     r = ledger.Row(
@@ -65,30 +65,46 @@ def test_walk_forward_band_and_pos_clv_singles_and_parlays() -> None:
         rows.append(_row("2026-11-10", eid, side="away", line=4.5, outcome="win", clv=1.0))
         rows.append(_row("2026-11-10", eid, side="home", line=-4.5, outcome="loss", clv=-1.0))
 
-    # Day 2: 3 weak-game away dogs; first 2 have positive CLV (win, win), third has negative CLV (loss).
-    for i, (out, clv) in enumerate([("win", 2.0), ("win", 1.0), ("loss", -1.5)]):
+    # Day 2: 3 weak-game away dogs; first 2 beat close vig (close_fair 0.55, 0.54 at -110 -> +EV),
+    # third has positive consensus CLV (+1.0 pt, close_fair=0.51) but still -EV at -110 (breakeven 52.38%).
+    for i, (out, clv, cf) in enumerate([("win", 5.0, 0.55), ("win", 4.0, 0.54), ("loss", 1.0, 0.51)]):
         eid = f"d2_{i}"
         ctx[eid] = _weak_ctx()
-        rows.append(_row("2026-11-11", eid, side="away", line=3.5, outcome=out, clv=clv))
-        rows.append(_row("2026-11-11", eid, side="home", line=-3.5, outcome="loss" if out == "win" else "win", clv=-clv))
+        rows.append(_row("2026-11-11", eid, side="away", line=3.5, outcome=out, clv=clv, close_fair=cf))
+        rows.append(
+            _row(
+                "2026-11-11",
+                eid,
+                side="home",
+                line=-3.5,
+                outcome="loss" if out == "win" else "win",
+                clv=-clv,
+                close_fair=1.0 - cf,
+            )
+        )
 
     reads = {item.label: item for item in pick_audit.evaluate(rows, ctx, min_prior=3)}
 
     # Day 1 has 0 prior games -> no walk-forward band picks on day 1 (strictly no lookahead).
-    # Day 2 has 2 qualifying band + pos CLV singles (d2_0, d2_1) -> 1 2-pick parlay, both win!
-    both_s = reads["band/screen + pos CLV: singles"]
-    both_p = reads["band/screen + pos CLV: 2-pick parlays"]
+    # Day 2 has 2 qualifying band + close EV > 0 singles (d2_0, d2_1) -> 1 2-pick parlay, both win!
+    # d2_2 had clv_consensus > 0 (+1.0) but close_ev < 0 (-2.6%) so it is excluded.
+    both_s = reads["band/screen + close EV > 0: singles"]
+    both_p = reads["band/screen + close EV > 0: 2-pick parlays"]
     assert both_s.read.n == 2 and both_s.read.record == "2-0"
-    assert both_s.clv_n == 2 and both_s.clv_mean == pytest.approx(1.5)
+    assert both_s.clv_n == 2 and both_s.clv_mean == pytest.approx(4.5)
     assert both_p.read.n == 1 and both_p.read.record == "1-0"
     d110 = 1.0 + 100.0 / 110.0
     assert both_p.read.units == pytest.approx(d110 * d110 - 1.0)
 
-    # Without pos-CLV requirement, all 3 day-2 away dogs qualify as singles; first 2 pair into 1 parlay.
+    # Without close-EV requirement, all 3 day-2 away dogs qualify as singles; first 2 pair into 1 parlay.
     sig_s = reads["band/screen (walk-forward): singles"]
     sig_p = reads["band/screen (walk-forward): 2-pick parlays"]
     assert sig_s.read.n == 3 and sig_s.read.record == "2-1"
     assert sig_p.read.n == 1 and sig_p.read.record == "1-0"
+
+    # Benchmark excludes d2_2 (pos consensus CLV but -EV vs closing vig).
+    ev_s = reads["close EV > 0 (beats close vig): singles"]
+    assert ev_s.read.n == 6  # 4 on day 1 + 2 on day 2 (d2_2 excluded)
 
 
 def test_parlay_push_reduction_and_loss_math() -> None:
@@ -143,22 +159,24 @@ def test_positive_roi_screen_qualifies_walk_forward() -> None:
         _row("2026-12-02", "s2_1", market="game_ats", side="home", line=-2.5, outcome="loss", clv=0.8),
     ]
     reads = {item.label: item for item in pick_audit.evaluate(rows, {}, screen_graded=graded, min_prior=3)}
-    assert reads["band/screen + pos CLV: singles"].read.record == "1-1"
-    assert reads["band/screen + pos CLV: 2-pick parlays"].read.record == "0-1"
+    assert reads["band/screen + close EV > 0: singles"].read.record == "1-1"
+    assert reads["band/screen + close EV > 0: 2-pick parlays"].read.record == "0-1"
 
 
 def test_audit_report_renders_pick_audit_table_and_findings() -> None:
-    r1 = _row("2026-11-18", "g1", outcome="win", clv=2.0)
-    r2 = _row("2026-11-18", "g2", outcome="win", clv=1.0)
+    r1 = _row("2026-11-18", "g1", outcome="win", clv=4.0, close_fair=0.54)
+    r2 = _row("2026-11-18", "g2", outcome="win", clv=3.0, close_fair=0.53)
     picks = [
-        pick_audit._singles_read("band/screen + pos CLV: singles", [r1, r2]),
-        pick_audit._parlays_read("band/screen + pos CLV: 2-pick parlays", {"2026-11-18": [r1, r2]}, {"2026-11-18": 10}),
+        pick_audit._singles_read("band/screen + close EV > 0: singles", [r1, r2]),
+        pick_audit._parlays_read(
+            "band/screen + close EV > 0: 2-pick parlays", {"2026-11-18": [r1, r2]}, {"2026-11-18": 10}
+        ),
     ]
     rep = audit_report.build({"2026-11-18": [r1, r2]}, Date(2026, 11, 20), picks=picks)
     text = audit_report.render_text(rep)
     html = audit_report.render_html(rep)
-    assert "Single picks & 2-pick parlays: bands and positive CLV" in text
-    assert "band/screen + pos CLV: singles" in text
-    assert "band/screen + pos CLV: 2-pick parlays" in text
-    assert "Pick audit (band/screen + pos CLV: singles):" in text
-    assert "Single picks &amp; 2-pick parlays: bands and positive CLV" in html
+    assert "Single picks & 2-pick parlays: bands and positive close EV" in text
+    assert "band/screen + close EV > 0: singles" in text
+    assert "band/screen + close EV > 0: 2-pick parlays" in text
+    assert "Pick audit (band/screen + close EV > 0: singles):" in text
+    assert "Single picks &amp; 2-pick parlays: bands and positive close EV" in html
