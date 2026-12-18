@@ -1,0 +1,98 @@
+{
+  "ANA": {
+    "name": "Ville Husso",
+    "player_id": 8478024,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BUF": {
+    "name": "Colten Ellis",
+    "player_id": 8481551,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CAR": {
+    "name": "Brandon Bussi",
+    "player_id": 8483548,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CHI": {
+    "name": "Drew Commesso",
+    "player_id": 8482123,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "COL": {
+    "name": "Scott Wedgewood",
+    "player_id": 8475809,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "Daniil Tarasov",
+    "player_id": 8480193,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MIN": {
+    "name": "Filip Gustavsson",
+    "player_id": 8479406,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "MTL": {
+    "name": "Jacob Fowler",
+    "player_id": 8484170,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NSH": {
+    "name": "Juuse Saros",
+    "player_id": 8477424,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYI": {
+    "name": "Ilya Sorokin",
+    "player_id": 8478009,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYR": {
+    "name": "Joonas Korpisalo",
+    "player_id": 8476914,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "OTT": {
+    "name": "Linus Ullmark",
+    "player_id": 8476999,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "PHI": {
+    "name": "Joseph Woll",
+    "player_id": 8479361,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PIT": {
+    "name": "Arturs Silovs",
+    "player_id": 8481668,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SEA": {
+    "name": "Joey Daccord",
+    "player_id": 8478916,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "VGK": {
+    "name": "Carter Hart",
+    "player_id": 8479394,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
