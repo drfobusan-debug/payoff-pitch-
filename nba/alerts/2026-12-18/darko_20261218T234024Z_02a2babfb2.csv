@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T23:40:24Z,2026-12-18,f8d1f260b9ff6b176b16106428da0105,UTA @ BOS,BOS,Payton Pritchard,Out,,1.2832,30.775,0.997,-1.69,1.97,0.0,-1.69,,0.5
+2026-12-18T23:40:24Z,2026-12-18,f8d1f260b9ff6b176b16106428da0105,UTA @ BOS,BOS,Baylor Scheierman,Day-To-Day,Out,-0.3146,27.423,-0.737,0.48,0.49,0.0,0.48,,
