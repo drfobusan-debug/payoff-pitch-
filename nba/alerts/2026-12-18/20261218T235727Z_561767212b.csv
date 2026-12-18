@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-18T23:57:27Z,2026-12-18,a62f407f6e1208dcff81d624346911e9,OKC @ CHA,settled,line steady over the last 2 poll(s),"{""ml"": 0.4033229860883542, ""spread"": 3.5, ""total"": 210.5}","{""ml"": 0.4033229860883542, ""spread"": 3.5, ""total"": 210.5}"
+2026-12-18T23:57:27Z,2026-12-18,ce2e98943ea5c6540da03670737b9fd1,NYK @ WAS,settled,line steady over the last 2 poll(s),"{""ml"": 0.25157834695504055, ""spread"": 9.5, ""total"": 221.0}","{""ml"": 0.25157834695504055, ""spread"": 9.5, ""total"": 221.0}"
