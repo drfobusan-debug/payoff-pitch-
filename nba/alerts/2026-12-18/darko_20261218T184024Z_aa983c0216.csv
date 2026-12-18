@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T18:40:24Z,2026-12-18,ec59d150632cfc9bad431464a3499e16,SAC @ NOP,NOP,Bryce McGowens,Day-To-Day,Out,-0.173,14.921,-0.737,0.3,-0.09,0.0,0.3,,
