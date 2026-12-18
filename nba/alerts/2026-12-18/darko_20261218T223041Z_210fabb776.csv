@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T22:30:41Z,2026-12-18,3cecb31c2f804bcfeccaa6922b5fee91,GSW @ TOR,GSW,De'Anthony Melton,Day-To-Day,Out,0.0238,21.081,-0.737,-0.48,0.5,0.0,-0.48,,
