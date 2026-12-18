@@ -109,6 +109,16 @@ class Recommendation:
         return lineagree.movement(self.open_drift, self.drift)
 
     @property
+    def pos_clv_play(self) -> bool:
+        """Display-only flag: market already moved toward this side or book beats devigged consensus."""
+        moved = self.pre_bet_move
+        if moved is not None and moved > 0.0:
+            return True
+        if self.fair_prob is not None and self.market_american is not None:
+            return self.fair_prob * american_to_decimal(self.market_american) - 1.0 > 0.0
+        return False
+
+    @property
     def kelly(self) -> float | None:
         """Growth-optimal stake fraction at the price on the card.
 

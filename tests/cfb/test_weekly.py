@@ -283,3 +283,13 @@ def test_article_carries_the_watched_rules_after_the_ledger():
     assert "What we're watching" in html and "ats_upgrade_road_dog" in html and "+14.6%" in html
     assert html.index("By week") < html.index("What we're watching") < html.index("Alternate lines")
     assert "What we're watching" not in build_weekly_article(report)
+
+
+def test_clv_split_uses_close_ev_not_raw_probability_tick():
+    beat_vig = _e("2026-10-01", "win", clv=0.04, clv_ev=0.03)
+    tick_only = _e("2026-10-01", "loss", clv=0.01, clv_ev=-0.02)
+    lost_close = _e("2026-10-01", "loss", clv=-0.02, clv_ev=-0.06)
+    report = weekly_audit([beat_vig, tick_only, lost_close], END)
+    by_label = {s.label: s for s in report.ledger.clv_split}
+    assert by_label["Beat closing vig (close EV > 0)"].n == 1
+    assert by_label["Did not beat closing vig (close EV <= 0)"].n == 2

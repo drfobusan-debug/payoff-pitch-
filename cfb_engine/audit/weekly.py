@@ -309,10 +309,10 @@ def _ev_bands(buys: list[LedgerEntry]) -> list[Segment]:
 
 
 def _clv_split(buys: list[LedgerEntry]) -> list[Segment]:
-    priced = [e for e in buys if e.clv is not None]
+    priced = [e for e in buys if e.clv_ev is not None]
     out = [
-        _where("Beat the close", priced, lambda e: (e.clv or 0.0) > 0),
-        _where("Matched or lost to the close", priced, lambda e: (e.clv or 0.0) <= 0),
+        _where("Beat closing vig (close EV > 0)", priced, lambda e: (e.clv_ev or 0.0) > 0),
+        _where("Did not beat closing vig (close EV <= 0)", priced, lambda e: (e.clv_ev or 0.0) <= 0),
     ]
     return [s for s in out if s.n or s.pushes]
 
