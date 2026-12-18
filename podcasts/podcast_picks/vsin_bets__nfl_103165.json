@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-103165",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "da759d254f4434301bdce5715f225b8f1f0528fc",
+ "picks": [
+  {
+   "pick_id": "73f9d06e630c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-103165",
+   "episode_title": "Bears vs. Bills Predictions: Week 15 odds, picks, and player props",
+   "published": "2026-12-18T04:54:06+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Bills",
+   "opponent": "Bears",
+   "side": null,
+   "line": -3.0,
+   "price": -105.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Bills -3 (-105)",
+   "reason": "https://vsin.com/nfl/bears-vs-bills-predictions-week-15-odds-picks-and-player-props/",
+   "description": "Bills -3 (-105)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "dab6863bd02d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-103165",
+   "episode_title": "Bears vs. Bills Predictions: Week 15 odds, picks, and player props",
+   "published": "2026-12-18T04:54:06+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -112.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Shavers Over 1.5 Receiving Yards (-112 - 0.5 units)",
+   "reason": "https://vsin.com/nfl/bears-vs-bills-predictions-week-15-odds-picks-and-player-props/",
+   "description": "Shavers Over 1.5 Receiving Yards (-112 - 0.5 units)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

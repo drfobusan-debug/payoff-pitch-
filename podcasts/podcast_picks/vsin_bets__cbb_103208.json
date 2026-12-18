@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103208",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "3d45474659eb915990a2d3289c9742b7a83087d5",
+ "picks": [
+  {
+   "pick_id": "92d76168b468",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103208",
+   "episode_title": "High Point vs. LSU Basketball Prediction: Friday, December 18, 2026",
+   "published": "2026-12-18T03:14:25+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "LSU",
+   "opponent": "High Point",
+   "side": null,
+   "line": -8.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "LSU -8.5",
+   "reason": "https://vsin.com/college-basketball/high-point-vs-lsu-basketball-prediction-friday-december-18-2026/",
+   "description": "LSU -8.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
