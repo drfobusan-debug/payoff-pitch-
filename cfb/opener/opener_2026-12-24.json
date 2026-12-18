@@ -1,0 +1,86 @@
+{
+  "San Diego Stat @ UNLV|game_ats|San Diego Stat": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.5020159907130152
+  },
+  "San Diego Stat @ UNLV|game_ats|UNLV": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.49798400928698483
+  },
+  "San Diego Stat @ UNLV|game_ml|San Diego Stat": {
+    "american": 112.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.45653748270155436
+  },
+  "San Diego Stat @ UNLV|game_ml|UNLV": {
+    "american": -130.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5434625172984456
+  },
+  "San Diego Stat @ UNLV|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.0,
+    "no_vig_prob": 0.5005687721069155
+  },
+  "San Diego Stat @ UNLV|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.0,
+    "no_vig_prob": 0.4994312278930844
+  },
+  "Wyoming @ Tulane|game_ats|Tulane": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.5046927370645711
+  },
+  "Wyoming @ Tulane|game_ats|Wyoming": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.4953072629354289
+  },
+  "Wyoming @ Tulane|game_ml|Tulane": {
+    "american": 117.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.45484328636464855
+  },
+  "Wyoming @ Tulane|game_ml|Wyoming": {
+    "american": -125.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5451567136353515
+  },
+  "Wyoming @ Tulane|game_total|Over": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 45.5,
+    "no_vig_prob": 0.4981745844894463
+  },
+  "Wyoming @ Tulane|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 45.5,
+    "no_vig_prob": 0.5018254155105538
+  }
+}
