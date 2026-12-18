@@ -1,0 +1,128 @@
+{
+  "Cincinnati @ Alabama|game_ats|Alabama": {
+    "american": -102.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T19:30:00Z",
+    "line": -15.5,
+    "no_vig_prob": 0.4976085708819591
+  },
+  "Cincinnati @ Alabama|game_ats|Cincinnati": {
+    "american": -104.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T19:30:00Z",
+    "line": 15.5,
+    "no_vig_prob": 0.5023914291180409
+  },
+  "Cincinnati @ Alabama|game_ml|Alabama": {
+    "american": -567.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T19:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.8457500317981569
+  },
+  "Cincinnati @ Alabama|game_ml|Cincinnati": {
+    "american": 545.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T19:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.15424996820184314
+  },
+  "Cincinnati @ Alabama|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T19:30:00Z",
+    "line": 54.5,
+    "no_vig_prob": 0.5168184352350864
+  },
+  "Cincinnati @ Alabama|game_total|Under": {
+    "american": 106.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T19:30:00Z",
+    "line": 54.5,
+    "no_vig_prob": 0.48318156476491353
+  },
+  "Indiana @ BYU|game_ats|BYU": {
+    "american": -106.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-19T01:00:00Z",
+    "line": 1.5,
+    "no_vig_prob": 0.507177033492823
+  },
+  "Indiana @ BYU|game_ats|Indiana": {
+    "american": 100.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-19T01:00:00Z",
+    "line": -1.5,
+    "no_vig_prob": 0.49282296650717705
+  },
+  "Indiana @ BYU|game_ml|BYU": {
+    "american": 108.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-19T01:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.4775052050330406
+  },
+  "Indiana @ BYU|game_ml|Indiana": {
+    "american": -111.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-19T01:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.5224947949669593
+  },
+  "Indiana @ BYU|game_total|Over": {
+    "american": -113.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-19T01:00:00Z",
+    "line": 44.5,
+    "no_vig_prob": 0.5221858315761138
+  },
+  "Indiana @ BYU|game_total|Under": {
+    "american": 106.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-19T01:00:00Z",
+    "line": 44.5,
+    "no_vig_prob": 0.4778141684238862
+  },
+  "UConn @ Florida Atlant|game_ats|Florida Atlant": {
+    "american": 100.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T16:00:00Z",
+    "line": 1.5,
+    "no_vig_prob": 0.49514563106796117
+  },
+  "UConn @ Florida Atlant|game_ats|UConn": {
+    "american": -104.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T16:00:00Z",
+    "line": -1.5,
+    "no_vig_prob": 0.5048543689320388
+  },
+  "UConn @ Florida Atlant|game_ml|Florida Atlant": {
+    "american": 111.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T16:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.47183394989256366
+  },
+  "UConn @ Florida Atlant|game_ml|UConn": {
+    "american": -113.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T16:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.5281660501074364
+  },
+  "UConn @ Florida Atlant|game_total|Over": {
+    "american": 100.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T16:00:00Z",
+    "line": 68.5,
+    "no_vig_prob": 0.4975369458128079
+  },
+  "UConn @ Florida Atlant|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "2026-12-18T14:03:12Z",
+    "kickoff_utc": "2026-12-18T16:00:00Z",
+    "line": 68.5,
+    "no_vig_prob": 0.5024630541871922
+  }
+}
