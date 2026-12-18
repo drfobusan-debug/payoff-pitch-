@@ -10,7 +10,7 @@ from openpyxl import load_workbook
 from cfb_engine.audit import snapshot
 from cfb_engine.audit.snapshot import SideQuote
 from cfb_engine.market.tiers import Tier
-from cfb_engine.output.card import NOVIG_NOTE, _game_best_block, _slate_best_block
+from cfb_engine.output.card import NOVIG_NOTE, POS_CLV_NOTE, _game_best_block, _slate_best_block
 from cfb_engine.output.excel import COLUMNS, write_workbook
 from cfb_engine.pipeline import Pipeline
 from cfb_engine.recommendations import Recommendation, load_json, save_json
@@ -78,3 +78,35 @@ def test_the_pipeline_stamps_novig_from_its_own_pull_without_moving_the_price(
     rec = _home(pipe._price_ml(_ctx(0.56, None), _board()))
     assert rec.novig_american == -104.0 and rec.novig_at_least_as_good
     assert dataclasses.replace(rec, novig_american=None) == base
+
+
+def test_card_tags_pos_clv_plays_without_gating_other_bets() -> None:
+    moved = dataclasses.replace(_ats(-7.0, -110, None, None), open_drift=0.02)
+    stale_book = dataclasses.replace(
+        _ats(-3.0, -105, None, None),
+        game_id="OSU",
+        matchup="AWAY @ OSU",
+        selection="OSU -3",
+        fair_prob=0.55,
+    )
+    plain = dataclasses.replace(
+        _ats(-4.5, -110, None, None),
+        game_id="UGA",
+        matchup="AWAY @ UGA",
+        selection="UGA -4.5",
+        fair_prob=0.50,
+        open_drift=-0.01,
+    )
+    assert moved.pos_clv_play and stale_book.pos_clv_play and not plain.pos_clv_play
+
+    for block in (
+        _slate_best_block([moved, stale_book, plain]),
+        _game_best_block([moved, stale_book, plain]),
+    ):
+        assert "+CLV (+2.0 pts)" in block
+        assert "OSU -3 (-105)</b> <span class='novig'>&middot; +CLV</span>" in block
+        assert "UGA -4.5 (-110)</b> —" in block
+        assert POS_CLV_NOTE in block
+
+    plain_block = _slate_best_block([plain])
+    assert "UGA -4.5 (-110)" in plain_block and POS_CLV_NOTE not in plain_block

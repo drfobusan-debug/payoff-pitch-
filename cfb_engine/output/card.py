@@ -182,7 +182,25 @@ def _elite_defense(r: Recommendation, units: unitranks.UnitRanks | None) -> bool
 def _bet_label(b: Recommendation, units: unitranks.UnitRanks | None) -> str:
     label = f"{b.selection} ({_odds(b.market_american)})"
     bold = f"<b><i>{label}</i></b>" if _elite_defense(b, units) else f"<b>{label}</b>"
-    return bold + _novig_tag(b)
+    return bold + _pos_clv_tag(b) + _novig_tag(b)
+
+
+POS_CLV_NOTE = (
+    "<b>+CLV</b> = the market has already moved toward this side since the opener/first board "
+    "(or the book price beats devigged consensus). Display only — all engine bets still publish."
+)
+
+
+def _pos_clv_tag(b: Recommendation) -> str:
+    if not b.pos_clv_play:
+        return ""
+    move = b.pre_bet_move
+    detail = f" ({move * 100:+.1f} pts)" if move is not None and move > 0.0 else ""
+    return f" <span class='novig'>&middot; +CLV{detail}</span>"
+
+
+def _pos_clv_note(buys: list[Recommendation]) -> str:
+    return f"<p class='elitenote'>{POS_CLV_NOTE}</p>" if any(b.pos_clv_play for b in buys) else ""
 
 
 NOVIG_NOTE = (
@@ -237,7 +255,7 @@ def _game_best_block(recs: list[Recommendation], units: unitranks.UnitRanks | No
     )
     return (
         f"<p class='bets'><b>Best bets</b></p><ul class='bets'>{items}</ul>"
-        f"{_elite_note(buys, units)}{_strongest_note(buys)}{_novig_note(buys)}"
+        f"{_elite_note(buys, units)}{_strongest_note(buys)}{_pos_clv_note(buys)}{_novig_note(buys)}"
     )
 
 
@@ -629,7 +647,7 @@ def _slate_best_block(recs: list[Recommendation], units: unitranks.UnitRanks | N
         "<div class='slatebets'><h2>Slate best bets</h2>"
         f"<p class='sbnote'>{len(buys)} plays clear the buy threshold, by kickoff:</p>"
         f"<ul class='bets big'>{items}</ul>{_elite_note(buys, units)}{_strongest_note(buys)}"
-        f"{_novig_note(buys)}</div>"
+        f"{_pos_clv_note(buys)}{_novig_note(buys)}</div>"
     )
 
 
