@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T18:10:24Z,2026-12-18,337a082604acb078e9485c194fca3c0f,LAC @ MIA,MIA,Andrew Wiggins,,Out,-0.9743,21.024,-0.997,0.23,-0.04,0.0,0.23,,
+2026-12-18T18:10:24Z,2026-12-18,337a082604acb078e9485c194fca3c0f,LAC @ MIA,MIA,Davion Mitchell,,Day-To-Day,0.808,33.505,-0.26,0.41,-0.2,0.0,0.41,,
+2026-12-18T18:10:24Z,2026-12-18,23950bc108c9b904ab75e600724a82b9,LAL @ MIN,MIN,Jonathan Kuminga,Day-To-Day,,-0.0485,31.637,0.26,-0.24,-0.16,0.0,-0.24,,
