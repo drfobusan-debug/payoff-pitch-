@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T23:20:25Z,2026-12-18,ce2e98943ea5c6540da03670737b9fd1,NYK @ WAS,WAS,Anthony Davis,Day-To-Day,Out,2.285,34.619,-0.737,1.97,0.3,0.0,1.97,,0.0
