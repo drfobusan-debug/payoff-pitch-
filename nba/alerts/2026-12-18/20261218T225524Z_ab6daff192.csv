@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-18T22:55:24Z,2026-12-18,ce2e98943ea5c6540da03670737b9fd1,NYK @ WAS,ml_move,home ml 0.309 -> 0.262,0.309,0.262
+2026-12-18T22:55:24Z,2026-12-18,ce2e98943ea5c6540da03670737b9fd1,NYK @ WAS,spread_move,home spread 7 -> 8.5,7,8.5
+2026-12-18T22:55:24Z,2026-12-18,f8d1f260b9ff6b176b16106428da0105,UTA @ BOS,total_move,total 223.5 -> 225,223.5,225
+2026-12-18T22:55:24Z,2026-12-18,43cc55052c7a57745a18e19876ab6a5c,ORL @ BKN,injury,BKN Egor Demin: Day-To-Day -> Out,Day-To-Day,Out

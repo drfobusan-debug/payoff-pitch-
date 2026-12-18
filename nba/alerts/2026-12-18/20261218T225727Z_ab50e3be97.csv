@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-18T22:57:27Z,2026-12-18,43cc55052c7a57745a18e19876ab6a5c,ORL @ BKN,settled,line steady over the last 2 poll(s),"{""ml"": 0.40272614622057, ""spread"": 3.5, ""total"": 213.5}","{""ml"": 0.40272614622057, ""spread"": 3.5, ""total"": 213.5}"
+2026-12-18T22:57:27Z,2026-12-18,ce2e98943ea5c6540da03670737b9fd1,NYK @ WAS,settled,line steady over the last 2 poll(s),"{""ml"": 0.26245353868667765, ""spread"": 8.5, ""total"": 219.5}","{""ml"": 0.26041988668204963, ""spread"": 8.5, ""total"": 219.5}"
+2026-12-18T22:57:27Z,2026-12-18,f8d1f260b9ff6b176b16106428da0105,UTA @ BOS,settled,line steady over the last 2 poll(s),"{""ml"": 0.8236942275413024, ""spread"": -12.5, ""total"": 225.0}","{""ml"": 0.8236942275413024, ""spread"": -12.5, ""total"": 225.0}"
