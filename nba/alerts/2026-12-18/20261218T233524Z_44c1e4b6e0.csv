@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-18T23:35:24Z,2026-12-18,3cecb31c2f804bcfeccaa6922b5fee91,GSW @ TOR,spread_move,home spread 2.5 -> 3.5,2.5,3.5
+2026-12-18T23:35:24Z,2026-12-18,3cecb31c2f804bcfeccaa6922b5fee91,GSW @ TOR,total_move,total 225.5 -> 227.5,225.5,227.5
+2026-12-18T23:35:24Z,2026-12-18,337a082604acb078e9485c194fca3c0f,LAC @ MIA,injury,MIA Davion Mitchell: Day-To-Day -> Out,Day-To-Day,Out

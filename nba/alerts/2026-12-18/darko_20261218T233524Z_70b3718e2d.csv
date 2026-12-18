@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T23:35:24Z,2026-12-18,337a082604acb078e9485c194fca3c0f,LAC @ MIA,MIA,Davion Mitchell,Day-To-Day,Out,0.808,33.505,-0.737,1.18,-0.56,0.0,1.18,,0.5
