@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T23:10:25Z,2026-12-18,43cc55052c7a57745a18e19876ab6a5c,ORL @ BKN,ORL,Wendell Carter Jr.,Day-To-Day,Out,1.0684,30.952,-0.737,-1.17,1.24,0.0,-1.17,,0.0
