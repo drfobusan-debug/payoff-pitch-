@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T23:05:23Z,2026-12-18,ce2e98943ea5c6540da03670737b9fd1,NYK @ WAS,NYK,Landry Shamet,,Out,0.485,26.3,-0.997,-1.03,0.08,1.0,-2.03,,0.0
+2026-12-18T23:05:23Z,2026-12-18,ce2e98943ea5c6540da03670737b9fd1,NYK @ WAS,WAS,Anthony Davis,,Day-To-Day,2.285,34.619,-0.26,0.7,0.1,1.0,-0.3,,0.0
