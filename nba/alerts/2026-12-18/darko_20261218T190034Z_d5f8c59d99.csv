@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T19:00:34Z,2026-12-18,d635602acc416b9ef25bd0c0fa032440,PHX @ MIL,MIL,Kyle Kuzma,Out,,-3.3686,25.781,0.997,-0.0,-0.0,0.0,-0.0,,
