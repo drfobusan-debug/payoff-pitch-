@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-18T20:40:24Z,2026-12-18,23950bc108c9b904ab75e600724a82b9,LAL @ MIN,ml_move,home ml 0.566 -> 0.515,0.566,0.515
+2026-12-18T20:40:24Z,2026-12-18,23950bc108c9b904ab75e600724a82b9,LAL @ MIN,spread_move,home spread -2.5 -> -1.5,-2.5,-1.5
