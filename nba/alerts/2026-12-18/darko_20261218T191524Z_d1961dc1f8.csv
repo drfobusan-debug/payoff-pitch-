@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-18T19:15:24Z,2026-12-18,d635602acc416b9ef25bd0c0fa032440,PHX @ MIL,MIL,Caris LeVert,,Day-To-Day,-1.9622,7.706,-0.26,0.0,0.05,0.0,0.0,,
+2026-12-18T19:15:24Z,2026-12-18,d635602acc416b9ef25bd0c0fa032440,PHX @ MIL,MIL,Nate Ament,Day-To-Day,Out,-2.1496,24.206,-0.737,0.0,0.01,0.0,0.0,,
