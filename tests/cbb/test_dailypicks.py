@@ -199,12 +199,15 @@ def test_picks_audit_grades_parlay_win_loss_and_season(tmp_path: Path) -> None:
         r = _card(eid, "game_total", side, 140.5 if eid == "g1" else 141.5)
         r.outcome = outcome
         r.pnl = pnl
-        r.clv_consensus = 1.5 if outcome == "win" else -0.5
+        r.clv_consensus = 4.0 if outcome == "win" else -0.5
+        r.close_consensus = 0.54 if outcome == "win" else 0.495
+        r.close_status = "pre_tip"
         return r
 
     rows = [graded("g1", "under", "win", 0.91), graded("g2", "under", "win", 0.91)]
     hit = dailypicks_audit.grade_day(tmp_path, "2026-12-14", rows)
     assert len(hit) == 1 and hit[0].outcome == "win" and hit[0].pnl is not None and hit[0].pnl > 0
+    assert hit[0].legs[0].close_ev is not None and hit[0].legs[0].close_ev > 0
 
     rows_l = [graded("g1", "under", "win", 0.91), graded("g2", "under", "loss", -1.0)]
     miss = dailypicks_audit.grade_day(tmp_path, "2026-12-14", rows_l)
@@ -214,6 +217,8 @@ def test_picks_audit_grades_parlay_win_loss_and_season(tmp_path: Path) -> None:
         dailypicks_audit.AuditReport("2026-12-14", miss, miss)
     )
     assert "season" in text.lower() and "0-1" in text
+    assert "singles (legs): 1-1 (-0.09u" in text
+    assert "beat close vig 1/2 (50%)" in text
 
 
 def _player(
