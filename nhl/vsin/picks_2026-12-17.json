@@ -10,12 +10,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-17T18:40:00+00:00",
   "text": "Over 6 (-118) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -1.0,
+  "close_consensus": 0.5324675324675325,
+  "clv": -0.008816871202192211,
+  "graded_at": "2026-12-18T14:30:50Z"
  },
  {
   "slate_date": "2026-12-17",
@@ -28,12 +28,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-17T18:40:00+00:00",
   "text": "Over 6 (-134) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
+  "outcome": "win",
+  "pnl_flat": 0.746268656716418,
+  "pnl_stake": 0.373134328358209,
   "close_consensus": null,
   "clv": null,
-  "graded_at": ""
+  "graded_at": "2026-12-18T14:30:50Z"
  },
  {
   "slate_date": "2026-12-17",
@@ -46,11 +46,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-17T18:40:00+00:00",
   "text": "Over 6 (-120) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -0.5,
+  "close_consensus": 0.5217391304347826,
+  "clv": -0.02371541501976282,
+  "graded_at": "2026-12-18T14:30:50Z"
  }
 ]
