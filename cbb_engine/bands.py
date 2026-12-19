@@ -271,6 +271,7 @@ BANDS: tuple[tuple[str, Pred], ...] = (
     ("conference game underdog ATS", lambda r, c: _ats(r) and c.conference and not _fav(r, c)),
     ("non-conference underdog ATS", lambda r, c: _ats(r) and not c.conference and not _fav(r, c)),
     ("conference game Under", lambda r, c: r.market == "game_total" and r.side == "under" and c.conference),
+    ("conference game Over", lambda r, c: r.market == "game_total" and r.side == "over" and c.conference),
     ("non-conference Under", lambda r, c: r.market == "game_total" and r.side == "under" and not c.conference),
     ("every Over", _side("game_total", "over")),
     ("every Under", _side("game_total", "under")),
@@ -333,6 +334,7 @@ CLEAN_STARTS: Mapping[str, str] = {
     "mid-major ATS vs unpriced star Out (>= 1.5 pts)": "2026-12-16",
     "elite defensive anchor Out: Over": "2026-12-16",
     "fade top-heavy favourite (>= 40% BPR in GTD/Out star) ATS": "2026-12-16",
+    "conference game Over": "2026-12-19",
 }
 
 

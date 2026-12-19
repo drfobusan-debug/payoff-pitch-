@@ -607,3 +607,26 @@ def test_fade_poor_kill_shot_favourite_band() -> None:
     b = read[band_name]
     assert (b.n, b.record) == (2, "1-1")
     assert bands.CLEAN_STARTS[band_name] == "2026-12-11"
+
+
+def test_conference_game_over_band_and_clean_start():
+    ctx = {
+        "c1": bands.GameCtx(conference=True),
+        "c2": bands.GameCtx(conference=True),
+        "nc": bands.GameCtx(conference=False),
+    }
+    rows = [
+        _row("c1", "game_total", "over", 145.5, outcome="win", day="2026-12-18"),
+        _row("c1", "game_total", "under", 145.5, outcome="loss", day="2026-12-18"),
+        _row("c2", "game_total", "over", 150.5, outcome="win", day="2026-12-19"),
+        _row("c2", "game_total", "under", 150.5, outcome="loss", day="2026-12-19"),
+        _row("nc", "game_total", "over", 140.5, outcome="loss", day="2026-12-19"),
+        _row("nc", "game_total", "under", 140.5, outcome="win", day="2026-12-19"),
+    ]
+    read = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert (read["conference game Over"].n, read["conference game Over"].record) == (2, "2-0")
+    assert read["conference game Over"].mirror_of == "mirror of conference game Under"
+    assert bands.CLEAN_STARTS["conference game Over"] == "2026-12-19"
+    clean = read[bands.clean_start_name("conference game Over", "2026-12-19")]
+    assert (clean.n, clean.record) == (1, "1-0")
+
