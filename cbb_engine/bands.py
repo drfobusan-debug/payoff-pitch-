@@ -58,6 +58,8 @@ DEF_COMBO_Z = 2.0  # combined DRB% + 3P-rate D score watch threshold (graded onl
 POOR_DRB_FAV_SD = -0.5  # SOS-adjusted DRB% SD ceiling for fading a favourite (graded only)
 KS_MIN_GAMES = 5
 POOR_KS_FAV_SD = -0.67  # bottom ~25% pre-game Kill Shots/game SD ceiling for fading a favourite (graded only)
+TIGHT_SPREAD = (1.0, 4.5)  # narrow spread range for late-game FT% closing band (graded only)
+FT_PCT_GAP = 0.05  # minimum pre-tip FT% edge (5 percentage points)
 
 
 @dataclass(frozen=True)
@@ -80,6 +82,7 @@ class Team:
     def_combo_watch: bool | None = None  # both drb_sd and three_d_sd >= DEF_COMBO_FLOOR and score >= DEF_COMBO_Z
     drb_sd: float | None = None  # SOS-adjusted DRB% SD from D-I median (None under DEF_COMBO_MIN_GAMES)
     ftr: float | None = None  # offensive FT rate (FTA / FGA), season to date before tip
+    ft_pct: float | None = None  # free-throw shooting % (FTM / FTA), season to date before tip
     drb_pct: float | None = None  # defensive rebound rate (DRB / (DRB + opp ORB)), season to date before tip
     off_3pa: float | None = None  # offensive 3PA rate (3PA / FGA), season to date before tip
     def_3pa: float | None = None  # opponent 3PA rate allowed (opp 3PA / opp FGA), lower is better
@@ -179,6 +182,15 @@ def _ftr_drb_off3pa_edge(r: ledger.Row, c: GameCtx) -> bool:
     ):
         return False
     return me.ftr > them.ftr and me.drb_pct > them.drb_pct and me.off_3pa > them.off_3pa
+
+
+def _tight_ft_edge(r: ledger.Row, c: GameCtx) -> bool:
+    if not _ats(r) or not _both_top(c, 100) or r.line is None:
+        return False
+    if not (TIGHT_SPREAD[0] <= abs(r.line) <= TIGHT_SPREAD[1]):
+        return False
+    me, them = _me(r, c), _them(r, c)
+    return me.ft_pct is not None and them.ft_pct is not None and (me.ft_pct - them.ft_pct) >= FT_PCT_GAP
 
 
 def _mid_tier(c: GameCtx) -> bool:
@@ -366,6 +378,7 @@ BANDS: tuple[tuple[str, Pred], ...] = (
         "Top-50 vs Top-50: edge in FTR + DRB% + Off 3PA ATS",
         lambda r, c: _ats(r) and _both_top(c, 50) and _ftr_drb_off3pa_edge(r, c),
     ),
+    ("Top-100 vs Top-100 (spread 1-4.5): FT% edge >= 5% ATS", _tight_ft_edge),
 )
 
 
@@ -392,6 +405,7 @@ CLEAN_STARTS: Mapping[str, str] = {
     "Top-50 vs Top-50: edge in FTR + DRB% + Def 3PA ATS": "2026-12-19",
     "conference Top-100 vs Top-100: edge in FTR + DRB% + Off 3PA ATS": "2026-12-19",
     "Top-50 vs Top-50: edge in FTR + DRB% + Off 3PA ATS": "2026-12-19",
+    "Top-100 vs Top-100 (spread 1-4.5): FT% edge >= 5% ATS": "2026-12-19",
 }
 
 
@@ -582,6 +596,7 @@ class LogGame:
     orb: float = 0.0
     opp_drb: float = 0.0
     fta: float = 0.0
+    ftm: float = 0.0
 
 
 def parse_logs(logs: Iterable[list[str]]) -> list[LogGame]:
@@ -599,10 +614,22 @@ def parse_logs(logs: Iterable[list[str]]) -> list[LogGame]:
             LogGame(
                 day, row[2], poss, own["pts"], opp["pts"],
                 *(_shots(own) + _shots(opp)), own["drb"], opp["orb"],
-                row[4], own["orb"], opp["drb"], own["fta"],
+                row[4], own["orb"], opp["drb"], own["fta"], own["ftm"],
             )
         )
     return out
+
+
+def ft_rates(logs: Sequence[LogGame], before: Date) -> dict[str, float]:
+    """Per Torvik team with ``DEF_COMBO_MIN_GAMES`` logged before ``before``: pooled FT% (FTM / FTA)."""
+    acc: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for g in logs:
+        if g.day < before:
+            a = acc[g.team]
+            a[0] += 1.0
+            a[1] += g.ftm
+            a[2] += g.fta
+    return {t: ftm / fta for t, (n, ftm, fta) in acc.items() if n >= DEF_COMBO_MIN_GAMES and fta > 0}
 
 
 def three_way_rates(logs: Sequence[LogGame], before: Date) -> dict[str, tuple[float, float, float, float]]:
@@ -957,6 +984,7 @@ def context(
     heat = three_heat(logs, day)
     combo_rows = def_combo(logs, day)
     rates = three_way_rates(logs, day)
+    ft_of = ft_rates(logs, day)
     combo = {d.team: d.score for d in combo_rows}
     combo_watch = {d.team: d.watched for d in combo_rows}
     drb_sd_of = {d.team: d.drb_sd for d in combo_rows}
@@ -999,7 +1027,8 @@ def context(
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
                     two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3,
                     def_combo=combo.get(t) if t else None, def_combo_watch=combo_watch.get(t) if t else None,
-                    drb_sd=drb_sd_of.get(t) if t else None, ftr=ftr, drb_pct=drb_pct, off_3pa=off_3pa, def_3pa=def_3pa,
+                    drb_sd=drb_sd_of.get(t) if t else None, ftr=ftr, ft_pct=ft_of.get(t) if t else None,
+                    drb_pct=drb_pct, off_3pa=off_3pa, def_3pa=def_3pa,
                     ks_for_sd=ks_sd,
                     star_out_pts=prof.star_out_pts if prof else None,
                     unknown_bpr_mass=prof.unknown_bpr_mass if prof else None,
@@ -1028,6 +1057,6 @@ __all__ = [
     "BANDS", "DEF_COMBO_FLOOR", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "KS_MIN_GAMES", "POOR_DRB_FAV_SD", "POOR_KS_FAV_SD",
     "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "conf_bottom_thirds", "context", "def_combo", "kill_shot_sd",
     "main_lines", "main_rows", "market_expected", "one_slate_per_game",
-    "ats_favourites", "last_results", "openers", "parse_logs", "read_bands", "render", "rest_days", "shooting", "tempo_thirds", "three_heat", "three_way_rates", "tip_day",
+    "ats_favourites", "ft_rates", "last_results", "openers", "parse_logs", "read_bands", "render", "rest_days", "shooting", "tempo_thirds", "three_heat", "three_way_rates", "tip_day",
     "torvik_ranks",
 ]
