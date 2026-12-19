@@ -630,3 +630,36 @@ def test_conference_game_over_band_and_clean_start():
     clean = read[bands.clean_start_name("conference game Over", "2026-12-19")]
     assert (clean.n, clean.record) == (1, "1-0")
 
+
+def test_conference_bottom_third_underdog_band_and_clean_start():
+    # 9-team conference -> positions 7, 8, 9 are the bottom third; 2-team conf skipped
+    ranks = {f"T{i}": i * 10 for i in range(1, 10)} | {"Ind1": 300, "Ind2": 310}
+    confs = {f"T{i}": "C" for i in range(1, 10)} | {"Ind1": "Ind", "Ind2": "Ind"}
+    bot3 = bands.conf_bottom_thirds(ranks, confs)
+    assert [bot3[f"T{i}"] for i in range(1, 10)] == [False] * 6 + [True] * 3
+    assert "Ind1" not in bot3 and "Ind2" not in bot3
+
+    ctx = {
+        "c1": bands.GameCtx(conference=True, home=bands.Team(conf_bottom_third=True), away=bands.Team(conf_bottom_third=True)),
+        "c2": bands.GameCtx(conference=True, home=bands.Team(conf_bottom_third=True), away=bands.Team(conf_bottom_third=True)),
+        "mix": bands.GameCtx(conference=True, home=bands.Team(conf_bottom_third=True), away=bands.Team(conf_bottom_third=False)),
+        "nc": bands.GameCtx(conference=False, home=bands.Team(conf_bottom_third=True), away=bands.Team(conf_bottom_third=True)),
+    }
+    rows = [
+        _row("c1", "game_ats", "home", -3.5, outcome="loss", day="2026-12-18"),
+        _row("c1", "game_ats", "away", 3.5, outcome="win", day="2026-12-18"),
+        _row("c2", "game_ats", "home", 4.5, outcome="win", day="2026-12-19"),
+        _row("c2", "game_ats", "away", -4.5, outcome="loss", day="2026-12-19"),
+        _row("mix", "game_ats", "home", 6.5, outcome="loss", day="2026-12-19"),
+        _row("mix", "game_ats", "away", -6.5, outcome="win", day="2026-12-19"),
+        _row("nc", "game_ats", "home", 2.5, outcome="loss", day="2026-12-19"),
+        _row("nc", "game_ats", "away", -2.5, outcome="win", day="2026-12-19"),
+    ]
+    name = "conference bottom-33% (both Torvik bottom third of conf) underdog ATS"
+    read = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert (read[name].n, read[name].record) == (2, "2-0")
+    assert bands.CLEAN_STARTS[name] == "2026-12-19"
+    clean = read[bands.clean_start_name(name, "2026-12-19")]
+    assert (clean.n, clean.record) == (1, "1-0")
+
+

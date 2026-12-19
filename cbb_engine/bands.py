@@ -64,6 +64,7 @@ POOR_KS_FAV_SD = -0.67  # bottom ~25% pre-game Kill Shots/game SD ceiling for fa
 class Team:
     ap: int | None = None
     net_rank: int | None = None  # Torvik's rank as archived on or before the day
+    conf_bottom_third: bool | None = None  # bottom third of its conference by Torvik rank as of the day
     slow: bool | None = None  # slowest third by Torvik adjusted tempo as of the day
     off_loss: bool | None = None  # last logged game before the day was a loss
     power: bool | None = None
@@ -144,6 +145,10 @@ def _b2b(t: Team) -> bool:
 
 def _weak(c: GameCtx) -> bool:
     return all(t.net_rank is not None and t.net_rank > WEAK_RANK for t in (c.home, c.away))
+
+
+def _conf_bottom_third(c: GameCtx) -> bool:
+    return c.conference and bool(c.home.conf_bottom_third) and bool(c.away.conf_bottom_third)
 
 
 def _mid_tier(c: GameCtx) -> bool:
@@ -269,6 +274,7 @@ BANDS: tuple[tuple[str, Pred], ...] = (
     ("bounce back: both off a loss, underdog ATS", lambda r, c: _ats(r) and _both_off_loss(c) and not _fav(r, c)),
     ("mid-major vs power conference: mid-major ATS", lambda r, c: _ats(r) and _me(r, c).power is False and _them(r, c).power is True),
     ("conference game underdog ATS", lambda r, c: _ats(r) and c.conference and not _fav(r, c)),
+    ("conference bottom-33% (both Torvik bottom third of conf) underdog ATS", lambda r, c: _ats(r) and _conf_bottom_third(c) and not _fav(r, c)),
     ("non-conference underdog ATS", lambda r, c: _ats(r) and not c.conference and not _fav(r, c)),
     ("conference game Under", lambda r, c: r.market == "game_total" and r.side == "under" and c.conference),
     ("conference game Over", lambda r, c: r.market == "game_total" and r.side == "over" and c.conference),
@@ -335,6 +341,7 @@ CLEAN_STARTS: Mapping[str, str] = {
     "elite defensive anchor Out: Over": "2026-12-16",
     "fade top-heavy favourite (>= 40% BPR in GTD/Out star) ATS": "2026-12-16",
     "conference game Over": "2026-12-19",
+    "conference bottom-33% (both Torvik bottom third of conf) underdog ATS": "2026-12-19",
 }
 
 
@@ -796,6 +803,24 @@ def torvik_ranks(results: Iterable[Mapping[str, str]]) -> dict[str, int]:
     return out
 
 
+def conf_bottom_thirds(ranks: Mapping[str, int], confs: Mapping[str, str]) -> dict[str, bool]:
+    """Whether each ranked team sits in the bottom third of its conference by Torvik rank."""
+    by_conf: dict[str, list[tuple[int, str]]] = defaultdict(list)
+    for tm, rk in ranks.items():
+        cf = confs.get(tm)
+        if cf:
+            by_conf[cf].append((rk, tm))
+    out: dict[str, bool] = {}
+    for members in by_conf.values():
+        if len(members) < 3:
+            continue
+        members.sort()
+        n_cf = len(members)
+        for pos, (_, tm) in enumerate(members, 1):
+            out[tm] = pos * 3 > 2 * n_cf
+    return out
+
+
 def rest_days(team: str, day: Date, boards: Mapping[Date, Sequence[espn.Game]]) -> int | None:
     """Days since ``team``'s (ESPN name) previous game; None when no board in the lookback has one."""
     for back in range(1, REST_LOOKBACK + 1):
@@ -866,6 +891,7 @@ def context(
     ks_names = sorted(ks_sd_of)
     thirds = tempo or {}
     tv_rank = ranks or {}
+    conf_bot3 = conf_bottom_thirds(tv_rank, confs)
     pace_of = adjt or {}
     mean_pace = sum(pace_of.values()) / len(pace_of) if pace_of else None
     tv = sorted(set(last) | set(confs) | set(thirds) | set(tv_rank) | set(pace_of))
@@ -894,7 +920,8 @@ def context(
             if (t and listed_inj)
             else None
         )
-        return Team(adjt=pace_of.get(t) if t else None, ap=ap, net_rank=tv_rank.get(t) if t else None, slow=(pace == "slow") if pace else None,
+        return Team(adjt=pace_of.get(t) if t else None, ap=ap, net_rank=tv_rank.get(t) if t else None,
+                    conf_bottom_third=conf_bot3.get(t) if t else None, slow=(pace == "slow") if pace else None,
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
                     two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3,
                     def_combo=combo.get(t) if t else None, def_combo_watch=combo_watch.get(t) if t else None,
@@ -924,7 +951,7 @@ def context(
 
 __all__ = [
     "BANDS", "DEF_COMBO_FLOOR", "DEF_COMBO_MIN_GAMES", "DEF_COMBO_Z", "KS_MIN_GAMES", "POOR_DRB_FAV_SD", "POOR_KS_FAV_SD",
-    "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "context", "def_combo", "kill_shot_sd",
+    "DefCombo", "GameCtx", "adj_tempo", "LogGame", "Team", "conf_bottom_thirds", "context", "def_combo", "kill_shot_sd",
     "main_lines", "main_rows", "market_expected", "one_slate_per_game",
     "ats_favourites", "last_results", "openers", "parse_logs", "read_bands", "render", "rest_days", "shooting", "tempo_thirds", "three_heat", "tip_day",
     "torvik_ranks",
