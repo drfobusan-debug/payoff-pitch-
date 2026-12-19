@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-19T23:00:34Z,2026-12-19,eb144fd68b70fe42e639abfb73c195cd,ORL @ ATL,ORL,Wendell Carter Jr.,Day-To-Day,,1.0684,30.952,0.26,0.41,-0.44,0.0,0.41,,
