@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103514",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "f9e12e79694875263049e8d0f29105043ea5565b",
+ "picks": [
+  {
+   "pick_id": "e77e85435782",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103514",
+   "episode_title": "Gonzaga vs. Michigan State Basketball Prediction: Saturday, December 19, 2026",
+   "published": "2026-12-19T01:18:02+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Gonzaga",
+   "opponent": "Michigan State",
+   "side": null,
+   "line": 1.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Gonzaga +1.5",
+   "reason": "https://vsin.com/college-basketball/gonzaga-vs-michigan-state-basketball-prediction-saturday-december-19-2026/",
+   "description": "Gonzaga +1.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

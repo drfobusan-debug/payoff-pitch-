@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103348",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "4a57c7ac700582ffd20e6761abb4f2737918b444",
+ "picks": [
+  {
+   "pick_id": "14b179c1a84c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-103348",
+   "episode_title": "Lions vs. Vikings Predictions: Week 15 Sunday Night Football odds, picks, and player props",
+   "published": "2026-12-19T05:03:35+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -105.0,
+   "units": 0.5,
+   "seconds": 0,
+   "quote": "Vikings -4.5 (-105), Hockenson Over 43.5 Receiving Yards (-114), Hockenson Anytime TD (+180 - 0.5 units)",
+   "reason": "https://vsin.com/nfl/lions-vs-vikings-predictions-week-15-sunday-night-football-odds-picks-and-player-props/",
+   "description": "Vikings -4.5 (-105), Hockenson Over 43.5 Receiving Yards (-114), Hockenson Anytime TD (+180 - 0.5 units)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

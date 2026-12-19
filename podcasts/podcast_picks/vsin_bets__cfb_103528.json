@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103528",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "6d0934afd506db9571c29cda22d537662076a074",
+ "picks": [
+  {
+   "pick_id": "b9060b68c924",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103528",
+   "episode_title": "Western Michigan vs. Texas State Prediction: Potato Bowl December 21, 2026",
+   "published": "2026-12-19T01:25:47+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Texas State",
+   "opponent": "Western Michigan",
+   "side": null,
+   "line": -14.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Texas State -14",
+   "reason": "https://vsin.com/college-football/western-michigan-vs-texas-state-prediction-potato-bowl-december-21-2026/",
+   "description": "Texas State -14",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

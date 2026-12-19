@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103515",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "27be5b0d0ca7abb028941a55acf0473b167c931f",
+ "picks": [
+  {
+   "pick_id": "2bd4b14e4fad",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103515",
+   "episode_title": "App State vs. Middle Tennessee Prediction: Myrtle Beach Bowl December 21, 2026",
+   "published": "2026-12-19T01:21:17+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Middle Tennessee",
+   "opponent": "App State",
+   "side": null,
+   "line": 7.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Middle Tennessee +7.5",
+   "reason": "https://vsin.com/college-football/app-state-vs-middle-tennessee-prediction-myrtle-beach-bowl-december-21-2026/",
+   "description": "Middle Tennessee +7.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
