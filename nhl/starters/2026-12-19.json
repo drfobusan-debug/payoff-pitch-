@@ -9,7 +9,7 @@
     "name": "Jet Greaves",
     "player_id": 8482982,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "CGY": {
     "name": "Dustin Wolf",
@@ -99,6 +99,6 @@
     "name": "Logan Thompson",
     "player_id": 8480313,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   }
 }
