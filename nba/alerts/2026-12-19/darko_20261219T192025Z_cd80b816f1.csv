@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-19T19:20:25Z,2026-12-19,8da3d43eeaf0f9bfd42607bad6dd5899,LAL @ DEN,DEN,Kris Dunn,Day-To-Day,,0.6608,20.652,0.26,-0.24,-0.22,0.0,-0.24,,
+2026-12-19T19:20:25Z,2026-12-19,8da3d43eeaf0f9bfd42607bad6dd5899,LAL @ DEN,DEN,Derrick Jones Jr.,Day-To-Day,,1.2131,26.773,0.26,-0.38,-0.21,0.0,-0.38,,
+2026-12-19T19:20:25Z,2026-12-19,8da3d43eeaf0f9bfd42607bad6dd5899,LAL @ DEN,DEN,Rui Hachimura,Day-To-Day,,-1.016,29.624,0.26,-0.08,0.07,0.0,-0.08,,
