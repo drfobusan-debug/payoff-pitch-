@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-19T23:52:29Z,2026-12-19,eb144fd68b70fe42e639abfb73c195cd,ORL @ ATL,settled,line steady over the last 2 poll(s),"{""ml"": 0.58658275150574, ""spread"": -3.5, ""total"": 218.0}","{""ml"": 0.58658275150574, ""spread"": -3.5, ""total"": 218.0}"
