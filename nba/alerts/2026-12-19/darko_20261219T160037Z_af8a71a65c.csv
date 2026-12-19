@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-19T16:00:37Z,2026-12-19,6fd275fee7cbf5509870e05b57267375,POR @ CHA,CHA,Coby White,Out,,0.4009,30.787,0.997,-1.16,1.69,,,,0.0
+2026-12-19T16:00:37Z,2026-12-19,eda6e3b9d9b1bbf5672382761b9196bf,CHI @ DAL,CHI,Noa Essengue,Out,Day-To-Day,-1.1679,14.645,0.737,0.07,-0.17,,,,
+2026-12-19T16:00:37Z,2026-12-19,8da3d43eeaf0f9bfd42607bad6dd5899,LAL @ DEN,DEN,Spencer Jones,Out,,-2.2865,10.911,0.997,-0.0,-0.16,,,,
+2026-12-19T16:00:37Z,2026-12-19,eb144fd68b70fe42e639abfb73c195cd,ORL @ ATL,ORL,Wendell Carter Jr.,Out,Day-To-Day,1.0684,30.952,0.737,1.17,-1.24,,,,0.0
