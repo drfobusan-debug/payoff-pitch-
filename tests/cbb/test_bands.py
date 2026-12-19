@@ -737,4 +737,51 @@ def test_ftr_drb_def3pa_bands_and_clean_starts():
         assert (clean.n, clean.record) == (1, "1-0")
 
 
+def test_tight_spread_ft_pct_band_and_clean_start():
+    logs = [
+        bands.LogGame(Date(2026, 12, 10 + i), "GoodFT", 70.0, 80.0, 70.0, fta=20.0, ftm=16.0)
+        for i in range(5)
+    ] + [
+        # Same-day game must not leak
+        bands.LogGame(Date(2026, 12, 19), "GoodFT", 70.0, 80.0, 70.0, fta=20.0, ftm=0.0),
+        # Only 4 games -> excluded
+        *[bands.LogGame(Date(2026, 12, 10 + i), "Short", 70.0, 80.0, 70.0, fta=20.0, ftm=18.0) for i in range(4)],
+    ]
+    ft = bands.ft_rates(logs, Date(2026, 12, 19))
+    assert "Short" not in ft
+    assert abs(ft["GoodFT"] - 0.80) < 1e-9
+
+    hi = bands.Team(net_rank=30, ft_pct=0.78)
+    lo = bands.Team(net_rank=60, ft_pct=0.72)
+    close = bands.Team(net_rank=60, ft_pct=0.75)  # gap 3% < 5%
+    out = bands.Team(net_rank=140, ft_pct=0.70)   # outside Top-100
+
+    ctx = {
+        "fav_ok": bands.GameCtx(home=hi, away=lo),
+        "dog_ok": bands.GameCtx(home=lo, away=hi),
+        "wide": bands.GameCtx(home=hi, away=lo),      # spread 6.5 > 4.5
+        "small_gap": bands.GameCtx(home=hi, away=close),
+        "outside": bands.GameCtx(home=hi, away=out),
+    }
+    rows = [
+        _row("fav_ok", "game_ats", "home", -3.5, outcome="win", day="2026-12-18"),
+        _row("fav_ok", "game_ats", "away", 3.5, outcome="loss", day="2026-12-18"),
+        _row("dog_ok", "game_ats", "home", -2.5, outcome="loss", day="2026-12-19"),
+        _row("dog_ok", "game_ats", "away", 2.5, outcome="win", day="2026-12-19"),
+        _row("wide", "game_ats", "home", -6.5, outcome="loss", day="2026-12-19"),
+        _row("wide", "game_ats", "away", 6.5, outcome="win", day="2026-12-19"),
+        _row("small_gap", "game_ats", "home", -2.0, outcome="loss", day="2026-12-19"),
+        _row("small_gap", "game_ats", "away", 2.0, outcome="win", day="2026-12-19"),
+        _row("outside", "game_ats", "home", -2.0, outcome="loss", day="2026-12-19"),
+        _row("outside", "game_ats", "away", 2.0, outcome="win", day="2026-12-19"),
+    ]
+    name = "Top-100 vs Top-100 (spread 1-4.5): FT% edge >= 5% ATS"
+    read = {b.name: b for b in bands.read_bands(rows, ctx)}
+    assert (read[name].n, read[name].record) == (2, "2-0")
+    assert bands.CLEAN_STARTS[name] == "2026-12-19"
+    clean = read[bands.clean_start_name(name, "2026-12-19")]
+    assert (clean.n, clean.record) == (1, "1-0")
+
+
+
 
