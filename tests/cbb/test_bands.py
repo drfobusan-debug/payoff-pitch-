@@ -663,3 +663,78 @@ def test_conference_bottom_third_underdog_band_and_clean_start():
     assert (clean.n, clean.record) == (1, "1-0")
 
 
+def test_ftr_drb_def3pa_bands_and_clean_starts():
+    # 5 games strictly before 2026-12-19 qualify; same-day game excluded; <5 games excluded
+    logs = [
+        bands.LogGame(
+            Date(2026, 12, 10 + i), "TeamA", 70.0, 80.0, 70.0,
+            two=(15.0, 30.0), three=(10.0, 30.0),
+            opp_two=(15.0, 40.0), opp_three=(5.0, 10.0),
+            drb=30.0, opp_orb=10.0, fta=24.0,
+        )
+        for i in range(5)
+    ] + [
+        # Same-day game must not leak into pre-tip rates
+        bands.LogGame(
+            Date(2026, 12, 19), "TeamA", 70.0, 80.0, 70.0,
+            two=(15.0, 30.0), three=(10.0, 30.0),
+            opp_two=(15.0, 10.0), opp_three=(5.0, 40.0),
+            drb=5.0, opp_orb=35.0, fta=0.0,
+        ),
+        # Only 4 games -> excluded
+        *[
+            bands.LogGame(
+                Date(2026, 12, 10 + i), "TeamShort", 70.0, 75.0, 70.0,
+                two=(15.0, 30.0), three=(10.0, 30.0),
+                opp_two=(15.0, 30.0), opp_three=(10.0, 30.0),
+                drb=25.0, opp_orb=10.0, fta=20.0,
+            )
+            for i in range(4)
+        ],
+    ]
+    rates = bands.three_way_rates(logs, Date(2026, 12, 19))
+    assert "TeamShort" not in rates
+    ftr, drb_pct, off_3pa, def_3pa = rates["TeamA"]
+    assert abs(ftr - 24.0 / 60.0) < 1e-9
+    assert abs(drb_pct - 30.0 / 40.0) < 1e-9
+    assert abs(off_3pa - 30.0 / 60.0) < 1e-9
+    assert abs(def_3pa - 10.0 / 50.0) < 1e-9
+
+    good = bands.Team(net_rank=20, ftr=0.40, drb_pct=0.76, off_3pa=0.45, def_3pa=0.30)
+    weak_metrics = bands.Team(net_rank=40, ftr=0.30, drb_pct=0.70, off_3pa=0.35, def_3pa=0.38)
+    mid_top100 = bands.Team(net_rank=80, ftr=0.30, drb_pct=0.70, off_3pa=0.35, def_3pa=0.38)
+    out_top100 = bands.Team(net_rank=120, ftr=0.30, drb_pct=0.70, off_3pa=0.35, def_3pa=0.38)
+    mixed = bands.Team(net_rank=30, ftr=0.45, drb_pct=0.70, off_3pa=0.35, def_3pa=0.38)  # denies FTR edge
+
+    ctx = {
+        "c50": bands.GameCtx(conference=True, home=good, away=weak_metrics),
+        "nc50": bands.GameCtx(conference=False, home=good, away=weak_metrics),
+        "c100": bands.GameCtx(conference=True, home=good, away=mid_top100),
+        "c_out": bands.GameCtx(conference=True, home=good, away=out_top100),
+        "c_mix": bands.GameCtx(conference=True, home=good, away=mixed),
+    }
+    rows = [
+        _row("c50", "game_ats", "home", -3.5, outcome="win", day="2026-12-18"),
+        _row("c50", "game_ats", "away", 3.5, outcome="loss", day="2026-12-18"),
+        _row("nc50", "game_ats", "home", -2.5, outcome="win", day="2026-12-19"),
+        _row("nc50", "game_ats", "away", 2.5, outcome="loss", day="2026-12-19"),
+        _row("c100", "game_ats", "home", -4.5, outcome="win", day="2026-12-19"),
+        _row("c100", "game_ats", "away", 4.5, outcome="loss", day="2026-12-19"),
+        _row("c_out", "game_ats", "home", -8.5, outcome="loss", day="2026-12-19"),
+        _row("c_out", "game_ats", "away", 8.5, outcome="win", day="2026-12-19"),
+        _row("c_mix", "game_ats", "home", -1.5, outcome="loss", day="2026-12-19"),
+        _row("c_mix", "game_ats", "away", 1.5, outcome="win", day="2026-12-19"),
+    ]
+    c100_def = "conference Top-100 vs Top-100: edge in FTR + DRB% + Def 3PA ATS"
+    t50_def = "Top-50 vs Top-50: edge in FTR + DRB% + Def 3PA ATS"
+    c100_off = "conference Top-100 vs Top-100: edge in FTR + DRB% + Off 3PA ATS"
+    t50_off = "Top-50 vs Top-50: edge in FTR + DRB% + Off 3PA ATS"
+    read = {b.name: b for b in bands.read_bands(rows, ctx)}
+    for name in (c100_def, t50_def, c100_off, t50_off):
+        assert (read[name].n, read[name].record) == (2, "2-0")
+        assert bands.CLEAN_STARTS[name] == "2026-12-19"
+        clean = read[bands.clean_start_name(name, "2026-12-19")]
+        assert (clean.n, clean.record) == (1, "1-0")
+
+
+
