@@ -42,45 +42,45 @@
     "no_vig_prob": 0.4903121163887782
   },
   "Indiana @ BYU|game_ats|BYU": {
-    "american": -105.0,
-    "captured_at": "2026-12-18T19:15:54Z",
-    "kickoff_utc": "2026-12-19T01:00:00Z",
-    "line": 1.0,
-    "no_vig_prob": 0.5010888510971742
+    "american": -107.0,
+    "captured_at": "2026-12-19T00:45:51Z",
+    "kickoff_utc": "2026-12-19T01:10:00Z",
+    "line": -1.5,
+    "no_vig_prob": 0.4981399000998548
   },
   "Indiana @ BYU|game_ats|Indiana": {
-    "american": -105.0,
-    "captured_at": "2026-12-18T19:15:54Z",
-    "kickoff_utc": "2026-12-19T01:00:00Z",
-    "line": -1.0,
-    "no_vig_prob": 0.4989111489028258
+    "american": -108.0,
+    "captured_at": "2026-12-19T00:45:51Z",
+    "kickoff_utc": "2026-12-19T01:10:00Z",
+    "line": 1.5,
+    "no_vig_prob": 0.5018600999001451
   },
   "Indiana @ BYU|game_ml|BYU": {
-    "american": 101.0,
-    "captured_at": "2026-12-18T19:15:54Z",
-    "kickoff_utc": "2026-12-19T01:00:00Z",
+    "american": -115.0,
+    "captured_at": "2026-12-19T00:45:51Z",
+    "kickoff_utc": "2026-12-19T01:10:00Z",
     "line": null,
-    "no_vig_prob": 0.48678642741740613
+    "no_vig_prob": 0.5178367554138599
   },
   "Indiana @ BYU|game_ml|Indiana": {
-    "american": -106.0,
-    "captured_at": "2026-12-18T19:15:54Z",
-    "kickoff_utc": "2026-12-19T01:00:00Z",
+    "american": 107.0,
+    "captured_at": "2026-12-19T00:45:51Z",
+    "kickoff_utc": "2026-12-19T01:10:00Z",
     "line": null,
-    "no_vig_prob": 0.5132135725825938
+    "no_vig_prob": 0.48216324458613996
   },
   "Indiana @ BYU|game_total|Over": {
-    "american": -109.0,
-    "captured_at": "2026-12-18T19:15:54Z",
-    "kickoff_utc": "2026-12-19T01:00:00Z",
-    "line": 44.5,
-    "no_vig_prob": 0.5082190269427809
+    "american": -108.0,
+    "captured_at": "2026-12-19T00:45:51Z",
+    "kickoff_utc": "2026-12-19T01:10:00Z",
+    "line": 43.5,
+    "no_vig_prob": 0.5039980361127583
   },
   "Indiana @ BYU|game_total|Under": {
     "american": -105.0,
-    "captured_at": "2026-12-18T19:15:54Z",
-    "kickoff_utc": "2026-12-19T01:00:00Z",
-    "line": 44.5,
-    "no_vig_prob": 0.4917809730572191
+    "captured_at": "2026-12-19T00:45:51Z",
+    "kickoff_utc": "2026-12-19T01:10:00Z",
+    "line": 43.5,
+    "no_vig_prob": 0.49600196388724166
   }
 }
