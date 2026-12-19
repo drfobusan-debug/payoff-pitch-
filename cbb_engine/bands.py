@@ -81,6 +81,7 @@ class Team:
     drb_sd: float | None = None  # SOS-adjusted DRB% SD from D-I median (None under DEF_COMBO_MIN_GAMES)
     ftr: float | None = None  # offensive FT rate (FTA / FGA), season to date before tip
     drb_pct: float | None = None  # defensive rebound rate (DRB / (DRB + opp ORB)), season to date before tip
+    off_3pa: float | None = None  # offensive 3PA rate (3PA / FGA), season to date before tip
     def_3pa: float | None = None  # opponent 3PA rate allowed (opp 3PA / opp FGA), lower is better
     ks_for_sd: float | None = None  # pre-game Kill Shots/game SD from D-I mean (None under KS_MIN_GAMES)
     star_out_pts: float | None = None  # expected spread pts missing from Out/Doubtful players (BPR/BPM)
@@ -167,6 +168,17 @@ def _ftr_drb_def3pa_edge(r: ledger.Row, c: GameCtx) -> bool:
     ):
         return False
     return me.ftr > them.ftr and me.drb_pct > them.drb_pct and me.def_3pa < them.def_3pa
+
+
+def _ftr_drb_off3pa_edge(r: ledger.Row, c: GameCtx) -> bool:
+    me, them = _me(r, c), _them(r, c)
+    if (
+        me.ftr is None or them.ftr is None
+        or me.drb_pct is None or them.drb_pct is None
+        or me.off_3pa is None or them.off_3pa is None
+    ):
+        return False
+    return me.ftr > them.ftr and me.drb_pct > them.drb_pct and me.off_3pa > them.off_3pa
 
 
 def _mid_tier(c: GameCtx) -> bool:
@@ -346,6 +358,14 @@ BANDS: tuple[tuple[str, Pred], ...] = (
         "Top-50 vs Top-50: edge in FTR + DRB% + Def 3PA ATS",
         lambda r, c: _ats(r) and _both_top(c, 50) and _ftr_drb_def3pa_edge(r, c),
     ),
+    (
+        "conference Top-100 vs Top-100: edge in FTR + DRB% + Off 3PA ATS",
+        lambda r, c: _ats(r) and c.conference and _both_top(c, 100) and _ftr_drb_off3pa_edge(r, c),
+    ),
+    (
+        "Top-50 vs Top-50: edge in FTR + DRB% + Off 3PA ATS",
+        lambda r, c: _ats(r) and _both_top(c, 50) and _ftr_drb_off3pa_edge(r, c),
+    ),
 )
 
 
@@ -370,6 +390,8 @@ CLEAN_STARTS: Mapping[str, str] = {
     "conference bottom-33% (both Torvik bottom third of conf) underdog ATS": "2026-12-19",
     "conference Top-100 vs Top-100: edge in FTR + DRB% + Def 3PA ATS": "2026-12-19",
     "Top-50 vs Top-50: edge in FTR + DRB% + Def 3PA ATS": "2026-12-19",
+    "conference Top-100 vs Top-100: edge in FTR + DRB% + Off 3PA ATS": "2026-12-19",
+    "Top-50 vs Top-50: edge in FTR + DRB% + Off 3PA ATS": "2026-12-19",
 }
 
 
@@ -583,9 +605,9 @@ def parse_logs(logs: Iterable[list[str]]) -> list[LogGame]:
     return out
 
 
-def three_way_rates(logs: Sequence[LogGame], before: Date) -> dict[str, tuple[float, float, float]]:
-    """Per Torvik team with ``DEF_COMBO_MIN_GAMES`` logged before ``before``: (FTR, DRB%, Def 3PA rate)."""
-    acc: dict[str, list[float]] = defaultdict(lambda: [0.0] * 7)
+def three_way_rates(logs: Sequence[LogGame], before: Date) -> dict[str, tuple[float, float, float, float]]:
+    """Per Torvik team with ``DEF_COMBO_MIN_GAMES`` logged before ``before``: (FTR, DRB%, Off 3PA, Def 3PA)."""
+    acc: dict[str, list[float]] = defaultdict(lambda: [0.0] * 8)
     for g in logs:
         if g.day < before:
             a = acc[g.team]
@@ -594,12 +616,13 @@ def three_way_rates(logs: Sequence[LogGame], before: Date) -> dict[str, tuple[fl
             a[2] += g.two[1] + g.three[1]
             a[3] += g.drb
             a[4] += g.opp_orb
-            a[5] += g.opp_three[1]
-            a[6] += g.opp_two[1] + g.opp_three[1]
-    out: dict[str, tuple[float, float, float]] = {}
-    for t, (n, fta, fga, drb, opp_orb, opp_tpa, opp_fga) in acc.items():
+            a[5] += g.three[1]
+            a[6] += g.opp_three[1]
+            a[7] += g.opp_two[1] + g.opp_three[1]
+    out: dict[str, tuple[float, float, float, float]] = {}
+    for t, (n, fta, fga, drb, opp_orb, tpa, opp_tpa, opp_fga) in acc.items():
         if n >= DEF_COMBO_MIN_GAMES and fga > 0 and (drb + opp_orb) > 0 and opp_fga > 0:
-            out[t] = (fta / fga, drb / (drb + opp_orb), opp_tpa / opp_fga)
+            out[t] = (fta / fga, drb / (drb + opp_orb), tpa / fga, opp_tpa / opp_fga)
     return out
 
 
@@ -961,7 +984,7 @@ def context(
         rest = rest_days(espn_name, day, boards) if espn_name else None
         two, three = shoot.get(t, (None, None)) if t else (None, None)
         hot3, vol3 = heat.get(t, (None, None)) if t else (None, None)
-        ftr, drb_pct, def_3pa = rates.get(t, (None, None, None)) if t else (None, None, None)
+        ftr, drb_pct, off_3pa, def_3pa = rates.get(t, (None, None, None, None)) if t else (None, None, None, None)
         ks_sd = ks_sd_of.get(espn_name) if espn_name else None
         if ks_sd is None and ks_names:
             kt = teamstats.match_team(name, ks_names)
@@ -976,7 +999,7 @@ def context(
                     off_loss=last.get(t) if t else None, power=(conf in POWER) if conf else None, rest=rest, pace=pace,
                     two=two, three=three, luck3=luck.get(t) if t else None, hot3=hot3, vol3=vol3,
                     def_combo=combo.get(t) if t else None, def_combo_watch=combo_watch.get(t) if t else None,
-                    drb_sd=drb_sd_of.get(t) if t else None, ftr=ftr, drb_pct=drb_pct, def_3pa=def_3pa,
+                    drb_sd=drb_sd_of.get(t) if t else None, ftr=ftr, drb_pct=drb_pct, off_3pa=off_3pa, def_3pa=def_3pa,
                     ks_for_sd=ks_sd,
                     star_out_pts=prof.star_out_pts if prof else None,
                     unknown_bpr_mass=prof.unknown_bpr_mass if prof else None,

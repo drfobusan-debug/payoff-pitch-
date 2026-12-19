@@ -694,16 +694,17 @@ def test_ftr_drb_def3pa_bands_and_clean_starts():
     ]
     rates = bands.three_way_rates(logs, Date(2026, 12, 19))
     assert "TeamShort" not in rates
-    ftr, drb_pct, def_3pa = rates["TeamA"]
+    ftr, drb_pct, off_3pa, def_3pa = rates["TeamA"]
     assert abs(ftr - 24.0 / 60.0) < 1e-9
     assert abs(drb_pct - 30.0 / 40.0) < 1e-9
+    assert abs(off_3pa - 30.0 / 60.0) < 1e-9
     assert abs(def_3pa - 10.0 / 50.0) < 1e-9
 
-    good = bands.Team(net_rank=20, ftr=0.40, drb_pct=0.76, def_3pa=0.30)
-    weak_metrics = bands.Team(net_rank=40, ftr=0.30, drb_pct=0.70, def_3pa=0.38)
-    mid_top100 = bands.Team(net_rank=80, ftr=0.30, drb_pct=0.70, def_3pa=0.38)
-    out_top100 = bands.Team(net_rank=120, ftr=0.30, drb_pct=0.70, def_3pa=0.38)
-    mixed = bands.Team(net_rank=30, ftr=0.45, drb_pct=0.70, def_3pa=0.38)  # denies FTR edge
+    good = bands.Team(net_rank=20, ftr=0.40, drb_pct=0.76, off_3pa=0.45, def_3pa=0.30)
+    weak_metrics = bands.Team(net_rank=40, ftr=0.30, drb_pct=0.70, off_3pa=0.35, def_3pa=0.38)
+    mid_top100 = bands.Team(net_rank=80, ftr=0.30, drb_pct=0.70, off_3pa=0.35, def_3pa=0.38)
+    out_top100 = bands.Team(net_rank=120, ftr=0.30, drb_pct=0.70, off_3pa=0.35, def_3pa=0.38)
+    mixed = bands.Team(net_rank=30, ftr=0.45, drb_pct=0.70, off_3pa=0.35, def_3pa=0.38)  # denies FTR edge
 
     ctx = {
         "c50": bands.GameCtx(conference=True, home=good, away=weak_metrics),
@@ -724,15 +725,16 @@ def test_ftr_drb_def3pa_bands_and_clean_starts():
         _row("c_mix", "game_ats", "home", -1.5, outcome="loss", day="2026-12-19"),
         _row("c_mix", "game_ats", "away", 1.5, outcome="win", day="2026-12-19"),
     ]
-    c100_name = "conference Top-100 vs Top-100: edge in FTR + DRB% + Def 3PA ATS"
-    t50_name = "Top-50 vs Top-50: edge in FTR + DRB% + Def 3PA ATS"
+    c100_def = "conference Top-100 vs Top-100: edge in FTR + DRB% + Def 3PA ATS"
+    t50_def = "Top-50 vs Top-50: edge in FTR + DRB% + Def 3PA ATS"
+    c100_off = "conference Top-100 vs Top-100: edge in FTR + DRB% + Off 3PA ATS"
+    t50_off = "Top-50 vs Top-50: edge in FTR + DRB% + Off 3PA ATS"
     read = {b.name: b for b in bands.read_bands(rows, ctx)}
-    assert (read[c100_name].n, read[c100_name].record) == (2, "2-0")
-    assert (read[t50_name].n, read[t50_name].record) == (2, "2-0")
-    assert bands.CLEAN_STARTS[c100_name] == "2026-12-19"
-    assert bands.CLEAN_STARTS[t50_name] == "2026-12-19"
-    assert (read[bands.clean_start_name(c100_name, "2026-12-19")].n, read[bands.clean_start_name(c100_name, "2026-12-19")].record) == (1, "1-0")
-    assert (read[bands.clean_start_name(t50_name, "2026-12-19")].n, read[bands.clean_start_name(t50_name, "2026-12-19")].record) == (1, "1-0")
+    for name in (c100_def, t50_def, c100_off, t50_off):
+        assert (read[name].n, read[name].record) == (2, "2-0")
+        assert bands.CLEAN_STARTS[name] == "2026-12-19"
+        clean = read[bands.clean_start_name(name, "2026-12-19")]
+        assert (clean.n, clean.record) == (1, "1-0")
 
 
 
