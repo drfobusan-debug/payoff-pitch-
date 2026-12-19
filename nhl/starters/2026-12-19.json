@@ -39,7 +39,7 @@
     "name": "Anton Forsberg",
     "player_id": 8476341,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "MIN": {
     "name": "Jesper Wallstedt",
@@ -72,10 +72,10 @@
     "status": "probable"
   },
   "TBL": {
-    "name": "Andrei Vasilevskiy",
-    "player_id": 8476883,
+    "name": "Dennis Hildeby",
+    "player_id": 8483710,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "TOR": {
     "name": "Anthony Stolarz",
