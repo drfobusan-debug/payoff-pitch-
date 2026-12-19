@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-103592",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "6548e8b5257522547a29c5db3292798998fd13a7",
+ "picks": [
+  {
+   "pick_id": "a2fc96ce5cd2",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103592",
+   "episode_title": "College Basketball Picks for Saturday, December 19 from Adam Burke",
+   "published": "2026-12-19T15:21:05+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Xavier",
+   "opponent": "Marquette Golden Eagles",
+   "side": null,
+   "line": 6.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Xavier +6.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-saturday-december-19-from-adam-burke/",
+   "description": "Xavier +6.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "3fdc01c4041b",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103592",
+   "episode_title": "College Basketball Picks for Saturday, December 19 from Adam Burke",
+   "published": "2026-12-19T15:21:05+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Clemson Tigers",
+   "opponent": "Cincinnati Bearcats",
+   "side": "under",
+   "line": 139.5,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Under 139.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-saturday-december-19-from-adam-burke/",
+   "description": "Under 139.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
