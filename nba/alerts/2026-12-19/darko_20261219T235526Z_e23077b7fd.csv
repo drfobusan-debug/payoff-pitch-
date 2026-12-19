@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-19T23:55:26Z,2026-12-19,eda6e3b9d9b1bbf5672382761b9196bf,CHI @ DAL,CHI,Norman Powell,Day-To-Day,,0.1376,26.505,0.26,0.23,0.29,0.0,0.23,,
+2026-12-19T23:55:26Z,2026-12-19,eda6e3b9d9b1bbf5672382761b9196bf,CHI @ DAL,CHI,Tre Jones,Day-To-Day,,-0.4119,21.724,0.26,0.13,0.16,0.0,0.13,,
+2026-12-19T23:55:26Z,2026-12-19,eda6e3b9d9b1bbf5672382761b9196bf,CHI @ DAL,CHI,Jalen Smith,Day-To-Day,Out,1.023,25.032,-0.737,-0.97,-0.11,0.0,-0.97,,0.0
+2026-12-19T23:55:26Z,2026-12-19,eda6e3b9d9b1bbf5672382761b9196bf,CHI @ DAL,CHI,Noa Essengue,Day-To-Day,Out,-1.1679,14.645,-0.737,-0.07,0.17,0.0,-0.07,,
