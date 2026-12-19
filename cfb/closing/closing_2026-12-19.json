@@ -1,0 +1,128 @@
+{
+  "Boise State @ Texas|game_ats|Boise State": {
+    "american": -106.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T20:30:00Z",
+    "line": 17.5,
+    "no_vig_prob": 0.4974685547354114
+  },
+  "Boise State @ Texas|game_ats|Texas": {
+    "american": -110.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T20:30:00Z",
+    "line": -17.5,
+    "no_vig_prob": 0.5025314452645886
+  },
+  "Boise State @ Texas|game_ml|Boise State": {
+    "american": 750.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T20:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.12993500060764596
+  },
+  "Boise State @ Texas|game_ml|Texas": {
+    "american": -850.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T20:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.870064999392354
+  },
+  "Boise State @ Texas|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T20:30:00Z",
+    "line": 51.5,
+    "no_vig_prob": 0.4963069387312141
+  },
+  "Boise State @ Texas|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T20:30:00Z",
+    "line": 51.5,
+    "no_vig_prob": 0.5036930612687859
+  },
+  "Iowa @ Tennessee|game_ats|Iowa": {
+    "american": -110.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T17:00:00Z",
+    "line": 3.5,
+    "no_vig_prob": 0.5036498647098699
+  },
+  "Iowa @ Tennessee|game_ats|Tennessee": {
+    "american": -105.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T17:00:00Z",
+    "line": -3.5,
+    "no_vig_prob": 0.49635013529013006
+  },
+  "Iowa @ Tennessee|game_ml|Iowa": {
+    "american": 160.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T17:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.379764935579205
+  },
+  "Iowa @ Tennessee|game_ml|Tennessee": {
+    "american": -172.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T17:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.620235064420795
+  },
+  "Iowa @ Tennessee|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T17:00:00Z",
+    "line": 37.0,
+    "no_vig_prob": 0.5029810089158113
+  },
+  "Iowa @ Tennessee|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-19T17:00:00Z",
+    "line": 37.0,
+    "no_vig_prob": 0.4970189910841887
+  },
+  "Texas Tech @ Miami|game_ats|Miami": {
+    "american": -105.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-20T00:30:00Z",
+    "line": -7.5,
+    "no_vig_prob": 0.498395084512552
+  },
+  "Texas Tech @ Miami|game_ats|Texas Tech": {
+    "american": -108.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-20T00:30:00Z",
+    "line": 7.5,
+    "no_vig_prob": 0.501604915487448
+  },
+  "Texas Tech @ Miami|game_ml|Miami": {
+    "american": -280.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-20T00:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.7194101609155633
+  },
+  "Texas Tech @ Miami|game_ml|Texas Tech": {
+    "american": 255.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-20T00:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.2805898390844366
+  },
+  "Texas Tech @ Miami|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-20T00:30:00Z",
+    "line": 62.5,
+    "no_vig_prob": 0.5032160602368173
+  },
+  "Texas Tech @ Miami|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "2026-12-19T16:46:23Z",
+    "kickoff_utc": "2026-12-20T00:30:00Z",
+    "line": 62.5,
+    "no_vig_prob": 0.49678393976318275
+  }
+}
