@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103277",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "9c02b00908c70098cbb380864f7e2216d7afd328",
+ "picks": [
+  {
+   "pick_id": "16f2e5c25fde",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Wes Reynolds",
+   "episode_guid": "vsin-103277",
+   "episode_title": "Wes Reynolds: NFL Week 15 Best Bets",
+   "published": "2026-12-18T13:32:53+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Las Vegas Raiders",
+   "opponent": "Denver Broncos",
+   "side": null,
+   "line": 7.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Las Vegas Raiders +7 vs. Denver Broncos",
+   "reason": "https://vsin.com/nfl/wes-reynolds-nfl-week-15-best-bets-and-predictions/",
+   "description": "Las Vegas Raiders +7 vs. Denver Broncos",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
