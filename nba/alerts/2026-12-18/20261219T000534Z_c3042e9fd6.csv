@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-19T00:05:34Z,2026-12-18,ec59d150632cfc9bad431464a3499e16,SAC @ NOP,total_move,total 230.5 -> 232.25,230.5,232.25
+2026-12-19T00:05:34Z,2026-12-18,29e4766ce10a58ce47c86c23243d6916,CHI @ SAS,injury,CHI Noa Essengue: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-19T00:05:34Z,2026-12-18,289f751f39fdc169b7f561f73c13c116,HOU @ MEM,injury,HOU Steven Adams: Day-To-Day -> Out,Day-To-Day,Out
