@@ -1,0 +1,104 @@
+{
+  "ANA": {
+    "name": "Lukas Dostal",
+    "player_id": 8480843,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BOS": {
+    "name": "Jeremy Swayman",
+    "player_id": 8480280,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BUF": {
+    "name": "Ukko-Pekka Luukkonen",
+    "player_id": 8480045,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CHI": {
+    "name": "Drew Commesso",
+    "player_id": 8482123,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "COL": {
+    "name": "Ilya Nabokov",
+    "player_id": 8484996,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "DAL": {
+    "name": "Casey DeSmith",
+    "player_id": 8479193,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "John Gibson",
+    "player_id": 8476434,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "EDM": {
+    "name": "Devon Levi",
+    "player_id": 8482221,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NJD": {
+    "name": "Connor Hellebuyck",
+    "player_id": 8476945,
+    "source": "dailyfaceoff",
+    "status": "confirmed"
+  },
+  "NSH": {
+    "name": "Juuse Saros",
+    "player_id": 8477424,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYI": {
+    "name": "Ilya Sorokin",
+    "player_id": 8478009,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYR": {
+    "name": "Joonas Korpisalo",
+    "player_id": 8476914,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "OTT": {
+    "name": "Linus Ullmark",
+    "player_id": 8476999,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "PHI": {
+    "name": "Joseph Woll",
+    "player_id": 8479361,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SEA": {
+    "name": "Philipp Grubauer",
+    "player_id": 8475831,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TBL": {
+    "name": "Mads Sogaard",
+    "player_id": 8481544,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WPG": {
+    "name": "Nico Daws",
+    "player_id": 8482076,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
