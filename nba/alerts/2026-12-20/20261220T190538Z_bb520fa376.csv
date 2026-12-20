@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-20T19:05:38Z,2026-12-20,fc1961ecd80ca6764043b43bd20d2888,WAS @ BKN,ml_move,home ml 0.555 -> 0.523,0.555,0.523
+2026-12-20T19:05:38Z,2026-12-20,fc1961ecd80ca6764043b43bd20d2888,WAS @ BKN,spread_move,home spread -2.5 -> -1.5,-2.5,-1.5
