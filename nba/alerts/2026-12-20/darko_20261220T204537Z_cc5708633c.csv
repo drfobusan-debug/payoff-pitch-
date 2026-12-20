@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-20T20:45:37Z,2026-12-20,f8ac339a665eda5683d45e0493363148,PHX @ MEM,MEM,Olivier-Maxence Prosper,Day-To-Day,,-0.4916,5.051,0.26,-0.03,0.03,0.0,-0.03,,
