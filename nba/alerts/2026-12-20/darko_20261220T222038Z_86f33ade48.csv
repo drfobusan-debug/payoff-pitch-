@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-20T22:20:38Z,2026-12-20,4d243c3c96b31d13fc381239e6cec042,SAC @ MIA,MIA,Andrew Wiggins,,Out,-0.9743,21.024,-0.997,0.23,-0.04,0.0,0.23,,
