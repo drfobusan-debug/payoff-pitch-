@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-20T23:40:36Z,2026-12-20,b1721a91fff98ad0e9ea93c9efdff72e,GSW @ MIL,ml_move,home ml 0.361 -> 0.321,0.361,0.321
+2026-12-20T23:40:36Z,2026-12-20,b1721a91fff98ad0e9ea93c9efdff72e,GSW @ MIL,spread_move,home spread 5.5 -> 6.5,5.5,6.5
+2026-12-20T23:40:36Z,2026-12-20,b1721a91fff98ad0e9ea93c9efdff72e,GSW @ MIL,injury,MIL Tyler Herro: not listed -> Day-To-Day,,Day-To-Day

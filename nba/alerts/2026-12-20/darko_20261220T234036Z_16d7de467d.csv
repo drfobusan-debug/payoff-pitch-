@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-20T23:40:36Z,2026-12-20,b1721a91fff98ad0e9ea93c9efdff72e,GSW @ MIL,MIL,Tyler Herro,,Day-To-Day,0.3019,33.992,-0.26,0.33,-0.53,1.0,-0.67,,
