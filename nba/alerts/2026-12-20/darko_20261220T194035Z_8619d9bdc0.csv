@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-20T19:40:35Z,2026-12-20,b6dbc24afd9de9febdc6ca54794f18b1,HOU @ TOR,TOR,Kevin McCullar Jr.,Day-To-Day,,-2.2236,2.137,0.26,-0.0,-0.01,0.0,-0.0,,
