@@ -1,0 +1,55 @@
+{
+ "episode_guid": "8tmpNkxbNdr2Qab9iLrM6lvTa3dE5CD8",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "558f8c083f473bd31a82aafd5ceaa1fd2555b0a7",
+ "picks": [],
+ "rejected": [
+  {
+   "league": "cfb",
+   "kind": "official",
+   "host": "Chip",
+   "team": "Iowa",
+   "opponent": "Tennessee",
+   "market": "game_ats",
+   "side": null,
+   "line": 5,
+   "price": null,
+   "units": null,
+   "stamp": "[13:20]",
+   "quote": "My favorite one on the board was Iowa at that plus five that we were talking about.",
+   "edge": "I think Iowa wins the football game.",
+   "fair_line": null,
+   "reason": "Chip believes Iowa will win and values the points.",
+   "description": "Iowa +5",
+   "why": "bad stamp"
+  },
+  {
+   "league": "cfb",
+   "kind": "official",
+   "host": "Chip",
+   "team": "Tennessee",
+   "opponent": "Iowa",
+   "market": "game_total",
+   "side": "under",
+   "line": 36.5,
+   "price": null,
+   "units": null,
+   "stamp": "[13:47]",
+   "quote": "My favorite bet on the board is the under 36 and a half.",
+   "edge": "Tennessee is 0 and 7 to the under at home this season.",
+   "fair_line": null,
+   "reason": "Chip cites Tennessee's poor scoring at home as a reason for the under.",
+   "description": "Under 36.5 Tennessee-Iowa",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "cfb",
+  "nfl",
+  "mlb",
+  "nba",
+  "cbb",
+  "nhl"
+ ]
+}

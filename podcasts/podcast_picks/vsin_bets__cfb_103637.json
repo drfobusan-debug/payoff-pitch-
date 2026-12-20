@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103637",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "027b4cd5f34dae99af142d6aa5409cc8d4795e64",
+ "picks": [
+  {
+   "pick_id": "a9ee171ee2f0",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103637",
+   "episode_title": "Delaware vs. Miami (OH) Prediction: Puerto Rico Bowl December 22, 2026",
+   "published": "2026-12-19T20:26:03+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Delaware",
+   "opponent": "Miami",
+   "side": "over",
+   "line": 55.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 55.5",
+   "reason": "https://vsin.com/college-football/delaware-vs-miami-oh-prediction-puerto-rico-bowl-december-22-2026/",
+   "description": "Over 55.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
