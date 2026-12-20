@@ -1,0 +1,20 @@
+[
+ {
+  "slate_date": "2026-12-20",
+  "matchup": "ANA @ EDM",
+  "market": "game_total",
+  "side": "over",
+  "line": 6.0,
+  "american": -138,
+  "stake": 1.0,
+  "host": "Jonathan Davis",
+  "stamp": "2026-12-20T19:40:00+00:00",
+  "text": "Over 6 (-138) - 1 unit",
+  "outcome": null,
+  "pnl_flat": null,
+  "pnl_stake": null,
+  "close_consensus": null,
+  "clv": null,
+  "graded_at": ""
+ }
+]
