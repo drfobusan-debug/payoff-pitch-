@@ -1,0 +1,212 @@
+{
+  "Illinois @ North Carolina|game_ats|Illinois": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 6.5,
+    "no_vig_prob": 0.49701544456711033
+  },
+  "Illinois @ North Carolina|game_ats|North Carolina": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -6.5,
+    "no_vig_prob": 0.5029845554328897
+  },
+  "Illinois @ North Carolina|game_ml|Illinois": {
+    "american": 210.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.32139484550252295
+  },
+  "Illinois @ North Carolina|game_ml|North Carolina": {
+    "american": -235.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.678605154497477
+  },
+  "Illinois @ North Carolina|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 47.5,
+    "no_vig_prob": 0.508534045702045
+  },
+  "Illinois @ North Carolina|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 47.5,
+    "no_vig_prob": 0.49146595429795514
+  },
+  "James Madison @ Pittsburgh|game_ats|James Madison": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -5.5,
+    "no_vig_prob": 0.498297338008303
+  },
+  "James Madison @ Pittsburgh|game_ats|Pittsburgh": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 5.5,
+    "no_vig_prob": 0.5017026619916969
+  },
+  "James Madison @ Pittsburgh|game_ml|James Madison": {
+    "american": -195.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6430035763443176
+  },
+  "James Madison @ Pittsburgh|game_ml|Pittsburgh": {
+    "american": 176.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3569964236556824
+  },
+  "James Madison @ Pittsburgh|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.49924981203080643
+  },
+  "James Madison @ Pittsburgh|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.5007501879691937
+  },
+  "Marshall @ Central Michig|game_ats|Central Michig": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.49389631810237
+  },
+  "Marshall @ Central Michig|game_ats|Marshall": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.50610368189763
+  },
+  "Marshall @ Central Michig|game_ml|Central Michig": {
+    "american": 153.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3953575873345546
+  },
+  "Marshall @ Central Michig|game_ml|Marshall": {
+    "american": -160.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6046424126654455
+  },
+  "Marshall @ Central Michig|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 47.5,
+    "no_vig_prob": 0.49974803259699185
+  },
+  "Marshall @ Central Michig|game_total|Under": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 47.5,
+    "no_vig_prob": 0.500251967403008
+  },
+  "Minnesota @ UCF|game_ats|Minnesota": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.49948468683487524
+  },
+  "Minnesota @ UCF|game_ats|UCF": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.5005153131651248
+  },
+  "Minnesota @ UCF|game_ml|Minnesota": {
+    "american": 140.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4129926703737885
+  },
+  "Minnesota @ UCF|game_ml|UCF": {
+    "american": -152.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5870073296262115
+  },
+  "Minnesota @ UCF|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 41.5,
+    "no_vig_prob": 0.5032299665013393
+  },
+  "Minnesota @ UCF|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 41.5,
+    "no_vig_prob": 0.4967700334986608
+  },
+  "Virginia @ Northwestern|game_ats|Northwestern": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.503344618303721
+  },
+  "Virginia @ Northwestern|game_ats|Virginia": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.49665538169627904
+  },
+  "Virginia @ Northwestern|game_ml|Northwestern": {
+    "american": -132.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5560623261686329
+  },
+  "Virginia @ Northwestern|game_ml|Virginia": {
+    "american": 122.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.443937673831367
+  },
+  "Virginia @ Northwestern|game_total|Over": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.5,
+    "no_vig_prob": 0.49597616197717853
+  },
+  "Virginia @ Northwestern|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.5,
+    "no_vig_prob": 0.5040238380228216
+  }
+}
