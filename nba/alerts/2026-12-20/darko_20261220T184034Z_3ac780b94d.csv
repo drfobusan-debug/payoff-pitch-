@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-20T18:40:34Z,2026-12-20,e58faf763286daa4529f08c169a0f70a,DET @ BOS,DET,Jalen Duren,Day-To-Day,Out,1.9673,20.434,-0.737,-1.05,-0.17,-0.5,-0.55,,0.5
