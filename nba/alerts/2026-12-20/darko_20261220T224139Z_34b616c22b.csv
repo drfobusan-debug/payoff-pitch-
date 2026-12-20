@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-20T22:41:39Z,2026-12-20,f619028bc3348673fa24593a827e1b4f,OKC @ ATL,OKC,Jaylin Williams,Day-To-Day,Out,0.6372,15.073,-0.737,-0.48,0.31,0.0,-0.48,,
