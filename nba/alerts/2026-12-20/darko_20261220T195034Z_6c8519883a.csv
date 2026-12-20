@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-20T19:50:34Z,2026-12-20,f8ac339a665eda5683d45e0493363148,PHX @ MEM,PHX,Dillon Brooks,Day-To-Day,Out,-0.8086,32.126,-0.737,-0.33,-0.51,0.0,-0.33,,
