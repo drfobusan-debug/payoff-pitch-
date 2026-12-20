@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-20T18:07:40Z,2026-12-20,4d243c3c96b31d13fc381239e6cec042,SAC @ MIA,settled,line steady over the last 2 poll(s),"{""ml"": 0.8401762977473065, ""spread"": -13.5, ""total"": 232.5}","{""ml"": 0.8401762977473065, ""spread"": -13.5, ""total"": 232.5}"
+2026-12-20T18:07:40Z,2026-12-20,f619028bc3348673fa24593a827e1b4f,OKC @ ATL,settled,line steady over the last 2 poll(s),"{""ml"": 0.48017621145374445, ""spread"": 1.5, ""total"": 228.0}","{""ml"": 0.48017621145374445, ""spread"": 1.5, ""total"": 228.0}"
+2026-12-20T18:07:40Z,2026-12-20,fc1961ecd80ca6764043b43bd20d2888,WAS @ BKN,settled,line steady over the last 2 poll(s),"{""ml"": 0.5545152521896708, ""spread"": -2.5, ""total"": 222.5}","{""ml"": 0.5545152521896708, ""spread"": -2.5, ""total"": 222.5}"

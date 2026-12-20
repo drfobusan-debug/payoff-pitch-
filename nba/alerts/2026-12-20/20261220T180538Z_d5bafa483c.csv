@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-20T18:05:38Z,2026-12-20,f619028bc3348673fa24593a827e1b4f,OKC @ ATL,total_move,total 226.5 -> 228,226.5,228
+2026-12-20T18:05:38Z,2026-12-20,fc1961ecd80ca6764043b43bd20d2888,WAS @ BKN,total_move,total 224 -> 222.5,224,222.5
+2026-12-20T18:05:38Z,2026-12-20,4d243c3c96b31d13fc381239e6cec042,SAC @ MIA,injury,MIA Andrew Wiggins: Day-To-Day -> cleared,Day-To-Day,
+2026-12-20T18:05:38Z,2026-12-20,4d243c3c96b31d13fc381239e6cec042,SAC @ MIA,injury,MIA Davion Mitchell: Day-To-Day -> cleared,Day-To-Day,
