@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-21T03:05:37Z,2026-12-20,0f149fbe9cee55717a879f879613bbc2,IND @ LAC,IND,Braden Smith,Day-To-Day,Out,-1.5014,10.067,-0.737,-0.0,0.09,0.0,-0.0,,
