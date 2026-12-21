@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-21T23:05:26Z,2026-12-21,1e66036661055475504803371bc82ec3,CHI @ MIA,CHI,Noa Essengue,Day-To-Day,,-1.1679,14.645,0.26,0.03,-0.06,0.0,0.03,,
