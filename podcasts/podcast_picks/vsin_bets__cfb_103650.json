@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-103650",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "72e35f5b86b40710f51886409b2ba4419cc66fe4",
+ "picks": [
+  {
+   "pick_id": "9d13cbc273f3",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-103650",
+   "episode_title": "Arizona State vs. Washington Prediction: Independence Bowl December 22, 2026",
+   "published": "2026-12-20T23:59:04+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Arizona State",
+   "opponent": "Washington Independence Bowl",
+   "side": null,
+   "line": 9.5,
+   "price": -110.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "Arizona State +9.5 (-110 - 1.5 units)",
+   "reason": "https://vsin.com/college-football/arizona-state-vs-washington-prediction-independence-bowl-december-22-2026/",
+   "description": "Arizona State +9.5 (-110 - 1.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "adf1c0e62e8f",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-103650",
+   "episode_title": "Arizona State vs. Washington Prediction: Independence Bowl December 22, 2026",
+   "published": "2026-12-20T23:59:04+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Arizona State",
+   "opponent": "Washington Independence Bowl",
+   "side": null,
+   "line": null,
+   "price": 275.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Arizona State ML (+275 - 0.5 units)",
+   "reason": "https://vsin.com/college-football/arizona-state-vs-washington-prediction-independence-bowl-december-22-2026/",
+   "description": "Arizona State ML (+275 - 0.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

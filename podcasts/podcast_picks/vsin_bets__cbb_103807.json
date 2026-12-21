@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103807",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "8035df8865235e0f52fef532e5de20ed7ae459e7",
+ "picks": [
+  {
+   "pick_id": "67dede84753c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103807",
+   "episode_title": "Duke vs. Texas Tech Basketball Prediction: Monday, December 21, 2026",
+   "published": "2026-12-21T00:18:15+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Duke",
+   "opponent": "Texas Tech",
+   "side": null,
+   "line": -3.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Duke -3.5",
+   "reason": "https://vsin.com/college-basketball/duke-vs-texas-tech-basketball-prediction-monday-december-21-2026/",
+   "description": "Duke -3.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

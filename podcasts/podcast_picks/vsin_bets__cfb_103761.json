@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-103761",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "b1ff9f3d2fc444ba305b779e5cc8e5e4c6af5414",
+ "picks": [
+  {
+   "pick_id": "9176197f239f",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-103761",
+   "episode_title": "Toledo vs. Georgia Southern Prediction: Cure Bowl December 22, 2026",
+   "published": "2026-12-21T00:00:33+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Toledo",
+   "opponent": "Georgia Southern",
+   "side": "under",
+   "line": 53.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 53",
+   "reason": "https://vsin.com/college-football/toledo-vs-georgia-southern-prediction-cure-bowl-december-22-2026/",
+   "description": "Under 53",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

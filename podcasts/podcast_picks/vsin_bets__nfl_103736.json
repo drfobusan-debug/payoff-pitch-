@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-103736",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "8fad53215058933dc92d75519540f37d0f8e7cb8",
+ "picks": [
+  {
+   "pick_id": "7f027a9249c2",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-103736",
+   "episode_title": "Patriots vs. Chiefs Predictions: Week 15 Monday Night Football odds, picks, and player props",
+   "published": "2026-12-21T00:17:13+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Patriots",
+   "opponent": "Chiefs",
+   "side": null,
+   "line": 11.0,
+   "price": -110.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Patriots +11 (-110)",
+   "reason": "https://vsin.com/nfl/patriots-vs-chiefs-predictions-week-15-monday-night-football-odds-picks-and-player-props/",
+   "description": "Patriots +11 (-110)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "cc165b9f5fb6",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-103736",
+   "episode_title": "Patriots vs. Chiefs Predictions: Week 15 Monday Night Football odds, picks, and player props",
+   "published": "2026-12-21T00:17:13+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -105.0,
+   "units": null,
+   "seconds": 1,
+   "quote": "DeVito Over 159.5 Passing Yards (-105)",
+   "reason": "https://vsin.com/nfl/patriots-vs-chiefs-predictions-week-15-monday-night-football-odds-picks-and-player-props/",
+   "description": "DeVito Over 159.5 Passing Yards (-105)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
