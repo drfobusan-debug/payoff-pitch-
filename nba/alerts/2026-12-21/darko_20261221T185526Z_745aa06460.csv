@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-21T18:55:26Z,2026-12-21,f5a5219eab1cc44727004fe2bbc4ea22,PHX @ MIN,PHX,Jordan Goodwin,,Day-To-Day,0.5254,22.137,-0.26,-0.23,0.09,0.0,-0.23,,
