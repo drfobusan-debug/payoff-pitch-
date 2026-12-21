@@ -1,0 +1,8 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-21T16:00:37Z,2026-12-21,483be8704eeb3002663fd426b539bc84,IND @ LAL,IND,Braden Smith,Out,Day-To-Day,-1.5014,10.067,0.737,0.0,-0.09,,,,
+2026-12-21T16:00:37Z,2026-12-21,1e66036661055475504803371bc82ec3,CHI @ MIA,MIA,Andrew Wiggins,Out,Day-To-Day,-0.9743,21.024,0.737,-0.17,0.03,,,,
+2026-12-21T16:00:37Z,2026-12-21,ed4c5282f50add2243a234ceedcd6f90,MIL @ SAS,MIL,Caris LeVert,Out,Day-To-Day,-1.9622,7.706,0.737,0.0,-0.14,,,,
+2026-12-21T16:00:37Z,2026-12-21,ed4c5282f50add2243a234ceedcd6f90,MIL @ SAS,MIL,Tyler Herro,Out,Day-To-Day,0.3019,33.992,0.737,0.93,1.49,,,,0.5
+2026-12-21T16:00:37Z,2026-12-21,5a32e711737a0a8e2e2e1882a3d375b9,MEM @ NOP,NOP,Trendon Watford,Out,Day-To-Day,-1.1498,13.428,0.737,-0.07,-0.34,,,,
+2026-12-21T16:00:37Z,2026-12-21,f5a5219eab1cc44727004fe2bbc4ea22,PHX @ MIN,PHX,Dillon Brooks,Out,Day-To-Day,-0.8086,32.126,0.737,0.33,0.51,,,,
+2026-12-21T16:00:37Z,2026-12-21,cb8922b3ac0e004b0dbf29e5bf98509e,SAC @ ORL,SAC,Keegan Murray,Out,Day-To-Day,-0.2026,31.304,0.737,0.61,-0.24,,,,0.0
