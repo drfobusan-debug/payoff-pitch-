@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-21T18:27:29Z,2026-12-21,1e66036661055475504803371bc82ec3,CHI @ MIA,settled,line steady over the last 2 poll(s),"{""ml"": 0.7067510699315778, ""spread"": -7.5, ""total"": 235.5}","{""ml"": 0.7058958001687843, ""spread"": -7.5, ""total"": 235.5}"
+2026-12-21T18:27:29Z,2026-12-21,5cfb7d965de425be6f221c01d4fd4d36,POR @ BKN,settled,line steady over the last 2 poll(s),"{""ml"": 0.27334390713056395, ""spread"": 8.5, ""total"": 218.5}","{""ml"": 0.27143330023171136, ""spread"": 8.5, ""total"": 218.5}"
+2026-12-21T18:27:29Z,2026-12-21,9536629c7d2edf902f2dd7eac0729c35,DEN @ LAC,settled,line steady over the last 2 poll(s),"{""ml"": 0.23170095065032756, ""spread"": 9.5, ""total"": 233.5}","{""ml"": 0.23021898693045734, ""spread"": 9.5, ""total"": 233.5}"
