@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-21T01:50:37Z,2026-12-20,0f149fbe9cee55717a879f879613bbc2,IND @ LAC,IND,Johnny Furphy,Out,,-0.9449,8.655,0.997,0.1,-0.22,0.0,0.1,,
