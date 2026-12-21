@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-21T23:10:27Z,2026-12-21,dd9fa39a6ba8816678764ec93ef67b8b,PHI @ CHA,PHI,Dominick Barlow,Day-To-Day,,0.2695,20.033,0.26,0.19,-0.13,0.0,0.19,,
