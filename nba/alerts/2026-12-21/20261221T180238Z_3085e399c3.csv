@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-21T18:02:38Z,2026-12-21,cb8922b3ac0e004b0dbf29e5bf98509e,SAC @ ORL,settled,line steady over the last 2 poll(s),"{""ml"": 0.809523250179988, ""spread"": -12.0, ""total"": 216.5}","{""ml"": 0.809523250179988, ""spread"": -12.0, ""total"": 216.5}"
