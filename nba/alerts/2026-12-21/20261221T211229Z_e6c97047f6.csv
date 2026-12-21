@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-21T21:12:29Z,2026-12-21,483be8704eeb3002663fd426b539bc84,IND @ LAL,settled,line steady over the last 2 poll(s),"{""ml"": 0.7709114577957004, ""spread"": -10.0, ""total"": 230.0}","{""ml"": 0.7709114577957004, ""spread"": -10.0, ""total"": 229.75}"
