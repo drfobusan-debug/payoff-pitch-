@@ -1,0 +1,44 @@
+{
+  "Western Michig @ Texas State|game_ats|Texas State": {
+    "american": -107.0,
+    "captured_at": "2026-12-21T19:15:47Z",
+    "kickoff_utc": "2026-12-21T19:40:00Z",
+    "line": -16.5,
+    "no_vig_prob": 0.5002613769457686
+  },
+  "Western Michig @ Texas State|game_ats|Western Michig": {
+    "american": -105.0,
+    "captured_at": "2026-12-21T19:15:47Z",
+    "kickoff_utc": "2026-12-21T19:40:00Z",
+    "line": 16.5,
+    "no_vig_prob": 0.4997386230542316
+  },
+  "Western Michig @ Texas State|game_ml|Texas State": {
+    "american": -625.0,
+    "captured_at": "2026-12-21T19:15:47Z",
+    "kickoff_utc": "2026-12-21T19:40:00Z",
+    "line": null,
+    "no_vig_prob": 0.8359792666934209
+  },
+  "Western Michig @ Texas State|game_ml|Western Michig": {
+    "american": 550.0,
+    "captured_at": "2026-12-21T19:15:47Z",
+    "kickoff_utc": "2026-12-21T19:40:00Z",
+    "line": null,
+    "no_vig_prob": 0.1640207333065792
+  },
+  "Western Michig @ Texas State|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "2026-12-21T19:15:47Z",
+    "kickoff_utc": "2026-12-21T19:40:00Z",
+    "line": 59.5,
+    "no_vig_prob": 0.49676079915658644
+  },
+  "Western Michig @ Texas State|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "2026-12-21T19:15:47Z",
+    "kickoff_utc": "2026-12-21T19:40:00Z",
+    "line": 59.5,
+    "no_vig_prob": 0.5032392008434136
+  }
+}
