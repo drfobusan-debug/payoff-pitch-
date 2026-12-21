@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-21T18:40:26Z,2026-12-21,5cfb7d965de425be6f221c01d4fd4d36,POR @ BKN,BKN,Day'Ron Sharpe,,Day-To-Day,2.011,28.21,-0.26,0.52,0.15,0.0,0.52,,-0.5
+2026-12-21T18:40:26Z,2026-12-21,5cfb7d965de425be6f221c01d4fd4d36,POR @ BKN,BKN,Egor Dëmin,,Day-To-Day,-1.6291,22.308,-0.26,0.0,-0.0,0.0,0.0,,
+2026-12-21T18:40:26Z,2026-12-21,5a32e711737a0a8e2e2e1882a3d375b9,MEM @ NOP,NOP,Michael Porter Jr.,,Day-To-Day,1.3501,33.957,-0.26,0.52,-0.49,0.0,0.52,,0.0

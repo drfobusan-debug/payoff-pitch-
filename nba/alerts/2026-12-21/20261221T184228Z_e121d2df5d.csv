@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-21T18:42:28Z,2026-12-21,5a32e711737a0a8e2e2e1882a3d375b9,MEM @ NOP,settled,line steady over the last 2 poll(s),"{""ml"": 0.3725130432985062, ""spread"": 4.5, ""total"": 225.5}","{""ml"": 0.37220993683093484, ""spread"": 4.5, ""total"": 225.5}"
+2026-12-21T18:42:28Z,2026-12-21,5cfb7d965de425be6f221c01d4fd4d36,POR @ BKN,settled,line steady over the last 2 poll(s),"{""ml"": 0.2657601977750309, ""spread"": 9.0, ""total"": 218.5}","{""ml"": 0.26240386065450155, ""spread"": 9.0, ""total"": 218.5}"
+2026-12-21T18:42:28Z,2026-12-21,f5a5219eab1cc44727004fe2bbc4ea22,PHX @ MIN,settled,line steady over the last 2 poll(s),"{""ml"": 0.7354090830165585, ""spread"": -8.5, ""total"": 222.0}","{""ml"": 0.7354090830165585, ""spread"": -8.5, ""total"": 222.0}"
