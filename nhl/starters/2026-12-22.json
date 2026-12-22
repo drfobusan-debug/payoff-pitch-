@@ -63,7 +63,7 @@
     "name": "Connor Hellebuyck",
     "player_id": 8476945,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "NSH": {
     "name": "Juuse Saros",
@@ -75,19 +75,19 @@
     "name": "Semyon Varlamov",
     "player_id": 8473575,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "NYR": {
     "name": "Joonas Korpisalo",
     "player_id": 8476914,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "PIT": {
     "name": "Sergei Murashov",
     "player_id": 8483703,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "SEA": {
     "name": "Philipp Grubauer",
@@ -108,10 +108,10 @@
     "status": "confirmed"
   },
   "TBL": {
-    "name": "Dennis Hildeby",
-    "player_id": 8483710,
+    "name": "Andrei Vasilevskiy",
+    "player_id": 8476883,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "TOR": {
     "name": "Anthony Stolarz",
