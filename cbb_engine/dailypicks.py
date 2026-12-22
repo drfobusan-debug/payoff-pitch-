@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
+from html import escape
 from pathlib import Path
 
 from cbb_engine import bandwatch, parlay_picks, teamscreen
@@ -107,6 +108,21 @@ class Report:
             return f"CBB research parlays {self.day}: no ticket"
         bits = " | ".join(f"{p.name}: {p.subject_bit}" for p in self.parlays)
         return f"CBB research parlays {self.day}: {bits}"
+
+
+@dataclass
+class SinglesReport:
+    day: str
+    games: int
+    legs: list[Leg] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def subject(self) -> str:
+        if not self.legs:
+            return f"CBB research singles (+CLV) {self.day}: no picks"
+        n = len(self.legs)
+        return f"CBB research singles (+CLV) {self.day}: {n} pick{'s' if n != 1 else ''}"
 
 
 def interim_clv_pts(row: ledger.Row, opener: Mapping[tuple[str, str], float] | None) -> float | None:
@@ -332,6 +348,7 @@ def score_leg(
         Sequence[str],
     ]
     | None = None,
+    require_pos_clv: bool = False,
 ) -> Leg | None:
     """One high-ROI called band side → scored leg, or None if it fails the CLV/quality/BPM filters."""
     r, b = w.row, w.read
@@ -354,6 +371,8 @@ def score_leg(
         # Totals: allow flat/favorable steam or live sharp edge >= +0.5 pt; skip heavy adverse steam.
         has_sharp = sharp_edge is not None and sharp_edge >= 0.5
         if clv is not None and clv <= -MOVE_PTS and not has_sharp:
+            return None
+        if require_pos_clv and not ((clv is not None and clv > 0) or has_sharp):
             return None
     else:
         return None
@@ -419,6 +438,14 @@ def _dedupe(legs: Sequence[Leg]) -> list[Leg]:
     for leg in sorted(legs, key=lambda x: -x.score):
         best.setdefault((leg.event_id, leg.market, leg.side), leg)
     return sorted(best.values(), key=lambda x: -x.score)
+
+
+def _dedupe_games(legs: Sequence[Leg]) -> list[Leg]:
+    """Keep the highest-scoring pick per game, ordered by tipoff time."""
+    best: dict[str, Leg] = {}
+    for leg in sorted(legs, key=lambda x: -x.score):
+        best.setdefault(leg.event_id, leg)
+    return sorted(best.values(), key=lambda x: (x.tip_utc, x.away, x.home))
 
 
 def _pair(legs: Sequence[Leg], name: str) -> Parlay | None:
@@ -510,8 +537,90 @@ def build(
     return Report(day, games, len(legs), parlays, notes)
 
 
+def build_singles(
+    day: str,
+    watches: Sequence[bandwatch.Watch],
+    *,
+    openers: Mapping[str, Mapping[tuple[str, str], float]] | None = None,
+    day_quotes: Sequence[rt_quotes.Quote] | None = None,
+    injuries: Sequence[Injury] = (),
+    prior_injuries: Sequence[Injury] = (),
+    players: Sequence[PlayerImpact] = (),
+) -> SinglesReport:
+    """Build the day's research single picks in positive-ROI called bands with positive pre-tip CLV."""
+    up, _down = bandwatch.split(list(watches))
+    refusal_bands = frozenset(w.band for w in watches if "loses" in w.read.verdict)
+    refused_sides = {
+        (w.row.event_id, w.row.market, w.row.side)
+        for w in watches
+        if "loses" in w.read.verdict
+    }
+    sharp_snaps = parlay_picks.latest_sharp_snapshots(day_quotes)[0] if day_quotes else {}
+    player_index = player_impact.index_players(players) if players else None
+    notes = [
+        "Research only — not a live buy. Single picks in positive-ROI called bands (>= +5% ROI) with positive pre-tip CLV.",
+        f"ATS needs >= {MOVE_PTS:g} pt open→card steam or >= {MOVE_PTS:g} pt edge vs sharp; Totals need > 0 pt steam or >= 0.5 pt edge vs sharp.",
+        "Max 1 pick per game, ordered by tipoff time; never buys worse than sharp consensus; moneylines and refusal sides skipped.",
+        "Torvik BPM/PRPG injury filter active: skips adverse/uncertain/overcooked scratches and tags remaining injuries.",
+    ]
+    scored: list[Leg] = []
+    for w in up:
+        if (w.row.event_id, w.row.market, w.row.side) in refused_sides:
+            continue
+        opener = (openers or {}).get(w.row.event_id)
+        snap = sharp_snaps.get((w.row.event_id, w.row.market, w.row.side))
+        leg = score_leg(
+            w,
+            opener=opener,
+            sharp_line=snap.sharp_line if snap is not None else None,
+            refusal_bands=refusal_bands,
+            injuries=injuries,
+            prior_injuries=prior_injuries,
+            players=players,
+            player_index=player_index,
+            require_pos_clv=True,
+        )
+        if leg is not None:
+            scored.append(leg)
+    legs = _dedupe_games(scored)
+    return SinglesReport(day, slate_games(watches), legs, notes)
+
+
 def picks_dir(root: Path) -> Path:
     return root / "picks"
+
+
+def singles_dir(root: Path) -> Path:
+    return root / "singles"
+
+
+def save_singles(rep: SinglesReport, root: Path) -> Path:
+    """Write the day's +CLV single picks as JSON."""
+    out = singles_dir(root)
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{rep.day}.json"
+    payload = {
+        "day": rep.day,
+        "games": rep.games,
+        "notes": rep.notes,
+        "legs": [asdict(leg) for leg in rep.legs],
+    }
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    return path
+
+
+def load_singles(root: Path, day: str) -> SinglesReport | None:
+    path = singles_dir(root) / f"{day}.json"
+    if not path.exists():
+        return None
+    raw = json.loads(path.read_text())
+    legs = [Leg(**leg) for leg in raw.get("legs", [])]
+    return SinglesReport(
+        raw["day"],
+        int(raw.get("games", 0)),
+        legs,
+        list(raw.get("notes", [])),
+    )
 
 
 def save(rep: Report, root: Path) -> Path:
@@ -598,19 +707,124 @@ def render_text(rep: Report) -> str:
     return "\n".join(lines)
 
 
+def render_singles_text(rep: SinglesReport) -> str:
+    lines = [
+        f"CBB research singles (+CLV) — {rep.day}",
+        f"  slate games: {rep.games}  qualifying singles: {len(rep.legs)}",
+        "",
+    ]
+    for note in rep.notes:
+        lines.append(f"  note: {note}")
+    if not rep.legs:
+        lines.append("")
+        lines.append("  no qualifying +CLV single picks today")
+        return "\n".join(lines)
+    lines.append("")
+    lines.append("== Qualifying +CLV singles (tipoff order) ==")
+    for i, leg in enumerate(rep.legs, 1):
+        clv = f"{leg.interim_clv_pts:+.1f}pt" if leg.interim_clv_pts is not None else "n/a"
+        sharp_bit = (
+            f"; vs sharp {leg.sharp_edge_pts:+.1f}pt"
+            if leg.sharp_edge_pts is not None
+            else ""
+        )
+        price = f"{leg.american:+.0f}" if leg.american is not None else "-"
+        fair = teamscreen.fair_label(leg.p_fair)
+        lines.append(
+            f"  {i}. {teamscreen._tip_et(leg.tip_utc):>8}{' *' if leg.night else '  '} "  # noqa: SLF001
+            f"{leg.away} @ {leg.home}: {leg.label}"
+        )
+        lines.append(
+            f"     {leg.market} {leg.side} @ {price} {leg.book}; fair {fair}; "
+            f"open→card steam {clv}{sharp_bit}; score {leg.score:.1f}"
+        )
+        lines.append(
+            f"     band: {leg.band} ({leg.band_record}, {100 * leg.band_roi:+.1f}% ROI, {leg.band_verdict})"
+        )
+        if leg.injury_note and leg.injury_reaction != "clean":
+            lines.append(f"     torvik bpm [{leg.injury_reaction}]: {leg.injury_note}")
+        else:
+            lines.append("     torvik bpm: clean (no material injury/scratch)")
+    lines.append("")
+    lines.append("  Graded only / research — not a live buy.")
+    return "\n".join(lines)
+
+
+def render_singles_html(rep: SinglesReport) -> str:
+    parts = [
+        "<html><head><meta charset='utf-8'><style>"
+        "body{font-family:sans-serif;font-size:9.5pt;color:#222}"
+        "table{border-collapse:collapse;width:100%;margin-top:8px}"
+        "td,th{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}"
+        "th{background:#eee}h1{font-size:14pt;margin:0 0 6px}"
+        ".meta{color:#444;margin:4px 0 8px}.note{font-size:8.5pt;color:#555;margin:2px 0}"
+        "</style></head><body>",
+        f"<h1>CBB research singles (+CLV) — {escape(rep.day)}</h1>",
+        f"<p class='meta'>Slate games: <b>{rep.games}</b> | Qualifying singles: <b>{len(rep.legs)}</b></p>",
+    ]
+    for note in rep.notes:
+        parts.append(f"<p class='note'>{escape(note)}</p>")
+    if not rep.legs:
+        parts.append("<p>No qualifying +CLV single picks today.</p>")
+    else:
+        parts.append(
+            "<table><tr>"
+            "<th>Tip (ET)</th><th>Game</th><th>Pick</th><th>Price / Fair</th>"
+            "<th>Pre-tip CLV</th><th>Positive-ROI band</th><th>Injuries (BPM)</th>"
+            "</tr>"
+        )
+        for leg in rep.legs:
+            tip = teamscreen._tip_et(leg.tip_utc)  # noqa: SLF001
+            if leg.night:
+                tip += " *"
+            price = f"{leg.american:+.0f}" if leg.american is not None else "-"
+            fair = teamscreen.fair_label(leg.p_fair)
+            clv_bits = []
+            if leg.interim_clv_pts is not None:
+                clv_bits.append(f"steam {leg.interim_clv_pts:+.1f}pt")
+            if leg.sharp_edge_pts is not None:
+                clv_bits.append(f"vs sharp {leg.sharp_edge_pts:+.1f}pt")
+            clv_str = "; ".join(clv_bits) or "n/a"
+            band_str = f"{leg.band} ({leg.band_record}, {100 * leg.band_roi:+.1f}% ROI)"
+            inj_str = (
+                f"[{leg.injury_reaction}] {leg.injury_note}"
+                if leg.injury_note and leg.injury_reaction != "clean"
+                else "clean"
+            )
+            parts.append(
+                f"<tr><td>{escape(tip)}</td>"
+                f"<td>{escape(leg.away)} @ {escape(leg.home)}</td>"
+                f"<td><b>{escape(leg.label)}</b></td>"
+                f"<td>{escape(price)} {escape(leg.book)}<br>fair {escape(fair)}</td>"
+                f"<td>{escape(clv_str)}</td>"
+                f"<td>{escape(band_str)}</td>"
+                f"<td>{escape(inj_str)}</td></tr>"
+            )
+        parts.append("</table>")
+    parts.append("</body></html>")
+    return "".join(parts)
+
+
 __all__ = [
     "BIG_SLATE",
     "InjuryCheck",
     "Leg",
     "Parlay",
     "Report",
+    "SinglesReport",
     "assess_injuries",
     "build",
+    "build_singles",
     "interim_clv_pts",
     "load",
+    "load_singles",
     "picks_dir",
+    "render_singles_html",
+    "render_singles_text",
     "render_text",
     "save",
+    "save_singles",
     "score_leg",
+    "singles_dir",
     "slate_games",
 ]

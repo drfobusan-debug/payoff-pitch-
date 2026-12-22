@@ -15,3 +15,5 @@ cbb-engine price --email
 cbb-engine screens --email || echo "team screens failed; the card is unaffected" >&2
 # Research 2-pick parlays from positive-ROI bands (CLV-aware); day/night split on big slates.
 cbb-engine picks --email || echo "research parlays failed; the card is unaffected" >&2
+# Research single picks from positive-ROI bands with positive pre-tip CLV.
+cbb-engine singles --email || echo "research singles failed; the card is unaffected" >&2
