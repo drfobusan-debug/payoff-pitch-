@@ -383,3 +383,108 @@ def test_already_priced_and_season_long_injuries_do_not_earn_undervalued_bonus()
     )
     assert leg_q is not None
     assert leg_q.injury_reaction == "in line"
+
+
+def test_build_singles_requires_pos_clv_dedupes_game_and_sorts_by_tipoff(tmp_path: Path) -> None:
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
+    called_ats = _called_read("fade poor SOS-DRB% fav ATS", 115, 65)
+    refusal = _called_read("weak game favourite ATS", 60, 120)
+    watches = [
+        # Late game: total with +1.5 pt favorable steam (qualifies)
+        _watch(
+            called_under.name,
+            _card("g_late", "game_total", "under", 140.5, tip="2026-12-15T02:00:00Z"),
+            read=called_under,
+            away="LateA",
+            home="LateH",
+            night=True,
+        ),
+        # Late game ALSO has an ATS side -> only 1 pick per game kept
+        _watch(
+            called_ats.name,
+            _card("g_late", "game_ats", "away", 4.5, tip="2026-12-15T02:00:00Z"),
+            read=called_ats,
+            away="LateA",
+            home="LateH",
+            night=True,
+        ),
+        # Early game: ATS with +1.5 pt favorable steam (qualifies and should sort first)
+        _watch(
+            called_ats.name,
+            _card("g_early", "game_ats", "away", 3.5, tip="2026-12-14T20:00:00Z"),
+            read=called_ats,
+            away="EarlyA",
+            home="EarlyH",
+            night=False,
+        ),
+        # Total with flat 0.0 pt steam and no sharp edge -> rejected for +CLV singles
+        _watch(
+            called_under.name,
+            _card("g_flat", "game_total", "under", 145.0, tip="2026-12-14T21:00:00Z"),
+            read=called_under,
+            away="FlatA",
+            home="FlatH",
+        ),
+        # Refusal side -> rejected
+        _watch(
+            refusal.name,
+            _card("g_ref", "game_ats", "home", -6.0, tip="2026-12-14T22:00:00Z"),
+            read=refusal,
+            away="RefA",
+            home="RefH",
+        ),
+    ]
+    openers = {
+        "g_late": {("game_total", "under"): 142.0, ("game_ats", "away"): 5.5},
+        "g_early": {("game_ats", "away"): 5.0},
+        "g_flat": {("game_total", "under"): 145.0},
+        "g_ref": {("game_ats", "home"): -4.5},
+    }
+    rep = dailypicks.build_singles("2026-12-14", watches, openers=openers)
+    assert [leg.event_id for leg in rep.legs] == ["g_early", "g_late"]
+    assert rep.subject == "CBB research singles (+CLV) 2026-12-14: 2 picks"
+
+    path = dailypicks.save_singles(rep, tmp_path)
+    assert path.exists()
+    loaded = dailypicks.load_singles(tmp_path, "2026-12-14")
+    assert loaded is not None and [leg.event_id for leg in loaded.legs] == ["g_early", "g_late"]
+
+    text = dailypicks.render_singles_text(rep)
+    assert "Qualifying +CLV singles (tipoff order)" in text
+    assert "EarlyA @ EarlyH" in text and "LateA @ LateH" in text
+    assert text.index("EarlyA @ EarlyH") < text.index("LateA @ LateH")
+
+    html = dailypicks.render_singles_html(rep)
+    assert "CBB research singles (+CLV)" in html
+    assert "EarlyA @ EarlyH" in html and "LateA @ LateH" in html
+
+
+def test_build_singles_allows_total_with_sharp_edge_without_steam() -> None:
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
+    w = _watch(
+        called_under.name,
+        _card("g1", "game_total", "under", 145.5, tip="2026-12-14T23:00:00Z"),
+        read=called_under,
+        away="A1",
+        home="H1",
+    )
+    qs = [
+        quotes.Quote("2026-12-14T16:00:00Z", "2026-12-14", "g1", "2026-12-14T23:00:00Z", "game_total", "under", "", 144.5, "circasports", -110.0, -110.0, "p1", "board"),
+        quotes.Quote("2026-12-14T16:00:00Z", "2026-12-14", "g1", "2026-12-14T23:00:00Z", "game_total", "under", "", 145.5, "draftkings", -110.0, -110.0, "p1", "board"),
+    ]
+    rep = dailypicks.build_singles("2026-12-14", [w], openers={"g1": {("game_total", "under"): 145.5}}, day_quotes=qs)
+    assert len(rep.legs) == 1
+    assert rep.legs[0].sharp_edge_pts == 1.0
+
+
+def test_singles_empty_report_and_cli_parser() -> None:
+    from cbb_engine import cli
+
+    rep = dailypicks.build_singles("2026-12-14", [])
+    assert rep.subject == "CBB research singles (+CLV) 2026-12-14: no picks"
+    assert "no qualifying +CLV single picks today" in dailypicks.render_singles_text(rep)
+    assert "No qualifying +CLV single picks today." in dailypicks.render_singles_html(rep)
+
+    args = cli.build_parser().parse_args(["singles", "--date", "2026-12-14", "--email", "--no-sync"])
+    assert args.func is cli.cmd_singles
+    assert args.date == "2026-12-14" and args.email is True and args.no_sync is True

@@ -1,4 +1,4 @@
-"""``cbb-engine``: commands — capture | watch | price | audit | screens | picks | picks-audit | results | torvik | budget | gaps.
+"""``cbb-engine``: commands — capture | watch | price | audit | screens | picks | singles | picks-audit | results | torvik | budget | gaps.
 
 ``capture`` is one tick of the §5 cadence: it decides from the slate's tips which
 of board / featured / close passes are due, pulls only those, and writes each as
@@ -958,6 +958,67 @@ def cmd_picks(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_singles(args: argparse.Namespace) -> int:
+    """Research single picks from positive-ROI called bands with positive pre-tip CLV.
+
+    Graded only — prices nothing. Emails once per day after the card with a tipoff-ordered PDF.
+    """
+    day = _parse_date(args.date)
+    root = runtime_root()
+    if not args.no_sync:
+        state.auto_pull(trees=("quotes", "ledger"))
+    out_dir = data_dir() / "singles"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sent = out_dir / f"{day.isoformat()}.sent"
+    if args.email and sent.exists() and not args.force:
+        print(f"{day}: research singles already emailed")
+        return 0
+    today = list(ledger.record(root, SPORT, day.isoformat()).values())
+    if not today and not args.force:
+        print(f"{day}: no card yet; research singles wait for it")
+        return 0
+    rows, teams, _rank_on = _screen_season(root, day, through=False)
+    watches = _band_watches(root, rows, today, teams, day)
+    if watches is None:
+        print(f"{day}: band watch unavailable; research singles skipped")
+        return 1
+    day_q = quotes.read_day(root, SPORT, day.isoformat())
+    openers = bands.openers(day_q)
+    for back in range(1, 4):
+        d = day - timedelta(days=back)
+        for eid, o in bands.openers(quotes.read_day(root, SPORT, d.isoformat())).items():
+            openers.setdefault(eid, o)
+    _, listed_inj = injuries.latest(data_dir(), day)
+    _, prior_inj = injuries.latest(data_dir(), day - timedelta(days=1))
+    _, players = player_impact.load_as_of(data_dir(), day)
+    rep = dailypicks.build_singles(
+        day.isoformat(),
+        watches,
+        openers=openers,
+        day_quotes=day_q,
+        injuries=listed_inj,
+        prior_injuries=prior_inj,
+        players=players,
+    )
+    path = dailypicks.save_singles(rep, data_dir())
+    text = dailypicks.render_singles_text(rep)
+    (out_dir / f"{day.isoformat()}.txt").write_text(text)
+    page = dailypicks.render_singles_html(rep)
+    paths: dict[str, Path] = {}
+    try:
+        pdf_out = out_dir / f"CBB_Singles_{day.isoformat()}.pdf"
+        pdf_out.write_bytes(pdf.render_pdf(page))
+        paths["pdf"] = pdf_out
+    except Exception:
+        log.warning("CBB singles PDF failed; sending the text only", exc_info=True)
+    print(text)
+    print(f"wrote {path}")
+    if args.email and not dry_run():
+        print(f"emailed {email.send(load_config(), subject=rep.subject, text=text, paths=paths, to=args.to)}")
+        sent.write_text(datetime.now(timezone.utc).isoformat())
+    return 0
+
+
 def cmd_picks_audit(args: argparse.Namespace) -> int:
     """Grade yesterday's research parlays and the season-to-date book; email the audit."""
     day = _parse_date(args.date)
@@ -1377,6 +1438,16 @@ def build_parser() -> argparse.ArgumentParser:
     pk.add_argument("--force", action="store_true", help="run without a card and email again")
     pk.add_argument("--no-sync", action="store_true")
     pk.set_defaults(func=cmd_picks)
+    sg = sub.add_parser(
+        "singles",
+        help="research single picks from positive-ROI bands with positive pre-tip CLV; emails once after the card",
+    )
+    sg.add_argument("--date")
+    sg.add_argument("--email", action="store_true", help="email once per day, after the day's card")
+    sg.add_argument("--to")
+    sg.add_argument("--force", action="store_true", help="run without a card and email again")
+    sg.add_argument("--no-sync", action="store_true")
+    sg.set_defaults(func=cmd_singles)
     pa = sub.add_parser(
         "picks-audit",
         help="grade research parlays (day + season) after the ledger audit; email the book",
