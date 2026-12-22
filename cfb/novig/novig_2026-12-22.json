@@ -1,0 +1,128 @@
+{
+  "Arizona State @ Washington|game_ats|Arizona State": {
+    "american": 111.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-23T01:30:00Z",
+    "line": 9.5,
+    "no_vig_prob": 0.47183394989256366
+  },
+  "Arizona State @ Washington|game_ats|Washington": {
+    "american": -113.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-23T01:30:00Z",
+    "line": -9.5,
+    "no_vig_prob": 0.5281660501074364
+  },
+  "Arizona State @ Washington|game_ml|Arizona State": {
+    "american": 344.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-23T01:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.22400551398188262
+  },
+  "Arizona State @ Washington|game_ml|Washington": {
+    "american": -355.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-23T01:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.7759944860181174
+  },
+  "Arizona State @ Washington|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-23T01:30:00Z",
+    "line": 47.5,
+    "no_vig_prob": 0.5121258052292534
+  },
+  "Arizona State @ Washington|game_total|Under": {
+    "american": 104.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-23T01:30:00Z",
+    "line": 47.5,
+    "no_vig_prob": 0.48787419477074645
+  },
+  "Delaware @ Miami (OH)|game_ats|Delaware": {
+    "american": -113.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T18:30:00Z",
+    "line": -2.5,
+    "no_vig_prob": 0.5245960182126596
+  },
+  "Delaware @ Miami (OH)|game_ats|Miami (OH)": {
+    "american": 108.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T18:30:00Z",
+    "line": 2.5,
+    "no_vig_prob": 0.47540398178734045
+  },
+  "Delaware @ Miami (OH)|game_ml|Delaware": {
+    "american": -135.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T18:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.572377399690656
+  },
+  "Delaware @ Miami (OH)|game_ml|Miami (OH)": {
+    "american": 133.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T18:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.427622600309344
+  },
+  "Delaware @ Miami (OH)|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T18:30:00Z",
+    "line": 57.5,
+    "no_vig_prob": 0.509663905550795
+  },
+  "Delaware @ Miami (OH)|game_total|Under": {
+    "american": 102.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T18:30:00Z",
+    "line": 57.5,
+    "no_vig_prob": 0.490336094449205
+  },
+  "Toledo @ Georgia Southe|game_ats|Georgia Southe": {
+    "american": -106.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T22:00:00Z",
+    "line": -10.5,
+    "no_vig_prob": 0.5121258052292534
+  },
+  "Toledo @ Georgia Southe|game_ats|Toledo": {
+    "american": 104.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T22:00:00Z",
+    "line": 10.5,
+    "no_vig_prob": 0.48787419477074645
+  },
+  "Toledo @ Georgia Southe|game_ml|Georgia Southe": {
+    "american": -388.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T22:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.790995682861646
+  },
+  "Toledo @ Georgia Southe|game_ml|Toledo": {
+    "american": 376.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T22:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.209004317138354
+  },
+  "Toledo @ Georgia Southe|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T22:00:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.5121258052292534
+  },
+  "Toledo @ Georgia Southe|game_total|Under": {
+    "american": 104.0,
+    "captured_at": "2026-12-22T14:03:46Z",
+    "kickoff_utc": "2026-12-22T22:00:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.48787419477074645
+  }
+}
