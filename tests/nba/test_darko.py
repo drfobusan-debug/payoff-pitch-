@@ -583,3 +583,64 @@ def test_clv_picks_surfaces_darko_slate_flags_and_round_trips(tmp_path: Path) ->
     assert loaded.darko_flags == report.darko_flags
     assert "DARKO Do-Not-Bet Slate Filter" in clv_picks.render_scan_html(loaded)
     assert "DARKO Do-Not-Bet Slate Filter" in clv_picks.render_scan_text(loaded)
+
+
+def test_load_active_injuries_fresh_only_excludes_prior_out(tmp_path: Path) -> None:
+    from nba_engine.data import espn_injuries
+
+    prev_day = Date(2026, 12, 20)
+    day = Date(2026, 12, 21)
+
+    prev_rows = [
+        espn_injuries.FeedRow("MIN", "Anthony Edwards", "1", "Out", "2026-10-29T18:33Z", "knee"),
+        espn_injuries.FeedRow("MIN", "Bones Hyland", "2", "Day-To-Day", "2026-12-20T18:00Z", "ankle"),
+        espn_injuries.FeedRow("DEN", "Jamal Murray", "3", "Questionable", "2026-12-20T19:00Z", "hamstring"),
+    ]
+    espn_injuries.write_feed(prev_rows, tmp_path, prev_day, "2026-12-20T23:00:00Z")
+
+    cur_rows = [
+        # Already Out yesterday (even with a refreshed comment timestamp) -> stale
+        espn_injuries.FeedRow("MIN", "Anthony Edwards", "1", "Out", "2026-12-21T16:00Z", "ruled out Mon"),
+        # Upgraded from Day-To-Day yesterday to Out today -> fresh scratch
+        espn_injuries.FeedRow("MIN", "Bones Hyland", "2", "Out", "2026-12-21T18:30Z", "ruled out Mon"),
+        # Unresolved GTD status -> always kept
+        espn_injuries.FeedRow("DEN", "Jamal Murray", "3", "Questionable", "2026-12-21T17:00Z", "hamstring"),
+        # Newly Out today (not on yesterday's report) -> fresh scratch
+        espn_injuries.FeedRow("SAS", "Victor Wembanyama", "4", "Out", "2026-12-21T18:00Z", "rest"),
+    ]
+    espn_injuries.write_feed(cur_rows, tmp_path, day, "2026-12-21T20:00:00Z")
+
+    fresh = darko.load_active_injuries(tmp_path, day)
+    assert {(r.team, r.player, r.status) for r in fresh} == {
+        ("MIN", "Bones Hyland", "Out"),
+        ("DEN", "Jamal Murray", "Questionable"),
+        ("SAS", "Victor Wembanyama", "Out"),
+    }
+
+    all_rows = darko.load_active_injuries(tmp_path, day, fresh_only=False)
+    assert {r.player for r in all_rows} == {
+        "Anthony Edwards",
+        "Bones Hyland",
+        "Jamal Murray",
+        "Victor Wembanyama",
+    }
+
+
+def test_load_active_injuries_fresh_only_falls_back_to_espn_updated_without_prior_archive(
+    tmp_path: Path,
+) -> None:
+    from nba_engine.data import espn_injuries
+
+    day = Date(2026, 12, 21)
+    cur_rows = [
+        espn_injuries.FeedRow("MIN", "Anthony Edwards", "1", "Out", "2026-10-29T18:33Z", "knee"),
+        espn_injuries.FeedRow("SAS", "Victor Wembanyama", "4", "Out", "2026-12-21T18:00Z", "rest"),
+        espn_injuries.FeedRow("DEN", "Jamal Murray", "3", "Questionable", "2026-12-20T18:00Z", "hamstring"),
+    ]
+    espn_injuries.write_feed(cur_rows, tmp_path, day, "2026-12-21T20:00:00Z")
+
+    fresh = darko.load_active_injuries(tmp_path, day)
+    assert {(r.team, r.player) for r in fresh} == {
+        ("SAS", "Victor Wembanyama"),
+        ("DEN", "Jamal Murray"),
+    }

@@ -418,12 +418,57 @@ def lookup_player(
     return unique.get(key)
 
 
-def load_active_injuries(data_dir: Path, day: Date) -> list[ActiveInjury]:
+def _prior_out_keys(data_dir: Path, day: Date) -> tuple[set[tuple[str, str]], bool]:
+    """Return ``((team, norm_name) already Out before ``day``, has_prior_archive)``."""
+    prev_day = day - timedelta(days=1)
+    prior_out: set[tuple[str, str]] = set()
+    has_archive = False
+
+    prev_feed = espn_injuries.latest_feed_path(data_dir, prev_day, lookback=1)
+    if prev_feed is not None:
+        has_archive = True
+        for fr in espn_injuries.read_feed(prev_feed):
+            key = normalize_injury_name(fr.player)
+            if fr.team and key and fr.status.strip().lower() == "out":
+                prior_out.add((fr.team, key))
+
+    prev_official = injuries.read_latest(data_dir, prev_day)
+    if prev_official:
+        has_archive = True
+        for ir in prev_official:
+            tm = teamnames.code_for(ir.team) or ir.team
+            key = normalize_injury_name(ir.player)
+            if tm and key and ir.status.strip().lower() == "out":
+                prior_out.add((tm, key))
+
+    return prior_out, has_archive
+
+
+def _updated_before_day(updated: str, day: Date) -> bool:
+    if len(updated) < 10:
+        return False
+    try:
+        return Date.fromisoformat(updated[:10]) < day
+    except ValueError:
+        return False
+
+
+def load_active_injuries(
+    data_dir: Path,
+    day: Date,
+    *,
+    fresh_only: bool = True,
+) -> list[ActiveInjury]:
     """Merge the latest official NBA injury report and ESPN injury feed for ``day``.
 
     Official NBA status takes precedence over ESPN when both list the same player.
+    When ``fresh_only`` is true (default), players already listed ``Out`` before
+    ``day`` are excluded so DARKO filters react to same-day scratches rather than
+    stale multi-day/season injuries already baked into opening prices.
+    Unresolved statuses (Questionable/Day-To-Day/Doubtful) are always retained.
     """
     merged: dict[tuple[str, str], ActiveInjury] = {}
+    espn_updated: dict[tuple[str, str], str] = {}
     feed_path = espn_injuries.latest_feed_path(data_dir, day, lookback=1)
     if feed_path is not None:
         for fr in espn_injuries.read_feed(feed_path):
@@ -438,6 +483,7 @@ def load_active_injuries(data_dir: Path, day: Date) -> list[ActiveInjury]:
                 source="espn",
                 reason=fr.comment,
             )
+            espn_updated[(fr.team, key)] = fr.updated
     for ir in injuries.read_latest(data_dir, day):
         tm = teamnames.code_for(ir.team) or ir.team
         key = normalize_injury_name(ir.player)
@@ -451,6 +497,20 @@ def load_active_injuries(data_dir: Path, day: Date) -> list[ActiveInjury]:
             source="official",
             reason=ir.reason,
         )
+
+    if fresh_only:
+        prior_out, has_archive = _prior_out_keys(data_dir, day)
+        filtered: list[ActiveInjury] = []
+        for k, inj in merged.items():
+            if inj.status.strip().lower() == "out":
+                if has_archive:
+                    if k in prior_out:
+                        continue
+                elif _updated_before_day(espn_updated.get(k, ""), day):
+                    continue
+            filtered.append(inj)
+        return sorted(filtered, key=lambda x: (x.team, x.player))
+
     return sorted(merged.values(), key=lambda x: (x.team, x.player))
 
 
