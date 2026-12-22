@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,GSW,Al Horford,Day-To-Day,Out,-1.2116,15.855,-0.737,0.07,0.36,0.5,-0.43,,
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,GSW,Stephen Curry,Day-To-Day,Out,2.9261,29.836,-0.737,1.98,-2.42,0.5,1.48,,0.5
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,GSW,Charles Bassey,,Day-To-Day,0.6788,18.62,-0.26,0.21,0.12,0.5,-0.29,,
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,GSW,Draymond Green,Day-To-Day,Out,-1.1156,23.33,-0.737,0.13,0.89,0.5,-0.37,,

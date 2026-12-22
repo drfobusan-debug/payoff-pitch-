@@ -1,0 +1,7 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,spread_move,home spread 1 -> 2,1,2
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,total_move,total 223.75 -> 222,223.75,222
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,injury,GSW Al Horford: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,injury,GSW Stephen Curry: Day-To-Day -> Out,Day-To-Day,Out
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,injury,GSW Charles Bassey: not listed -> Day-To-Day,,Day-To-Day
+2026-12-22T20:35:28Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,injury,GSW Draymond Green: Day-To-Day -> Out,Day-To-Day,Out
