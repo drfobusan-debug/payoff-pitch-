@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-22T23:10:27Z,2026-12-22,d21907eacb8c50d2d52ce084bc76c9e6,TOR @ WAS,WAS,Tre Johnson,Day-To-Day,,-2.7653,16.419,0.26,-0.0,-0.0,0.25,-0.25,,
