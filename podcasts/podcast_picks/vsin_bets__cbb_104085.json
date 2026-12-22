@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104085",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "bda7d24a6b2d4fc32fdcd4ada097cd8b65054311",
+ "picks": [
+  {
+   "pick_id": "9146bc488722",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104085",
+   "episode_title": "Providence vs. Villanova Basketball Prediction: Tuesday, December 22, 2026",
+   "published": "2026-12-22T02:00:00+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Villanova",
+   "opponent": "Providence",
+   "side": null,
+   "line": -2.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Villanova -2.5",
+   "reason": "https://vsin.com/college-basketball/providence-vs-villanova-basketball-prediction-tuesday-december-22-2026/",
+   "description": "Villanova -2.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
