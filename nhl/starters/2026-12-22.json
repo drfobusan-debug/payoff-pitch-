@@ -1,0 +1,134 @@
+{
+  "ANA": {
+    "name": "Ville Husso",
+    "player_id": 8478024,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BOS": {
+    "name": "Jeremy Swayman",
+    "player_id": 8480280,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BUF": {
+    "name": "Ukko-Pekka Luukkonen",
+    "player_id": 8480045,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CBJ": {
+    "name": "Jet Greaves",
+    "player_id": 8482982,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CGY": {
+    "name": "Dustin Wolf",
+    "player_id": 8481692,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DAL": {
+    "name": "Jake Oettinger",
+    "player_id": 8479979,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "Michal Postava",
+    "player_id": 8485545,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "LAK": {
+    "name": "Anton Forsberg",
+    "player_id": 8476341,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MIN": {
+    "name": "Jesper Wallstedt",
+    "player_id": 8482661,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "MTL": {
+    "name": "Jacob Fowler",
+    "player_id": 8484170,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NJD": {
+    "name": "Connor Hellebuyck",
+    "player_id": 8476945,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NSH": {
+    "name": "Juuse Saros",
+    "player_id": 8477424,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYI": {
+    "name": "Semyon Varlamov",
+    "player_id": 8473575,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYR": {
+    "name": "Joonas Korpisalo",
+    "player_id": 8476914,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PIT": {
+    "name": "Sergei Murashov",
+    "player_id": 8483703,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SEA": {
+    "name": "Philipp Grubauer",
+    "player_id": 8475831,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SJS": {
+    "name": "Alex Nedeljkovic",
+    "player_id": 8477968,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "STL": {
+    "name": "Joel Hofer",
+    "player_id": 8480981,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "TBL": {
+    "name": "Dennis Hildeby",
+    "player_id": 8483710,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TOR": {
+    "name": "Anthony Stolarz",
+    "player_id": 8476932,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "VGK": {
+    "name": "Carter Hart",
+    "player_id": 8479394,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WPG": {
+    "name": "Stuart Skinner",
+    "player_id": 8479973,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
