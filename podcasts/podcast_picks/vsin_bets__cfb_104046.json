@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104046",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "18e9bd869b5eea3855620d7188e1088652d701a3",
+ "picks": [
+  {
+   "pick_id": "029a6ee13ba7",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104046",
+   "episode_title": "UTSA vs. Air Force Prediction: Armed Forces Bowl December 23, 2026",
+   "published": "2026-12-21T19:24:12+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Air Force",
+   "opponent": "UTSA",
+   "side": null,
+   "line": -10.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Air Force -10",
+   "reason": "https://vsin.com/college-football/utsa-vs-air-force-prediction-armed-forces-bowl-december-23-2026/",
+   "description": "Air Force -10",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104064",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "de5d5d1b05eb8e681706e8248f6bf83602f63181",
+ "picks": [
+  {
+   "pick_id": "2b4f106c0155",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104064",
+   "episode_title": "Liberty vs. New Mexico Prediction: Frisco Bowl December 23, 2026",
+   "published": "2026-12-21T22:03:37+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Liberty",
+   "opponent": "New Mexico",
+   "side": null,
+   "line": -4.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Liberty -4",
+   "reason": "https://vsin.com/college-football/liberty-vs-new-mexico-prediction-frisco-bowl-december-23-2026/",
+   "description": "Liberty -4",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

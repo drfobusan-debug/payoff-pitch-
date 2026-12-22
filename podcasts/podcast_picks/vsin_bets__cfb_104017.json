@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104017",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "12553e41f74d366ad4b10679d27cffc2277eb0e7",
+ "picks": [
+  {
+   "pick_id": "c8fe58fb5115",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104017",
+   "episode_title": "Louisiana vs. Jacksonville State Prediction: New Orleans Bowl December 23, 2026",
+   "published": "2026-12-21T18:15:45+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Louisiana",
+   "opponent": "Jacksonville State",
+   "side": null,
+   "line": -3.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Louisiana -3",
+   "reason": "https://vsin.com/college-football/louisiana-vs-jacksonville-state-prediction-new-orleans-bowl-december-23-2026/",
+   "description": "Louisiana -3",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
