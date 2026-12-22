@@ -419,9 +419,15 @@ def lookup_player(
 
 
 def _prior_out_keys(data_dir: Path, day: Date) -> tuple[set[tuple[str, str]], bool]:
-    """Return ``((team, norm_name) already Out before ``day``, has_prior_archive)``."""
+    """Return ``((team, norm_name) already Out before ``day``, has_prior_archive)``.
+
+    Merges ``day - 1`` ESPN and official NBA reports with the same
+    official-over-ESPN precedence as :func:`load_active_injuries` so an
+    official ``Questionable`` on ``day - 1`` is not overridden by a stale ESPN
+    ``Out``.
+    """
     prev_day = day - timedelta(days=1)
-    prior_out: set[tuple[str, str]] = set()
+    prev_status: dict[tuple[str, str], str] = {}
     has_archive = False
 
     prev_feed = espn_injuries.latest_feed_path(data_dir, prev_day, lookback=1)
@@ -429,8 +435,8 @@ def _prior_out_keys(data_dir: Path, day: Date) -> tuple[set[tuple[str, str]], bo
         has_archive = True
         for fr in espn_injuries.read_feed(prev_feed):
             key = normalize_injury_name(fr.player)
-            if fr.team and key and fr.status.strip().lower() == "out":
-                prior_out.add((fr.team, key))
+            if fr.team and key:
+                prev_status[(fr.team, key)] = fr.status
 
     prev_official = injuries.read_latest(data_dir, prev_day)
     if prev_official:
@@ -438,9 +444,10 @@ def _prior_out_keys(data_dir: Path, day: Date) -> tuple[set[tuple[str, str]], bo
         for ir in prev_official:
             tm = teamnames.code_for(ir.team) or ir.team
             key = normalize_injury_name(ir.player)
-            if tm and key and ir.status.strip().lower() == "out":
-                prior_out.add((tm, key))
+            if tm and key:
+                prev_status[(tm, key)] = ir.status
 
+    prior_out = {k for k, st in prev_status.items() if st.strip().lower() == "out"}
     return prior_out, has_archive
 
 
@@ -506,7 +513,7 @@ def load_active_injuries(
                 if has_archive:
                     if k in prior_out:
                         continue
-                elif _updated_before_day(espn_updated.get(k, ""), day):
+                elif inj.source == "espn" and _updated_before_day(espn_updated.get(k, ""), day):
                     continue
             filtered.append(inj)
         return sorted(filtered, key=lambda x: (x.team, x.player))

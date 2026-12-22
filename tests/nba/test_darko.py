@@ -644,3 +644,71 @@ def test_load_active_injuries_fresh_only_falls_back_to_espn_updated_without_prio
         ("SAS", "Victor Wembanyama"),
         ("DEN", "Jamal Murray"),
     }
+
+
+def _write_official_csv(tmp_path: Path, day: Date, rows: list[dict[str, str]]) -> None:
+    import csv
+
+    from nba_engine.data import injuries
+
+    d = injuries.injuries_dir(tmp_path, day)
+    d.mkdir(parents=True, exist_ok=True)
+    with (d / f"1700_{day.strftime('%Y%m%d')}T220000Z_test.csv").open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=injuries.FIELDS)
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r.get(k, "") for k in injuries.FIELDS})
+
+
+def test_load_active_injuries_official_precedence_in_prior_day_and_no_archive(
+    tmp_path: Path,
+) -> None:
+    from nba_engine.data import espn_injuries
+
+    # Case 1: Yesterday ESPN had Out, but official report had Questionable.
+    # Official takes precedence -> player was NOT Out yesterday -> today's Out is fresh.
+    prev_day = Date(2026, 12, 20)
+    day = Date(2026, 12, 21)
+    espn_injuries.write_feed(
+        [espn_injuries.FeedRow("DEN", "Nikola Jokic", "1", "Out", "2026-12-20T18:00Z", "knee")],
+        tmp_path,
+        prev_day,
+        "2026-12-20T22:00:00Z",
+    )
+    _write_official_csv(
+        tmp_path,
+        prev_day,
+        [{"team": "Denver Nuggets", "player": "Jokic, Nikola", "status": "Questionable"}],
+    )
+    _write_official_csv(
+        tmp_path,
+        day,
+        [{"team": "Denver Nuggets", "player": "Jokic, Nikola", "status": "Out"}],
+    )
+    fresh = darko.load_active_injuries(tmp_path, day)
+    assert [(r.team, r.norm_name, r.status, r.source) for r in fresh] == [
+        ("DEN", "nikola jokic", "Out", "official"),
+    ]
+
+    # Case 2: No prior archive on disk; ESPN has old Questionable timestamp while
+    # today's official report rules the player Out -> must NOT be dropped.
+    no_prior = tmp_path / "no_prior"
+    espn_injuries.write_feed(
+        [
+            espn_injuries.FeedRow(
+                "DEN", "Nikola Jokic", "1", "Questionable", "2026-12-20T18:00Z", "knee"
+            )
+        ],
+        no_prior,
+        day,
+        "2026-12-21T19:00:00Z",
+    )
+    _write_official_csv(
+        no_prior,
+        day,
+        [{"team": "Denver Nuggets", "player": "Jokic, Nikola", "status": "Out"}],
+    )
+    fresh_no_prior = darko.load_active_injuries(no_prior, day)
+    assert [(r.team, r.norm_name, r.status, r.source) for r in fresh_no_prior] == [
+        ("DEN", "nikola jokic", "Out", "official"),
+    ]
