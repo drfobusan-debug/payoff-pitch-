@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-22T23:37:28Z,2026-12-22,e7cb4b3b5396a6dc9d3a7a3507fde0c9,DET @ OKC,settled,line steady over the last 2 poll(s),"{""ml"": 0.5131917105253634, ""spread"": -1.0, ""total"": 218.5}","{""ml"": 0.5119966988157769, ""spread"": -1.0, ""total"": 218.5}"
