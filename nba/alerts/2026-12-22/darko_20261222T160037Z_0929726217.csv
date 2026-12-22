@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-22T16:00:37Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,GSW,Stephen Curry,,Day-To-Day,2.9261,29.836,-0.26,0.7,-0.85,,,,0.5
