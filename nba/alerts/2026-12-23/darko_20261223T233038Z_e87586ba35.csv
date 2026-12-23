@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T23:30:38Z,2026-12-23,affeb76a197c29ca2f630ff87615cc1b,CHI @ MIA,CHI,Patrick Williams,Day-To-Day,Out,-1.5696,16.229,-0.737,-0.0,0.28,0.0,-0.0,,
+2026-12-23T23:30:38Z,2026-12-23,affeb76a197c29ca2f630ff87615cc1b,CHI @ MIA,CHI,Noa Essengue,Day-To-Day,Out,-1.1679,14.645,-0.737,-0.07,0.17,0.0,-0.07,,
+2026-12-23T23:30:38Z,2026-12-23,69f628aec5d6e8c8d01f3ed078188c6e,POR @ BOS,POR,Robert Williams III,Day-To-Day,,2.4993,16.007,0.26,0.34,-0.12,0.0,0.34,,
