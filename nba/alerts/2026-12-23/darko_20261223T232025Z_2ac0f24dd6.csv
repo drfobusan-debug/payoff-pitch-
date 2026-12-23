@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T23:20:25Z,2026-12-23,eb98535bebbe883e46240dc1f45a5edb,CLE @ WAS,CLE,Peyton Watson,Day-To-Day,,-1.3781,23.313,0.26,0.02,-0.05,0.0,0.02,,
