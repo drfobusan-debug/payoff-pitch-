@@ -1,0 +1,128 @@
+{
+  "East Carolina @ South Carolina|game_ats|East Carolina": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 14.5,
+    "no_vig_prob": 0.5051591376058011
+  },
+  "East Carolina @ South Carolina|game_ats|South Carolina": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -14.5,
+    "no_vig_prob": 0.4948408623941989
+  },
+  "East Carolina @ South Carolina|game_ml|East Carolina": {
+    "american": 500.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.16596556917779054
+  },
+  "East Carolina @ South Carolina|game_ml|South Carolina": {
+    "american": -625.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8340344308222094
+  },
+  "East Carolina @ South Carolina|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.5,
+    "no_vig_prob": 0.504521953101875
+  },
+  "East Carolina @ South Carolina|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 46.5,
+    "no_vig_prob": 0.4954780468981251
+  },
+  "Houston @ Oregon|game_ats|Houston": {
+    "american": -111.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.5143104488884703
+  },
+  "Houston @ Oregon|game_ats|Oregon": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.4856895511115297
+  },
+  "Houston @ Oregon|game_ml|Houston": {
+    "american": 143.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4038119187290379
+  },
+  "Houston @ Oregon|game_ml|Oregon": {
+    "american": -155.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5961880812709622
+  },
+  "Houston @ Oregon|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.0,
+    "no_vig_prob": 0.49935376804925835
+  },
+  "Houston @ Oregon|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 57.0,
+    "no_vig_prob": 0.5006462319507416
+  },
+  "Oklahoma State @ Clemson|game_ats|Clemson": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.5025789797496694
+  },
+  "Oklahoma State @ Clemson|game_ats|Oklahoma State": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.4974210202503306
+  },
+  "Oklahoma State @ Clemson|game_ml|Clemson": {
+    "american": -130.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5488357304897193
+  },
+  "Oklahoma State @ Clemson|game_ml|Oklahoma State": {
+    "american": 115.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4511642695102807
+  },
+  "Oklahoma State @ Clemson|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.4998387267535857
+  },
+  "Oklahoma State @ Clemson|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.5,
+    "no_vig_prob": 0.5001612732464144
+  }
+}
