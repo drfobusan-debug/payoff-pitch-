@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-23T19:25:30Z,2026-12-23,1331ce0cfba4f97459eee111124cdf66,DEN @ LAL,total_move,total 233 -> 234.5,233,234.5
+2026-12-23T19:25:30Z,2026-12-23,a215e7359254ae74596ad8c6867202ab,MIN @ MIL,spread_move,home spread 10 -> 11,10,11
