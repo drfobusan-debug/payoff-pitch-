@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-23T17:45:27Z,2026-12-23,2e586aeb4e336bdecc29a43d15e1d1e4,OKC @ NOP,ml_move,home ml 0.511 -> 0.468,0.511,0.468
+2026-12-23T17:45:27Z,2026-12-23,2e586aeb4e336bdecc29a43d15e1d1e4,OKC @ NOP,spread_move,home spread -1 -> 1.5,-1,1.5
+2026-12-23T17:45:27Z,2026-12-23,eb98535bebbe883e46240dc1f45a5edb,CLE @ WAS,injury,WAS Anthony Davis: not listed -> Day-To-Day,,Day-To-Day
