@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T17:50:26Z,2026-12-23,2e586aeb4e336bdecc29a43d15e1d1e4,OKC @ NOP,NOP,Zion Williamson,,Out,1.3501,32.34,-0.997,1.9,-1.68,0.5,1.4,,0.5
