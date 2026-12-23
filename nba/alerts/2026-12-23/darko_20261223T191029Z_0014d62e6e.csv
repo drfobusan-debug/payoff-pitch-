@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T19:10:29Z,2026-12-23,f566c9b3cf70295263ff224411c34bfb,TOR @ MEM,TOR,Jamison Battle,,Day-To-Day,-0.3215,22.544,-0.26,-0.14,-0.18,0.0,-0.14,,
