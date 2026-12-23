@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T21:10:30Z,2026-12-23,7ad4333a30fe80a84de777d5dd36bf15,DAL @ SAC,DAL,Naji Marshall,,Day-To-Day,-1.5494,21.646,-0.26,-0.0,-0.01,0.0,-0.0,,
