@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T22:50:27Z,2026-12-23,f280078e36ae003a2ac61fc8b38f3855,HOU @ PHI,PHI,Rayan Rupert,Day-To-Day,,-2.3422,3.273,0.26,-0.0,-0.0,0.0,-0.0,,
