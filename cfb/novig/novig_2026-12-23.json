@@ -1,0 +1,170 @@
+{
+  "Liberty @ New Mexico|game_ats|Liberty": {
+    "american": 104.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T02:00:00Z",
+    "line": -3.5,
+    "no_vig_prob": 0.48787419477074645
+  },
+  "Liberty @ New Mexico|game_ats|New Mexico": {
+    "american": -106.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T02:00:00Z",
+    "line": 3.5,
+    "no_vig_prob": 0.5121258052292534
+  },
+  "Liberty @ New Mexico|game_ml|Liberty": {
+    "american": -153.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T02:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.5989919322882821
+  },
+  "Liberty @ New Mexico|game_ml|New Mexico": {
+    "american": 147.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T02:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.40100806771171804
+  },
+  "Liberty @ New Mexico|game_total|Over": {
+    "american": 104.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T02:00:00Z",
+    "line": 45.5,
+    "no_vig_prob": 0.48787419477074645
+  },
+  "Liberty @ New Mexico|game_total|Under": {
+    "american": -106.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T02:00:00Z",
+    "line": 45.5,
+    "no_vig_prob": 0.5121258052292534
+  },
+  "Louisiana @ Jacksonville S|game_ats|Jacksonville S": {
+    "american": 100.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T19:00:00Z",
+    "line": 3.5,
+    "no_vig_prob": 0.4975369458128079
+  },
+  "Louisiana @ Jacksonville S|game_ats|Louisiana": {
+    "american": -102.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T19:00:00Z",
+    "line": -3.5,
+    "no_vig_prob": 0.5024630541871922
+  },
+  "Louisiana @ Jacksonville S|game_ml|Jacksonville S": {
+    "american": 163.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T19:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.37807451041474915
+  },
+  "Louisiana @ Jacksonville S|game_ml|Louisiana": {
+    "american": -167.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T19:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.6219254895852508
+  },
+  "Louisiana @ Jacksonville S|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T19:00:00Z",
+    "line": 48.5,
+    "no_vig_prob": 0.5121258052292534
+  },
+  "Louisiana @ Jacksonville S|game_total|Under": {
+    "american": 104.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T19:00:00Z",
+    "line": 48.5,
+    "no_vig_prob": 0.48787419477074645
+  },
+  "Stanford @ Oregon State|game_ats|Oregon State": {
+    "american": 102.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T00:30:00Z",
+    "line": -1.5,
+    "no_vig_prob": 0.49265842349304484
+  },
+  "Stanford @ Oregon State|game_ats|Stanford": {
+    "american": -104.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T00:30:00Z",
+    "line": 1.5,
+    "no_vig_prob": 0.5073415765069552
+  },
+  "Stanford @ Oregon State|game_ml|Oregon State": {
+    "american": -113.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T00:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.5281660501074364
+  },
+  "Stanford @ Oregon State|game_ml|Stanford": {
+    "american": 111.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T00:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.47183394989256366
+  },
+  "Stanford @ Oregon State|game_total|Over": {
+    "american": -113.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T00:30:00Z",
+    "line": 64.5,
+    "no_vig_prob": 0.5197510822510822
+  },
+  "Stanford @ Oregon State|game_total|Under": {
+    "american": 104.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-24T00:30:00Z",
+    "line": 64.5,
+    "no_vig_prob": 0.48024891774891776
+  },
+  "UTSA @ Air Force|game_ats|Air Force": {
+    "american": -108.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T22:30:00Z",
+    "line": -9.5,
+    "no_vig_prob": 0.5168184352350864
+  },
+  "UTSA @ Air Force|game_ats|UTSA": {
+    "american": 106.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T22:30:00Z",
+    "line": 9.5,
+    "no_vig_prob": 0.48318156476491353
+  },
+  "UTSA @ Air Force|game_ml|Air Force": {
+    "american": -308.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T22:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.751219512195122
+  },
+  "UTSA @ Air Force|game_ml|UTSA": {
+    "american": 300.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T22:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.24878048780487805
+  },
+  "UTSA @ Air Force|game_total|Over": {
+    "american": -102.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T22:30:00Z",
+    "line": 52.5,
+    "no_vig_prob": 0.5024630541871922
+  },
+  "UTSA @ Air Force|game_total|Under": {
+    "american": 100.0,
+    "captured_at": "2026-12-23T14:02:28Z",
+    "kickoff_utc": "2026-12-23T22:30:00Z",
+    "line": 52.5,
+    "no_vig_prob": 0.4975369458128079
+  }
+}
