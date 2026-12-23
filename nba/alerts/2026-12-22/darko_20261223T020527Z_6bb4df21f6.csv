@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T02:05:27Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,DAL,Naji Marshall,Day-To-Day,,-1.5494,21.646,0.26,0.0,0.01,0.0,0.0,,
+2026-12-23T02:05:27Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,DAL,Sergio de Larrea,Out,,-2.865,6.225,0.997,0.0,-0.0,0.0,0.0,,
+2026-12-23T02:05:27Z,2026-12-22,579feb8412bfc62b1689f8f81b86796d,DAL @ GSW,GSW,Gary Payton II,Day-To-Day,,-0.2525,9.263,0.26,-0.06,-0.06,0.0,-0.06,,
