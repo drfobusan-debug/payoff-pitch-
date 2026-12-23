@@ -1,0 +1,6 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-23T22:45:27Z,2026-12-23,7ad4333a30fe80a84de777d5dd36bf15,DAL @ SAC,total_move,total 228.5 -> 227,228.5,227
+2026-12-23T22:45:27Z,2026-12-23,f1da6293477b9faa2c3a31ffa5fbf3f4,UTA @ NYK,ml_move,home ml 0.684 -> 0.730,0.684,0.730
+2026-12-23T22:45:27Z,2026-12-23,f1da6293477b9faa2c3a31ffa5fbf3f4,UTA @ NYK,spread_move,home spread -6.5 -> -8,-6.5,-8
+2026-12-23T22:45:27Z,2026-12-23,f1da6293477b9faa2c3a31ffa5fbf3f4,UTA @ NYK,total_move,total 224 -> 226.5,224,226.5
+2026-12-23T22:45:27Z,2026-12-23,f1da6293477b9faa2c3a31ffa5fbf3f4,UTA @ NYK,injury,NYK Jalen Brunson: Day-To-Day -> cleared,Day-To-Day,

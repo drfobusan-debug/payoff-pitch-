@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T22:45:27Z,2026-12-23,f1da6293477b9faa2c3a31ffa5fbf3f4,UTA @ NYK,NYK,Jalen Brunson,Day-To-Day,,2.7843,35.721,0.26,-0.78,0.88,-1.5,0.72,,0.5
