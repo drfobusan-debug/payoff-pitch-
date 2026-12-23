@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T23:35:28Z,2026-12-23,69f628aec5d6e8c8d01f3ed078188c6e,POR @ BOS,BOS,Neemias Queta,Day-To-Day,,2.0639,21.905,0.26,-0.4,-0.35,0.0,-0.4,,
