@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-23T16:02:40Z,2026-12-23,2e586aeb4e336bdecc29a43d15e1d1e4,OKC @ NOP,settled,line steady over the last 2 poll(s),"{""ml"": 0.5108342361863488, ""spread"": -1.0, ""total"": 227.5}","{""ml"": 0.5108342361863488, ""spread"": -1.0, ""total"": 227.5}"
+2026-12-23T16:02:40Z,2026-12-23,869555c0d043b4f1e82dd6bba2a02ee4,GSW @ LAC,settled,line steady over the last 2 poll(s),"{""ml"": 0.3779716303275639, ""spread"": 4.5, ""total"": 227.5}","{""ml"": 0.3779716303275639, ""spread"": 4.5, ""total"": 227.5}"
+2026-12-23T16:02:40Z,2026-12-23,f566c9b3cf70295263ff224411c34bfb,TOR @ MEM,settled,line steady over the last 2 poll(s),"{""ml"": 0.6990743258677514, ""spread"": -7.0, ""total"": 217.0}","{""ml"": 0.6990743258677514, ""spread"": -7.0, ""total"": 217.0}"
