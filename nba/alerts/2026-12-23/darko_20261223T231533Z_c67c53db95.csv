@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T23:15:33Z,2026-12-23,f280078e36ae003a2ac61fc8b38f3855,HOU @ PHI,HOU,Marcus Smart,Day-To-Day,,0.9977,25.779,0.26,0.34,-0.25,0.0,0.34,,
+2026-12-23T23:15:33Z,2026-12-23,f280078e36ae003a2ac61fc8b38f3855,HOU @ PHI,HOU,Tari Eason,Day-To-Day,,1.5305,25.148,0.26,0.4,-0.26,0.0,0.4,,
+2026-12-23T23:15:33Z,2026-12-23,eb98535bebbe883e46240dc1f45a5edb,CLE @ WAS,WAS,Anthony Davis,Day-To-Day,Out,2.285,34.619,-0.737,1.97,0.3,0.0,1.97,,-0.5

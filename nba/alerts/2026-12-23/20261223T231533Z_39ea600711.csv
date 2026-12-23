@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-23T23:15:33Z,2026-12-23,f280078e36ae003a2ac61fc8b38f3855,HOU @ PHI,injury,HOU Marcus Smart: Day-To-Day -> cleared,Day-To-Day,
+2026-12-23T23:15:33Z,2026-12-23,f280078e36ae003a2ac61fc8b38f3855,HOU @ PHI,injury,HOU Tari Eason: Day-To-Day -> cleared,Day-To-Day,
+2026-12-23T23:15:33Z,2026-12-23,eb98535bebbe883e46240dc1f45a5edb,CLE @ WAS,injury,WAS Anthony Davis: Day-To-Day -> Out,Day-To-Day,Out
