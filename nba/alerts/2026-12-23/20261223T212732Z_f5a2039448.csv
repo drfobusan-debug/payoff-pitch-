@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-23T21:27:32Z,2026-12-23,7ad4333a30fe80a84de777d5dd36bf15,DAL @ SAC,settled,line steady over the last 2 poll(s),"{""ml"": 0.2989940456496968, ""spread"": 7.25, ""total"": 228.5}","{""ml"": 0.30059836662084577, ""spread"": 7.0, ""total"": 228.5}"
+2026-12-23T21:27:32Z,2026-12-23,e98182283bdfd957bebeb75f998a8bd0,IND @ PHX,settled,line steady over the last 2 poll(s),"{""ml"": 0.5379176959765246, ""spread"": -1.5, ""total"": 223.5}","{""ml"": 0.5324675324675325, ""spread"": -1.5, ""total"": 223.5}"

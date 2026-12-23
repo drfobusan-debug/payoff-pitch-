@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T21:25:28Z,2026-12-23,7ad4333a30fe80a84de777d5dd36bf15,DAL @ SAC,SAC,Domantas Sabonis,Day-To-Day,,-0.6355,30.735,0.26,-0.14,-0.08,-0.25,0.11,,
+2026-12-23T21:25:28Z,2026-12-23,7ad4333a30fe80a84de777d5dd36bf15,DAL @ SAC,SAC,Daeqwon Plowden,Day-To-Day,,-2.035,4.345,0.26,-0.0,0.0,-0.25,0.25,,
+2026-12-23T21:25:28Z,2026-12-23,7ad4333a30fe80a84de777d5dd36bf15,DAL @ SAC,SAC,Leaky Black,Day-To-Day,Out,-1.1152,17.102,-0.737,0.1,0.44,-0.25,0.35,,
