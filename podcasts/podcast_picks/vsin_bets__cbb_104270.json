@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104270",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "47dd2e3390905b07d4815557db04893ae03aeff4",
+ "picks": [
+  {
+   "pick_id": "b82fe766e585",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104270",
+   "episode_title": "College Basketball Picks for Wednesday, December 23 from Adam Burke",
+   "published": "2026-12-23T16:55:30+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Dayton",
+   "opponent": "Southeastern Louisiana Lions",
+   "side": null,
+   "line": -17.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Dayton -17",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-wednesday-december-23-from-adam-burke/",
+   "description": "Dayton -17",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

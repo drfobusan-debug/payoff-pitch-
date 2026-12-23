@@ -1,0 +1,80 @@
+{
+ "episode_guid": "7c4b38aa-c414-4932-b01f-45e8491fceb0",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "f968a79b55afe86552fa4fa182ab37ba9a0a3bb5",
+ "picks": [
+  {
+   "pick_id": "166ccb860783",
+   "show": "numbers_game",
+   "show_name": "A Numbers Game (VSiN)",
+   "host": "Gill Alexander",
+   "episode_guid": "7c4b38aa-c414-4932-b01f-45e8491fceb0",
+   "episode_title": "A Numbers Game | December 23, 2026 | Hour 3",
+   "published": "2026-12-23T13:15:42-05:00",
+   "kind": "lean",
+   "market": "game_ats",
+   "team": "Falcons",
+   "opponent": null,
+   "side": null,
+   "line": 3.0,
+   "price": null,
+   "units": null,
+   "seconds": 1344,
+   "quote": "I'm going to bet Atlanta plus three.",
+   "reason": "Gill is considering betting on the Falcons if their players are healthy.",
+   "description": "Atlanta +3",
+   "league": "nfl",
+   "edge": "Depends on injury reports for Atlanta's players.",
+   "fair_line": null
+  }
+ ],
+ "rejected": [
+  {
+   "league": "cfb",
+   "kind": "official",
+   "host": "Gill Alexander",
+   "team": "Air Force",
+   "opponent": null,
+   "market": "game_ats",
+   "side": null,
+   "line": 10,
+   "price": null,
+   "units": null,
+   "stamp": "[14:45]",
+   "quote": "Air Force had already exceeded 100 so that wasn't in the equation that made the under better too.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "Air Force is a strong team that typically performs well in bowl games.",
+   "description": "Air Force -10",
+   "why": "bad stamp"
+  },
+  {
+   "league": "cfb",
+   "kind": "official",
+   "host": "Gill Alexander",
+   "team": "Delaware",
+   "opponent": null,
+   "market": "game_ats",
+   "side": null,
+   "line": 2.5,
+   "price": null,
+   "units": null,
+   "stamp": "[15:02]",
+   "quote": "I had Delaware yesterday to good God Jesus I bet a minus two and a half.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "Delaware was expected to be the right side based on pre-game analysis.",
+   "description": "Delaware -2.5",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "cfb",
+  "nfl",
+  "mlb",
+  "nba",
+  "cbb",
+  "nhl"
+ ]
+}
