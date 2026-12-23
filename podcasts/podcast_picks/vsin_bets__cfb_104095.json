@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104095",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "ed0684d2709712244c60ec6dd8c3b516db4d4097",
+ "picks": [
+  {
+   "pick_id": "bbe92363096b",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104095",
+   "episode_title": "Wyoming vs. Tulane Prediction: New Mexico Bowl December 24, 2026",
+   "published": "2026-12-22T19:41:42+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Tulane",
+   "opponent": "Wyoming",
+   "side": null,
+   "line": null,
+   "price": 110.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "Tulane ML (+110 - 1.5 units)",
+   "reason": "https://vsin.com/college-football/wyoming-vs-tulane-prediction-new-mexico-bowl-december-24-2026/",
+   "description": "Tulane ML (+110 - 1.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
