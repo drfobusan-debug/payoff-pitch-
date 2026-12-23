@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T18:30:37Z,2026-12-23,69f628aec5d6e8c8d01f3ed078188c6e,POR @ BOS,POR,Ja Morant,Day-To-Day,Out,1.2665,33.389,-0.737,-1.39,-1.45,0.0,-1.39,,-0.5
