@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T16:40:44Z,2026-12-23,affeb76a197c29ca2f630ff87615cc1b,CHI @ MIA,CHI,Patrick Williams,,Day-To-Day,-1.5696,16.229,-0.26,-0.0,0.1,0.0,-0.0,,
