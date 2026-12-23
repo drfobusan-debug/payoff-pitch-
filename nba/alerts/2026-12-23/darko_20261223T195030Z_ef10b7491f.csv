@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-23T19:50:30Z,2026-12-23,2e586aeb4e336bdecc29a43d15e1d1e4,OKC @ NOP,OKC,Jaylin Williams,Day-To-Day,Out,0.6372,15.073,-0.737,-0.48,0.31,0.0,-0.48,,
