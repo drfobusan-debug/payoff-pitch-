@@ -1,0 +1,7 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-24T01:15:52Z,2026-12-23,e98182283bdfd957bebeb75f998a8bd0,IND @ PHX,IND,T.J. McConnell,Day-To-Day,,-1.5211,17.755,0.26,0.0,0.0,0.0,0.0,,
+2026-12-24T01:15:52Z,2026-12-23,e98182283bdfd957bebeb75f998a8bd0,IND @ PHX,IND,Kelly Oubre Jr.,Day-To-Day,,-0.6509,28.66,0.26,0.13,0.14,0.0,0.13,,
+2026-12-24T01:15:52Z,2026-12-23,e98182283bdfd957bebeb75f998a8bd0,IND @ PHX,IND,Ivica Zubac,Day-To-Day,,0.8313,26.828,0.26,0.33,-0.18,0.0,0.33,,
+2026-12-24T01:15:52Z,2026-12-23,e98182283bdfd957bebeb75f998a8bd0,IND @ PHX,IND,Braden Smith,Day-To-Day,Out,-1.5014,10.067,-0.737,-0.0,0.09,0.0,-0.0,,
+2026-12-24T01:15:52Z,2026-12-23,e98182283bdfd957bebeb75f998a8bd0,IND @ PHX,IND,Johnny Furphy,Day-To-Day,,-0.9449,8.655,0.26,0.03,-0.06,0.0,0.03,,
+2026-12-24T01:15:52Z,2026-12-23,e98182283bdfd957bebeb75f998a8bd0,IND @ PHX,PHX,Miles Bridges,Day-To-Day,,-0.445,29.234,0.26,-0.16,0.22,0.0,-0.16,,
