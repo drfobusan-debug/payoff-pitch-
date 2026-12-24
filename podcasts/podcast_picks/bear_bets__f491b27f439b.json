@@ -1,0 +1,60 @@
+{
+ "episode_guid": "e56c5914-ff07-11f1-9d56-5ffdb92bc976",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "5f1920914cb0ae6e9c6833d62c186dd20ad48e86",
+ "picks": [
+  {
+   "pick_id": "443779b71fa7",
+   "show": "bear_bets",
+   "show_name": "Bear Bets (FOX Sports)",
+   "host": "Chris Fallica",
+   "episode_guid": "e56c5914-ff07-11f1-9d56-5ffdb92bc976",
+   "episode_title": "College Football Bowl Bets: 3 Picks You Need To Make Right Now",
+   "published": "2026-12-23T20:00:00-05:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "North Carolina",
+   "opponent": "Illinois",
+   "side": null,
+   "line": 5.5,
+   "price": null,
+   "units": null,
+   "seconds": 1276,
+   "quote": "So give me Carolina here, minus five and a half.",
+   "reason": "North Carolina is motivated to win this game despite their quarterback situation.",
+   "description": "North Carolina -5.5",
+   "league": "cfb",
+   "edge": "Illinois has lost three in a row and their top quarterbacks are not playing.",
+   "fair_line": null
+  },
+  {
+   "pick_id": "5ce8dadaa0d8",
+   "show": "bear_bets",
+   "show_name": "Bear Bets (FOX Sports)",
+   "host": "Sammy Panayotovich",
+   "episode_guid": "e56c5914-ff07-11f1-9d56-5ffdb92bc976",
+   "episode_title": "College Football Bowl Bets: 3 Picks You Need To Make Right Now",
+   "published": "2026-12-23T20:00:00-05:00",
+   "kind": "official",
+   "market": "other",
+   "team": "Arizona",
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 1518,
+   "quote": "I would definitely play the Arizona team total over because I think...",
+   "reason": "Arizona's offense is expected to score well, aiming for a strong performance in their final game.",
+   "description": "Arizona team total over (expected around 26.5 or 27)",
+   "league": "cfb",
+   "edge": "Arizona's offense is motivated to perform well in this game.",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
