@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-24T00:10:26Z,2026-12-23,a215e7359254ae74596ad8c6867202ab,MIN @ MIL,MIL,Nate Ament,Day-To-Day,Out,-2.1496,24.206,-0.737,0.0,0.01,0.0,0.0,,
