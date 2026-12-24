@@ -1,45 +1,45 @@
 {
   "Liberty @ New Mexico|game_ats|Liberty": {
-    "american": -104.0,
-    "captured_at": "2026-12-24T00:16:01Z",
+    "american": -101.0,
+    "captured_at": "2026-12-24T01:46:04Z",
     "kickoff_utc": "2026-12-24T02:00:00Z",
-    "line": -3.0,
-    "no_vig_prob": 0.497159889201018
+    "line": -2.5,
+    "no_vig_prob": 0.49956973608673383
   },
   "Liberty @ New Mexico|game_ats|New Mexico": {
-    "american": -108.0,
-    "captured_at": "2026-12-24T00:16:01Z",
+    "american": -103.0,
+    "captured_at": "2026-12-24T01:46:04Z",
     "kickoff_utc": "2026-12-24T02:00:00Z",
-    "line": 3.0,
-    "no_vig_prob": 0.502840110798982
+    "line": 2.5,
+    "no_vig_prob": 0.5004302639132662
   },
   "Liberty @ New Mexico|game_ml|Liberty": {
-    "american": -150.0,
-    "captured_at": "2026-12-24T00:16:01Z",
+    "american": -130.0,
+    "captured_at": "2026-12-24T01:46:04Z",
     "kickoff_utc": "2026-12-24T02:00:00Z",
     "line": null,
-    "no_vig_prob": 0.5824097753069494
+    "no_vig_prob": 0.5572483873381526
   },
   "Liberty @ New Mexico|game_ml|New Mexico": {
-    "american": 138.0,
-    "captured_at": "2026-12-24T00:16:01Z",
+    "american": 125.0,
+    "captured_at": "2026-12-24T01:46:04Z",
     "kickoff_utc": "2026-12-24T02:00:00Z",
     "line": null,
-    "no_vig_prob": 0.4175902246930506
+    "no_vig_prob": 0.4427516126618474
   },
   "Liberty @ New Mexico|game_total|Over": {
     "american": -105.0,
-    "captured_at": "2026-12-24T00:16:01Z",
+    "captured_at": "2026-12-24T01:46:04Z",
     "kickoff_utc": "2026-12-24T02:00:00Z",
     "line": 45.5,
-    "no_vig_prob": 0.495125921194237
+    "no_vig_prob": 0.4931252456191044
   },
   "Liberty @ New Mexico|game_total|Under": {
     "american": -110.0,
-    "captured_at": "2026-12-24T00:16:01Z",
+    "captured_at": "2026-12-24T01:46:04Z",
     "kickoff_utc": "2026-12-24T02:00:00Z",
     "line": 45.5,
-    "no_vig_prob": 0.5048740788057631
+    "no_vig_prob": 0.5068747543808956
   },
   "Louisiana @ Jacksonville S|game_ats|Jacksonville S": {
     "american": 100.0,
