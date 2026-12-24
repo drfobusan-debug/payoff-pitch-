@@ -1,0 +1,86 @@
+{
+  "San Diego Stat @ UNLV|game_ats|San Diego Stat": {
+    "american": -108.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-25T00:00:00Z",
+    "line": 5.5,
+    "no_vig_prob": 0.5003658179689786
+  },
+  "San Diego Stat @ UNLV|game_ats|UNLV": {
+    "american": -108.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-25T00:00:00Z",
+    "line": -5.5,
+    "no_vig_prob": 0.49963418203102133
+  },
+  "San Diego Stat @ UNLV|game_ml|San Diego Stat": {
+    "american": 185.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-25T00:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.34511050813334443
+  },
+  "San Diego Stat @ UNLV|game_ml|UNLV": {
+    "american": -209.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-25T00:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.6548894918666557
+  },
+  "San Diego Stat @ UNLV|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-25T00:00:00Z",
+    "line": 51.0,
+    "no_vig_prob": 0.4959644425721967
+  },
+  "San Diego Stat @ UNLV|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-25T00:00:00Z",
+    "line": 51.0,
+    "no_vig_prob": 0.5040355574278033
+  },
+  "Wyoming @ Tulane|game_ats|Tulane": {
+    "american": -105.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-24T19:30:00Z",
+    "line": 1.5,
+    "no_vig_prob": 0.4997306047392264
+  },
+  "Wyoming @ Tulane|game_ats|Wyoming": {
+    "american": -103.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-24T19:30:00Z",
+    "line": -1.5,
+    "no_vig_prob": 0.5002693952607736
+  },
+  "Wyoming @ Tulane|game_ml|Tulane": {
+    "american": 110.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-24T19:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.46603964132623965
+  },
+  "Wyoming @ Tulane|game_ml|Wyoming": {
+    "american": -117.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-24T19:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.5339603586737605
+  },
+  "Wyoming @ Tulane|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-24T19:30:00Z",
+    "line": 45.5,
+    "no_vig_prob": 0.500701893975589
+  },
+  "Wyoming @ Tulane|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "2026-12-24T19:15:50Z",
+    "kickoff_utc": "2026-12-24T19:30:00Z",
+    "line": 45.5,
+    "no_vig_prob": 0.49929810602441116
+  }
+}
