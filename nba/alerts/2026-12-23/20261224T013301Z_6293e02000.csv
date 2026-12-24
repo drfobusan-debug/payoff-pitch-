@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-24T01:33:01Z,2026-12-23,1331ce0cfba4f97459eee111124cdf66,DEN @ LAL,settled,line steady over the last 2 poll(s),"{""ml"": 0.5911949685534592, ""spread"": -3.5, ""total"": 233.5}","{""ml"": 0.5911949685534592, ""spread"": -3.5, ""total"": 233.5}"

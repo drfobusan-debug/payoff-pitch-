@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-24T01:30:57Z,2026-12-23,1331ce0cfba4f97459eee111124cdf66,DEN @ LAL,LAL,Adou Thiero,Day-To-Day,,-1.4749,8.071,0.26,-0.0,-0.08,0.0,-0.0,,
