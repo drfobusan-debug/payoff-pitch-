@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104202",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "88a954c143dbfa798082bdd43154bda2586f0648",
+ "picks": [
+  {
+   "pick_id": "935ae3e8d68f",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104202",
+   "episode_title": "Bills vs. Broncos Predictions: Week 16 Christmas Day odds, picks, and player props",
+   "published": "2026-12-23T22:39:24+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Bills",
+   "opponent": "Broncos",
+   "side": null,
+   "line": -3.0,
+   "price": -110.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Bills -3 (-110)",
+   "reason": "https://vsin.com/nfl/bills-vs-broncos-predictions-week-16-christmas-day-odds-picks-and-player-props/",
+   "description": "Bills -3 (-110)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

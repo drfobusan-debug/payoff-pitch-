@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-104280",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "fe8ab0d55f46b5f9945f0d4c8d831e5d74ed5bcb",
+ "picks": [
+  {
+   "pick_id": "2e12e8bcf747",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104280",
+   "episode_title": "NFL Survivor Pool Week 16 Picks",
+   "published": "2026-12-23T17:39:51+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Bears",
+   "reason": "https://vsin.com/nfl/nfl-survivor-pool-week-16-picks/",
+   "description": "Bears",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "6fad2da8f680",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104280",
+   "episode_title": "NFL Survivor Pool Week 16 Picks",
+   "published": "2026-12-23T17:39:51+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Saints",
+   "reason": "https://vsin.com/nfl/nfl-survivor-pool-week-16-picks/",
+   "description": "Saints",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
