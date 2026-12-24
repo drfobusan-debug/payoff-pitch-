@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-24T03:12:32Z,2026-12-23,869555c0d043b4f1e82dd6bba2a02ee4,GSW @ LAC,settled,line steady over the last 2 poll(s),"{""ml"": 0.3414962378631229, ""spread"": 5.75, ""total"": 229.5}","{""ml"": 0.3419815482121581, ""spread"": 5.5, ""total"": 229.5}"

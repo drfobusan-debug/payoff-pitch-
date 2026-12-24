@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,team,player,before,after,dpm,x_minutes,delta_p,expected_spread,expected_total,actual_spread_move,unpriced_gap,stale_book,lag_pts
+2026-12-24T03:10:28Z,2026-12-23,869555c0d043b4f1e82dd6bba2a02ee4,GSW @ LAC,GSW,Stephen Curry,Day-To-Day,,2.9261,29.836,0.26,0.7,0.85,0.0,0.7,,0.25
+2026-12-24T03:10:28Z,2026-12-23,869555c0d043b4f1e82dd6bba2a02ee4,GSW @ LAC,GSW,Charles Bassey,Day-To-Day,,0.6788,18.62,0.26,0.21,-0.12,0.0,0.21,,
+2026-12-24T03:10:28Z,2026-12-23,869555c0d043b4f1e82dd6bba2a02ee4,GSW @ LAC,GSW,Draymond Green,Out,,-1.1156,23.33,0.997,0.18,-1.21,0.0,0.18,,
