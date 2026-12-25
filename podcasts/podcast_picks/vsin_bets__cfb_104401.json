@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104401",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "b998ecdccb3f98ca66dba5e2d0401143354fe49e",
+ "picks": [
+  {
+   "pick_id": "12a69f2ed733",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104401",
+   "episode_title": "Virginia vs. Northwestern Prediction: Pinstripe Bowl December 26, 2026",
+   "published": "2026-12-24T17:47:27+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Northwestern",
+   "opponent": null,
+   "side": null,
+   "line": -2.0,
+   "price": -120.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Northwestern -2 (-120)",
+   "reason": "https://vsin.com/college-football/virginia-vs-northwestern-prediction-pinstripe-bowl-december-26-2026/",
+   "description": "Northwestern -2 (-120)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

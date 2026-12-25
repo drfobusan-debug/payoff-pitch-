@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104435",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "44184f6c09de261a2f449e6d00dbd42053ffd764",
+ "picks": [
+  {
+   "pick_id": "962f9bb2ae53",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104435",
+   "episode_title": "James Madison vs. Pitt Prediction: Fenway Bowl December 26, 2026",
+   "published": "2026-12-24T15:49:16+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "James Madison",
+   "opponent": "Pitt",
+   "side": null,
+   "line": -4.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "James Madison -4.5",
+   "reason": "https://vsin.com/college-football/james-madison-vs-pitt-prediction-fenway-bowl-december-26-2026/",
+   "description": "James Madison -4.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

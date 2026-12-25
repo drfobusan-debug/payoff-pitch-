@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104396",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "ea254c4a92939c203d4242a753319c9708b981da",
+ "picks": [
+  {
+   "pick_id": "89e3a6c82f9b",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104396",
+   "episode_title": "Illinois vs. North Carolina Prediction: Duke's Mayo Bowl December 26, 2026",
+   "published": "2026-12-24T20:19:03+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "UNC",
+   "opponent": null,
+   "side": null,
+   "line": -6.5,
+   "price": -117.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "UNC -6.5 (-117)",
+   "reason": "https://vsin.com/college-football/illinois-vs-north-carolina-prediction-dukes-mayo-bowl-december-26-2026/",
+   "description": "UNC -6.5 (-117)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

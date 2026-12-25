@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104441",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "35c3980720c9d39a413bd497d0209905fac49147",
+ "picks": [
+  {
+   "pick_id": "68d1f5ab6bae",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104441",
+   "episode_title": "Minnesota vs. UCF Prediction: Cactus Bowl December 26, 2026",
+   "published": "2026-12-24T15:57:16+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Minnesota",
+   "opponent": "UCF",
+   "side": "under",
+   "line": 42.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 42",
+   "reason": "https://vsin.com/college-football/minnesota-vs-ucf-prediction-cactus-bowl-december-26-2026/",
+   "description": "Under 42",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

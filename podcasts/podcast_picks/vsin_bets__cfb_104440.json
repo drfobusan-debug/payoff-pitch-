@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104440",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "f79a8639d0136985441d1d8671700cab5e9e07d3",
+ "picks": [
+  {
+   "pick_id": "e94bcbad172d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104440",
+   "episode_title": "Marshall vs. Central Michigan Prediction: 68 Ventures Bowl December 26, 2026",
+   "published": "2026-12-24T15:53:45+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Marshall",
+   "opponent": "Central Michigan",
+   "side": "under",
+   "line": 45.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 45.5",
+   "reason": "https://vsin.com/college-football/marshall-vs-central-michigan-prediction-68-ventures-bowl-december-26-2026/",
+   "description": "Under 45.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

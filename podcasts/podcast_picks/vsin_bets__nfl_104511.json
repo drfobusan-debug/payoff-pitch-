@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-104511",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "ac06984c28e748780d847e264c5926dd23d5980e",
+ "picks": [
+  {
+   "pick_id": "3c144d72095d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104511",
+   "episode_title": "Bengals vs. Colts Predictions: Week 16 odds, picks, and player props",
+   "published": "2026-12-24T22:33:38+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -104.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "Colts +7.5 (-104), Warren Over 43.5 Receiving Yards (-110 - 1.5 units)",
+   "reason": "https://vsin.com/nfl/bengals-vs-colts-predictions-week-16-odds-picks-and-player-props/",
+   "description": "Colts +7.5 (-104), Warren Over 43.5 Receiving Yards (-110 - 1.5 units)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "d0b7b9d8c01c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104511",
+   "episode_title": "Bengals vs. Colts Predictions: Week 16 odds, picks, and player props",
+   "published": "2026-12-24T22:33:38+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": 192.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Warren Alt Receiving Yards 60+ (+192 - 0.5 units)",
+   "reason": "https://vsin.com/nfl/bengals-vs-colts-predictions-week-16-odds-picks-and-player-props/",
+   "description": "Warren Alt Receiving Yards 60+ (+192 - 0.5 units)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}
