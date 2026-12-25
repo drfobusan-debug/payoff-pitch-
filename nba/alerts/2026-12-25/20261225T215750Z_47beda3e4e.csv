@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-25T21:57:50Z,2026-12-25,85a2379bc49135f2759709e55af0c4c6,DEN @ GSW,settled,line steady over the last 2 poll(s),"{""ml"": 0.37775044893656684, ""spread"": 4.5, ""total"": 236.0}","{""ml"": 0.37775044893656684, ""spread"": 4.5, ""total"": 236.0}"
+2026-12-25T21:57:50Z,2026-12-25,dfd908bad3a3bfcae9e08bf128273b18,PHI @ LAL,settled,line steady over the last 2 poll(s),"{""ml"": 0.5368806431258133, ""spread"": -2.0, ""total"": 218.5}","{""ml"": 0.5427435387673957, ""spread"": -2.0, ""total"": 218.5}"

@@ -1,0 +1,5 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-25T21:55:47Z,2026-12-25,dfd908bad3a3bfcae9e08bf128273b18,PHI @ LAL,spread_move,home spread -0.5 -> -2,-0.5,-2
+2026-12-25T21:55:47Z,2026-12-25,85a2379bc49135f2759709e55af0c4c6,DEN @ GSW,injury,DEN Rui Hachimura: not listed -> Out,,Out
+2026-12-25T21:55:47Z,2026-12-25,dfd908bad3a3bfcae9e08bf128273b18,PHI @ LAL,injury,PHI LeBron James: Day-To-Day -> cleared,Day-To-Day,
+2026-12-25T21:55:47Z,2026-12-25,dfd908bad3a3bfcae9e08bf128273b18,PHI @ LAL,injury,PHI Adem Bona: Day-To-Day -> cleared,Day-To-Day,
