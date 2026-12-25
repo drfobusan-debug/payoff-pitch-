@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104597",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "7aa36d46bac08a6d7d95edc5d610dca6eddd8708",
+ "picks": [
+  {
+   "pick_id": "bea4bba4e4c7",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104597",
+   "episode_title": "Heat vs. Celtics Predictions: Christmas Day NBA odds, picks, and player props",
+   "published": "2026-12-25T05:23:02+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Heat",
+   "opponent": "Celtics",
+   "side": null,
+   "line": 7.5,
+   "price": -117.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Heat +7.5 (-117)",
+   "reason": "https://vsin.com/nba/heat-vs-celtics-predictions-christmas-day-nba-odds-picks-and-player-props/",
+   "description": "Heat +7.5 (-117)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}

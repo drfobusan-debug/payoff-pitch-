@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-104633",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "d85e2093ee4fbf6cebc874c0337046d294bb28df",
+ "picks": [
+  {
+   "pick_id": "b1441f36e3bc",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104633",
+   "episode_title": "Thunder vs. Timberwolves Predictions: Christmas Day NBA odds, picks, and player props",
+   "published": "2026-12-25T06:36:35+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Thunder",
+   "opponent": "Timberwolves",
+   "side": null,
+   "line": 5.5,
+   "price": -109.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Thunder +5.5 (-109)",
+   "reason": "https://vsin.com/nba/thunder-vs-timberwolves-predictions-christmas-day-nba-odds-picks-and-player-props/",
+   "description": "Thunder +5.5 (-109)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "09a5391d47f1",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104633",
+   "episode_title": "Thunder vs. Timberwolves Predictions: Christmas Day NBA odds, picks, and player props",
+   "published": "2026-12-25T06:36:35+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": 149.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "McCain Over 3.5 Rebounds (+149 - 0.5 units)",
+   "reason": "https://vsin.com/nba/thunder-vs-timberwolves-predictions-christmas-day-nba-odds-picks-and-player-props/",
+   "description": "McCain Over 3.5 Rebounds (+149 - 0.5 units)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}

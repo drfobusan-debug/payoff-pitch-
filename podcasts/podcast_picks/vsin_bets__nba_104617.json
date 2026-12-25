@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104617",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "9325f5ebb27b39609dcbdcfe5bde11c78a18e58d",
+ "picks": [
+  {
+   "pick_id": "0ea553f38bc2",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104617",
+   "episode_title": "76ers vs. Lakers Predictions: Christmas Day NBA odds, picks, and player props",
+   "published": "2026-12-25T05:59:02+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -122.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Grimes Over 17.5 Points (-122)",
+   "reason": "https://vsin.com/nba/76ers-vs-lakers-predictions-christmas-day-nba-odds-picks-and-player-props/",
+   "description": "Grimes Over 17.5 Points (-122)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104655",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "a2152960655f851981deab35835b1d34f593d513",
+ "picks": [
+  {
+   "pick_id": "f1ad55ba5ccb",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104655",
+   "episode_title": "Nuggets vs. Warriors Predictions: Christmas Day NBA odds, picks, and player props",
+   "published": "2026-12-25T07:28:50+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": -110.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Curry Over 26.5 Points (-110)",
+   "reason": "https://vsin.com/nba/nuggets-vs-warriors-predictions-christmas-day-nba-odds-picks-and-player-props/",
+   "description": "Curry Over 26.5 Points (-110)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}

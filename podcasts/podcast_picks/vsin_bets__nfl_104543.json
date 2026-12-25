@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104543",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "c0aa45bd44f64dca30c320f0b27bf092965b444a",
+ "picks": [
+  {
+   "pick_id": "f164ab9c73a0",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104543",
+   "episode_title": "Commanders vs. Vikings Predictions: Week 16 odds, picks, and player props",
+   "published": "2026-12-25T01:09:57+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Vikings",
+   "opponent": "Commanders",
+   "side": null,
+   "line": -6.5,
+   "price": -126.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Vikings -6.5 (-126)",
+   "reason": "https://vsin.com/nfl/commanders-vs-vikings-predictions-week-16-odds-picks-and-player-props/",
+   "description": "Vikings -6.5 (-126)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

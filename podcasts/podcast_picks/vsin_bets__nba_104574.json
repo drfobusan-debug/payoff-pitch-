@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-104574",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "97c7092b28ca6a093c957ceb2c0f28bfa09b0cdc",
+ "picks": [
+  {
+   "pick_id": "fbfa1985c736",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104574",
+   "episode_title": "Spurs vs. Knicks Predictions: Christmas Day NBA odds, picks, and player props",
+   "published": "2026-12-25T04:38:15+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Knicks",
+   "opponent": "Spurs",
+   "side": null,
+   "line": 5.5,
+   "price": -113.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "Knicks +5.5 (-113 - 1.5 units)",
+   "reason": "https://vsin.com/nba/spurs-vs-knicks-predictions-christmas-day-nba-odds-picks-and-player-props-2/",
+   "description": "Knicks +5.5 (-113 - 1.5 units)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "65b3638ba20c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104574",
+   "episode_title": "Spurs vs. Knicks Predictions: Christmas Day NBA odds, picks, and player props",
+   "published": "2026-12-25T04:38:15+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Knicks",
+   "opponent": "Spurs",
+   "side": null,
+   "line": null,
+   "price": 180.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Knicks ML (+180 - 0.5 units)",
+   "reason": "https://vsin.com/nba/spurs-vs-knicks-predictions-christmas-day-nba-odds-picks-and-player-props-2/",
+   "description": "Knicks ML (+180 - 0.5 units)",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nba"
+ ]
+}
