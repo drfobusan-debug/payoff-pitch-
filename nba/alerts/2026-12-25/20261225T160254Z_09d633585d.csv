@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-25T16:02:54Z,2026-12-25,a6555e8b7252dfb32f1817fc8c59ad83,SAS @ NYK,settled,line steady over the last 2 poll(s),"{""ml"": 0.37230888514748595, ""spread"": 4.5, ""total"": 212.0}","{""ml"": 0.37230888514748595, ""spread"": 4.5, ""total"": 212.0}"
