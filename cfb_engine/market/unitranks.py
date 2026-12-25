@@ -46,6 +46,7 @@ LABELS: dict[str, str] = {
     "rush_def": "run defense",
 }
 MARKETS: dict[str, str] = {"game_ats": "ats", "game_ml": "ml"}
+STAMP_MARKETS: tuple[str, ...] = (*MARKETS, "game_total")
 
 UnitRanks = dict[str, dict[str, int]]
 
@@ -123,14 +124,24 @@ def side_team(market: str, selection: str) -> str | None:
     return None
 
 
-def opponent(matchup: str, team: str) -> str | None:
+def _matchup_teams(matchup: str) -> tuple[str, str] | None:
     for sep in (" @ ", " vs "):
         if sep in matchup:
             a, b = (s.strip() for s in matchup.split(sep, 1))
-            if a == team:
-                return b
-            if b == team:
-                return a
+            if a and b:
+                return a, b
+    return None
+
+
+def opponent(matchup: str, team: str) -> str | None:
+    teams = _matchup_teams(matchup)
+    if teams is None:
+        return None
+    a, b = teams
+    if a == team:
+        return b
+    if b == team:
+        return a
     return None
 
 
@@ -146,12 +157,20 @@ def lookup(label: str, ranks: UnitRanks) -> dict[str, int]:
 
 
 def stamp(market: str, selection: str, matchup: str, ranks: UnitRanks) -> tuple[str, str] | None:
-    """Encoded ranks for the side and its opponent; None off ATS/ML or with no ranks.
+    """Encoded ranks for the two sides; None off ATS/ML/totals or with no ranks.
 
-    An opponent with no row (an FCS school) stamps empty, which reads as unranked.
+    On ATS and ML rows the first string is the backed team and the second is its
+    opponent. On totals rows the pair is away and home from ``matchup``. An
+    unranked school (e.g. FCS) stamps empty, which reads as unranked.
     """
-    if not ranks or market not in MARKETS:
+    if not ranks or market not in STAMP_MARKETS:
         return None
+    if market == "game_total":
+        teams = _matchup_teams(matchup)
+        if teams is None:
+            return None
+        away, home = teams
+        return encode(lookup(away, ranks)), encode(lookup(home, ranks))
     team = side_team(market, selection)
     if team is None:
         return None
@@ -214,3 +233,34 @@ def elite_defense_price_end(
     market: str, odds: float | None, mine: str | None, opp: str | None
 ) -> bool:
     return elite_defense(market, mine, opp) and price_end(odds)
+
+
+# Totals Unders in games where both teams rank outside the top 75 in passing
+# offense. On the 2026 ledger through 12-24 (n=141), those Unders went 85-56
+# (+16.3% ROI +/- 8.0 SE, positive in both halves: +21.6% / +11.1%). Cut after
+# scanning passing/rushing splits, so graded strictly out-of-sample from 12-25.
+BOTH_POOR_PASS_RULE = "totals_both_poor_pass_under"
+BOTH_POOR_PASS_CUT = 75
+BOTH_POOR_PASS_FROM = "2026-12-25"
+BOTH_POOR_PASS_RATIONALE = "both teams rank worse than 75th in passing offense (Under)"
+
+
+def both_poor_pass_under(
+    market: str,
+    day: str,
+    selection: str,
+    mine: str | None,
+    opp: str | None,
+) -> bool:
+    """An Under from ``BOTH_POOR_PASS_FROM`` where both teams rank >75 in pass_off.
+
+    Both sides need a pre-slate pass_off rank; an FCS school or unstamped row is
+    not judged.
+    """
+    if market != "game_total" or day < BOTH_POOR_PASS_FROM:
+        return False
+    if not selection.strip().startswith("Under"):
+        return False
+    a = decode(mine).get("pass_off")
+    b = decode(opp).get("pass_off")
+    return a is not None and b is not None and a > BOTH_POOR_PASS_CUT and b > BOTH_POOR_PASS_CUT

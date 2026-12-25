@@ -15,6 +15,7 @@ from cfb_engine.audit.probation import (
     probation_rows,
     rule_probation,
 )
+from cfb_engine.audit.watchlist import watch_rows
 from cfb_engine.data.cfbd import GameMeta
 from cfb_engine.market import unitranks
 from cfb_engine.market.tiers import Tier
@@ -67,7 +68,8 @@ def test_stamp_encodes_both_sides_and_an_unranked_opponent_reads_empty() -> None
     mine, opp = unitranks.stamp("game_ml", "Navy ML", "Tulsa @ Navy", ranks) or ("", "")
     assert unitranks.decode(mine)["def"] == 1 and unitranks.decode(opp)["def"] == 2
     assert unitranks.stamp("game_ats", "Navy -3.0", "Holy Cross @ Navy", ranks) == (mine, "")
-    assert unitranks.stamp("game_total", "Over 47.5", "Tulsa @ Navy", ranks) is None
+    assert unitranks.stamp("game_total", "Over 47.5", "Tulsa @ Navy", ranks) == (opp, mine)
+    assert unitranks.stamp("game_total", "Over 47.5", "NoSeparator", ranks) is None
     assert unitranks.stamp("game_ml", "Navy ML", "Tulsa @ Navy", {}) is None
 
 
@@ -204,3 +206,48 @@ def test_elite_defense_screens_grade_only_slates_after_the_cut() -> None:
     rows = [ml(150), ml(-350), ml(-150), ml(150, mine=LAX), ml(150, day="2026-11-07")]
     got = {p.name: p.n for p in candidate_probation(rows, screens, min_n=50)}
     assert got == {unitranks.ELITE_DEF_RULE: 3, unitranks.ELITE_DEF_PRICE_RULE: 2}
+
+
+POOR_PASS = "off:90 def:60 pass_off:95 rush_off:50 pass_def:60 rush_def:60"
+GOOD_PASS = "off:30 def:60 pass_off:25 rush_off:50 pass_def:60 rush_def:60"
+
+
+def test_both_poor_pass_under_requires_under_clean_start_and_both_over_75() -> None:
+    assert unitranks.both_poor_pass_under(
+        "game_total", "2026-12-26", "Under 48.5", POOR_PASS, POOR_PASS
+    )
+    assert not unitranks.both_poor_pass_under(
+        "game_total", "2026-12-24", "Under 48.5", POOR_PASS, POOR_PASS
+    )
+    assert not unitranks.both_poor_pass_under(
+        "game_total", "2026-12-26", "Over 48.5", POOR_PASS, POOR_PASS
+    )
+    assert not unitranks.both_poor_pass_under(
+        "game_total", "2026-12-26", "Under 48.5", POOR_PASS, GOOD_PASS
+    )
+    assert not unitranks.both_poor_pass_under(
+        "game_total", "2026-12-26", "Under 48.5", POOR_PASS, ""
+    )
+    assert not unitranks.both_poor_pass_under(
+        "game_ats", "2026-12-26", "Under 48.5", POOR_PASS, POOR_PASS
+    )
+
+
+def test_both_poor_pass_under_accrues_in_probation_and_watchlist() -> None:
+    (rule,) = (r for r in UNIT_RULES if r.name == unitranks.BOTH_POOR_PASS_RULE)
+
+    def tot(selection: str, a: str, b: str, day: str = "2026-12-26") -> LedgerEntry:
+        e = _buy("win", a, b, day=day, market="game_total")
+        e.category, e.selection, e.line, e.tier = "Totals", selection, 48.5, Tier.PASS.value
+        return e
+
+    rows = [
+        tot("Under 48.5", POOR_PASS, POOR_PASS),
+        tot("Under 48.5", POOR_PASS, POOR_PASS, day="2026-12-24"),
+        tot("Over 48.5", POOR_PASS, POOR_PASS),
+        tot("Under 48.5", POOR_PASS, GOOD_PASS),
+    ]
+    (verdict,) = rule_probation(rows, (rule,), min_n=50)
+    assert verdict.n == 1 and verdict.status == WATCHING
+    assert unitranks.BOTH_POOR_PASS_RULE in {p.name for p in probation_rows(rows)}
+    assert unitranks.BOTH_POOR_PASS_RULE in {w.name for w in watch_rows(rows)}

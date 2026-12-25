@@ -661,6 +661,12 @@ def _unit_top25(unit: str, market: str) -> Callable[[LedgerEntry], bool]:
     return picks
 
 
+def _both_poor_pass_under(e: LedgerEntry) -> bool:
+    return unitranks.both_poor_pass_under(
+        e.market, e.date, e.selection, e.unit_ranks, e.opp_unit_ranks
+    )
+
+
 CANDIDATE_RULES: tuple[CandidateRule, ...] = (
     CandidateRule(
         lineagree.RULE_NAME,
@@ -670,14 +676,21 @@ CANDIDATE_RULES: tuple[CandidateRule, ...] = (
 )
 
 # Top-25 units, ranked on games before the slate (``cfb_engine.market.unitranks``).
-UNIT_RULES: tuple[CandidateRule, ...] = tuple(
+UNIT_RULES: tuple[CandidateRule, ...] = (
+    *(
+        CandidateRule(
+            unitranks.rule_name(unit, market),
+            _unit_top25(unit, market),
+            f"the side has a top-{unitranks.TOP_N} {unitranks.LABELS[unit]} and the opponent does not",
+        )
+        for unit in unitranks.UNITS
+        for market in unitranks.MARKETS
+    ),
     CandidateRule(
-        unitranks.rule_name(unit, market),
-        _unit_top25(unit, market),
-        f"the side has a top-{unitranks.TOP_N} {unitranks.LABELS[unit]} and the opponent does not",
-    )
-    for unit in unitranks.UNITS
-    for market in unitranks.MARKETS
+        unitranks.BOTH_POOR_PASS_RULE,
+        _both_poor_pass_under,
+        unitranks.BOTH_POOR_PASS_RATIONALE,
+    ),
 )
 
 

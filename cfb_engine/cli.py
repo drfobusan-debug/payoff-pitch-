@@ -1273,7 +1273,7 @@ def cmd_stamp_units(cfg: Config, args: argparse.Namespace) -> int:
     units_todo = {
         e.date
         for e in entries
-        if e.market in unitranks.MARKETS and not e.unit_ranks and not e.opp_unit_ranks
+        if e.market in unitranks.STAMP_MARKETS and not e.unit_ranks and not e.opp_unit_ranks
     }
     ypp_todo = {e.date for e in entries if e.market == "game_total" and e.ypp_tags is None}
     context_todo = {e.date for e in entries if e.conf_tier is None or e.top25 is None}
