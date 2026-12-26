@@ -5,10 +5,12 @@ NBA spots where execution books (DraftKings / BetMGM) beat sharp/market
 consensus or ride clean open-to-now steam without paying worse than sharp:
 
 * Game ATS: ``>= +1.0 pt`` vs sharp consensus (Circa / LowVig / BetOnline).
-* Game Totals: ``>= +0.5 pt`` vs sharp or ``>= +1.0 pt`` open->now steam still
+* Game Totals: ``>= +1.0 pt`` vs sharp or ``>= +1.0 pt`` open->now steam still
   priced ``>=`` sharp.
-* PRA Unders (``pl_pra``): ``>= +1.0 pt`` line edge vs consensus OR
-  ``>= +3.0%`` no-vig probability edge at the same or better line.
+* PRA Unders (``pl_pra``): ``>= +1.0 pt`` line edge vs consensus (with
+  non-negative no-vig edge when measurable) OR ``>= +3.0%`` no-vig probability
+  edge at the same or better line.
+* Adverse open->now steam (``steam < 0``) is blocked across all triggers.
 * Watched player prop Unders (default from ``nba_engine.audit.props.WATCH``:
   Cade Cunningham REB, Tristan da Silva 3PM, Caleb Wilson PRA; overridable via
   ``NBAE_PROP_WATCH``): surfaced whenever priced at/better than consensus.
@@ -47,7 +49,7 @@ PROP_MARKETS: tuple[str, ...] = props.PROPS
 ELIGIBLE_MARKETS: tuple[str, ...] = GAME_MARKETS + PROP_MARKETS
 
 MIN_ATS_EDGE = 1.0  # pts better than sharp consensus (78% close +CLV in 2026-27)
-MIN_TOTAL_EDGE = 0.5  # pts better than sharp consensus
+MIN_TOTAL_EDGE = 1.0  # pts better than sharp consensus (0.5 pt doesn't clear ~5% vig)
 MIN_TOTAL_STEAM = 1.0  # open->now steam toward side, still priced >= sharp
 MIN_PRA_LINE_EDGE = 1.0  # pts higher Under line than consensus
 MIN_PRA_PROB_EDGE = 3.0  # % no-vig fair Under edge at same/better line (44-30, +14.7% in 2026-27)
@@ -558,10 +560,14 @@ def scan_day(
                 fair = _fair_prob_at_line(last, key, q.line, sh_bks)
                 if fair is not None:
                     p_edge = round(100.0 * (fair - _implied(q.american)), 2)
-            steam = _steam_pts(mkt, side, open_line, q.line) if open_line is not None else None
+            steam = _steam_pts(mkt, side, open_line, sh_line) if open_line is not None else None
             if any_exec is None or (edge, q.american) > (any_exec[3], any_exec[2]):
                 any_exec = (eb, q.line, q.american, edge, p_edge)
             if edge < 0.0:
+                continue
+            if steam is not None and steam < 0.0:
+                continue
+            if is_prop and p_edge is not None and p_edge < 0.0:
                 continue
             trig = ""
             bnds: tuple[str, ...] = ()
@@ -743,10 +749,11 @@ def scan_day(
     notes = [
         "Research only — graded only, no live bet placed. Changes no price, gate, or buy.",
         f"Game lines: ATS >= +{MIN_ATS_EDGE:g} pt vs sharp; Totals >= +{MIN_TOTAL_EDGE:g} pt vs sharp "
-        f"or >= +{MIN_TOTAL_STEAM:g} pt steam priced >= sharp. Max juice {MAX_JUICE:.0f}.",
-        f"Props: PRA Under >= +{MIN_PRA_LINE_EDGE:g} pt or >= +{MIN_PRA_PROB_EDGE:g}% no-vig edge "
-        f"(top {MAX_PRA_PICKS}); PRA Z-screen (n>={MIN_PRA_Z_N}, z>={MIN_PRA_Z_SCORE:+.2f}) & Watchlist "
-        f"Unders tracked whenever priced at/better than consensus.",
+        f"or >= +{MIN_TOTAL_STEAM:g} pt steam priced >= sharp (no adverse steam). Max juice {MAX_JUICE:.0f}.",
+        f"Props: PRA Under >= +{MIN_PRA_LINE_EDGE:g} pt (non-negative no-vig edge) or "
+        f">= +{MIN_PRA_PROB_EDGE:g}% no-vig edge (top {MAX_PRA_PICKS}); PRA Z-screen "
+        f"(n>={MIN_PRA_Z_N}, z>={MIN_PRA_Z_SCORE:+.2f}) & Watchlist Unders tracked when "
+        f"non-negative EV and no adverse steam.",
         "Always check late NBA injury/lineup reports before tipoff.",
     ]
     notes.extend(sorted(set(watch_notes)))
