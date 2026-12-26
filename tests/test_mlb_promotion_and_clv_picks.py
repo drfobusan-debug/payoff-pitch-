@@ -26,7 +26,8 @@ def _ledger_row(
     result: str = "win",
     pnl: str = "0.9524",
     lineup_status: str = "posted",
-    clv_quarantine: str = "",
+    pass_gate: str = "",
+    clv_quarantine: str = "clean",
 ) -> dict[str, str]:
     return {
         "date": date,
@@ -45,7 +46,7 @@ def _ledger_row(
         "pnl": pnl,
         "margin": "1",
         "veto_gate": "",
-        "pass_gate": "",
+        "pass_gate": pass_gate,
         "raw_prob": model_prob,
         "fair_prob": fair_prob,
         "bet_prob": "0.5122",
@@ -63,13 +64,16 @@ def _ledger_row(
 
 def test_mlb_promotion_audit_reads_bar_and_separates_posted_capped(tmp_path: Path) -> None:
     rows: list[dict[str, str]] = []
-    # 120 posted game_ml wins/losses that beat close & market Brier -> clears Lean (probation)
+    # 120 posted game_ml wins/losses (mix of Strong buy + graded_only Pass) -> clears Lean (probation)
     for i in range(120):
         win = i % 10 < 6  # 60% win rate at -105 -> strongly positive ROI in both halves
+        graded_only_row = i >= 60
         rows.append(
             _ledger_row(
                 date=f"2026-08-{(i % 28) + 1:02d}",
                 market="game_ml",
+                tier="Pass" if graded_only_row else "Strong buy",
+                pass_gate="graded_only_game_ml" if graded_only_row else "",
                 odds="-105",
                 model_prob="0.60",
                 fair_prob="0.54",

@@ -16,6 +16,7 @@ from pathlib import Path
 
 from engine_common import promotion
 from engine_common.promotion import BAR_TEXT, Promotion
+from mlb_engine.market import gradedonly
 
 
 def _fnum(raw: object) -> float | None:
@@ -69,7 +70,7 @@ def evaluate_rows(
         if res not in ("win", "loss"):
             continue
         tier = (row.get("tier") or "").strip().lower()
-        if "buy" not in tier:
+        if "buy" not in tier and not gradedonly.is_gate(row.get("pass_gate")):
             continue
         y = 1.0 if res == "win" else 0.0
         pnl = _fnum(row.get("pnl"))
