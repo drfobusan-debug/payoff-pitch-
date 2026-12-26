@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104698",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "8bde07332cd8f95f969f2d547d352ddfea302dd8",
+ "picks": [
+  {
+   "pick_id": "ab87bac429d7",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104698",
+   "episode_title": "Miami vs. Utah CFP Prediction: Fiesta Bowl December 30, 2026",
+   "published": "2026-12-25T22:15:10+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Miami",
+   "opponent": "Utah",
+   "side": null,
+   "line": -1.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Miami -1.5",
+   "reason": "https://vsin.com/college-football/miami-vs-utah-cfp-prediction-fiesta-bowl-december-30-2026/",
+   "description": "Miami -1.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

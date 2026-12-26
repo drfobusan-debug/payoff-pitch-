@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104701",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "95702535a760d9cfbe51ed69486d5b544d8a9896",
+ "picks": [
+  {
+   "pick_id": "85c878cfc8a1",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104701",
+   "episode_title": "Iowa vs. Notre Dame CFP Prediction: Cotton Bowl January 1, 2027",
+   "published": "2026-12-25T22:19:48+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Notre Dame",
+   "opponent": "Iowa",
+   "side": null,
+   "line": -10.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Notre Dame -10",
+   "reason": "https://vsin.com/college-football/iowa-vs-notre-dame-cfp-prediction-cotton-bowl-january-1-2027/",
+   "description": "Notre Dame -10",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

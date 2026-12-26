@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104705",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "ed2b10c9b5a2335c2de5185b404a796977956b64",
+ "picks": [
+  {
+   "pick_id": "7c644960d638",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104705",
+   "episode_title": "Texas vs. Wake Forest CFP Prediction: Rose Bowl January 1, 2027",
+   "published": "2026-12-25T22:29:01+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Wake Forest",
+   "opponent": "Texas",
+   "side": null,
+   "line": 3.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Wake Forest +3",
+   "reason": "https://vsin.com/college-football/texas-vs-wake-forest-cfp-prediction-rose-bowl-january-1-2027/",
+   "description": "Wake Forest +3",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

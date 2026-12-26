@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104703",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "b309d43e6749210ef0bded56630ad322fe2a143d",
+ "picks": [
+  {
+   "pick_id": "20f88e39c6f8",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104703",
+   "episode_title": "BYU vs. Georgia CFP Prediction: Peach Bowl January 1, 2027",
+   "published": "2026-12-25T22:25:15+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "BYU",
+   "opponent": "Georgia",
+   "side": "over",
+   "line": 50.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 50",
+   "reason": "https://vsin.com/college-football/byu-vs-georgia-cfp-prediction-peach-bowl-january-1-2027/",
+   "description": "Over 50",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
