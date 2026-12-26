@@ -27,6 +27,7 @@ from pathlib import Path
 
 from engine_common import promotion
 from engine_common.promotion import Promotion
+from mlb_engine.audit.clv import CLEAN
 
 EXEC_BOOKS: frozenset[str] = frozenset({"draftkings", "betmgm"})
 CORE_MARKETS: frozenset[str] = frozenset(
@@ -175,7 +176,8 @@ def backtest_rows(
         bk = (row.get("book") or "").strip().lower()
         if bk not in exec_books:
             continue
-        if (row.get("clv_quarantine") or "").strip():
+        quar = (row.get("clv_quarantine") or "").strip().lower()
+        if quar not in ("", CLEAN):
             continue
         fp = _fnum(row.get("fair_prob"))
         od = _fnum(row.get("odds"))
