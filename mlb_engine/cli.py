@@ -1896,6 +1896,34 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_promotion_audit(args: argparse.Namespace) -> int:
+    """Evaluate MLB graded buys against the shared engine_common.promotion bar."""
+    from mlb_engine.audit import promotion as mlb_promotion
+
+    cfg = load_config()
+    ledger_path = Path(args.ledger) if args.ledger else cfg.audit_dir / "ledger.csv"
+    report = mlb_promotion.evaluate_ledger(ledger_path, max_buy_odds=args.max_buy_odds)
+    print(mlb_promotion.render_text(report))
+    return 0
+
+
+def cmd_clv_backtest(args: argparse.Namespace) -> int:
+    """Replay the graded-only sharp-dislocation (+CLV) scanner against ledger.csv."""
+    from mlb_engine import clv_picks
+
+    cfg = load_config()
+    ledger_path = Path(args.ledger) if args.ledger else cfg.audit_dir / "ledger.csv"
+    report = clv_picks.backtest_ledger(
+        ledger_path,
+        min_fair_ev=args.min_fair_ev,
+        max_buy_odds=args.max_buy_odds,
+        max_juice=args.max_juice,
+        require_posted_lineup=args.posted_only,
+    )
+    print(clv_picks.render_backtest_text(report))
+    return 0
+
+
 def cmd_state(args: argparse.Namespace) -> int:
     """Sync the audit's memory with the state branch.
 
@@ -2102,6 +2130,49 @@ def main(argv: list[str] | None = None) -> int:
     )
     st.add_argument("--message", help="commit message for a push")
     st.set_defaults(func=cmd_state)
+
+    pa = sub.add_parser(
+        "promotion-audit",
+        help="grade MLB markets against the shared engine_common.promotion bar (0 API credits)",
+    )
+    pa.add_argument("--ledger", help="path to ledger.csv (default: ~/.mlb_engine/ledger.csv)")
+    pa.add_argument(
+        "--max-buy-odds",
+        type=float,
+        default=150.0,
+        help="max American odds for posted-lineup capped slice (default: +150)",
+    )
+    pa.set_defaults(func=cmd_promotion_audit)
+
+    cb = sub.add_parser(
+        "clv-backtest",
+        help="offline replay of DK/BetMGM sharp-dislocation (+CLV) rules on ledger.csv (0 API credits)",
+    )
+    cb.add_argument("--ledger", help="path to ledger.csv (default: ~/.mlb_engine/ledger.csv)")
+    cb.add_argument(
+        "--min-fair-ev",
+        type=float,
+        default=0.01,
+        help="minimum no-vig sharp EV (default: 0.01 = +1.0%%)",
+    )
+    cb.add_argument(
+        "--max-buy-odds",
+        type=float,
+        default=150.0,
+        help="max American odds ceiling (default: +150)",
+    )
+    cb.add_argument(
+        "--max-juice",
+        type=float,
+        default=-135.0,
+        help="max American juice floor (default: -135)",
+    )
+    cb.add_argument(
+        "--posted-only",
+        action="store_true",
+        help="restrict replay to rows with posted official lineups",
+    )
+    cb.set_defaults(func=cmd_clv_backtest)
 
     args = p.parse_args(argv)
     return args.func(args)
