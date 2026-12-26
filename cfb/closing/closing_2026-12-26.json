@@ -84,88 +84,88 @@
     "no_vig_prob": 0.49737044894778354
   },
   "Marshall @ Central Michig|game_ats|Central Michig": {
-    "american": -102.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": -105.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
-    "line": 6.5,
-    "no_vig_prob": 0.4929269532440432
+    "line": 7.0,
+    "no_vig_prob": 0.5008952772650671
   },
   "Marshall @ Central Michig|game_ats|Marshall": {
-    "american": -106.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": -105.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
-    "line": -6.5,
-    "no_vig_prob": 0.5070730467559569
+    "line": -7.0,
+    "no_vig_prob": 0.49910472273493284
   },
   "Marshall @ Central Michig|game_ml|Central Michig": {
-    "american": 210.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": 230.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
     "line": null,
-    "no_vig_prob": 0.32223050740036263
+    "no_vig_prob": 0.3126081555981422
   },
   "Marshall @ Central Michig|game_ml|Marshall": {
-    "american": -225.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": -235.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
     "line": null,
-    "no_vig_prob": 0.6777694925996375
+    "no_vig_prob": 0.6873918444018577
   },
   "Marshall @ Central Michig|game_total|Over": {
-    "american": -106.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": -104.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
-    "line": 43.0,
-    "no_vig_prob": 0.49758149274926367
+    "line": 43.5,
+    "no_vig_prob": 0.4942783820223911
   },
   "Marshall @ Central Michig|game_total|Under": {
-    "american": -110.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": -108.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
-    "line": 43.0,
-    "no_vig_prob": 0.5024185072507362
+    "line": 43.5,
+    "no_vig_prob": 0.5057216179776088
   },
   "Minnesota @ UCF|game_ats|Minnesota": {
-    "american": -102.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": 101.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": 3.0,
-    "no_vig_prob": 0.493811933238213
+    "no_vig_prob": 0.4905369890231023
   },
   "Minnesota @ UCF|game_ats|UCF": {
-    "american": -105.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": -108.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": -3.0,
-    "no_vig_prob": 0.5061880667617872
+    "no_vig_prob": 0.5094630109768977
   },
   "Minnesota @ UCF|game_ml|Minnesota": {
-    "american": 148.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": 145.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.4016653009908429
+    "no_vig_prob": 0.4014032020914934
   },
   "Minnesota @ UCF|game_ml|UCF": {
     "american": -160.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.5983346990091571
+    "no_vig_prob": 0.5985967979085067
   },
   "Minnesota @ UCF|game_total|Over": {
-    "american": -110.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "american": -109.0,
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": 41.5,
-    "no_vig_prob": 0.503883589363555
+    "no_vig_prob": 0.5037022782132677
   },
   "Minnesota @ UCF|game_total|Under": {
     "american": -103.0,
-    "captured_at": "2026-12-26T20:15:58Z",
+    "captured_at": "2026-12-26T22:16:11Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": 41.5,
-    "no_vig_prob": 0.496116410636445
+    "no_vig_prob": 0.4962977217867322
   },
   "Virginia @ Northwestern|game_ats|Northwestern": {
     "american": -105.0,
