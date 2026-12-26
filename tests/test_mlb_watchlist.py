@@ -112,3 +112,212 @@ def test_a_later_card_reads_every_season_since_registration(tmp_path: Path, monk
     monkeypatch.setattr(wl, "fetch_schedule", lambda get, season, d: seen.append(season) or [])
     assert cli._watchlist(SimpleNamespace(audit_dir=tmp_path), date(2028, 5, 1)) is not None  # type: ignore[arg-type]
     assert seen == [2027, 2028]
+
+
+def test_clv_dislocation_and_layoff_bands() -> None:
+    entries = [
+        # Clean Game ML fair-EV dislocation (posted, two-sided, clean close)
+        _e(
+            "2027-04-03",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.54,
+            close_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="clean",
+        ),
+        # Clean Pitcher K Under fair-EV dislocation (Under side must NOT be dropped by one_side_per_prop;
+        # missing batx_prob on a posted prop stays in the posted/clean bucket)
+        _e(
+            "2027-04-03",
+            "pitcher_k",
+            "Ace K o5.5",
+            False,
+            category="prop",
+            line=5.5,
+            book="draftkings",
+            odds=-115.0,
+            under_odds=-105.0,
+            fair_prob=0.45,
+            close_prob=0.45,
+            lineup_status="posted",
+            clv_quarantine="clean",
+        ),
+        _e(
+            "2027-04-03",
+            "pitcher_k",
+            "Ace K u5.5",
+            True,
+            category="prop",
+            line=5.5,
+            book="draftkings",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            close_prob=0.56,
+            lineup_status="posted",
+            batx_prob=None,
+            clv_quarantine="clean",
+        ),
+        # Clean Batter H Under fair-EV dislocation (batter prop ex-HR)
+        _e(
+            "2027-04-03",
+            "batter_h",
+            "Slugger H u1.5",
+            True,
+            category="prop",
+            line=1.5,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            close_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="clean",
+        ),
+        # Control: projected lineup -> goes to control bucket
+        _e(
+            "2027-04-04",
+            "game_total",
+            "Under 8.5",
+            False,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.54,
+            close_prob=0.52,
+            lineup_status="projected",
+            clv_quarantine="clean",
+        ),
+        # Control: blank lineup ("") -> unknown, NOT clean -> goes to control bucket
+        _e(
+            "2027-04-04",
+            "game_ml",
+            "AWY ML",
+            False,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.54,
+            close_prob=0.52,
+            lineup_status="",
+            clv_quarantine="clean",
+        ),
+        # Control: posted prop, but THE BAT X disagrees by >2% EV -> control bucket
+        _e(
+            "2027-04-05",
+            "batter_tb",
+            "Hitter TB u1.5",
+            False,
+            category="prop",
+            line=1.5,
+            book="draftkings",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.54,
+            close_prob=0.52,
+            lineup_status="posted",
+            batx_prob=0.49,
+            clv_quarantine="clean",
+        ),
+        # Excluded: batter_hr (both clean and judged hr_prop), blank/unjudged quarantine,
+        # one-way quote (under_odds=None), non-exec book, quarantined close
+        _e(
+            "2027-04-05",
+            "batter_hr",
+            "Slugger HR u0.5",
+            True,
+            category="prop",
+            line=0.5,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="hr_prop",
+        ),
+        _e(
+            "2027-04-05",
+            "batter_hr",
+            "Slugger2 HR u0.5",
+            True,
+            category="prop",
+            line=0.5,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="clean",
+        ),
+        _e(
+            "2027-04-06",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="",
+        ),
+        _e(
+            "2027-04-06",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=None,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="clean",
+        ),
+        _e(
+            "2027-04-06",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betrivers",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="clean",
+        ),
+        _e(
+            "2027-04-06",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="stale",
+        ),
+    ]
+    rows = {r.name: r for r in wl.band_rows(entries, {})}
+    posted = rows["dk_mgm_fair_ev_posted"].read
+    control = rows["dk_mgm_fair_ev_control"].read
+    assert posted.n == 3
+    assert posted.close_n == 3
+    assert posted.close_roi > 0
+    assert control.n == 3
+    assert control.close_n == 3
+    assert rows["dk_mgm_fair_ev_game_f5"].read.n == 1
+    assert rows["dk_mgm_fair_ev_pitcher"].read.n == 1
+    assert rows["dk_mgm_fair_ev_batter"].read.n == 1
+    for slice_name in (
+        "dk_mgm_fair_ev_game_f5",
+        "dk_mgm_fair_ev_pitcher",
+        "dk_mgm_fair_ev_batter",
+    ):
+        assert rows[slice_name].read.mirror_of == "slice of dk_mgm_fair_ev_posted"
+        assert rows[slice_name].read.verdict == "slice of dk_mgm_fair_ev_posted"

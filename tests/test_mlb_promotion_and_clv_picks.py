@@ -19,6 +19,7 @@ def _ledger_row(
     line: str = "",
     book: str = "betmgm",
     odds: str = "-105",
+    under_odds: str = "-115",
     tier: str = "Strong buy",
     model_prob: str = "0.55",
     fair_prob: str = "0.53",
@@ -38,7 +39,7 @@ def _ledger_row(
         "line": line,
         "book": book,
         "odds": odds,
-        "under_odds": "",
+        "under_odds": under_odds,
         "tier": tier,
         "model_prob": model_prob,
         "ev": "0.05",
@@ -259,6 +260,7 @@ def test_clv_backtest_ledger_and_save_load(tmp_path: Path) -> None:
             fair_prob="0.53",
             close_prob="0.54",
             result="win",
+            lineup_status="posted",
             clv_quarantine="clean",
         ),
         _ledger_row(
@@ -267,9 +269,20 @@ def test_clv_backtest_ledger_and_save_load(tmp_path: Path) -> None:
             fair_prob="0.50",
             close_prob="0.51",
             result="win",
+            lineup_status="projected",
             clv_quarantine="clean",
         ),
-        # Unstamped legacy close -> counts toward realized ROI/n, NOT close_n
+        # Blank lineup -> classified as "unknown", NOT "clean"
+        _ledger_row(
+            book="betmgm",
+            odds="-105",
+            fair_prob="0.53",
+            close_prob="0.54",
+            result="win",
+            lineup_status="",
+            clv_quarantine="clean",
+        ),
+        # Unstamped legacy close -> excluded (only judged "clean" closes count)
         _ledger_row(
             book="betmgm",
             odds="-105",
@@ -277,6 +290,26 @@ def test_clv_backtest_ledger_and_save_load(tmp_path: Path) -> None:
             close_prob="0.60",
             result="win",
             clv_quarantine="",
+        ),
+        # batter_hr -> excluded even when marked clean
+        _ledger_row(
+            market="batter_hr",
+            book="betmgm",
+            odds="-105",
+            fair_prob="0.55",
+            close_prob="0.55",
+            result="loss",
+            clv_quarantine="clean",
+        ),
+        # One-way quote (missing under_odds) -> excluded from backtest
+        _ledger_row(
+            book="betmgm",
+            odds="-105",
+            under_odds="",
+            fair_prob="0.55",
+            close_prob="0.55",
+            result="loss",
+            clv_quarantine="clean",
         ),
         _ledger_row(
             book="betrivers", odds="-105", fair_prob="0.55", close_prob="0.55", result="loss"
@@ -298,26 +331,84 @@ def test_clv_backtest_ledger_and_save_load(tmp_path: Path) -> None:
 
     bt = clv_picks.backtest_ledger(ledger_path)
     assert bt.overall.n == 3
-    assert bt.overall.close_n == 2
+    assert bt.overall.close_n == 3
     assert bt.overall.roi > 0
     assert bt.overall.close_roi > 0
+    assert {p.market: p.n for p in bt.by_layoff} == {
+        clv_picks.LAYOFF_CLEAN: 1,
+        clv_picks.LAYOFF_AVOID: 1,
+        clv_picks.LAYOFF_UNKNOWN: 1,
+    }
     txt = clv_picks.render_backtest_text(bt)
     assert "MLB Sharp-Dislocation (+CLV) Offline Backtest" in txt
+    assert "By posted-lineup + BAT X screen:" in txt
 
-    picks = clv_picks.scan_quotes(
-        [
-            CandidateQuote(
-                date="2026-08-15",
-                matchup="LAD @ SD",
-                market="game_ml",
-                selection="LAD",
-                line="",
-                book="betmgm",
-                odds=-105.0,
-                fair_prob=0.53,
-                lineup_status="posted",
-            )
-        ]
+
+def test_mlb_layoff_filter_posted_batx_unknown_and_game_markets(tmp_path: Path) -> None:
+    clean_prop = CandidateQuote(
+        date="2027-04-10",
+        matchup="NYY @ BOS",
+        market="batter_h",
+        selection="Judge H u1.5",
+        line="1.5",
+        book="betmgm",
+        odds=-105.0,
+        fair_prob=0.54,
+        two_sided=True,
+        lineup_status="posted",
+        batx_prob=None,  # missing BAT X stays clean on posted prop
     )
-    saved = clv_picks.save_picks(picks, tmp_path / "clv_picks" / "2026-08-15.json")
-    assert clv_picks.load_picks(saved) == picks
+    game_ignores_batx = CandidateQuote(
+        date="2027-04-10",
+        matchup="LAD @ SD",
+        market="game_ml",
+        selection="LAD",
+        line="",
+        book="betmgm",
+        odds=-105.0,
+        fair_prob=0.54,
+        two_sided=True,
+        lineup_status="posted",
+        batx_prob=0.40,  # game markets never apply BAT X check
+    )
+    batx_trap_prop = CandidateQuote(
+        date="2027-04-10",
+        matchup="CHC @ STL",
+        market="batter_tb",
+        selection="Hitter TB u1.5",
+        line="1.5",
+        book="draftkings",
+        odds=-105.0,
+        fair_prob=0.54,
+        two_sided=True,
+        lineup_status="posted",
+        batx_prob=0.48,
+    )
+    blank_lineup = CandidateQuote(
+        date="2027-04-10",
+        matchup="ATL @ PHI",
+        market="pitcher_k",
+        selection="Ace K u5.5",
+        line="5.5",
+        book="draftkings",
+        odds=-105.0,
+        fair_prob=0.54,
+        two_sided=True,
+        lineup_status="",
+    )
+    all_picks = clv_picks.scan_quotes([clean_prop, game_ignores_batx, batx_trap_prop, blank_lineup])
+    assert len(all_picks) == 4
+    by_m = {p.matchup: p for p in all_picks}
+    assert by_m["NYY @ BOS"].layoff_status == clv_picks.LAYOFF_CLEAN
+    assert by_m["LAD @ SD"].layoff_status == clv_picks.LAYOFF_CLEAN
+    assert by_m["CHC @ STL"].layoff_status == clv_picks.LAYOFF_AVOID
+    assert by_m["ATL @ PHI"].layoff_status == clv_picks.LAYOFF_UNKNOWN
+
+    clean_only = clv_picks.scan_quotes(
+        [clean_prop, game_ignores_batx, batx_trap_prop, blank_lineup],
+        require_clean_layoff=True,
+    )
+    assert {p.matchup for p in clean_only} == {"NYY @ BOS", "LAD @ SD"}
+
+    saved = clv_picks.save_picks(all_picks, tmp_path / "clv_picks" / "2027-04-10.json")
+    assert clv_picks.load_picks(saved) == all_picks
