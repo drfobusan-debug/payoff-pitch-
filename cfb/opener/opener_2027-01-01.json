@@ -1,0 +1,128 @@
+{
+  "BYU @ Georgia|game_ats|BYU": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 17.0,
+    "no_vig_prob": 0.4956679477568658
+  },
+  "BYU @ Georgia|game_ats|Georgia": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -17.0,
+    "no_vig_prob": 0.5043320522431343
+  },
+  "BYU @ Georgia|game_ml|BYU": {
+    "american": 700.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.13337701516671238
+  },
+  "BYU @ Georgia|game_ml|Georgia": {
+    "american": -850.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.8666229848332876
+  },
+  "BYU @ Georgia|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.5,
+    "no_vig_prob": 0.5037539919646996
+  },
+  "BYU @ Georgia|game_total|Under": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.5,
+    "no_vig_prob": 0.4962460080353005
+  },
+  "Iowa @ Notre Dame|game_ats|Iowa": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 10.0,
+    "no_vig_prob": 0.5026827656306712
+  },
+  "Iowa @ Notre Dame|game_ats|Notre Dame": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -10.0,
+    "no_vig_prob": 0.497317234369329
+  },
+  "Iowa @ Notre Dame|game_ml|Iowa": {
+    "american": 330.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2341463999623486
+  },
+  "Iowa @ Notre Dame|game_ml|Notre Dame": {
+    "american": -375.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7658536000376515
+  },
+  "Iowa @ Notre Dame|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.5,
+    "no_vig_prob": 0.4995222856705382
+  },
+  "Iowa @ Notre Dame|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.5,
+    "no_vig_prob": 0.5004777143294618
+  },
+  "Texas @ Wake Forest|game_ats|Texas": {
+    "american": -114.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.517236498764769
+  },
+  "Texas @ Wake Forest|game_ats|Wake Forest": {
+    "american": 102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.48276350123523093
+  },
+  "Texas @ Wake Forest|game_ml|Texas": {
+    "american": -160.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6032925488085054
+  },
+  "Texas @ Wake Forest|game_ml|Wake Forest": {
+    "american": 150.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3967074511914946
+  },
+  "Texas @ Wake Forest|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.0,
+    "no_vig_prob": 0.49935376804925835
+  },
+  "Texas @ Wake Forest|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 51.0,
+    "no_vig_prob": 0.5006462319507416
+  }
+}
