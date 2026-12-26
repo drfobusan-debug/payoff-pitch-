@@ -1,171 +1,171 @@
 {
   "Illinois @ North Carolina|game_ats|Illinois": {
-    "american": -104.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -101.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T20:30:00Z",
     "line": 7.5,
-    "no_vig_prob": 0.4990456134229547
+    "no_vig_prob": 0.49604046679661934
   },
   "Illinois @ North Carolina|game_ats|North Carolina": {
-    "american": -108.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -107.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T20:30:00Z",
     "line": -7.5,
-    "no_vig_prob": 0.5009543865770453
+    "no_vig_prob": 0.5039595332033806
   },
   "Illinois @ North Carolina|game_ml|Illinois": {
-    "american": 255.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": 270.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T20:30:00Z",
     "line": null,
-    "no_vig_prob": 0.2781992215452739
+    "no_vig_prob": 0.27456368316673685
   },
   "Illinois @ North Carolina|game_ml|North Carolina": {
     "american": -295.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T20:30:00Z",
     "line": null,
-    "no_vig_prob": 0.7218007784547262
+    "no_vig_prob": 0.7254363168332632
   },
   "Illinois @ North Carolina|game_total|Over": {
     "american": -103.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T20:30:00Z",
     "line": 46.5,
-    "no_vig_prob": 0.49505233957925554
+    "no_vig_prob": 0.49588137069154026
   },
   "Illinois @ North Carolina|game_total|Under": {
-    "american": -110.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -108.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T20:30:00Z",
     "line": 46.5,
-    "no_vig_prob": 0.5049476604207446
+    "no_vig_prob": 0.5041186293084599
   },
   "James Madison @ Pittsburgh|game_ats|James Madison": {
-    "american": -110.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -106.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T19:00:00Z",
-    "line": -9.5,
-    "no_vig_prob": 0.5082931699917689
+    "line": -11.0,
+    "no_vig_prob": 0.4996724018188251
   },
   "James Madison @ Pittsburgh|game_ats|Pittsburgh": {
-    "american": 100.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -106.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T19:00:00Z",
-    "line": 9.5,
-    "no_vig_prob": 0.49170683000823107
+    "line": 11.0,
+    "no_vig_prob": 0.5003275981811749
   },
   "James Madison @ Pittsburgh|game_ml|James Madison": {
-    "american": -345.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -400.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T19:00:00Z",
     "line": null,
-    "no_vig_prob": 0.7512706692121728
+    "no_vig_prob": 0.774807569541379
   },
   "James Madison @ Pittsburgh|game_ml|Pittsburgh": {
-    "american": 310.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": 350.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T19:00:00Z",
     "line": null,
-    "no_vig_prob": 0.24872933078782722
+    "no_vig_prob": 0.22519243045862103
   },
   "James Madison @ Pittsburgh|game_total|Over": {
-    "american": -106.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -108.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T19:00:00Z",
-    "line": 49.5,
-    "no_vig_prob": 0.49586101108479913
+    "line": 48.5,
+    "no_vig_prob": 0.5026295510522164
   },
   "James Madison @ Pittsburgh|game_total|Under": {
-    "american": -110.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -103.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T19:00:00Z",
-    "line": 49.5,
-    "no_vig_prob": 0.5041389889152009
+    "line": 48.5,
+    "no_vig_prob": 0.49737044894778354
   },
   "Marshall @ Central Michig|game_ats|Central Michig": {
-    "american": -104.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -106.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
-    "line": 4.5,
-    "no_vig_prob": 0.49859277498771226
+    "line": 5.5,
+    "no_vig_prob": 0.5009738301319164
   },
   "Marshall @ Central Michig|game_ats|Marshall": {
-    "american": -107.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -106.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
-    "line": -4.5,
-    "no_vig_prob": 0.5014072250122878
+    "line": -5.5,
+    "no_vig_prob": 0.49902616986808346
   },
   "Marshall @ Central Michig|game_ml|Central Michig": {
-    "american": 172.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": 186.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
     "line": null,
-    "no_vig_prob": 0.3638023322387191
+    "no_vig_prob": 0.3491419577253818
   },
   "Marshall @ Central Michig|game_ml|Marshall": {
-    "american": -185.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -193.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
     "line": null,
-    "no_vig_prob": 0.636197667761281
+    "no_vig_prob": 0.6508580422746183
   },
   "Marshall @ Central Michig|game_total|Over": {
-    "american": -103.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -108.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
-    "line": 43.5,
-    "no_vig_prob": 0.49676763868245255
+    "line": 43.0,
+    "no_vig_prob": 0.4988753885532548
   },
   "Marshall @ Central Michig|game_total|Under": {
-    "american": -107.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -108.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-26T22:30:00Z",
-    "line": 43.5,
-    "no_vig_prob": 0.5032323613175476
+    "line": 43.0,
+    "no_vig_prob": 0.5011246114467451
   },
   "Minnesota @ UCF|game_ats|Minnesota": {
     "american": -101.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": 3.5,
-    "no_vig_prob": 0.4945381884273309
+    "no_vig_prob": 0.4956528409411578
   },
   "Minnesota @ UCF|game_ats|UCF": {
     "american": -105.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": -3.5,
-    "no_vig_prob": 0.5054618115726691
+    "no_vig_prob": 0.5043471590588422
   },
   "Minnesota @ UCF|game_ml|Minnesota": {
-    "american": 165.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": 157.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.37598723411183316
+    "no_vig_prob": 0.37966908834435736
   },
   "Minnesota @ UCF|game_ml|UCF": {
     "american": -179.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.6240127658881668
+    "no_vig_prob": 0.6203309116556427
   },
   "Minnesota @ UCF|game_total|Over": {
-    "american": -107.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -110.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": 41.5,
-    "no_vig_prob": 0.4994730714270862
+    "no_vig_prob": 0.5032339962025463
   },
   "Minnesota @ UCF|game_total|Under": {
-    "american": -108.0,
-    "captured_at": "2026-12-26T16:45:57Z",
+    "american": -103.0,
+    "captured_at": "2026-12-26T18:45:56Z",
     "kickoff_utc": "2026-12-27T00:30:00Z",
     "line": 41.5,
-    "no_vig_prob": 0.5005269285729138
+    "no_vig_prob": 0.4967660037974538
   },
   "Virginia @ Northwestern|game_ats|Northwestern": {
     "american": -105.0,
