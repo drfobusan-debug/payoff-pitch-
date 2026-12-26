@@ -41,16 +41,17 @@ MIN_FAIR_EV = 0.01  # +1.0% EV vs two-way devigged sharp consensus
 MAX_BUY_ODDS = 150.0  # reject >+150 longshots (-14.4% ROI in 2026)
 MAX_JUICE = -135.0  # cap heavy juice on execution books
 
-# MLB Lay-Off Filter thresholds (MLB equivalent of NBA's DARKO Lay-Off filter):
-# flags stale-book dislocations that may be traps due to unposted lineups,
-# unconfirmed SP, velocity/Stuff+ drop, bullpen-fatigue disadvantage, or
-# THE BAT X true-talent disagreement.
+# Ledger-backed posted-lineup + THE BAT X screen:
+# - lineup_status == "posted" is required for "clean"; blank/"unknown" is
+#   classified as "unknown" (never silently "clean"); "projected" is "laid_off".
+# - THE BAT X EV check (< -2.0%) applies to prop markets only (game/F5 rows
+#   never receive batx_prob).
+# - ``batter_over_elite_arm`` refusal gate lays off the pick.
 LAYOFF_CLEAN = "clean"
 LAYOFF_AVOID = "laid_off"
-MIN_STUFF_PLUS = 85.0
-MAX_VELO_DROP_MPH = -1.5
-MAX_BULLPEN_GAP_AGAINST = 5.0
+LAYOFF_UNKNOWN = "unknown"
 MIN_BATX_EV = -0.02
+EXCLUDED_MARKETS: frozenset[str] = frozenset({"batter_hr"})
 
 
 @dataclass(frozen=True)
@@ -69,11 +70,8 @@ class CandidateQuote:
     open_fair_prob: float | None = None
     lineup_status: str = "unknown"
     quarantined: bool = False
-    sp_confirmed: bool = True
-    sp_velo_delta_mph: float | None = None
-    sp_stuff_plus: float | None = None
-    bullpen_gap_against: float | None = None
     batx_prob: float | None = None
+    pass_gate: str = ""
 
 
 @dataclass(frozen=True)
@@ -109,32 +107,41 @@ class BacktestReport:
 def evaluate_layoff(
     *,
     odds: float,
-    lineup_status: str = "unknown",
-    sp_confirmed: bool = True,
-    sp_velo_delta_mph: float | None = None,
-    sp_stuff_plus: float | None = None,
-    bullpen_gap_against: float | None = None,
+    market: str = "",
+    lineup_status: str = "",
     batx_prob: float | None = None,
+    pass_gate: str = "",
 ) -> tuple[str, tuple[str, ...]]:
-    """Classify an MLB +CLV quote as ``clean`` or ``laid_off`` with reasons."""
-    reasons: list[str] = []
-    ls = (lineup_status or "unknown").strip().lower()
-    if ls != "posted":
-        reasons.append(f"lineup {ls}")
-    if not sp_confirmed:
-        reasons.append("unconfirmed SP")
-    if sp_velo_delta_mph is not None and sp_velo_delta_mph <= MAX_VELO_DROP_MPH:
-        reasons.append(f"SP velo {sp_velo_delta_mph:+.1f} mph")
-    if sp_stuff_plus is not None and sp_stuff_plus < MIN_STUFF_PLUS:
-        reasons.append(f"SP Stuff+ {sp_stuff_plus:.0f}")
-    if bullpen_gap_against is not None and bullpen_gap_against >= MAX_BULLPEN_GAP_AGAINST:
-        reasons.append(f"bullpen gap -{bullpen_gap_against:.1f}")
-    if batx_prob is not None and 0.0 < batx_prob < 1.0 and odds != 0.0:
+    """Classify a card/ledger quote as ``clean``, ``laid_off``, or ``unknown``.
+
+    Only checks inputs actually persisted on the ledger:
+    - ``lineup_status`` (``posted`` required for ``clean``; ``projected`` ->
+      ``laid_off``; blank/``unknown`` -> ``unknown``)
+    - ``batx_prob`` on prop markets only (``batter_*`` / ``pitcher_*``)
+    - ``pass_gate == "batter_over_elite_arm"``
+    """
+    avoid_reasons: list[str] = []
+    unknown_reasons: list[str] = []
+
+    ls = (lineup_status or "").strip().lower()
+    if ls == "projected":
+        avoid_reasons.append("lineup projected")
+    elif ls != "posted":
+        unknown_reasons.append(f"lineup {ls or 'unknown'}")
+
+    if pass_gate == "batter_over_elite_arm":
+        avoid_reasons.append("elite arm refusal")
+
+    is_prop = market.startswith(("batter_", "pitcher_"))
+    if is_prop and batx_prob is not None and 0.0 < batx_prob < 1.0 and odds != 0.0:
         batx_ev = batx_prob * promotion.decimal(odds) - 1.0
         if batx_ev < MIN_BATX_EV:
-            reasons.append(f"THE BAT X EV {batx_ev:+.1%}")
-    if reasons:
-        return LAYOFF_AVOID, tuple(reasons)
+            avoid_reasons.append(f"THE BAT X EV {batx_ev:+.1%}")
+
+    if avoid_reasons:
+        return LAYOFF_AVOID, tuple(avoid_reasons + unknown_reasons)
+    if unknown_reasons:
+        return LAYOFF_UNKNOWN, tuple(unknown_reasons)
     return LAYOFF_CLEAN, ()
 
 
@@ -163,13 +170,13 @@ def scan_quotes(
         bk = q.book.strip().lower()
         if bk not in exec_books:
             continue
-        if q.quarantined or not q.two_sided:
+        if q.quarantined or not q.two_sided or q.market in EXCLUDED_MARKETS:
             continue
         if q.fair_prob is None or not (0.0 < q.fair_prob < 1.0):
             continue
         if q.odds == 0.0 or q.odds > max_buy_odds or q.odds < max_juice:
             continue
-        ls = (q.lineup_status or "unknown").strip().lower()
+        ls = (q.lineup_status or "").strip().lower() or "unknown"
         if require_posted_lineup and ls != "posted":
             continue
         steam_prob: float | None = None
@@ -182,12 +189,10 @@ def scan_quotes(
             continue
         layoff_status, layoff_reasons = evaluate_layoff(
             odds=q.odds,
+            market=q.market,
             lineup_status=ls,
-            sp_confirmed=q.sp_confirmed,
-            sp_velo_delta_mph=q.sp_velo_delta_mph,
-            sp_stuff_plus=q.sp_stuff_plus,
-            bullpen_gap_against=q.bullpen_gap_against,
             batx_prob=q.batx_prob,
+            pass_gate=q.pass_gate,
         )
         if require_clean_layoff and layoff_status != LAYOFF_CLEAN:
             continue
@@ -243,7 +248,10 @@ def backtest_rows(
         if bk not in exec_books:
             continue
         quar = (row.get("clv_quarantine") or "").strip().lower()
-        if quar not in ("", CLEAN):
+        if quar != CLEAN:
+            continue
+        mkt = (row.get("market") or "unknown").strip()
+        if mkt in EXCLUDED_MARKETS:
             continue
         fp = _fnum(row.get("fair_prob"))
         od = _fnum(row.get("odds"))
@@ -253,7 +261,7 @@ def backtest_rows(
             continue
         if od > max_buy_odds or od < max_juice:
             continue
-        ls = (row.get("lineup_status") or "unknown").strip().lower()
+        ls = (row.get("lineup_status") or "").strip().lower() or "unknown"
         if require_posted_lineup and ls != "posted":
             continue
         fair_ev = fp * promotion.decimal(od) - 1.0
@@ -263,12 +271,13 @@ def backtest_rows(
         dec = promotion.decimal(od)
         pnl = (dec - 1.0) if y == 1.0 else -1.0
         cp = _fnum(row.get("close_prob"))
-        croi = promotion.close_roi(cp, od) if quar == CLEAN and cp is not None else None
-        mkt = (row.get("market") or "unknown").strip()
+        croi = promotion.close_roi(cp, od) if cp is not None else None
         layoff_status, _ = evaluate_layoff(
             odds=od,
+            market=mkt,
             lineup_status=ls,
             batx_prob=_fnum(row.get("batx_prob")),
+            pass_gate=(row.get("pass_gate") or "").strip(),
         )
 
         all_p.append(pnl)
@@ -365,7 +374,7 @@ def render_backtest_text(report: BacktestReport) -> str:
         f"odds {report.max_juice:+.0f}..{report.max_buy_odds:+.0f})",
         _fmt_promo(report.overall),
         "",
-        "By MLB Lay-Off status:",
+        "By posted-lineup + BAT X screen:",
         *(_fmt_promo(p) for p in report.by_layoff),
         "",
         "By book:",

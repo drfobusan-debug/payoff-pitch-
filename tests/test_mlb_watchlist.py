@@ -116,7 +116,7 @@ def test_a_later_card_reads_every_season_since_registration(tmp_path: Path, monk
 
 def test_clv_dislocation_and_layoff_bands() -> None:
     entries = [
-        # Clean Game ML +CLV dislocation (posted, two-sided, fairEV >= +1%, BAT X agrees)
+        # Clean Game ML fair-EV dislocation (posted, two-sided, clean close)
         _e(
             "2027-04-03",
             "game_ml",
@@ -126,11 +126,12 @@ def test_clv_dislocation_and_layoff_bands() -> None:
             odds=-105.0,
             under_odds=-115.0,
             fair_prob=0.54,
+            close_prob=0.55,
             lineup_status="posted",
-            batx_prob=0.53,
             clv_quarantine="clean",
         ),
-        # Clean Pitcher K Under +CLV dislocation (Under side must NOT be dropped by one_side_per_prop)
+        # Clean Pitcher K Under fair-EV dislocation (Under side must NOT be dropped by one_side_per_prop;
+        # missing batx_prob on a posted prop stays in the posted/clean bucket)
         _e(
             "2027-04-03",
             "pitcher_k",
@@ -142,7 +143,9 @@ def test_clv_dislocation_and_layoff_bands() -> None:
             odds=-115.0,
             under_odds=-105.0,
             fair_prob=0.45,
+            close_prob=0.45,
             lineup_status="posted",
+            clv_quarantine="clean",
         ),
         _e(
             "2027-04-03",
@@ -155,9 +158,12 @@ def test_clv_dislocation_and_layoff_bands() -> None:
             odds=-105.0,
             under_odds=-115.0,
             fair_prob=0.55,
+            close_prob=0.56,
             lineup_status="posted",
+            batx_prob=None,
+            clv_quarantine="clean",
         ),
-        # Clean Batter H Under +CLV dislocation (batter prop)
+        # Clean Batter H Under fair-EV dislocation (batter prop ex-HR)
         _e(
             "2027-04-03",
             "batter_h",
@@ -169,9 +175,11 @@ def test_clv_dislocation_and_layoff_bands() -> None:
             odds=-105.0,
             under_odds=-115.0,
             fair_prob=0.55,
+            close_prob=0.55,
             lineup_status="posted",
+            clv_quarantine="clean",
         ),
-        # Laid-off +CLV: projected lineup -> goes to control bucket
+        # Control: projected lineup -> goes to control bucket
         _e(
             "2027-04-04",
             "game_total",
@@ -181,22 +189,83 @@ def test_clv_dislocation_and_layoff_bands() -> None:
             odds=-105.0,
             under_odds=-115.0,
             fair_prob=0.54,
+            close_prob=0.52,
             lineup_status="projected",
+            clv_quarantine="clean",
         ),
-        # Laid-off +CLV: posted lineup, but THE BAT X disagrees by >2% EV -> control bucket
+        # Control: blank lineup ("") -> unknown, NOT clean -> goes to control bucket
+        _e(
+            "2027-04-04",
+            "game_ml",
+            "AWY ML",
+            False,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.54,
+            close_prob=0.52,
+            lineup_status="",
+            clv_quarantine="clean",
+        ),
+        # Control: posted prop, but THE BAT X disagrees by >2% EV -> control bucket
         _e(
             "2027-04-05",
-            "game_ml",
-            "HOM ML",
+            "batter_tb",
+            "Hitter TB u1.5",
             False,
+            category="prop",
+            line=1.5,
             book="draftkings",
             odds=-105.0,
             under_odds=-115.0,
             fair_prob=0.54,
+            close_prob=0.52,
             lineup_status="posted",
             batx_prob=0.49,
+            clv_quarantine="clean",
         ),
-        # Excluded: one-way quote (under_odds=None), non-exec book, quarantined close
+        # Excluded: batter_hr (both clean and judged hr_prop), blank/unjudged quarantine,
+        # one-way quote (under_odds=None), non-exec book, quarantined close
+        _e(
+            "2027-04-05",
+            "batter_hr",
+            "Slugger HR u0.5",
+            True,
+            category="prop",
+            line=0.5,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="hr_prop",
+        ),
+        _e(
+            "2027-04-05",
+            "batter_hr",
+            "Slugger2 HR u0.5",
+            True,
+            category="prop",
+            line=0.5,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="clean",
+        ),
+        _e(
+            "2027-04-06",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="",
+        ),
         _e(
             "2027-04-06",
             "game_ml",
@@ -207,6 +276,7 @@ def test_clv_dislocation_and_layoff_bands() -> None:
             under_odds=None,
             fair_prob=0.55,
             lineup_status="posted",
+            clv_quarantine="clean",
         ),
         _e(
             "2027-04-06",
@@ -218,6 +288,7 @@ def test_clv_dislocation_and_layoff_bands() -> None:
             under_odds=-115.0,
             fair_prob=0.55,
             lineup_status="posted",
+            clv_quarantine="clean",
         ),
         _e(
             "2027-04-06",
@@ -233,8 +304,20 @@ def test_clv_dislocation_and_layoff_bands() -> None:
         ),
     ]
     rows = {r.name: r for r in wl.band_rows(entries, {})}
-    assert rows["clv_dislocation_clean"].read.n == 3
-    assert rows["clv_dislocation_game_f5"].read.n == 1
-    assert rows["clv_dislocation_pitcher"].read.n == 1
-    assert rows["clv_dislocation_batter"].read.n == 1
-    assert rows["clv_dislocation_laid_off"].read.n == 2
+    posted = rows["dk_mgm_fair_ev_posted"].read
+    control = rows["dk_mgm_fair_ev_control"].read
+    assert posted.n == 3
+    assert posted.close_n == 3
+    assert posted.close_roi > 0
+    assert control.n == 3
+    assert control.close_n == 3
+    assert rows["dk_mgm_fair_ev_game_f5"].read.n == 1
+    assert rows["dk_mgm_fair_ev_pitcher"].read.n == 1
+    assert rows["dk_mgm_fair_ev_batter"].read.n == 1
+    for slice_name in (
+        "dk_mgm_fair_ev_game_f5",
+        "dk_mgm_fair_ev_pitcher",
+        "dk_mgm_fair_ev_batter",
+    ):
+        assert rows[slice_name].read.mirror_of == "slice of dk_mgm_fair_ev_posted"
+        assert rows[slice_name].read.verdict == "slice of dk_mgm_fair_ev_posted"

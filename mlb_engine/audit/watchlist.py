@@ -39,12 +39,14 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+from engine_common import promotion
 from engine_common.bands import MIN_N, BandRead
 from mlb_engine.audit.clv import CLEAN
 from mlb_engine.audit.grade import LOSS, WIN
 from mlb_engine.audit.ledger import ENGINE, LedgerEntry, load_ledger, one_side_per_prop
 from mlb_engine.clv_picks import (
     CORE_MARKETS,
+    EXCLUDED_MARKETS,
     EXEC_BOOKS,
     LAYOFF_CLEAN,
     MAX_BUY_ODDS,
@@ -189,6 +191,7 @@ class Band:
     pick: Callable[[LedgerEntry, GameContext | None], bool]
     needs_schedule: bool = True
     all_sides: bool = False
+    mirror_of: str = ""
 
 
 def _under(e: LedgerEntry) -> bool:
@@ -199,9 +202,11 @@ def _home_ml(e: LedgerEntry, c: GameContext | None) -> bool:
     return c is not None and e.market == "game_ml" and _team(e.selection) == c.home
 
 
-def _is_clv_dislocation(e: LedgerEntry) -> bool:
-    """DK/BetMGM two-sided sharp-consensus dislocation (+1% fair EV, -135..+150)."""
+def _is_fair_ev_dislocation(e: LedgerEntry) -> bool:
+    """DK/BetMGM two-sided card-time fair-EV >= +1% (-135..+150, clean close, ex-HR)."""
     if (e.book or "").strip().lower() not in EXEC_BOOKS:
+        return False
+    if e.market in EXCLUDED_MARKETS:
         return False
     if e.under_odds is None:
         return False
@@ -209,20 +214,20 @@ def _is_clv_dislocation(e: LedgerEntry) -> bool:
         return False
     if e.fair_prob is None or not (0.0 < e.fair_prob < 1.0):
         return False
-    if (e.clv_quarantine or "").strip().lower() not in ("", CLEAN):
+    if (e.clv_quarantine or "").strip().lower() != CLEAN:
         return False
     fair_ev = e.fair_prob * american_to_decimal(e.odds) - 1.0
     return fair_ev >= MIN_FAIR_EV
 
 
-def _is_layoff_clean(e: LedgerEntry) -> bool:
-    """MLB Lay-Off filter on ledger rows: posted lineup, no BAT X trap, no elite-arm refusal."""
-    if e.pass_gate == "batter_over_elite_arm":
-        return False
+def _is_posted_and_batx_clean(e: LedgerEntry) -> bool:
+    """Ledger screen: posted lineup, no BAT X prop trap (<-2% EV), no elite-arm refusal."""
     status, _ = evaluate_layoff(
         odds=e.odds or 0.0,
-        lineup_status=e.lineup_status or "unknown",
+        market=e.market,
+        lineup_status=e.lineup_status or "",
         batx_prob=e.batx_prob,
+        pass_gate=e.pass_gate,
     )
     return status == LAYOFF_CLEAN
 
@@ -247,21 +252,24 @@ BANDS: tuple[Band, ...] = (
          lambda e, c: e.market == "pitcher_outs" and would_be_buy(e), needs_schedule=False),
     Band("batter_over_elite_arm", "Batter overs refused vs an elite arm", LOSES,
          lambda e, c: e.pass_gate == "batter_over_elite_arm", needs_schedule=False),
-    Band("clv_dislocation_clean", "+CLV dislocation (DK/MGM) + MLB Lay-Off Clean", WINS,
-         lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e),
+    Band("dk_mgm_fair_ev_posted", "DK/MGM card fair-EV >=1%, posted lineup (+BAT X)", WINS,
+         lambda e, c: _is_fair_ev_dislocation(e) and _is_posted_and_batx_clean(e),
          needs_schedule=False, all_sides=True),
-    Band("clv_dislocation_laid_off", "+CLV dislocation (DK/MGM) + Laid Off (control)", WINS,
-         lambda e, c: _is_clv_dislocation(e) and not _is_layoff_clean(e),
+    Band("dk_mgm_fair_ev_control", "DK/MGM card fair-EV >=1%, unposted/laid-off (control)", WINS,
+         lambda e, c: _is_fair_ev_dislocation(e) and not _is_posted_and_batx_clean(e),
          needs_schedule=False, all_sides=True),
-    Band("clv_dislocation_game_f5", "+CLV dislocation + Clean: Game / F5", WINS,
-         lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e) and e.market in CORE_MARKETS,
-         needs_schedule=False, all_sides=True),
-    Band("clv_dislocation_pitcher", "+CLV dislocation + Clean: Pitcher props", WINS,
-         lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e) and e.market in PITCHER_PROPS,
-         needs_schedule=False, all_sides=True),
-    Band("clv_dislocation_batter", "+CLV dislocation + Clean: Batter props", WINS,
-         lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e) and e.market.startswith("batter_"),
-         needs_schedule=False, all_sides=True),
+    Band("dk_mgm_fair_ev_game_f5", "DK/MGM card fair-EV >=1%, posted: Game / F5", WINS,
+         lambda e, c: _is_fair_ev_dislocation(e) and _is_posted_and_batx_clean(e)
+         and e.market in CORE_MARKETS,
+         needs_schedule=False, all_sides=True, mirror_of="slice of dk_mgm_fair_ev_posted"),
+    Band("dk_mgm_fair_ev_pitcher", "DK/MGM card fair-EV >=1%, posted: Pitcher props", WINS,
+         lambda e, c: _is_fair_ev_dislocation(e) and _is_posted_and_batx_clean(e)
+         and e.market in PITCHER_PROPS,
+         needs_schedule=False, all_sides=True, mirror_of="slice of dk_mgm_fair_ev_posted"),
+    Band("dk_mgm_fair_ev_batter", "DK/MGM card fair-EV >=1%, posted: Batter props (ex-HR)", WINS,
+         lambda e, c: _is_fair_ev_dislocation(e) and _is_posted_and_batx_clean(e)
+         and e.market.startswith("batter_"),
+         needs_schedule=False, all_sides=True, mirror_of="slice of dk_mgm_fair_ev_posted"),
 )
 
 
@@ -281,14 +289,21 @@ def _expected(odds: float, fair: float) -> float:
     return fair * (american_to_decimal(odds) - 1.0) - (1.0 - fair)
 
 
-def _read(name: str, rows: list[tuple[str, str, float, float]]) -> BandRead:
-    """``rows``: (date, game key, pnl, expected), any order."""
-    rows = sorted(rows)
-    r = BandRead(name)
+def _read(
+    name: str,
+    rows: list[tuple[str, str, float, float, float | None]],
+    *,
+    mirror_of: str = "",
+) -> BandRead:
+    """``rows``: (date, game key, pnl, expected, close_roi_or_none), any order."""
+    rows = sorted(rows, key=lambda x: (x[0], x[1]))
+    r = BandRead(name, mirror_of=mirror_of)
     per_game: dict[tuple[str, str], list[float]] = {}
-    for d, g, pnl, exp in rows:
+    for d, g, pnl, exp, croi in rows:
         r.pnls.append(pnl)
         r.expected.append(exp)
+        if croi is not None:
+            r.close_rois.append(croi)
         acc = per_game.setdefault((d, g), [0.0, 0.0])
         acc[0] += pnl
         acc[1] += exp
@@ -296,6 +311,17 @@ def _read(name: str, rows: list[tuple[str, str, float, float]]) -> BandRead:
         r.games.append(pnl)
         r.expected_games.append(exp)
     return r
+
+
+def _clean_close_roi(e: LedgerEntry) -> float | None:
+    if (
+        (e.clv_quarantine or "").strip().lower() == CLEAN
+        and e.close_prob is not None
+        and e.odds is not None
+        and e.odds != 0.0
+    ):
+        return promotion.close_roi(e.close_prob, e.odds)
+    return None
 
 
 def band_rows(entries: list[LedgerEntry], ctx: dict[int, GameContext]) -> list[WatchRow]:
@@ -315,15 +341,21 @@ def band_rows(entries: list[LedgerEntry], ctx: dict[int, GameContext]) -> list[W
     out = []
     for b in BANDS:
         pool = all_graded if b.all_sides else one_side
-        picked = []
+        picked: list[tuple[str, str, float, float, float | None]] = []
         for e in pool:
             cs = by_game.get((e.date, e.matchup), [])
             c = cs[0] if len(cs) == 1 else None  # a doubleheader is not guessed at
             if b.needs_schedule and c is None:
                 continue
             if b.pick(e, c):
-                picked.append((e.date, e.matchup, e.pnl, _expected(e.odds or 0.0, e.fair_prob or 0.0)))
-        out.append(WatchRow(b.name, b.what, b.wants, _read(b.name, picked)))
+                picked.append((
+                    e.date,
+                    e.matchup,
+                    e.pnl,
+                    _expected(e.odds or 0.0, e.fair_prob or 0.0),
+                    _clean_close_roi(e),
+                ))
+        out.append(WatchRow(b.name, b.what, b.wants, _read(b.name, picked, mirror_of=b.mirror_of)))
     return out
 
 
@@ -349,7 +381,7 @@ def bullpen_row(worksheet: list[dict[str, str]], weights: str) -> WatchRow:
         winner = r["fav"] if r["result"] == "fav" else (r["home"] if r["fav"] == r["away"] else r["away"])
         p, q = american_to_prob(price or 0.0), american_to_prob(other or 0.0)
         pnl = american_to_decimal(price or 0.0) - 1.0 if winner == side else -1.0
-        picked.append((r["date"], r.get("game", ""), pnl, _expected(price or 0.0, p / (p + q))))
+        picked.append((r["date"], r.get("game", ""), pnl, _expected(price or 0.0, p / (p + q)), None))
     return WatchRow("worksheet_bullpen_side", f"Worksheet: the side with a {BULLPEN_GAP:g}+ pt bullpen edge",
                     WINS, _read("worksheet_bullpen_side", picked))
 
