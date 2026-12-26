@@ -42,6 +42,30 @@ class MarketPromotionReport:
     markets: tuple[Promotion, ...]
 
 
+def _group_key(row: Mapping[str, str]) -> tuple[str, str, str, str]:
+    """Match ``enforce_one_buy_per_group``: one wager per game market or player prop."""
+    date = (row.get("date") or "").strip()
+    matchup = (row.get("matchup") or "").strip()
+    mkt = (row.get("market") or "unknown").strip()
+    if mkt.startswith(("batter_", "pitcher_")):
+        sel = (row.get("selection") or "").strip()
+        for sep in (" Over ", " Under ", " o", " u"):
+            if sep in sel:
+                sel = sel.split(sep, 1)[0].strip()
+                break
+        return (date, matchup, mkt, sel.lower())
+    return (date, matchup, mkt, "")
+
+
+def _edge_rank(row: Mapping[str, str]) -> float:
+    mp = _fnum(row.get("model_prob"))
+    fp = _fnum(row.get("fair_prob"))
+    if mp is not None and fp is not None:
+        return mp - fp
+    ev = _fnum(row.get("ev"))
+    return ev if ev is not None else float("-inf")
+
+
 def evaluate_rows(
     rows: Iterable[Mapping[str, str]],
     *,
@@ -66,13 +90,30 @@ def evaluate_rows(
         [],
     )
 
-    for row in rows:
+    # On graded-only slates, ``enforce_one_buy_per_group`` skips Pass rows, so
+    # multiple lines/sides in one group can carry ``graded_only_<market>``.
+    # Collapse each group to its single highest-edge candidate first.
+    selected_indexed: list[tuple[int, Mapping[str, str]]] = []
+    best_graded_only: dict[tuple[str, str, str, str], tuple[int, float, Mapping[str, str]]] = {}
+    for idx, row in enumerate(rows):
         res = (row.get("result") or "").strip().lower()
         if res not in ("win", "loss"):
             continue
         tier = (row.get("tier") or "").strip().lower()
-        if "buy" not in tier and not gradedonly.is_gate(row.get("pass_gate")):
-            continue
+        if "buy" in tier:
+            selected_indexed.append((idx, row))
+        elif gradedonly.is_gate(row.get("pass_gate")):
+            gk = _group_key(row)
+            rank = _edge_rank(row)
+            prev = best_graded_only.get(gk)
+            if prev is None or rank > prev[1]:
+                best_graded_only[gk] = (idx, rank, row)
+    for idx, _, row in best_graded_only.values():
+        selected_indexed.append((idx, row))
+    selected_indexed.sort(key=lambda x: x[0])
+
+    for _, row in selected_indexed:
+        res = (row.get("result") or "").strip().lower()
         y = 1.0 if res == "win" else 0.0
         pnl = _fnum(row.get("pnl"))
         if pnl is None:

@@ -71,6 +71,7 @@ def test_mlb_promotion_audit_reads_bar_and_separates_posted_capped(tmp_path: Pat
         rows.append(
             _ledger_row(
                 date=f"2026-08-{(i % 28) + 1:02d}",
+                matchup=f"T{i}A @ T{i}H",
                 market="game_ml",
                 tier="Pass" if graded_only_row else "Strong buy",
                 pass_gate="graded_only_game_ml" if graded_only_row else "",
@@ -83,6 +84,24 @@ def test_mlb_promotion_audit_reads_bar_and_separates_posted_capped(tmp_path: Pat
                 lineup_status="posted",
             )
         )
+    # Duplicate lower-edge graded_only candidate in the same game/market group -> must be deduplicated
+    rows.append(
+        _ledger_row(
+            date=f"2026-08-{(60 % 28) + 1:02d}",
+            matchup="T60A @ T60H",
+            market="game_ml",
+            selection="T60H",
+            tier="Pass",
+            pass_gate="graded_only_game_ml",
+            odds="-105",
+            model_prob="0.55",
+            fair_prob="0.54",
+            close_prob="0.54",
+            result="loss",
+            pnl="-1.0",
+            lineup_status="posted",
+        )
+    )
     # Plus losing unposted longshot HR buys that should be excluded from posted_capped
     for _ in range(20):
         rows.append(
