@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-26T19:07:34Z,2026-12-26,9309de3312832381732f0c61d63dbf50,CHA @ ATL,settled,line steady over the last 2 poll(s),"{""ml"": 0.6544927797410218, ""spread"": -5.5, ""total"": 211.5}","{""ml"": 0.6541255974139284, ""spread"": -5.5, ""total"": 211.5}"
