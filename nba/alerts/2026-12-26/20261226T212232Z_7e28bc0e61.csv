@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-26T21:22:32Z,2026-12-26,6d44f442ccd625d5aa74066003030039,IND @ UTA,settled,line steady over the last 2 poll(s),"{""ml"": 0.447405997144217, ""spread"": 2.0, ""total"": 232.5}","{""ml"": 0.4483746323381428, ""spread"": 2.0, ""total"": 232.5}"
