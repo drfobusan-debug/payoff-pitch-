@@ -195,7 +195,7 @@ def backtest_rows(
         dec = promotion.decimal(od)
         pnl = (dec - 1.0) if y == 1.0 else -1.0
         cp = _fnum(row.get("close_prob"))
-        croi = promotion.close_roi(cp, od) if cp is not None else None
+        croi = promotion.close_roi(cp, od) if quar == CLEAN and cp is not None else None
         mkt = (row.get("market") or "unknown").strip()
 
         all_p.append(pnl)

@@ -16,6 +16,7 @@ from pathlib import Path
 
 from engine_common import promotion
 from engine_common.promotion import BAR_TEXT, Promotion
+from mlb_engine.audit.clv import CLEAN
 from mlb_engine.market import gradedonly
 
 
@@ -80,8 +81,11 @@ def evaluate_rows(
         cp = _fnum(row.get("close_prob"))
         mp = _fnum(row.get("model_prob"))
         fp = _fnum(row.get("fair_prob"))
+        clean_close = (row.get("clv_quarantine") or "").strip().lower() == CLEAN
         croi = (
-            promotion.close_roi(cp, od) if cp is not None and od is not None and od != 0.0 else None
+            promotion.close_roi(cp, od)
+            if clean_close and cp is not None and od is not None and od != 0.0
+            else None
         )
         mkt = (row.get("market") or "unknown").strip()
 

@@ -234,9 +234,30 @@ def test_clv_picks_scanner_enforces_execution_books_price_caps_ev_and_steam() ->
 
 def test_clv_backtest_ledger_and_save_load(tmp_path: Path) -> None:
     rows = [
-        _ledger_row(book="betmgm", odds="-105", fair_prob="0.53", close_prob="0.54", result="win"),
         _ledger_row(
-            book="draftkings", odds="+110", fair_prob="0.50", close_prob="0.51", result="win"
+            book="betmgm",
+            odds="-105",
+            fair_prob="0.53",
+            close_prob="0.54",
+            result="win",
+            clv_quarantine="clean",
+        ),
+        _ledger_row(
+            book="draftkings",
+            odds="+110",
+            fair_prob="0.50",
+            close_prob="0.51",
+            result="win",
+            clv_quarantine="clean",
+        ),
+        # Unstamped legacy close -> counts toward realized ROI/n, NOT close_n
+        _ledger_row(
+            book="betmgm",
+            odds="-105",
+            fair_prob="0.53",
+            close_prob="0.60",
+            result="win",
+            clv_quarantine="",
         ),
         _ledger_row(
             book="betrivers", odds="-105", fair_prob="0.55", close_prob="0.55", result="loss"
@@ -257,7 +278,8 @@ def test_clv_backtest_ledger_and_save_load(tmp_path: Path) -> None:
         w.writerows(rows)
 
     bt = clv_picks.backtest_ledger(ledger_path)
-    assert bt.overall.n == 2
+    assert bt.overall.n == 3
+    assert bt.overall.close_n == 2
     assert bt.overall.roi > 0
     assert bt.overall.close_roi > 0
     txt = clv_picks.render_backtest_text(bt)
