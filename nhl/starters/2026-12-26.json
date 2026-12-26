@@ -1,13 +1,13 @@
 {
   "BOS": {
-    "name": "Jeremy Swayman",
-    "player_id": 8480280,
+    "name": "Michael DiPietro",
+    "player_id": 8480022,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "BUF": {
-    "name": "Ukko-Pekka Luukkonen",
-    "player_id": 8480045,
+    "name": "Colten Ellis",
+    "player_id": 8481551,
     "source": "rotowire",
     "status": "probable"
   },
@@ -39,7 +39,7 @@
     "name": "Jacob Markstrom",
     "player_id": 8474593,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "LAK": {
     "name": "Anton Forsberg",
@@ -123,6 +123,6 @@
     "name": "Logan Thompson",
     "player_id": 8480313,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   }
 }
