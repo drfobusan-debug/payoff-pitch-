@@ -1,0 +1,60 @@
+{
+ "episode_guid": "7f24fb68-00c7-11f2-a47f-2f622a7ca39a",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "36454bce4da3a4d45286e502bbaecc6e8f583f4c",
+ "picks": [
+  {
+   "pick_id": "1e08582f8920",
+   "show": "c2c_hoops",
+   "show_name": "Coast to Coast Hoops (VSiN)",
+   "host": "Greg Peterson",
+   "episode_guid": "7f24fb68-00c7-11f2-a47f-2f622a7ca39a",
+   "episode_title": "12/26/26-Coast To Coast Hoops",
+   "published": "2026-12-26T08:00:00-05:00",
+   "kind": "lean",
+   "market": "other",
+   "team": "Illinois",
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 910,
+   "quote": "I think it's going to be intriguing to see what we get out of that tier two of teams like a Memphis.",
+   "reason": "Illinois is currently seen as a top team in college basketball.",
+   "description": "Illinois as a top team in college basketball.",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "9f99ac37900e",
+   "show": "c2c_hoops",
+   "show_name": "Coast to Coast Hoops (VSiN)",
+   "host": "Greg Peterson",
+   "episode_guid": "7f24fb68-00c7-11f2-a47f-2f622a7ca39a",
+   "episode_title": "12/26/26-Coast To Coast Hoops",
+   "published": "2026-12-26T08:00:00-05:00",
+   "kind": "lean",
+   "market": "other",
+   "team": "Texas",
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 965,
+   "quote": "That's a team that I said, I didn't coming into the year, wouldn't have expected them to look this good.",
+   "reason": "Texas has clicked well this season and could make a run in the tournament.",
+   "description": "Texas could make a run in the tournament.",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
