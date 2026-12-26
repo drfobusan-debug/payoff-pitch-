@@ -41,6 +41,17 @@ MIN_FAIR_EV = 0.01  # +1.0% EV vs two-way devigged sharp consensus
 MAX_BUY_ODDS = 150.0  # reject >+150 longshots (-14.4% ROI in 2026)
 MAX_JUICE = -135.0  # cap heavy juice on execution books
 
+# MLB Lay-Off Filter thresholds (MLB equivalent of NBA's DARKO Lay-Off filter):
+# flags stale-book dislocations that may be traps due to unposted lineups,
+# unconfirmed SP, velocity/Stuff+ drop, bullpen-fatigue disadvantage, or
+# THE BAT X true-talent disagreement.
+LAYOFF_CLEAN = "clean"
+LAYOFF_AVOID = "laid_off"
+MIN_STUFF_PLUS = 85.0
+MAX_VELO_DROP_MPH = -1.5
+MAX_BULLPEN_GAP_AGAINST = 5.0
+MIN_BATX_EV = -0.02
+
 
 @dataclass(frozen=True)
 class CandidateQuote:
@@ -58,6 +69,11 @@ class CandidateQuote:
     open_fair_prob: float | None = None
     lineup_status: str = "unknown"
     quarantined: bool = False
+    sp_confirmed: bool = True
+    sp_velo_delta_mph: float | None = None
+    sp_stuff_plus: float | None = None
+    bullpen_gap_against: float | None = None
+    batx_prob: float | None = None
 
 
 @dataclass(frozen=True)
@@ -73,6 +89,8 @@ class ClvPick:
     fair_ev: float
     steam_prob: float | None
     lineup_status: str
+    layoff_status: str = LAYOFF_CLEAN
+    layoff_reasons: tuple[str, ...] = ()
     layoff_note: str = ""
 
 
@@ -82,9 +100,42 @@ class BacktestReport:
     by_book: tuple[Promotion, ...]
     by_market: tuple[Promotion, ...]
     by_lineup: tuple[Promotion, ...]
+    by_layoff: tuple[Promotion, ...]
     min_fair_ev: float
     max_buy_odds: float
     max_juice: float
+
+
+def evaluate_layoff(
+    *,
+    odds: float,
+    lineup_status: str = "unknown",
+    sp_confirmed: bool = True,
+    sp_velo_delta_mph: float | None = None,
+    sp_stuff_plus: float | None = None,
+    bullpen_gap_against: float | None = None,
+    batx_prob: float | None = None,
+) -> tuple[str, tuple[str, ...]]:
+    """Classify an MLB +CLV quote as ``clean`` or ``laid_off`` with reasons."""
+    reasons: list[str] = []
+    ls = (lineup_status or "unknown").strip().lower()
+    if ls != "posted":
+        reasons.append(f"lineup {ls}")
+    if not sp_confirmed:
+        reasons.append("unconfirmed SP")
+    if sp_velo_delta_mph is not None and sp_velo_delta_mph <= MAX_VELO_DROP_MPH:
+        reasons.append(f"SP velo {sp_velo_delta_mph:+.1f} mph")
+    if sp_stuff_plus is not None and sp_stuff_plus < MIN_STUFF_PLUS:
+        reasons.append(f"SP Stuff+ {sp_stuff_plus:.0f}")
+    if bullpen_gap_against is not None and bullpen_gap_against >= MAX_BULLPEN_GAP_AGAINST:
+        reasons.append(f"bullpen gap -{bullpen_gap_against:.1f}")
+    if batx_prob is not None and 0.0 < batx_prob < 1.0 and odds != 0.0:
+        batx_ev = batx_prob * promotion.decimal(odds) - 1.0
+        if batx_ev < MIN_BATX_EV:
+            reasons.append(f"THE BAT X EV {batx_ev:+.1%}")
+    if reasons:
+        return LAYOFF_AVOID, tuple(reasons)
+    return LAYOFF_CLEAN, ()
 
 
 def _fnum(raw: object) -> float | None:
@@ -104,6 +155,7 @@ def scan_quotes(
     max_juice: float = MAX_JUICE,
     exec_books: frozenset[str] = EXEC_BOOKS,
     require_posted_lineup: bool = False,
+    require_clean_layoff: bool = False,
 ) -> tuple[ClvPick, ...]:
     """Filter pre-first-pitch quotes to clean DK/BetMGM sharp-dislocation picks."""
     best_by_key: dict[tuple[str, str, str, str, str], ClvPick] = {}
@@ -128,7 +180,18 @@ def scan_quotes(
         fair_ev = q.fair_prob * promotion.decimal(q.odds) - 1.0
         if fair_ev < min_fair_ev:
             continue
-        layoff = "" if ls == "posted" else f"lineup {ls} — verify official 9-man card before tip"
+        layoff_status, layoff_reasons = evaluate_layoff(
+            odds=q.odds,
+            lineup_status=ls,
+            sp_confirmed=q.sp_confirmed,
+            sp_velo_delta_mph=q.sp_velo_delta_mph,
+            sp_stuff_plus=q.sp_stuff_plus,
+            bullpen_gap_against=q.bullpen_gap_against,
+            batx_prob=q.batx_prob,
+        )
+        if require_clean_layoff and layoff_status != LAYOFF_CLEAN:
+            continue
+        layoff_note = "; ".join(layoff_reasons)
         pick = ClvPick(
             date=q.date,
             matchup=q.matchup,
@@ -141,7 +204,9 @@ def scan_quotes(
             fair_ev=round(fair_ev, 5),
             steam_prob=round(steam_prob, 5) if steam_prob is not None else None,
             lineup_status=ls,
-            layoff_note=layoff,
+            layoff_status=layoff_status,
+            layoff_reasons=layoff_reasons,
+            layoff_note=layoff_note,
         )
         key = (q.date, q.matchup, q.market, q.selection, q.line)
         prev = best_by_key.get(key)
@@ -168,6 +233,7 @@ def backtest_rows(
     by_book: dict[str, tuple[list[float], list[float]]] = defaultdict(lambda: ([], []))
     by_mkt: dict[str, tuple[list[float], list[float]]] = defaultdict(lambda: ([], []))
     by_ls: dict[str, tuple[list[float], list[float]]] = defaultdict(lambda: ([], []))
+    by_layoff: dict[str, tuple[list[float], list[float]]] = defaultdict(lambda: ([], []))
 
     for row in rows:
         res = (row.get("result") or "").strip().lower()
@@ -197,11 +263,16 @@ def backtest_rows(
         cp = _fnum(row.get("close_prob"))
         croi = promotion.close_roi(cp, od) if quar == CLEAN and cp is not None else None
         mkt = (row.get("market") or "unknown").strip()
+        layoff_status, _ = evaluate_layoff(
+            odds=od,
+            lineup_status=ls,
+            batx_prob=_fnum(row.get("batx_prob")),
+        )
 
         all_p.append(pnl)
         if croi is not None:
             all_c.append(croi)
-        for bucket in (by_book[bk], by_mkt[mkt], by_ls[ls]):
+        for bucket in (by_book[bk], by_mkt[mkt], by_ls[ls], by_layoff[layoff_status]):
             bucket[0].append(pnl)
             if croi is not None:
                 bucket[1].append(croi)
@@ -219,6 +290,7 @@ def backtest_rows(
         by_book=_summarize(by_book),
         by_market=_summarize(by_mkt),
         by_lineup=_summarize(by_ls),
+        by_layoff=_summarize(by_layoff),
         min_fair_ev=min_fair_ev,
         max_buy_odds=max_buy_odds,
         max_juice=max_juice,
@@ -262,7 +334,13 @@ def save_picks(picks: Sequence[ClvPick], path: Path) -> Path:
 
 def load_picks(path: Path) -> tuple[ClvPick, ...]:
     raw = json.loads(path.read_text(encoding="utf-8"))
-    return tuple(ClvPick(**item) for item in raw)
+    out: list[ClvPick] = []
+    for item in raw:
+        data = dict(item)
+        if "layoff_reasons" in data and isinstance(data["layoff_reasons"], list):
+            data["layoff_reasons"] = tuple(data["layoff_reasons"])
+        out.append(ClvPick(**data))
+    return tuple(out)
 
 
 def _fmt_promo(p: Promotion) -> str:
@@ -284,6 +362,9 @@ def render_backtest_text(report: BacktestReport) -> str:
         f"(DK/BetMGM, fairEV>={100 * report.min_fair_ev:.1f}%, "
         f"odds {report.max_juice:+.0f}..{report.max_buy_odds:+.0f})",
         _fmt_promo(report.overall),
+        "",
+        "By MLB Lay-Off status:",
+        *(_fmt_promo(p) for p in report.by_layoff),
         "",
         "By book:",
         *(_fmt_promo(p) for p in report.by_book),

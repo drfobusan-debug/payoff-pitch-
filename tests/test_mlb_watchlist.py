@@ -112,3 +112,114 @@ def test_a_later_card_reads_every_season_since_registration(tmp_path: Path, monk
     monkeypatch.setattr(wl, "fetch_schedule", lambda get, season, d: seen.append(season) or [])
     assert cli._watchlist(SimpleNamespace(audit_dir=tmp_path), date(2028, 5, 1)) is not None  # type: ignore[arg-type]
     assert seen == [2027, 2028]
+
+
+def test_clv_dislocation_and_layoff_bands() -> None:
+    entries = [
+        # Clean Game ML +CLV dislocation (posted, two-sided, fairEV >= +1%, BAT X agrees)
+        _e(
+            "2027-04-03",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.54,
+            lineup_status="posted",
+            batx_prob=0.53,
+            clv_quarantine="clean",
+        ),
+        # Clean Pitcher K Under +CLV dislocation (Under side must NOT be dropped by one_side_per_prop)
+        _e(
+            "2027-04-03",
+            "pitcher_k",
+            "Ace K o5.5",
+            False,
+            category="prop",
+            line=5.5,
+            book="draftkings",
+            odds=-115.0,
+            under_odds=-105.0,
+            fair_prob=0.45,
+            lineup_status="posted",
+        ),
+        _e(
+            "2027-04-03",
+            "pitcher_k",
+            "Ace K u5.5",
+            True,
+            category="prop",
+            line=5.5,
+            book="draftkings",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+        ),
+        # Laid-off +CLV: projected lineup -> goes to control bucket
+        _e(
+            "2027-04-04",
+            "game_total",
+            "Under 8.5",
+            False,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.54,
+            lineup_status="projected",
+        ),
+        # Laid-off +CLV: posted lineup, but THE BAT X disagrees by >2% EV -> control bucket
+        _e(
+            "2027-04-05",
+            "game_ml",
+            "HOM ML",
+            False,
+            book="draftkings",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.54,
+            lineup_status="posted",
+            batx_prob=0.49,
+        ),
+        # Excluded: one-way quote (under_odds=None), non-exec book, quarantined close
+        _e(
+            "2027-04-06",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=None,
+            fair_prob=0.55,
+            lineup_status="posted",
+        ),
+        _e(
+            "2027-04-06",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betrivers",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+        ),
+        _e(
+            "2027-04-06",
+            "game_ml",
+            "AWY ML",
+            True,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+            clv_quarantine="stale",
+        ),
+    ]
+    rows = {r.name: r for r in wl.band_rows(entries, {})}
+    assert rows["clv_dislocation_clean"].read.n == 2
+    assert rows["clv_dislocation_game_f5"].read.n == 1
+    assert rows["clv_dislocation_pitcher"].read.n == 1
+    assert rows["clv_dislocation_laid_off"].read.n == 2

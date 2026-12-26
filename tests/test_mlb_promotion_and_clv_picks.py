@@ -301,23 +301,57 @@ def test_clv_backtest_ledger_and_save_load(tmp_path: Path) -> None:
     assert bt.overall.close_n == 2
     assert bt.overall.roi > 0
     assert bt.overall.close_roi > 0
+    assert {p.market for p in bt.by_layoff} == {clv_picks.LAYOFF_CLEAN}
     txt = clv_picks.render_backtest_text(bt)
     assert "MLB Sharp-Dislocation (+CLV) Offline Backtest" in txt
+    assert "By MLB Lay-Off status:" in txt
 
-    picks = clv_picks.scan_quotes(
-        [
-            CandidateQuote(
-                date="2026-08-15",
-                matchup="LAD @ SD",
-                market="game_ml",
-                selection="LAD",
-                line="",
-                book="betmgm",
-                odds=-105.0,
-                fair_prob=0.53,
-                lineup_status="posted",
-            )
-        ]
+
+def test_mlb_layoff_filter_tags_velo_stuff_bullpen_batx_and_sp(tmp_path: Path) -> None:
+    clean_q = CandidateQuote(
+        date="2027-04-10",
+        matchup="NYY @ BOS",
+        market="game_ml",
+        selection="NYY",
+        line="",
+        book="betmgm",
+        odds=-105.0,
+        fair_prob=0.54,
+        two_sided=True,
+        lineup_status="posted",
+        sp_confirmed=True,
+        sp_velo_delta_mph=-0.3,
+        sp_stuff_plus=108.0,
+        bullpen_gap_against=2.0,
+        batx_prob=0.53,
     )
-    saved = clv_picks.save_picks(picks, tmp_path / "clv_picks" / "2026-08-15.json")
-    assert clv_picks.load_picks(saved) == picks
+    trap_q = CandidateQuote(
+        date="2027-04-10",
+        matchup="CHC @ STL",
+        market="game_ml",
+        selection="CHC",
+        line="",
+        book="draftkings",
+        odds=-105.0,
+        fair_prob=0.54,
+        two_sided=True,
+        lineup_status="posted",
+        sp_confirmed=False,
+        sp_velo_delta_mph=-2.1,
+        sp_stuff_plus=80.0,
+        bullpen_gap_against=6.5,
+        batx_prob=0.48,
+    )
+    all_picks = clv_picks.scan_quotes([clean_q, trap_q])
+    assert len(all_picks) == 2
+    by_m = {p.matchup: p for p in all_picks}
+    assert by_m["NYY @ BOS"].layoff_status == clv_picks.LAYOFF_CLEAN
+    assert by_m["NYY @ BOS"].layoff_reasons == ()
+    assert by_m["CHC @ STL"].layoff_status == clv_picks.LAYOFF_AVOID
+    assert len(by_m["CHC @ STL"].layoff_reasons) == 5
+
+    clean_only = clv_picks.scan_quotes([clean_q, trap_q], require_clean_layoff=True)
+    assert [p.matchup for p in clean_only] == ["NYY @ BOS"]
+
+    saved = clv_picks.save_picks(all_picks, tmp_path / "clv_picks" / "2027-04-10.json")
+    assert clv_picks.load_picks(saved) == all_picks

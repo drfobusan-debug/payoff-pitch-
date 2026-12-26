@@ -40,8 +40,19 @@ from pathlib import Path
 from typing import Any
 
 from engine_common.bands import MIN_N, BandRead
+from mlb_engine.audit.clv import CLEAN
 from mlb_engine.audit.grade import LOSS, WIN
 from mlb_engine.audit.ledger import ENGINE, LedgerEntry, load_ledger, one_side_per_prop
+from mlb_engine.clv_picks import (
+    CORE_MARKETS,
+    EXEC_BOOKS,
+    LAYOFF_CLEAN,
+    MAX_BUY_ODDS,
+    MAX_JUICE,
+    MIN_FAIR_EV,
+    PITCHER_PROPS,
+    evaluate_layoff,
+)
 from mlb_engine.data.parks import get_park
 from mlb_engine.market.odds import american_to_decimal, american_to_prob
 from mlb_engine.market.tiers import Tier
@@ -177,6 +188,7 @@ class Band:
     wants: str
     pick: Callable[[LedgerEntry, GameContext | None], bool]
     needs_schedule: bool = True
+    all_sides: bool = False
 
 
 def _under(e: LedgerEntry) -> bool:
@@ -185,6 +197,34 @@ def _under(e: LedgerEntry) -> bool:
 
 def _home_ml(e: LedgerEntry, c: GameContext | None) -> bool:
     return c is not None and e.market == "game_ml" and _team(e.selection) == c.home
+
+
+def _is_clv_dislocation(e: LedgerEntry) -> bool:
+    """DK/BetMGM two-sided sharp-consensus dislocation (+1% fair EV, -135..+150)."""
+    if (e.book or "").strip().lower() not in EXEC_BOOKS:
+        return False
+    if e.under_odds is None:
+        return False
+    if e.odds is None or e.odds == 0.0 or e.odds > MAX_BUY_ODDS or e.odds < MAX_JUICE:
+        return False
+    if e.fair_prob is None or not (0.0 < e.fair_prob < 1.0):
+        return False
+    if (e.clv_quarantine or "").strip().lower() not in ("", CLEAN):
+        return False
+    fair_ev = e.fair_prob * american_to_decimal(e.odds) - 1.0
+    return fair_ev >= MIN_FAIR_EV
+
+
+def _is_layoff_clean(e: LedgerEntry) -> bool:
+    """MLB Lay-Off filter on ledger rows: posted lineup, no BAT X trap, no elite-arm refusal."""
+    if e.pass_gate == "batter_over_elite_arm":
+        return False
+    status, _ = evaluate_layoff(
+        odds=e.odds or 0.0,
+        lineup_status=e.lineup_status or "unknown",
+        batx_prob=e.batx_prob,
+    )
+    return status == LAYOFF_CLEAN
 
 
 BANDS: tuple[Band, ...] = (
@@ -207,6 +247,18 @@ BANDS: tuple[Band, ...] = (
          lambda e, c: e.market == "pitcher_outs" and would_be_buy(e), needs_schedule=False),
     Band("batter_over_elite_arm", "Batter overs refused vs an elite arm", LOSES,
          lambda e, c: e.pass_gate == "batter_over_elite_arm", needs_schedule=False),
+    Band("clv_dislocation_clean", "+CLV dislocation (DK/MGM) + MLB Lay-Off Clean", WINS,
+         lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e),
+         needs_schedule=False, all_sides=True),
+    Band("clv_dislocation_laid_off", "+CLV dislocation (DK/MGM) + Laid Off (control)", WINS,
+         lambda e, c: _is_clv_dislocation(e) and not _is_layoff_clean(e),
+         needs_schedule=False, all_sides=True),
+    Band("clv_dislocation_game_f5", "+CLV dislocation + Clean: Game / F5", WINS,
+         lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e) and e.market in CORE_MARKETS,
+         needs_schedule=False, all_sides=True),
+    Band("clv_dislocation_pitcher", "+CLV dislocation + Clean: Pitcher props", WINS,
+         lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e) and e.market in PITCHER_PROPS,
+         needs_schedule=False, all_sides=True),
 )
 
 
@@ -247,15 +299,21 @@ def band_rows(entries: list[LedgerEntry], ctx: dict[int, GameContext]) -> list[W
     by_game: dict[tuple[str, str], list[GameContext]] = {}
     for gc in ctx.values():
         by_game.setdefault((gc.date, gc.matchup), []).append(gc)
-    rows = [
+    all_graded = [
+        e for e in entries
+        if e.source == ENGINE and e.date >= REGISTERED and e.result in (WIN, LOSS)
+        and e.odds is not None and e.fair_prob is not None
+    ]
+    one_side = [
         e for e in one_side_per_prop(entries)
         if e.source == ENGINE and e.date >= REGISTERED and e.result in (WIN, LOSS)
         and e.odds is not None and e.fair_prob is not None
     ]
     out = []
     for b in BANDS:
+        pool = all_graded if b.all_sides else one_side
         picked = []
-        for e in rows:
+        for e in pool:
             cs = by_game.get((e.date, e.matchup), [])
             c = cs[0] if len(cs) == 1 else None  # a doubleheader is not guessed at
             if b.needs_schedule and c is None:
