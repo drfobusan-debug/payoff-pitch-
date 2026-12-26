@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-26T17:09:48Z,2026-12-26,9309de3312832381732f0c61d63dbf50,CHA @ ATL,settled,line steady over the last 4 poll(s),"{""ml"": 0.6609602859016268, ""spread"": -5.5, ""total"": 212.5}","{""ml"": 0.658503762136877, ""spread"": -5.5, ""total"": 211.5}"
+2026-12-26T17:09:48Z,2026-12-26,de67d90d643a0a3e7b6c41da95a1a0a5,POR @ WAS,settled,line steady over the last 3 poll(s),"{""ml"": 0.294803886349957, ""spread"": 7.0, ""total"": 219.5}","{""ml"": 0.27208028647949206, ""spread"": 7.75, ""total"": 219.5}"
