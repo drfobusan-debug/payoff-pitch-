@@ -19,6 +19,7 @@ def _ledger_row(
     line: str = "",
     book: str = "betmgm",
     odds: str = "-105",
+    under_odds: str = "-115",
     tier: str = "Strong buy",
     model_prob: str = "0.55",
     fair_prob: str = "0.53",
@@ -38,7 +39,7 @@ def _ledger_row(
         "line": line,
         "book": book,
         "odds": odds,
-        "under_odds": "",
+        "under_odds": under_odds,
         "tier": tier,
         "model_prob": model_prob,
         "ev": "0.05",
@@ -277,6 +278,15 @@ def test_clv_backtest_ledger_and_save_load(tmp_path: Path) -> None:
             close_prob="0.60",
             result="win",
             clv_quarantine="",
+        ),
+        # One-way quote (missing under_odds) -> excluded from backtest
+        _ledger_row(
+            book="betmgm",
+            odds="-105",
+            under_odds="",
+            fair_prob="0.55",
+            close_prob="0.55",
+            result="loss",
         ),
         _ledger_row(
             book="betrivers", odds="-105", fair_prob="0.55", close_prob="0.55", result="loss"

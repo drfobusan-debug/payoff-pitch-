@@ -249,6 +249,8 @@ def backtest_rows(
         od = _fnum(row.get("odds"))
         if fp is None or od is None or od == 0.0:
             continue
+        if _fnum(row.get("under_odds")) is None:
+            continue
         if od > max_buy_odds or od < max_juice:
             continue
         ls = (row.get("lineup_status") or "unknown").strip().lower()
