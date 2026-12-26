@@ -259,6 +259,9 @@ BANDS: tuple[Band, ...] = (
     Band("clv_dislocation_pitcher", "+CLV dislocation + Clean: Pitcher props", WINS,
          lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e) and e.market in PITCHER_PROPS,
          needs_schedule=False, all_sides=True),
+    Band("clv_dislocation_batter", "+CLV dislocation + Clean: Batter props", WINS,
+         lambda e, c: _is_clv_dislocation(e) and _is_layoff_clean(e) and e.market.startswith("batter_"),
+         needs_schedule=False, all_sides=True),
 )
 
 

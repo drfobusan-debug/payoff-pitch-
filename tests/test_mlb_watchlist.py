@@ -157,6 +157,20 @@ def test_clv_dislocation_and_layoff_bands() -> None:
             fair_prob=0.55,
             lineup_status="posted",
         ),
+        # Clean Batter H Under +CLV dislocation (batter prop)
+        _e(
+            "2027-04-03",
+            "batter_h",
+            "Slugger H u1.5",
+            True,
+            category="prop",
+            line=1.5,
+            book="betmgm",
+            odds=-105.0,
+            under_odds=-115.0,
+            fair_prob=0.55,
+            lineup_status="posted",
+        ),
         # Laid-off +CLV: projected lineup -> goes to control bucket
         _e(
             "2027-04-04",
@@ -219,7 +233,8 @@ def test_clv_dislocation_and_layoff_bands() -> None:
         ),
     ]
     rows = {r.name: r for r in wl.band_rows(entries, {})}
-    assert rows["clv_dislocation_clean"].read.n == 2
+    assert rows["clv_dislocation_clean"].read.n == 3
     assert rows["clv_dislocation_game_f5"].read.n == 1
     assert rows["clv_dislocation_pitcher"].read.n == 1
+    assert rows["clv_dislocation_batter"].read.n == 1
     assert rows["clv_dislocation_laid_off"].read.n == 2
