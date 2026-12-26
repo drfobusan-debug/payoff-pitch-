@@ -246,9 +246,9 @@ def test_pra_under_watchlist_props_band_overlap_and_pdf(tmp_path: Path) -> None:
         _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_3pm", side="under", entity="Tristan da Silva", book="circasports", line=1.5, american=-115.0, opp=-105.0),
         _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_3pm", side="under", entity="Tristan da Silva", book="betonlineag", line=1.5, american=-115.0, opp=-105.0),
         _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="pl_3pm", side="under", entity="Tristan da Silva", book="betmgm", line=1.5, american=105.0, opp=-130.0),
-        # 5. Game Total Under overlapping rested_visitor_under band (+0.5 pt vs sharp)
-        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="game_total", side="under", entity="", book="circasports", line=218.0),
-        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="game_total", side="under", entity="", book="lowvig", line=218.0),
+        # 5. Game Total Under overlapping rested_visitor_under band (+1.0 pt vs sharp)
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="game_total", side="under", entity="", book="circasports", line=217.5),
+        _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="game_total", side="under", entity="", book="lowvig", line=217.5),
         _q(day="2026-12-15", matchup="DET @ ORL", eid="p1", market="game_total", side="under", entity="", book="draftkings", line=218.5, american=-110.0),
     ]
     # Build a schedule where DET has 2 days rest (played Dec 12) and ORL plays 3rd home game in 4 days (Dec 12, 14, 15)
@@ -384,3 +384,30 @@ def test_pra_z_score_leaders_paired_with_clv_and_audited(tmp_path: Path) -> None
     audit = clv_picks.audit_picks(tmp_path, Date(2026, 12, 16))
     assert audit.pra_z_summary.wins == 1
     assert audit.band_clv_summary.wins == 1
+
+
+def test_tightened_filters_reject_half_pt_totals_adverse_steam_and_neg_ev_props() -> None:
+    rows = [
+        # 1. Total with only +0.5 pt vs sharp -> REJECTED (MIN_TOTAL_EDGE = 1.0)
+        _q(eid="t_half", market="game_total", side="over", entity="", book="circasports", line=236.0),
+        _q(eid="t_half", market="game_total", side="over", entity="", book="lowvig", line=236.0),
+        _q(eid="t_half", market="game_total", side="over", entity="", book="betmgm", line=235.5, american=-112.0),
+        # 2. Total with +1.0 pt vs sharp BUT sharp open->now steamed -0.5 pt against Over -> REJECTED
+        _q(ts="2026-12-16T14:00:00Z", eid="t_adv", matchup="DEN @ GSW", market="game_total", side="over", entity="", book="circasports", line=237.0),
+        _q(ts="2026-12-16T14:00:00Z", eid="t_adv", matchup="DEN @ GSW", market="game_total", side="over", entity="", book="lowvig", line=237.0),
+        _q(ts="2026-12-16T18:00:00Z", eid="t_adv", matchup="DEN @ GSW", market="game_total", side="over", entity="", book="circasports", line=236.5),
+        _q(ts="2026-12-16T18:00:00Z", eid="t_adv", matchup="DEN @ GSW", market="game_total", side="over", entity="", book="lowvig", line=236.5),
+        _q(ts="2026-12-16T18:00:00Z", eid="t_adv", matchup="DEN @ GSW", market="game_total", side="over", entity="", book="betmgm", line=235.5, american=-110.0),
+        # 3. PRA Under with +1.0 pt line edge BUT negative no-vig edge at -124 -> REJECTED
+        _q(eid="p_neg", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Ayo Dosunmu", book="betonlineag", line=26.5, american=-110.0, opp=-110.0),
+        _q(eid="p_neg", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Ayo Dosunmu", book="fanduel", line=26.5, american=-110.0, opp=-110.0),
+        _q(eid="p_neg", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Ayo Dosunmu", book="bovada", line=27.5, american=-110.0, opp=-110.0),
+        _q(eid="p_neg", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Ayo Dosunmu", book="draftkings", line=27.5, american=-124.0, opp=-106.0),
+        # 4. PRA Under with +1.0 pt line edge BUT consensus open->now moved 0.5 pt against Under -> REJECTED
+        _q(ts="2026-12-16T14:00:00Z", eid="p_adv", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Jaden McDaniels", book="betonlineag", line=21.0, american=-110.0, opp=-110.0),
+        _q(ts="2026-12-16T14:00:00Z", eid="p_adv", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Jaden McDaniels", book="fanduel", line=21.0, american=-110.0, opp=-110.0),
+        _q(ts="2026-12-16T18:00:00Z", eid="p_adv", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Jaden McDaniels", book="betonlineag", line=21.5, american=-110.0, opp=-110.0),
+        _q(ts="2026-12-16T18:00:00Z", eid="p_adv", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Jaden McDaniels", book="fanduel", line=21.5, american=-110.0, opp=-110.0),
+        _q(ts="2026-12-16T18:00:00Z", eid="p_adv", matchup="OKC @ MIN", market="pl_pra", side="under", entity="Jaden McDaniels", book="draftkings", line=22.5, american=-110.0, opp=-110.0),
+    ]
+    assert clv_picks.scan_day("2026-12-16", rows).picks == ()
