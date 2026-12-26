@@ -1901,7 +1901,7 @@ def cmd_promotion_audit(args: argparse.Namespace) -> int:
     from mlb_engine.audit import promotion as mlb_promotion
 
     cfg = load_config()
-    ledger_path = Path(args.ledger) if args.ledger else cfg.data_dir / "ledger.csv"
+    ledger_path = Path(args.ledger) if args.ledger else cfg.audit_dir / "ledger.csv"
     report = mlb_promotion.evaluate_ledger(ledger_path, max_buy_odds=args.max_buy_odds)
     print(mlb_promotion.render_text(report))
     return 0
@@ -1912,7 +1912,7 @@ def cmd_clv_backtest(args: argparse.Namespace) -> int:
     from mlb_engine import clv_picks
 
     cfg = load_config()
-    ledger_path = Path(args.ledger) if args.ledger else cfg.data_dir / "ledger.csv"
+    ledger_path = Path(args.ledger) if args.ledger else cfg.audit_dir / "ledger.csv"
     report = clv_picks.backtest_ledger(
         ledger_path,
         min_fair_ev=args.min_fair_ev,
