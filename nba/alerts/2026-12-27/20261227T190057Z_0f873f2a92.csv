@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-27T19:00:57Z,2026-12-27,f6dae664b09deb354075b57032fdf18c,ATL @ SAS,total_move,total 221.5 -> 220,221.5,220
+2026-12-27T19:00:57Z,2026-12-27,1d08c42d1c7e9e05aa7999caa59e843d,OKC @ HOU,injury,HOU Jabari Smith Jr.: Day-To-Day -> cleared,Day-To-Day,
