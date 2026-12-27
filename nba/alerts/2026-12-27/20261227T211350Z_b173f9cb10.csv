@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-27T21:13:50Z,2026-12-27,905903cb978f25e3d19378be9f4d166a,PHI @ LAC,settled,line steady over the last 3 poll(s),"{""ml"": 0.241404098428744, ""spread"": 9.5, ""total"": 220.0}","{""ml"": 0.23709788031430654, ""spread"": 9.5, ""total"": 219.5}"
