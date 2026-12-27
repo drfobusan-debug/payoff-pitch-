@@ -1,0 +1,11 @@
+{
+ "episode_guid": "b13be076-01ad-11f2-9ba9-3367b09711ee",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "1f5652e4274026f11a2d00bc93ce19fa36b96716",
+ "picks": [],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
