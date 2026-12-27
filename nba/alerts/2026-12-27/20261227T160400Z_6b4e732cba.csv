@@ -1,0 +1,6 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-27T16:04:00Z,2026-12-27,5629844b64f516e3ac845e724ab277ff,MIL @ ORL,settled,line steady over the last 2 poll(s),"{""ml"": 0.7429780544249278, ""spread"": -9.0, ""total"": 220.5}","{""ml"": 0.7429780544249278, ""spread"": -9.0, ""total"": 220.5}"
+2026-12-27T16:04:00Z,2026-12-27,6096ed1bf26268622d4bc6f3da0f0c7d,CHA @ MIA,settled,line steady over the last 2 poll(s),"{""ml"": 0.7650963956834589, ""spread"": -9.5, ""total"": 218.5}","{""ml"": 0.7650963956834589, ""spread"": -9.5, ""total"": 218.5}"
+2026-12-27T16:04:00Z,2026-12-27,905903cb978f25e3d19378be9f4d166a,PHI @ LAC,settled,line steady over the last 2 poll(s),"{""ml"": 0.23456199138343706, ""spread"": 9.5, ""total"": 221.5}","{""ml"": 0.23456199138343706, ""spread"": 9.5, ""total"": 221.5}"
+2026-12-27T16:04:00Z,2026-12-27,c15b99332759d26013dbcfb249f371cb,POR @ DET,settled,line steady over the last 2 poll(s),"{""ml"": 0.5539371725605193, ""spread"": -2.5, ""total"": 218.5}","{""ml"": 0.552594002855783, ""spread"": -2.5, ""total"": 218.5}"
+2026-12-27T16:04:00Z,2026-12-27,c9278850beae8cad061017701480f1cd,UTA @ SAC,settled,line steady over the last 2 poll(s),"{""ml"": 0.43758343689475565, ""spread"": 2.5, ""total"": 235.5}","{""ml"": 0.43758343689475565, ""spread"": 2.5, ""total"": 235.5}"
