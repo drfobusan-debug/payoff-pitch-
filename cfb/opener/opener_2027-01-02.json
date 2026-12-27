@@ -1,0 +1,170 @@
+{
+  "Iowa State @ LSU|game_ats|Iowa State": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 7.0,
+    "no_vig_prob": 0.4998717628182145
+  },
+  "Iowa State @ LSU|game_ats|LSU": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -7.0,
+    "no_vig_prob": 0.5001282371817856
+  },
+  "Iowa State @ LSU|game_ml|Iowa State": {
+    "american": 235.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.29471867793430784
+  },
+  "Iowa State @ LSU|game_ml|LSU": {
+    "american": -270.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7052813220656922
+  },
+  "Iowa State @ LSU|game_total|Over": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.49501272730056184
+  },
+  "Iowa State @ LSU|game_total|Under": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 52.5,
+    "no_vig_prob": 0.5049872726994381
+  },
+  "Memphis @ Louisiana Tech|game_ats|Louisiana Tech": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 8.5,
+    "no_vig_prob": 0.5012608566476191
+  },
+  "Memphis @ Louisiana Tech|game_ats|Memphis": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -8.5,
+    "no_vig_prob": 0.4987391433523809
+  },
+  "Memphis @ Louisiana Tech|game_ml|Louisiana Tech": {
+    "american": 285.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.26350726333766833
+  },
+  "Memphis @ Louisiana Tech|game_ml|Memphis": {
+    "american": -320.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7364927366623316
+  },
+  "Memphis @ Louisiana Tech|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.49828865920810594
+  },
+  "Memphis @ Louisiana Tech|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 55.5,
+    "no_vig_prob": 0.5017113407918941
+  },
+  "Ohio @ North Dakota S|game_ats|North Dakota S": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -10.0,
+    "no_vig_prob": 0.5028167080701504
+  },
+  "Ohio @ North Dakota S|game_ats|Ohio": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 10.0,
+    "no_vig_prob": 0.49718329192984956
+  },
+  "Ohio @ North Dakota S|game_ml|North Dakota S": {
+    "american": -395.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7680005585590506
+  },
+  "Ohio @ North Dakota S|game_ml|Ohio": {
+    "american": 320.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2319994414409495
+  },
+  "Ohio @ North Dakota S|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.4972954224530172
+  },
+  "Ohio @ North Dakota S|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 44.5,
+    "no_vig_prob": 0.5027045775469827
+  },
+  "Oklahoma @ Wisconsin|game_ats|Oklahoma": {
+    "american": -101.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.0,
+    "no_vig_prob": 0.4876473744759495
+  },
+  "Oklahoma @ Wisconsin|game_ats|Wisconsin": {
+    "american": -111.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.0,
+    "no_vig_prob": 0.5123526255240506
+  },
+  "Oklahoma @ Wisconsin|game_ml|Oklahoma": {
+    "american": -145.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5799522708376302
+  },
+  "Oklahoma @ Wisconsin|game_ml|Wisconsin": {
+    "american": 135.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4200477291623699
+  },
+  "Oklahoma @ Wisconsin|game_total|Over": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 37.5,
+    "no_vig_prob": 0.49483545800995293
+  },
+  "Oklahoma @ Wisconsin|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 37.5,
+    "no_vig_prob": 0.505164541990047
+  }
+}
