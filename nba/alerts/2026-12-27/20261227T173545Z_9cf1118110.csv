@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-27T17:35:45Z,2026-12-27,6096ed1bf26268622d4bc6f3da0f0c7d,CHA @ MIA,total_move,total 218.5 -> 216.5,218.5,216.5
+2026-12-27T17:35:45Z,2026-12-27,c5c7e995033853dc33d3f59eec77f0d5,WAS @ CLE,ml_move,home ml 0.801 -> 0.766,0.801,0.766
+2026-12-27T17:35:45Z,2026-12-27,c5c7e995033853dc33d3f59eec77f0d5,WAS @ CLE,spread_move,home spread -11.5 -> -10.5,-11.5,-10.5
