@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-27T18:17:45Z,2026-12-27,f6dae664b09deb354075b57032fdf18c,ATL @ SAS,settled,line steady over the last 2 poll(s),"{""ml"": 0.6301244876988673, ""spread"": -4.5, ""total"": 221.5}","{""ml"": 0.62927981190704, ""spread"": -4.5, ""total"": 221.5}"

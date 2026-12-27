@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-27T18:15:44Z,2026-12-27,f6dae664b09deb354075b57032fdf18c,ATL @ SAS,ml_move,home ml 0.666 -> 0.630,0.666,0.630
+2026-12-27T18:15:44Z,2026-12-27,f6dae664b09deb354075b57032fdf18c,ATL @ SAS,spread_move,home spread -5.5 -> -4.5,-5.5,-4.5
