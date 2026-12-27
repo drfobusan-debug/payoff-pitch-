@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104715",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "476292f71a109b02196f995aebefa04658a75589",
+ "picks": [
+  {
+   "pick_id": "e0a0b6c013a1",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Wes Reynolds",
+   "episode_guid": "vsin-104715",
+   "episode_title": "Wes Reynolds: NFL Week 16 Best Bets",
+   "published": "2026-12-26T12:21:35+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Baltimore Ravens",
+   "opponent": "Cleveland Browns",
+   "side": null,
+   "line": -3.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Baltimore Ravens -3 vs. Cleveland Browns",
+   "reason": "https://vsin.com/nfl/wes-reynolds-nfl-week-16-best-bets-and-predictions/",
+   "description": "Baltimore Ravens -3 vs. Cleveland Browns",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104742",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "151babcf30324319b5be653679941a5a700a4472",
+ "picks": [
+  {
+   "pick_id": "e6c34dc43113",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104742",
+   "episode_title": "Duke vs. Arizona Prediction: Holiday Bowl December 28, 2026",
+   "published": "2026-12-26T19:18:44+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Arizona",
+   "opponent": "Duke",
+   "side": null,
+   "line": -5.5,
+   "price": -112.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Arizona -5.5 (-112)",
+   "reason": "https://vsin.com/college-football/duke-vs-arizona-prediction-holiday-bowl-december-28-2026/",
+   "description": "Arizona -5.5 (-112)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

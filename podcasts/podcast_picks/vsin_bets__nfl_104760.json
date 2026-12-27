@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104760",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "f8fc5e07519c07190f1bbd84fb3a6b9e8c9e18be",
+ "picks": [
+  {
+   "pick_id": "92f934a31e69",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104760",
+   "episode_title": "Giants vs. Lions Predictions: Week 16 Monday Night Football odds, picks, and player props",
+   "published": "2026-12-26T23:25:33+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Giants",
+   "opponent": "Lions",
+   "side": null,
+   "line": 6.0,
+   "price": -108.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Giants +6 (-108)",
+   "reason": "https://vsin.com/nfl/giants-vs-lions-predictions-week-16-monday-night-football-odds-picks-and-player-props/",
+   "description": "Giants +6 (-108)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

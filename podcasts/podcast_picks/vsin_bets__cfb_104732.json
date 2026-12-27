@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104732",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "bd1e900257546726be7fa015d1bb16419de6e0de",
+ "picks": [
+  {
+   "pick_id": "228a181eb1ee",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104732",
+   "episode_title": "Army vs. Virginia Tech Prediction: Military Bowl December 28, 2026",
+   "published": "2026-12-26T18:17:01+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Army",
+   "opponent": "Virginia Tech Military Bowl",
+   "side": null,
+   "line": null,
+   "price": 110.0,
+   "units": 2.0,
+   "seconds": 0,
+   "quote": "Army ML (+110 - 2 units)",
+   "reason": "https://vsin.com/college-football/army-v-virginia-tech-prediction-military-bowl-december-28-2026/",
+   "description": "Army ML (+110 - 2 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
