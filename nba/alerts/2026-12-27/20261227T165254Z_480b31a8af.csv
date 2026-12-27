@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-27T16:52:54Z,2026-12-27,1d08c42d1c7e9e05aa7999caa59e843d,OKC @ HOU,settled,line steady over the last 2 poll(s),"{""ml"": 0.8929934569247546, ""spread"": -17.0, ""total"": 219.5}","{""ml"": 0.8931814268495666, ""spread"": -17.0, ""total"": 219.5}"
