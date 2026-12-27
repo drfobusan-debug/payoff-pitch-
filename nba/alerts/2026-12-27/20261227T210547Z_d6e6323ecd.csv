@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-27T21:05:47Z,2026-12-27,905903cb978f25e3d19378be9f4d166a,PHI @ LAC,spread_move,home spread 9.5 -> 8.5,9.5,8.5
+2026-12-27T21:05:47Z,2026-12-27,905903cb978f25e3d19378be9f4d166a,PHI @ LAC,injury,PHI LeBron James: not listed -> Out,,Out
+2026-12-27T21:05:47Z,2026-12-27,f6dae664b09deb354075b57032fdf18c,ATL @ SAS,injury,SAS Jordan McLaughlin: Day-To-Day -> Out,Day-To-Day,Out
