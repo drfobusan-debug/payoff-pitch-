@@ -1,0 +1,86 @@
+{
+  "ANA": {
+    "name": "Ville Husso",
+    "player_id": 8478024,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "BOS": {
+    "name": "Michael DiPietro",
+    "player_id": 8480022,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CBJ": {
+    "name": "Cam Talbot",
+    "player_id": 8475660,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CHI": {
+    "name": "Spencer Knight",
+    "player_id": 8481519,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "COL": {
+    "name": "Scott Wedgewood",
+    "player_id": 8475809,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DAL": {
+    "name": "Jake Oettinger",
+    "player_id": 8479979,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "EDM": {
+    "name": "Devon Levi",
+    "player_id": 8482221,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MTL": {
+    "name": "Jacob Fowler",
+    "player_id": 8484170,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NJD": {
+    "name": "Jake Allen",
+    "player_id": 8474596,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYI": {
+    "name": "Semyon Varlamov",
+    "player_id": 8473575,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYR": {
+    "name": "Joonas Korpisalo",
+    "player_id": 8476914,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "OTT": {
+    "name": "Linus Ullmark",
+    "player_id": 8476999,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PHI": {
+    "name": "Joseph Woll",
+    "player_id": 8479361,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "STL": {
+    "name": "Joel Hofer",
+    "player_id": 8480981,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
