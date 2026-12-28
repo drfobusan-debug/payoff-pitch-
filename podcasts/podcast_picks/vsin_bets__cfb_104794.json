@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104794",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "35192710d812eeed455d32c132ae0e17a19f60a9",
+ "picks": [
+  {
+   "pick_id": "ee182740545a",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104794",
+   "episode_title": "Oklahoma State vs. Clemson Prediction: Pop-Tarts Bowl December 29, 2026",
+   "published": "2026-12-27T18:56:34+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Clemson",
+   "opponent": null,
+   "side": null,
+   "line": -2.0,
+   "price": -117.0,
+   "units": 1.5,
+   "seconds": 0,
+   "quote": "Clemson -2 (-117 - 1.5 units)",
+   "reason": "https://vsin.com/college-football/oklahoma-state-vs-clemson-prediction-pop-tarts-bowl-december-29-2026/",
+   "description": "Clemson -2 (-117 - 1.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

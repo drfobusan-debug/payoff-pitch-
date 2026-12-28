@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-104804",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "4da4a12a0628c670ed03275ea97304a6b192f76d",
+ "picks": [
+  {
+   "pick_id": "5a7cec3cba39",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104804",
+   "episode_title": "Houston vs. Oregon Prediction: Valero Alamo Bowl December 29, 2026",
+   "published": "2026-12-27T19:45:35+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Houston",
+   "opponent": "Oregon Valero Alamo Bowl",
+   "side": null,
+   "line": 3.5,
+   "price": -108.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Houston +3.5 (-108)",
+   "reason": "https://vsin.com/college-football/houston-vs-oregon-prediction-valero-alamo-bowl-december-29-2026/",
+   "description": "Houston +3.5 (-108)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "9b24fdd33482",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-104804",
+   "episode_title": "Houston vs. Oregon Prediction: Valero Alamo Bowl December 29, 2026",
+   "published": "2026-12-27T19:45:35+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Houston",
+   "opponent": "Oregon Valero Alamo Bowl",
+   "side": null,
+   "line": null,
+   "price": 148.0,
+   "units": 0.5,
+   "seconds": 1,
+   "quote": "Houston ML (+148 - 0.5 units)",
+   "reason": "https://vsin.com/college-football/houston-vs-oregon-prediction-valero-alamo-bowl-december-29-2026/",
+   "description": "Houston ML (+148 - 0.5 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
