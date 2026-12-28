@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-28T00:05:58Z,2026-12-27,63b6ce78d173fb2b424ca34daf663502,MEM @ LAL,ml_move,home ml 0.546 -> 0.478,0.546,0.478
+2026-12-28T00:05:58Z,2026-12-27,63b6ce78d173fb2b424ca34daf663502,MEM @ LAL,spread_move,home spread -2.5 -> 1,-2.5,1
+2026-12-28T00:05:58Z,2026-12-27,63b6ce78d173fb2b424ca34daf663502,MEM @ LAL,total_move,total 222.5 -> 220.5,222.5,220.5
