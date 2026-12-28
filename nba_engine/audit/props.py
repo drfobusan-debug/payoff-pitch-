@@ -122,16 +122,9 @@ def under_bands(rows: Iterable[LedgerRow]) -> list[BandRead]:
     return out
 
 
-def darko_pra_bands(
-    rows: Iterable[LedgerRow],
-    data_dir: Path,
-    *,
-    oos_start: str = DARKO_OOS_START,
-) -> list[tuple[str, list[BandRead]]]:
-    """Graded-only DARKO PRA Under research bands, split at ``oos_start`` (discovery vs forward OOS).
-
-    Uses strictly prior cached DARKO snapshots (``< slate_date``) so there is zero lookahead.
-    """
+def _enrich_pra_mains(
+    rows: Iterable[LedgerRow], data_dir: Path
+) -> list[tuple[Main, darko.DarkoPlayer]]:
     ddir = darko.darko_dir(data_dir)
     if not ddir.is_dir() or not any(ddir.glob("*.csv.gz")):
         return []
@@ -155,7 +148,50 @@ def darko_pra_bands(
         pl = darko.lookup_player(m.key[3], "", by_team, unique)
         if pl is not None:
             enriched.append((m, pl))
+    return enriched
 
+
+def _is_clv2_dk(m: Main, pl: darko.DarkoPlayer) -> bool:
+    return (
+        m.under is not None
+        and m.under.clv is not None
+        and m.under.clv >= 0.02
+        and ((m.line > 0 and (pl.x_pa / m.line) < 0.72) or pl.x_minutes < 26.0)
+    )
+
+
+def darko_pra_under_rows(
+    rows: Iterable[LedgerRow],
+    data_dir: Path,
+    *,
+    oos_start: str = DARKO_OOS_START,
+) -> tuple[list[LedgerRow], list[LedgerRow]]:
+    """Main-line PRA Under rows and the forward OOS ``CLV+2 & DK`` subset (graded only)."""
+    all_rows = list(rows)
+    pra_under = [
+        m.under
+        for m in main_lines(all_rows)
+        if m.key[2] == "pl_pra" and m.under is not None
+    ]
+    clv2_dk = [
+        m.under
+        for m, pl in _enrich_pra_mains(all_rows, data_dir)
+        if m.key[0] >= oos_start and _is_clv2_dk(m, pl) and m.under is not None
+    ]
+    return pra_under, clv2_dk
+
+
+def darko_pra_bands(
+    rows: Iterable[LedgerRow],
+    data_dir: Path,
+    *,
+    oos_start: str = DARKO_OOS_START,
+) -> list[tuple[str, list[BandRead]]]:
+    """Graded-only DARKO PRA Under research bands, split at ``oos_start`` (discovery vs forward OOS).
+
+    Uses strictly prior cached DARKO snapshots (``< slate_date``) so there is zero lookahead.
+    """
+    enriched = _enrich_pra_mains(rows, data_dir)
     if not enriched:
         return []
 
@@ -168,14 +204,7 @@ def darko_pra_bands(
             for m, _ in items
             if m.under is not None and m.under.clv is not None and m.under.clv >= 0.02
         ]
-        clv2_dk = [
-            m
-            for m, pl in items
-            if m.under is not None
-            and m.under.clv is not None
-            and m.under.clv >= 0.02
-            and ((m.line > 0 and (pl.x_pa / m.line) < 0.72) or pl.x_minutes < 26.0)
-        ]
+        clv2_dk = [m for m, pl in items if _is_clv2_dk(m, pl)]
         return [
             _band("PRA Under | xPA/Line<.72", xpa_low, "under"),
             _band("PRA Under | xMin < 26", xmin_low, "under"),

@@ -201,7 +201,7 @@ def _clustered(rows: list[tuple[str, float]]) -> tuple[float, float | None]:
     return mean, math.sqrt(k / (k - 1) * sum(s * s for s in games.values())) / len(vals)
 
 
-def _compare(label: str, pairs: list[Pair]) -> Compare:
+def compare_one(label: str, pairs: list[Pair]) -> Compare:
     quoted = [p for p in pairs if p.novig_ev is not None]
     if not quoted:
         return Compare(label, 0, len(pairs), None, None, None, None)
@@ -220,10 +220,10 @@ def _compare(label: str, pairs: list[Pair]) -> Compare:
 def compare(pairs: list[Pair]) -> list[Compare]:
     """Buys (the pre-registered row), buys by group, and every graded row."""
     buys = [p for p in pairs if p.buy]
-    out = [_compare("Buys", buys)]
+    out = [compare_one("Buys", buys)]
     for g in sorted({p.group for p in buys}):
-        out.append(_compare(f"Buys, {g}", [p for p in buys if p.group == g]))
-    out.append(_compare("Every graded row", pairs))
+        out.append(compare_one(f"Buys, {g}", [p for p in buys if p.group == g]))
+    out.append(compare_one("Every graded row", pairs))
     return out
 
 
@@ -257,6 +257,7 @@ __all__ = [
     "as_of",
     "close_ev_at_novig",
     "compare",
+    "compare_one",
     "key",
     "load",
     "record",
