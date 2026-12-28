@@ -1,0 +1,80 @@
+{
+ "episode_guid": "c0ffb57f-836f-476c-8f39-30c2142ac2e4",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "bea6b7c8fe466a72fc94bf7be9305a7be4eb8e0b",
+ "picks": [
+  {
+   "pick_id": "e0eecf2a7c8b",
+   "show": "nba_gambling",
+   "show_name": "NBA Gambling Podcast (SGPN)",
+   "host": null,
+   "episode_guid": "c0ffb57f-836f-476c-8f39-30c2142ac2e4",
+   "episode_title": "NBA Monday Betting Picks \u2013 12/28/26 (Ep. 1193)",
+   "published": "2026-12-27T22:11:44-05:00",
+   "kind": "lean",
+   "market": "game_total",
+   "team": "Pelicans",
+   "opponent": "Raptors",
+   "side": "under",
+   "line": 225.5,
+   "price": null,
+   "units": null,
+   "seconds": 150,
+   "quote": "So again, I lean under. I do think the Raptors man, it's just that four and a half is so tough.",
+   "reason": "Both teams have struggled offensively, and the Raptors are missing key players.",
+   "description": "Under 225.5 Pelicans-Raptors",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "7c765f5cb0f8",
+   "show": "nba_gambling",
+   "show_name": "NBA Gambling Podcast (SGPN)",
+   "host": null,
+   "episode_guid": "c0ffb57f-836f-476c-8f39-30c2142ac2e4",
+   "episode_title": "NBA Monday Betting Picks \u2013 12/28/26 (Ep. 1193)",
+   "published": "2026-12-27T22:11:44-05:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Pelicans",
+   "opponent": "Raptors",
+   "side": null,
+   "line": null,
+   "price": 190.0,
+   "units": null,
+   "seconds": 1050,
+   "quote": "So that's what will go for my dog here again. Go small on that one here as much as I like a lot of these Moneylines.",
+   "reason": "The Raptors struggle offensively, making the Pelicans a live dog.",
+   "description": "Pelicans Moneyline",
+   "league": "nba",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [
+  {
+   "league": "nba",
+   "kind": "official",
+   "host": null,
+   "team": "Nuggets",
+   "opponent": "Timberwolves",
+   "market": "game_ats",
+   "side": null,
+   "line": 3,
+   "price": null,
+   "units": null,
+   "stamp": "13:35",
+   "quote": "I think I'm going to go with my lock here. Warriors, sons under 220.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "The Nuggets have been solid, and the Timberwolves are on a back-to-back.",
+   "description": "Nuggets -3",
+   "why": "quote not in transcript near stamp"
+  }
+ ],
+ "leagues": [
+  "nba"
+ ]
+}
