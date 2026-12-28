@@ -135,6 +135,7 @@ class OddsAPIClient:
         markets: tuple[str, ...] = EVENT_MARKETS,
         captured_at: str | None = None,
         max_events: int = 16,
+        bookmakers: str | None = None,
     ) -> list[QuoteRow]:
         """First-half and prop markets, per event, as archive rows."""
         if not self.available():
@@ -145,7 +146,9 @@ class OddsAPIClient:
             if not game.event_id:
                 continue
             data = self._get_json(
-                f"{self.base}/events/{game.event_id}/odds", markets=",".join(markets)
+                f"{self.base}/events/{game.event_id}/odds",
+                markets=",".join(markets),
+                bookmakers=bookmakers or "",
             )
             if isinstance(data, dict):
                 out.extend(event_rows(data, game, taken))

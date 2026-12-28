@@ -185,3 +185,139 @@ def test_an_empty_book_placeholder_is_not_logged_as_a_price(tmp_path: Path) -> N
     assert novig.as_of(index, k, -1.5, "2026-11-19T16:00:00Z")["american"] == -111  # type: ignore[index]
     assert novig.as_of(index, k, -1.5, "2026-11-19T18:00:00Z") is None
     assert novig.as_of(index, k, -32.5, "2026-11-19T16:00:00Z") is None
+
+
+def test_nba_event_markets_accepts_bookmakers_novig() -> None:
+    from nba_engine.data.oddsapi import OddsAPIClient
+    from nba_engine.schemas import Game
+
+    client = OddsAPIClient("k")
+    game = Game(
+        event_id="e1",
+        game_date=date(2026, 12, 28),
+        away="NOP",
+        home="TOR",
+        start_utc="2026-12-29T00:40:00Z",
+    )
+    q = _query_of(
+        client,
+        lambda: client.fetch_event_markets(
+            [game], markets=("player_points_rebounds_assists",), bookmakers="novig"
+        ),
+    )
+    assert q["bookmakers"] == "novig"
+    assert q["markets"] == "player_points_rebounds_assists"
+
+
+def test_nba_capture_novig_props_appends_pra_quotes_and_never_raises(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from nba_engine import cli
+
+    row = SimpleNamespace(
+        event_id="e1",
+        market="pl_pra",
+        side="under",
+        entity="R.J. Barrett",
+        line=34.5,
+        book="novig",
+        american=-104.0,
+        opposite_american=100.0,
+    )
+    other = SimpleNamespace(**{**vars(row), "book": "draftkings"})
+    placeholder = SimpleNamespace(**{**vars(row), "entity": "Thin Guy", "american": -3126.0})
+    games = [SimpleNamespace(event_id="e1", start_utc="2026-12-29T00:40:00Z")]
+    seen: dict[str, object] = {}
+
+    def fetch_ev(gs: list[object], **kw: object) -> list[object]:
+        seen.update(kw)
+        return [row, other, placeholder]
+
+    client = SimpleNamespace(fetch_event_markets=fetch_ev)
+    cli._capture_novig_props(client, tmp_path, games, 16, "2026-12-28T22:05:00Z")  # type: ignore[arg-type]
+    assert seen["bookmakers"] == "novig"
+    assert seen["markets"] == ("player_points_rebounds_assists",)
+    index = novig.load(tmp_path / "novig.jsonl")
+    assert list(index.quotes) == [(novig.key("e1", "pl_pra", "under", "R.J. Barrett"), 34.5)]
+
+    def boom(*a: object, **kw: object) -> None:
+        raise RuntimeError("down")
+
+    cli._capture_novig_props(SimpleNamespace(fetch_event_markets=boom), tmp_path, games, 16, "x")  # type: ignore[arg-type]
+    monkeypatch.setenv("NBAE_NOVIG", "0")
+    cli._capture_novig_props(None, tmp_path, games, 16, "x")  # type: ignore[arg-type]
+
+
+def test_nba_cmd_novig_reports_pra_under_and_clv2_dk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import argparse
+    import gzip
+
+    from nba_engine import cli
+    from nba_engine.audit import ledger
+
+    monkeypatch.setenv("NBAE_DATA_DIR", str(tmp_path))
+    ddir = tmp_path / "darko"
+    ddir.mkdir(parents=True)
+    with gzip.open(ddir / "2026-12-27.csv.gz", "wt") as f:
+        f.write("player_name,team_name,minutes,pts_100,reb_100,ast_100\n")
+        f.write("R.J. Barrett,TOR,24.0,20.0,5.0,5.0\n")
+
+    tip = "2026-12-29T00:40:00Z"
+    novig.append(
+        tmp_path / "novig.jsonl",
+        [
+            novig.record(
+                novig.key("e1", "pl_pra", "under", "R.J. Barrett"),
+                34.5,
+                -102.0,
+                -102.0,
+                "2026-12-28T22:05:00Z",
+                tip,
+            )
+        ],
+    )
+    def _row(side: str, clv: float, clv_ev: float, outcome: str) -> ledger.LedgerRow:
+        return ledger.LedgerRow(
+            slate_date="2026-12-28",
+            tip_utc=tip,
+            event_id="e1",
+            espn_id="401",
+            matchup="NOP @ TOR",
+            market="pl_pra",
+            ot_rule="incl_ot",
+            side=side,
+            entity="R.J. Barrett",
+            line=34.5,
+            book="draftkings",
+            american=-110.0,
+            opposite_american=-110.0,
+            exec_books=1,
+            exec_prices="draftkings:-110",
+            books=4,
+            paired_books=4,
+            fair=0.50,
+            model_prob=None,
+            edge=None,
+            ev=-0.04,
+            tier="Pass",
+            gates="no_model",
+            priced_at="2026-12-28T22:15:00Z",
+            pass_tag="card",
+            versions="",
+            outcome=outcome,
+            clv=clv,
+            clv_ev=clv_ev,
+        )
+
+    under = _row("under", 0.03, -0.03, "win")
+    over = _row("over", -0.03, -0.05, "loss")
+    monkeypatch.setattr(cli, "_ledger_days", lambda *a: [date(2026, 12, 28)])
+    monkeypatch.setattr(ledger, "graded_rows", lambda *a: [under, over])
+
+    assert cli.cmd_novig(argparse.Namespace()) == 0
+    out = capsys.readouterr().out
+    assert "PRA Under (main)" in out
+    assert "PRA Under | CLV+2 & DK" in out
+    assert "1 of 1" in out

@@ -250,6 +250,9 @@ def cmd_capture(args: argparse.Namespace) -> int:
             path = capture.write_snapshot(ev, root, slate_date, label="events", captured_at=taken)
             if path is not None:
                 written.append(path.name)
+            _capture_novig_props(
+                client, root, games, min(args.max_events, cfg.capture.max_events), taken
+            )
         if args.record:
             tips = {g.event_id: g.start_utc for g in games}
             path = _record_pass(root, slate_date, tips, args.record, taken)
@@ -506,24 +509,75 @@ def _capture_novig(
         log.warning("Novig capture skipped (%s)", exc)
 
 
+def _capture_novig_props(
+    client: OddsAPIClient, root: Path, games: list, max_events: int, taken: str
+) -> None:
+    """Novig's PRA prop quotes beside the full event pass (1 credit/game; NBAE_NOVIG=0 turns off)."""
+    if os.getenv("NBAE_NOVIG", "1") == "0" or not games:
+        return
+    try:
+        rows = client.fetch_event_markets(
+            games,
+            markets=("player_points_rebounds_assists",),
+            captured_at=taken,
+            max_events=max_events,
+            bookmakers=novig.BOOK,
+        )
+        tips = {g.event_id: g.start_utc for g in games}
+        novig.append(
+            root / "novig.jsonl",
+            (
+                novig.record(
+                    novig.key(r.event_id, r.market, r.side, r.entity),
+                    r.line,
+                    r.american,
+                    r.opposite_american,
+                    taken,
+                    tips.get(r.event_id, ""),
+                )
+                for r in rows
+                if r.book == novig.BOOK
+            ),
+        )
+    except Exception as exc:  # noqa: BLE001 - bookkeeping must not cost the capture
+        log.warning("Novig PRA prop capture skipped (%s)", exc)
+
+
+def _novig_pair(index: novig.Index, r: ledger.LedgerRow) -> novig.Pair | None:
+    if r.clv_ev is None or r.american is None:
+        return None
+    q = novig.as_of(
+        index, novig.key(r.event_id, r.market, r.side, r.entity), r.line, r.priced_at
+    )
+    at = (
+        None
+        if q is None
+        else novig.close_ev_at_novig(r.american, r.clv_ev, float(str(q["american"])))
+    )
+    return novig.Pair(r.market, f"{r.slate_date}|{r.event_id}", r.is_buy, r.clv_ev, at)
+
+
 def cmd_novig(args: argparse.Namespace) -> int:
     """The ledger's rows valued at the close at the book vs at Novig, same side and line."""
     root = data_dir()
     index = novig.load(root / "novig.jsonl")
-    pairs = []
-    for r in ledger.graded_rows(root, _ledger_days(root, None, None)):
-        if r.clv_ev is None or r.american is None:
-            continue
-        q = novig.as_of(
-            index, novig.key(r.event_id, r.market, r.side, r.entity), r.line, r.priced_at
+    graded = list(ledger.graded_rows(root, _ledger_days(root, None, None)))
+    pairs = [p for r in graded if (p := _novig_pair(index, r)) is not None]
+    out = novig.compare(pairs)
+    pra_under, clv2_dk = prop_reads.darko_pra_under_rows(graded, root)
+    out.append(
+        novig.compare_one(
+            "PRA Under (main)",
+            [p for r in pra_under if (p := _novig_pair(index, r)) is not None],
         )
-        at = (
-            None
-            if q is None
-            else novig.close_ev_at_novig(r.american, r.clv_ev, float(str(q["american"])))
+    )
+    out.append(
+        novig.compare_one(
+            "PRA Under | CLV+2 & DK",
+            [p for r in clv2_dk if (p := _novig_pair(index, r)) is not None],
         )
-        pairs.append(novig.Pair(r.market, f"{r.slate_date}|{r.event_id}", r.is_buy, r.clv_ev, at))
-    print(novig.render(novig.compare(pairs)))
+    )
+    print(novig.render(out))
     return 0
 
 
