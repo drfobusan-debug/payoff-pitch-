@@ -42,45 +42,45 @@
     "no_vig_prob": 0.5050650293607595
   },
   "Duke @ Arizona|game_ats|Arizona": {
-    "american": -106.0,
-    "captured_at": "2026-12-28T18:45:53Z",
+    "american": -110.0,
+    "captured_at": "2026-12-28T21:47:23Z",
     "kickoff_utc": "2026-12-28T22:00:00Z",
     "line": -12.5,
-    "no_vig_prob": 0.49990233207671025
+    "no_vig_prob": 0.5037971678968829
   },
   "Duke @ Arizona|game_ats|Duke": {
     "american": -106.0,
-    "captured_at": "2026-12-28T18:45:53Z",
+    "captured_at": "2026-12-28T21:47:23Z",
     "kickoff_utc": "2026-12-28T22:00:00Z",
     "line": 12.5,
-    "no_vig_prob": 0.5000976679232898
+    "no_vig_prob": 0.4962028321031171
   },
   "Duke @ Arizona|game_ml|Arizona": {
-    "american": -420.0,
-    "captured_at": "2026-12-28T18:45:53Z",
+    "american": -475.0,
+    "captured_at": "2026-12-28T21:47:23Z",
     "kickoff_utc": "2026-12-28T22:00:00Z",
     "line": null,
-    "no_vig_prob": 0.7892091335413267
+    "no_vig_prob": 0.8017619291239828
   },
   "Duke @ Arizona|game_ml|Duke": {
     "american": 420.0,
-    "captured_at": "2026-12-28T18:45:53Z",
+    "captured_at": "2026-12-28T21:47:23Z",
     "kickoff_utc": "2026-12-28T22:00:00Z",
     "line": null,
-    "no_vig_prob": 0.2107908664586733
+    "no_vig_prob": 0.1982380708760172
   },
   "Duke @ Arizona|game_total|Over": {
-    "american": -110.0,
-    "captured_at": "2026-12-28T18:45:53Z",
+    "american": -108.0,
+    "captured_at": "2026-12-28T21:47:23Z",
     "kickoff_utc": "2026-12-28T22:00:00Z",
     "line": 50.5,
-    "no_vig_prob": 0.5046240972927907
+    "no_vig_prob": 0.5022147101759078
   },
   "Duke @ Arizona|game_total|Under": {
     "american": -105.0,
-    "captured_at": "2026-12-28T18:45:53Z",
+    "captured_at": "2026-12-28T21:47:23Z",
     "kickoff_utc": "2026-12-28T22:00:00Z",
     "line": 50.5,
-    "no_vig_prob": 0.4953759027072094
+    "no_vig_prob": 0.49778528982409226
   }
 }
