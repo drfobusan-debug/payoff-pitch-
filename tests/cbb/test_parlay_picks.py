@@ -296,3 +296,23 @@ def test_parlay_audit_matches_history_match_final_orientation(tmp_path: Path) ->
     assert by_eid["g2"].outcome == "win"
     assert audit.day_tickets[0].outcome == "loss"
     assert audit.day_tickets[0].pnl == -1.0
+
+
+def test_render_text_and_html_include_season_reminder() -> None:
+    from html import escape
+
+    rep = parlay_picks.ParlayReport(
+        day="2026-12-28",
+        total_games=12,
+        split_day_night=False,
+        legs=(),
+        tickets=(),
+    )
+    txt = parlay_picks.render_text(rep)
+    html = parlay_picks.render_html(rep)
+    assert parlay_picks.SEASON_REMINDER_TITLE in txt
+    assert escape(parlay_picks.SEASON_REMINDER_TITLE) in html
+    for heading, _ in parlay_picks.SEASON_REMINDER:
+        assert heading in txt
+        assert escape(heading) in html
+
