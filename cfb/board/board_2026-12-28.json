@@ -1,0 +1,86 @@
+{
+  "Army @ Virginia Tech|game_ats|Army": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.502184774876174
+  },
+  "Army @ Virginia Tech|game_ats|Virginia Tech": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.4978152251238261
+  },
+  "Army @ Virginia Tech|game_ml|Army": {
+    "american": -178.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6215502928679336
+  },
+  "Army @ Virginia Tech|game_ml|Virginia Tech": {
+    "american": 160.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.3784497071320665
+  },
+  "Army @ Virginia Tech|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.5,
+    "no_vig_prob": 0.5046915186280598
+  },
+  "Army @ Virginia Tech|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.5,
+    "no_vig_prob": 0.4953084813719403
+  },
+  "Duke @ Arizona|game_ats|Arizona": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -10.0,
+    "no_vig_prob": 0.5055539282808037
+  },
+  "Duke @ Arizona|game_ats|Duke": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 10.0,
+    "no_vig_prob": 0.4944460717191964
+  },
+  "Duke @ Arizona|game_ml|Arizona": {
+    "american": -360.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7581832287902738
+  },
+  "Duke @ Arizona|game_ml|Duke": {
+    "american": 325.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.2418167712097263
+  },
+  "Duke @ Arizona|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.503352875085207
+  },
+  "Duke @ Arizona|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.4966471249147931
+  }
+}
