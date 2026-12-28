@@ -1,0 +1,80 @@
+{
+  "BUF": {
+    "name": "Colten Ellis",
+    "player_id": 8481551,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CAR": {
+    "name": "Pyotr Kochetkov",
+    "player_id": 8481611,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "Michal Postava",
+    "player_id": 8485545,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "EDM": {
+    "name": "Tristan Jarry",
+    "player_id": 8477465,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "FLA": {
+    "name": "Jacob Markstrom",
+    "player_id": 8474593,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "LAK": {
+    "name": "Anton Forsberg",
+    "player_id": 8476341,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MIN": {
+    "name": "Filip Gustavsson",
+    "player_id": 8479406,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "NSH": {
+    "name": "Juuse Saros",
+    "player_id": 8477424,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SJS": {
+    "name": "Alex Nedeljkovic",
+    "player_id": 8477968,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TBL": {
+    "name": "Andrei Vasilevskiy",
+    "player_id": 8476883,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "VGK": {
+    "name": "Carter Hart",
+    "player_id": 8479394,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WPG": {
+    "name": "Stuart Skinner",
+    "player_id": 8479973,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WSH": {
+    "name": "Logan Thompson",
+    "player_id": 8480313,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
