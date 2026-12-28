@@ -1,0 +1,86 @@
+{
+  "Army @ Virginia Tech|game_ats|Army": {
+    "american": -105.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T19:00:00Z",
+    "line": -6.0,
+    "no_vig_prob": 0.500726230155875
+  },
+  "Army @ Virginia Tech|game_ats|Virginia Tech": {
+    "american": 102.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T19:00:00Z",
+    "line": 6.0,
+    "no_vig_prob": 0.4992737698441249
+  },
+  "Army @ Virginia Tech|game_ml|Army": {
+    "american": -225.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T19:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.6797830282940585
+  },
+  "Army @ Virginia Tech|game_ml|Virginia Tech": {
+    "american": 215.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T19:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.32021697170594154
+  },
+  "Army @ Virginia Tech|game_total|Over": {
+    "american": 105.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T19:00:00Z",
+    "line": 38.5,
+    "no_vig_prob": 0.49493497063924047
+  },
+  "Army @ Virginia Tech|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T19:00:00Z",
+    "line": 38.5,
+    "no_vig_prob": 0.5050650293607595
+  },
+  "Duke @ Arizona|game_ats|Arizona": {
+    "american": -106.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T22:00:00Z",
+    "line": -12.5,
+    "no_vig_prob": 0.49990233207671025
+  },
+  "Duke @ Arizona|game_ats|Duke": {
+    "american": -106.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T22:00:00Z",
+    "line": 12.5,
+    "no_vig_prob": 0.5000976679232898
+  },
+  "Duke @ Arizona|game_ml|Arizona": {
+    "american": -420.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T22:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.7892091335413267
+  },
+  "Duke @ Arizona|game_ml|Duke": {
+    "american": 420.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T22:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.2107908664586733
+  },
+  "Duke @ Arizona|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T22:00:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.5046240972927907
+  },
+  "Duke @ Arizona|game_total|Under": {
+    "american": -105.0,
+    "captured_at": "2026-12-28T18:45:53Z",
+    "kickoff_utc": "2026-12-28T22:00:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.4953759027072094
+  }
+}
