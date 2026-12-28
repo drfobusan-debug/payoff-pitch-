@@ -73,6 +73,14 @@ SEASON_REMINDER: tuple[tuple[str, str], ...] = (
         "conference play where home-court advantage is cleaner.",
     ),
     (
+        "Team screens: do not fade hot ATS (z > 2) poor-process teams",
+        "Walk-forward across 2,131 games, fading z >= 2.0 ATS teams with poor defensive process SD "
+        "(score_sd <= -0.5) lost badly (-52.7%, e.g. Mississippi Valley St. went 6-1 ATS vs huge "
+        "spreads because books already price bad process into inflated lines). Neither poor-process "
+        "nor 3P-luck fades on z > 2 teams are profitable; if anything, hot ATS + good process "
+        "(score_sd >= +0.5) teams are the ones getting market-taxed (watch only, small sample).",
+    ),
+    (
         "Execution & live-totals note",
         "On low-vig exchanges (e.g. Novig), post maker limit orders — especially on thin Torvik >200 "
         "books — rather than crossing wide spreads. Skip live halftime carry-over totals: archived "
