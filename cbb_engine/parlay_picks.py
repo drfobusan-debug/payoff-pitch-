@@ -42,6 +42,44 @@ NOTE = (
     "paired with positive-ROI bands. Stale lines move fast — verify each number before placing."
 )
 
+SEASON_REMINDER_TITLE = "Season-to-date band & conference-play reminder (2026-27)"
+SEASON_REMINDER: tuple[tuple[str, str], ...] = (
+    (
+        "Price + structure are both required",
+        "Through Dec 27 (52 slates, 27,283 rows), bands alone lost (-3.7% singles / -5.1% parlays) "
+        "and +CLV alone was flat (+0.3% / -0.1%); only Band + Close EV > 0 turned positive "
+        "(+7.9% singles, +31.9% 2-pick parlays, both front-loaded and still in research/probation). "
+        "Skip any leg if the pre-tip number has already moved past sharp consensus.",
+    ),
+    (
+        "Power vs. mid-major (fav 10-29.5) Under (+14.1%, clean OOS +12.2%)",
+        "Strongest band of the season, driven by late-game buy-game benching and no intentional fouling. "
+        "Volume drops near zero during Jan-Feb conference play and returns in March Madness, where "
+        "starters stay in and trailing dogs foul — treat NCAA Tournament games as a separate regime.",
+    ),
+    (
+        "Conference game Over (+13.6% actual / +17.5% no-vig)",
+        "Faces heavy volume and expected regression toward 0% to +3% as books calibrate conference priors; "
+        "judge it on its clean-start tracker (from 2026-12-19) rather than full-season numbers.",
+    ),
+    (
+        "Weak-game dog (both Torvik >200, +10.1%) & Slow-game (<68.4 poss) home dog (+9.9%)",
+        "Best winter staying power inside low/mid-major conference schedules; expect cooling from ~+10% "
+        "toward +3% to +6% no-vig as conference priors tighten.",
+    ),
+    (
+        "Broad underdog bands (Away dog +1.3%, Non-conf dog +1.1%)",
+        "Beat no-vig fair (+5% to +6%) but live on razor-thin margins at -110 and likely compress in "
+        "conference play where home-court advantage is cleaner.",
+    ),
+    (
+        "Execution & live-totals note",
+        "On low-vig exchanges (e.g. Novig), post maker limit orders — especially on thin Torvik >200 "
+        "books — rather than crossing wide spreads. Skip live halftime carry-over totals: archived "
+        "halftime lines (1,594 games) already price +5.5% carry-over and charge 5%-7% live vig.",
+    ),
+)
+
 
 @dataclass(frozen=True)
 class SharpSnapshot:
@@ -510,6 +548,9 @@ def render_text(rep: ParlayReport) -> str:
                 f"{side} ({leg.american:+.0f} {_book_label(leg.book)}; sharp {leg.sharp_line:g}; +{leg.line_edge:g} pt)"
             )
             lines.append(f"    {leg.blurb}")
+    lines.extend(["", f"== {SEASON_REMINDER_TITLE} =="])
+    for heading, body in SEASON_REMINDER:
+        lines.append(f"  - {heading}: {body}")
     return "\n".join(lines)
 
 
@@ -580,6 +621,10 @@ def render_html(rep: ParlayReport) -> str:
                 f"<td>{escape(leg.blurb)}</td></tr>"
             )
         parts.append("</table>")
+    parts.append(f"<h2>{escape(SEASON_REMINDER_TITLE)}</h2><div class='card'><ul>")
+    for heading, body in SEASON_REMINDER:
+        parts.append(f"<li><b>{escape(heading)}:</b> {escape(body)}</li>")
+    parts.append("</ul></div>")
     parts.append("</body></html>")
     return "".join(parts)
 
