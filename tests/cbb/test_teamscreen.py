@@ -179,3 +179,51 @@ def test_season_reads_set_each_screen_and_the_pool_against_the_no_vig_baseline()
     # A -110 side at a 50% no-vig chance expects to lose the vig.
     assert abs(best.market_units - (0.5 * 100 / 110 - 0.5)) < 1e-9
     assert abs(best.excess - (100 / 110 - best.market_units)) < 1e-9
+
+
+def test_process_bands_grade_and_render_good_vs_poor_process() -> None:
+    # Build 5 prior days where HotGood, HotPoor, and HotMid all crush the spread (+10 each game)
+    # against unranked opponents so all three exceed z >= 1.5 before 2026-12-28.
+    games: list[GameResult] = []
+    for i in range(1, 6):
+        day = f"2026-12-2{i}"
+        for idx, team in enumerate(("HotGood", "HotPoor", "HotMid")):
+            games.append(_game(f"e_{team}_{i}", day, team, f"Opp{idx}_{i}", 82, 70, -2.0, 145.0))
+        games.append(_game(f"e_ctrl_{i}", day, "CtrlA", "CtrlB", 68, 72, 0.0, 145.0))
+
+    # Clean-start day 2026-12-28: fading HotGood wins (away +5.5 covers), fading HotPoor loses, HotMid skipped
+    games.append(_game("final_HotGood", "2026-12-28", "HotGood", "Fader_Good", 75, 72, -5.5, 145.0))
+    games.append(_game("final_HotPoor", "2026-12-28", "HotPoor", "Fader_Poor", 82, 70, -5.5, 145.0))
+    games.append(_game("final_HotMid", "2026-12-28", "HotMid", "Fader_Mid", 75, 72, -5.5, 145.0))
+
+    proc = {"HotGood": 0.95, "HotPoor": -1.40, "HotMid": 0.10}
+    reads = teamscreen.process_band_reads(games, lambda _d: {}, lambda _d: proc, clean_start="2026-12-28")
+    by_key = {b.key: (sr, cr) for b, sr, cr in reads}
+
+    assert by_key["good"][1].n == 1
+    assert abs(by_key["good"][1].units - 100 / 110) < 1e-9
+    assert by_key["poor"][1].n == 1
+    assert by_key["poor"][1].units == -1.0
+
+    # Today's picks include HotGood and HotPoor fades (monitoring opponent ATS) and skip HotMid
+    ats_reads = teamscreen.read(games, "game_ats", {}, "2026-12-28")
+    ats_flags = teamscreen.flagged(ats_reads, SCREENS[0], teamscreen.Z_BAR)
+    today_rows = [
+        _row("t1", "game_ats", "away", 4.5, "", day="2026-12-28", tip="2026-12-29T00:00:00Z"),
+        _row("t2", "game_ats", "away", 18.5, "", day="2026-12-28", tip="2026-12-29T01:00:00Z"),
+        _row("t3", "game_ats", "away", 3.5, "", day="2026-12-28", tip="2026-12-29T02:00:00Z"),
+    ]
+    tv_teams = {"t1": ("HotGood", "Opp1"), "t2": ("HotPoor", "Opp2"), "t3": ("HotMid", "Opp3")}
+    today_picks = teamscreen.process_band_picks("2026-12-28", today_rows, tv_teams, ats_flags, proc)
+    assert [pp.pick.away for pp in today_picks["good"]] == ["Opp1"]
+    assert [pp.pick.away for pp in today_picks["poor"]] == ["Opp2"]
+
+    txt = teamscreen.render_process_bands_text(reads, today_picks)
+    html = teamscreen.render_process_bands_html(reads, today_picks)
+    assert "Hot ATS x Defensive Process SD Monitored Bands" in txt
+    assert "Fade hot ATS (z >= 1.5) + good process" in txt
+    assert "Fade hot ATS (z >= 1.5) + poor process" in txt
+    assert "Opp1 +4.5" in txt and "Opp2 +18.5" in txt
+    assert "Hot ATS &times; Defensive Process SD Monitored Bands" in html
+    assert "Opp1 +4.5" in html and "Opp2 +18.5" in html
+
