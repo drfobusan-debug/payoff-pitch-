@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104831",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "b958eb0a7d04e5c80e001358929d6a2250ce11a6",
+ "picks": [
+  {
+   "pick_id": "db523f9a8fec",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104831",
+   "episode_title": "College Basketball Picks for Monday, December 28 from Adam Burke",
+   "published": "2026-12-28T18:11:32+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Jackson State",
+   "opponent": "Ole Miss Rebels",
+   "side": null,
+   "line": 33.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Jackson State +33.5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-monday-december-28-from-adam-burke/",
+   "description": "Jackson State +33.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
