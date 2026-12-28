@@ -1078,15 +1078,39 @@ def cmd_screens(args: argparse.Namespace) -> int:
     )
     watches = _band_watches(root, rows, today, teams, day)
     combo_path = torvik.as_of(data_dir(), "game_logs", day).path
-    combo_ranking = bands.def_combo(bands.parse_logs(teamstats.read_logs(combo_path)), day) if combo_path else []
+    combo_logs = bands.parse_logs(teamstats.read_logs(combo_path)) if combo_path else []
+    combo_ranking = bands.def_combo(combo_logs, day) if combo_logs else []
+    proc_reads: list[tuple[teamscreen.ProcessBand, bands.BandRead, bands.BandRead]] = []
+    proc_picks: dict[str, list[teamscreen.ProcessPick]] = {}
+    if combo_logs:
+        proc_cache: dict[str, dict[str, float]] = {}
+
+        def process_on(d_str: str) -> dict[str, float]:
+            if d_str not in proc_cache:
+                proc_cache[d_str] = {
+                    dc.team: dc.score_sd for dc in bands.def_combo(combo_logs, Date.fromisoformat(d_str))
+                }
+            return proc_cache[d_str]
+
+        proc_reads = teamscreen.process_band_reads(games, rank_on, process_on, z_bar=args.z)
+        proc_picks = teamscreen.process_band_picks(
+            day.isoformat(),
+            today,
+            tv_teams,
+            flags.get(teamscreen.SCREENS[0], {}),
+            {dc.team: dc.score_sd for dc in combo_ranking},
+        )
     text = teamscreen.render_text(rep)
+    if proc_reads:
+        text += "\n\n" + teamscreen.render_process_bands_text(proc_reads, proc_picks)
     if watches is not None:
         text += "\n\n" + bandwatch.render_text(watches)
     if combo_ranking:
         text += "\n\n" + bandwatch.render_def_combo_text(combo_ranking, rep.playing)
     (out_dir / f"{day.isoformat()}.txt").write_text(text)
     extra_html = (
-        (bandwatch.render_html(watches) if watches is not None else "")
+        (teamscreen.render_process_bands_html(proc_reads, proc_picks) if proc_reads else "")
+        + (bandwatch.render_html(watches) if watches is not None else "")
         + bandwatch.render_def_combo_html(combo_ranking, rep.playing)
     )
     page = teamscreen.render_html(rep, extra_html)

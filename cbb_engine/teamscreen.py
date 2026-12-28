@@ -27,6 +27,8 @@ from engine_runtime import ledger
 Z_BAR = 1.5
 MIN_GAMES = 5
 START = "2026-11-30"
+PROCESS_BAND_START = "2026-12-28"
+PROCESS_SD_CUT = 0.5
 NIGHT_HOUR = 18
 # A tip before 03:00 ET belongs to the previous evening's slate.
 EVENING_SHIFT = timedelta(hours=3)
@@ -549,13 +551,272 @@ def render_html(rep: Report, extra: str = "") -> str:
     return "".join(parts)
 
 
+@dataclass(frozen=True)
+class ProcessBand:
+    """Graded-only fade band pairing the hot-ATS screen (z >= z_bar) with defensive process SD."""
+
+    name: str
+    key: str  # "good" | "poor"
+    sign: int  # +1 => score_sd >= +cut; -1 => score_sd <= -cut
+    note: str
+
+
+PROCESS_BANDS: tuple[ProcessBand, ...] = (
+    ProcessBand(
+        "Fade hot ATS (z >= 1.5) + good process (score_sd >= +0.5)",
+        "good",
+        +1,
+        "Primary lead: hot ATS + strong visible defense can get market-taxed (fade the team ATS).",
+    ),
+    ProcessBand(
+        "Fade hot ATS (z >= 1.5) + poor process (score_sd <= -0.5)",
+        "poor",
+        -1,
+        "Control / warning: books already price poor process into huge spreads (fade lost badly so far).",
+    ),
+)
+
+_BEST_ATS_SCREEN = SCREENS[0]
+_FADE_ATS_SCREEN = Screen("Fade hot ATS", "game_ats", +1, "opponent")
+
+
+@dataclass(frozen=True)
+class ProcessPick:
+    band: ProcessBand
+    pick: Pick
+    score_sd: float
+
+
+def _matches_process(band: ProcessBand, score_sd: float | None, cut: float = PROCESS_SD_CUT) -> bool:
+    if score_sd is None:
+        return False
+    return score_sd >= cut if band.sign > 0 else score_sd <= -cut
+
+
+def process_band_reads(
+    games: Sequence[GameResult],
+    rank_on: Callable[[str], Mapping[str, int]],
+    process_on: Callable[[str], Mapping[str, float]],
+    *,
+    z_bar: float = Z_BAR,
+    start: str = START,
+    clean_start: str = PROCESS_BAND_START,
+    cut: float = PROCESS_SD_CUT,
+) -> list[tuple[ProcessBand, BandRead, BandRead]]:
+    """Walk-forward BandRead (season-to-date and clean-start) for each Hot-ATS x Process-SD fade band."""
+    season_gs: dict[str, list[Graded]] = {b.key: [] for b in PROCESS_BANDS}
+    clean_gs: dict[str, list[Graded]] = {b.key: [] for b in PROCESS_BANDS}
+    floor = min(start, clean_start)
+    for day in sorted({g.day for g in games if g.day >= floor}):
+        reads = read(games, "game_ats", rank_on(day), day)
+        flag = flagged(reads, _BEST_ATS_SCREEN, z_bar)
+        if not flag:
+            continue
+        proc = process_on(day)
+        for g in (x for x in games if x.day == day):
+            for band in PROCESS_BANDS:
+                sides: set[str] = set()
+                for team_side, team in (("home", g.home), ("away", g.away)):
+                    if team not in flag or not _matches_process(band, proc.get(team), cut):
+                        continue
+                    opp_side = "away" if team_side == "home" else "home"
+                    if opp_side in sides:
+                        continue
+                    r = g.rows.get(("game_ats", opp_side))
+                    if r is None or r.outcome not in ("win", "loss", "push"):
+                        continue
+                    sides.add(opp_side)
+                    gr = Graded(
+                        _FADE_ATS_SCREEN,
+                        day,
+                        team,
+                        g.event_id,
+                        g.night,
+                        r.outcome,
+                        r.pnl or 0.0,
+                        market_expected(r),
+                        opp_side,
+                    )
+                    if day >= start:
+                        season_gs[band.key].append(gr)
+                    if day >= clean_start:
+                        clean_gs[band.key].append(gr)
+
+    def _to_read(name: str, gs: Sequence[Graded]) -> BandRead:
+        gs = sorted(gs, key=lambda g: (g.day, g.event_id))
+        by_game: dict[tuple[str, str], list[float]] = {}
+        for g in gs:
+            by_game.setdefault((g.day, g.event_id), [0.0, 0.0])
+            by_game[(g.day, g.event_id)][0] += g.pnl
+            by_game[(g.day, g.event_id)][1] += g.expected
+        return BandRead(
+            name,
+            [g.pnl for g in gs],
+            [v[0] for v in by_game.values()],
+            [g.expected for g in gs],
+            [v[1] for v in by_game.values()],
+        )
+
+    return [
+        (
+            b,
+            _to_read(b.name, season_gs[b.key]),
+            _to_read(f"{b.name}, from {clean_start} (clean start)", clean_gs[b.key]),
+        )
+        for b in PROCESS_BANDS
+    ]
+
+
+def process_band_picks(
+    day: str,
+    rows: Iterable[ledger.Row],
+    teams: Mapping[str, tuple[str, str]],
+    ats_flags: Mapping[str, TeamRead],
+    process_today: Mapping[str, float],
+    *,
+    cut: float = PROCESS_SD_CUT,
+) -> dict[str, list[ProcessPick]]:
+    """Today's games matching each Hot-ATS x Process-SD fade band (monitoring the opponent ATS)."""
+    out: dict[str, list[ProcessPick]] = {b.key: [] for b in PROCESS_BANDS}
+    if not ats_flags or not process_today:
+        return out
+    rows = list(rows)
+    quotes = card_rows(rows)
+    dks = dk_rows(rows, quotes)
+    events = {(eid, r.tip_utc) for (eid, _, _), r in quotes.items()}
+    for eid, tip in sorted(events, key=lambda e: (e[1], e[0])):
+        when = evening(tip)
+        if when is None or when[0] != day or eid not in teams:
+            continue
+        home, away = teams[eid]
+        for band in PROCESS_BANDS:
+            for team_side, team in (("home", home), ("away", away)):
+                if team not in ats_flags:
+                    continue
+                sd = process_today.get(team)
+                if not _matches_process(band, sd, cut) or sd is None:
+                    continue
+                opp_side = "away" if team_side == "home" else "home"
+                q = quotes.get((eid, "game_ats", opp_side))
+                if q is None or any(pp.pick.event_id == eid and pp.pick.side == opp_side for pp in out[band.key]):
+                    continue
+                p = Pick(
+                    _FADE_ATS_SCREEN,
+                    ats_flags[team],
+                    eid,
+                    tip,
+                    when[1],
+                    home,
+                    away,
+                    opp_side,
+                    q.line,
+                    q.american,
+                    q.book,
+                    dks.get((eid, "game_ats", opp_side)),
+                    q.p_fair,
+                )
+                out[band.key].append(ProcessPick(band, p, sd))
+    return out
+
+
+def _band_summary(r: BandRead) -> str:
+    if r.n == 0:
+        return f"0-0 (0.0u; {r.verdict})"
+    return f"{r.record} ({r.units:+.1f}u, {r.roi * 100:+.1f}% ROI, excess {r.excess:+.1f} ± {r.se:.1f}u; {r.verdict})"
+
+
+def render_process_bands_text(
+    reads: Sequence[tuple[ProcessBand, BandRead, BandRead]],
+    today_picks: Mapping[str, Sequence[ProcessPick]],
+    *,
+    start: str = START,
+    clean_start: str = PROCESS_BAND_START,
+) -> str:
+    lines = [
+        "== Hot ATS x Defensive Process SD Monitored Bands (graded only, flat 1u) ==",
+        "Walk-forward fade of Best-ATS flagged teams split by SOS-adjusted defensive process SD (DRB% + 3P-rate D).",
+    ]
+    for band, season_r, clean_r in reads:
+        lines.append(f"\n  {band.name}")
+        lines.append(f"    {band.note}")
+        lines.append(f"    since {start}: {_band_summary(season_r)}")
+        lines.append(f"    clean start ({clean_start}): {_band_summary(clean_r)}")
+        mine = today_picks.get(band.key, ())
+        if mine:
+            lines.append("    Today:")
+            for pp in mine:
+                p = pp.pick
+                lines.append(
+                    f"      {_tip_et(p.tip_utc):>8}{' *' if p.night else '  '} {p.away} @ {p.home}: "
+                    f"{_side_label(p)} ({_american(p.american)}, {p.book}; DK {dk_label(p.dk, p)}; "
+                    f"fair {fair_label(p.p_fair)})  [fade {p.team.team}: z {p.team.z:+.1f}, process SD {pp.score_sd:+.2f}]"
+                )
+        else:
+            lines.append("    Today: no games")
+    return "\n".join(lines)
+
+
+def render_process_bands_html(
+    reads: Sequence[tuple[ProcessBand, BandRead, BandRead]],
+    today_picks: Mapping[str, Sequence[ProcessPick]],
+    *,
+    start: str = START,
+    clean_start: str = PROCESS_BAND_START,
+) -> str:
+    from html import escape
+
+    parts = [
+        "<h2>Hot ATS &times; Defensive Process SD Monitored Bands (graded only)</h2>",
+        "<p>Walk-forward fade of Best-ATS flagged teams split by SOS-adjusted defensive process SD "
+        "(DRB% + 3P-rate D). Graded only, flat 1u; called at 150 games and 2 SE.</p>",
+        "<table><tr><th>Band</th><th>Window</th><th>n</th><th>W-L</th><th>Units</th><th>ROI</th>"
+        "<th>Excess vs no-vig</th><th>Verdict</th></tr>",
+    ]
+    for band, season_r, clean_r in reads:
+        for label, r in ((f"since {start}", season_r), (f"clean ({clean_start})", clean_r)):
+            parts.append(
+                f"<tr><td>{escape(band.name)}</td><td>{escape(label)}</td><td>{r.n}</td>"
+                f"<td>{escape(r.record)}</td><td>{r.units:+.1f}</td>"
+                f"<td>{r.roi * 100:+.1f}%</td>"
+                f"<td>{r.excess:+.1f} &plusmn; {r.se:.1f}</td>"
+                f"<td>{escape(r.verdict)}</td></tr>"
+            )
+    parts.append("</table>")
+    for band, _, _ in reads:
+        mine = today_picks.get(band.key, ())
+        parts.append(f"<h3>{escape(band.name)} — Today</h3><p><i>{escape(band.note)}</i></p>")
+        if mine:
+            parts.append(
+                "<table><tr><th>Tip (ET)</th><th>Night</th><th>Game</th><th>Monitored fade</th>"
+                "<th>Price</th><th>DK</th><th>No-vig fair</th><th>Faded team</th><th>z</th><th>Process SD</th></tr>"
+            )
+            for pp in mine:
+                p = pp.pick
+                parts.append(
+                    f"<tr><td>{_tip_et(p.tip_utc)}</td><td>{'yes' if p.night else ''}</td>"
+                    f"<td>{escape(p.away)} @ {escape(p.home)}</td><td>{escape(_side_label(p))}</td>"
+                    f"<td>{_american(p.american)} {escape(p.book)}</td><td>{escape(dk_label(p.dk, p))}</td>"
+                    f"<td>{fair_label(p.p_fair)}</td><td>{escape(p.team.team)}</td>"
+                    f"<td>{p.team.z:+.1f}</td><td>{pp.score_sd:+.2f}</td></tr>"
+                )
+            parts.append("</table>")
+        else:
+            parts.append("<p>No games today.</p>")
+    return "".join(parts)
+
+
 __all__ = [
     "ALL_SCREENS",
     "DK",
     "GameResult",
     "Graded",
     "MARKETS",
+    "PROCESS_BANDS",
+    "PROCESS_BAND_START",
+    "PROCESS_SD_CUT",
     "Pick",
+    "ProcessBand",
+    "ProcessPick",
     "Report",
     "SCREENS",
     "Screen",
@@ -570,8 +831,12 @@ __all__ = [
     "forward",
     "picks",
     "playing",
+    "process_band_picks",
+    "process_band_reads",
     "read",
     "render_html",
+    "render_process_bands_html",
+    "render_process_bands_text",
     "render_text",
     "season_reads",
     "tier",
