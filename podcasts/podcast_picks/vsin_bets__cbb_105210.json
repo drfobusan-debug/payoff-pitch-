@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105210",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "ac59f81e83ef9f628bd8573bc5f90e300314213d",
+ "picks": [
+  {
+   "pick_id": "fbd65df3a321",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105210",
+   "episode_title": "San Diego State vs. UCLA Basketball Prediction: Tuesday, December 29, 2026",
+   "published": "2026-12-29T05:27:21+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "San Diego State",
+   "opponent": "UCLA",
+   "side": "under",
+   "line": 148.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 148.5",
+   "reason": "https://vsin.com/college-basketball/san-diego-state-vs-ucla-basketball-prediction-tuesday-december-29-2026/",
+   "description": "Under 148.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
