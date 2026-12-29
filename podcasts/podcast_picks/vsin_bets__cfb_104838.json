@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104838",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "dfb1e71efdbc8a403cd7b83d73a5ffe092a27a5f",
+ "picks": [
+  {
+   "pick_id": "f6355b7faf6d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104838",
+   "episode_title": "Louisville vs. Auburn Prediction: Gator Bowl December 30, 2026",
+   "published": "2026-12-28T18:31:34+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Louisville",
+   "opponent": "Auburn",
+   "side": null,
+   "line": 10.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Louisville +10.5",
+   "reason": "https://vsin.com/college-football/louisville-vs-auburn-prediction-gator-bowl-december-30-2026/",
+   "description": "Louisville +10.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

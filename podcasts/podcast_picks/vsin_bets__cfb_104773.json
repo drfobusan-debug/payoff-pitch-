@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-104773",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "d11406b538ab2a2f4a2cbd8a36ef46c75a1bd8b8",
+ "picks": [
+  {
+   "pick_id": "594f93daa4c1",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-104773",
+   "episode_title": "East Carolina vs. South Carolina Prediction: Birmingham Bowl December 29, 2026",
+   "published": "2026-12-28T01:08:21+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "East Carolina",
+   "opponent": "South Carolina",
+   "side": "under",
+   "line": 47.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 47",
+   "reason": "https://vsin.com/college-football/east-carolina-vs-south-carolina-prediction-birmingham-bowl-december-29-2026/",
+   "description": "Under 47",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
