@@ -1,0 +1,128 @@
+{
+  "East Carolina @ South Carolina|game_ats|East Carolina": {
+    "american": 111.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T19:00:00Z",
+    "line": 13.5,
+    "no_vig_prob": 0.47183394989256366
+  },
+  "East Carolina @ South Carolina|game_ats|South Carolina": {
+    "american": -113.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T19:00:00Z",
+    "line": -13.5,
+    "no_vig_prob": 0.5281660501074364
+  },
+  "East Carolina @ South Carolina|game_ml|East Carolina": {
+    "american": 545.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T19:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.15424996820184314
+  },
+  "East Carolina @ South Carolina|game_ml|South Carolina": {
+    "american": -567.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T19:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.8457500317981569
+  },
+  "East Carolina @ South Carolina|game_total|Over": {
+    "american": 104.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T19:00:00Z",
+    "line": 47.5,
+    "no_vig_prob": 0.48787419477074645
+  },
+  "East Carolina @ South Carolina|game_total|Under": {
+    "american": -106.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T19:00:00Z",
+    "line": 47.5,
+    "no_vig_prob": 0.5121258052292534
+  },
+  "Houston @ Oregon|game_ats|Houston": {
+    "american": -102.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-30T02:00:00Z",
+    "line": 4.5,
+    "no_vig_prob": 0.5024630541871922
+  },
+  "Houston @ Oregon|game_ats|Oregon": {
+    "american": 100.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-30T02:00:00Z",
+    "line": -4.5,
+    "no_vig_prob": 0.4975369458128079
+  },
+  "Houston @ Oregon|game_ml|Houston": {
+    "american": 178.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-30T02:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.3578861871160972
+  },
+  "Houston @ Oregon|game_ml|Oregon": {
+    "american": -182.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-30T02:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.6421138128839027
+  },
+  "Houston @ Oregon|game_total|Over": {
+    "american": -102.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-30T02:00:00Z",
+    "line": 60.5,
+    "no_vig_prob": 0.4976085708819591
+  },
+  "Houston @ Oregon|game_total|Under": {
+    "american": -104.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-30T02:00:00Z",
+    "line": 60.5,
+    "no_vig_prob": 0.5023914291180409
+  },
+  "Oklahoma State @ Clemson|game_ats|Clemson": {
+    "american": 113.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T22:30:00Z",
+    "line": -3.5,
+    "no_vig_prob": 0.4654554814354047
+  },
+  "Oklahoma State @ Clemson|game_ats|Oklahoma State": {
+    "american": -117.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T22:30:00Z",
+    "line": 3.5,
+    "no_vig_prob": 0.5345445185645954
+  },
+  "Oklahoma State @ Clemson|game_ml|Clemson": {
+    "american": -144.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T22:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.5871683811586356
+  },
+  "Oklahoma State @ Clemson|game_ml|Oklahoma State": {
+    "american": 141.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T22:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.4128316188413644
+  },
+  "Oklahoma State @ Clemson|game_total|Over": {
+    "american": -104.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T22:30:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.5073415765069552
+  },
+  "Oklahoma State @ Clemson|game_total|Under": {
+    "american": 102.0,
+    "captured_at": "2026-12-29T14:02:21Z",
+    "kickoff_utc": "2026-12-29T22:30:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.49265842349304484
+  }
+}
