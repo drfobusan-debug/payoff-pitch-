@@ -519,6 +519,11 @@ def test_cmd_picks_attaches_singles_pdf(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(cli.email, "send", _fake_send)
     monkeypatch.setattr(cli, "load_config", lambda: object())
 
+    # Pre-seed a stale pre-card PDF to verify cmd_picks refreshes it from the current slate.
+    stale_dir = tmp_path / "data" / "singles"
+    stale_dir.mkdir(parents=True, exist_ok=True)
+    (stale_dir / "CBB_Singles_2026-12-14.pdf").write_bytes(b"STALE")
+
     args = cli.build_parser().parse_args(["picks", "--date", "2026-12-14", "--email", "--no-sync"])
     assert cli.cmd_picks(args) == 0
     assert len(sent_calls) == 1

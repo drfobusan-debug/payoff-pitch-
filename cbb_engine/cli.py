@@ -955,26 +955,24 @@ def cmd_picks(args: argparse.Namespace) -> int:
     singles_dir = data_dir() / "singles"
     singles_dir.mkdir(parents=True, exist_ok=True)
     singles_pdf = singles_dir / f"CBB_Singles_{day.isoformat()}.pdf"
-    if not singles_pdf.exists() or args.force:
-        try:
-            singles_rep = dailypicks.build_singles(
-                day.isoformat(),
-                watches,
-                openers=openers,
-                day_quotes=day_q,
-                injuries=listed_inj,
-                prior_injuries=prior_inj,
-                players=players,
-            )
-            dailypicks.save_singles(singles_rep, data_dir())
-            (singles_dir / f"{day.isoformat()}.txt").write_text(
-                dailypicks.render_singles_text(singles_rep)
-            )
-            singles_pdf.write_bytes(pdf.render_pdf(dailypicks.render_singles_html(singles_rep)))
-        except Exception:
-            log.warning("CBB singles PDF failed; sending research parlays without it", exc_info=True)
-    if singles_pdf.exists():
+    try:
+        singles_rep = dailypicks.build_singles(
+            day.isoformat(),
+            watches,
+            openers=openers,
+            day_quotes=day_q,
+            injuries=listed_inj,
+            prior_injuries=prior_inj,
+            players=players,
+        )
+        dailypicks.save_singles(singles_rep, data_dir())
+        (singles_dir / f"{day.isoformat()}.txt").write_text(
+            dailypicks.render_singles_text(singles_rep)
+        )
+        singles_pdf.write_bytes(pdf.render_pdf(dailypicks.render_singles_html(singles_rep)))
         paths["singles_pdf"] = singles_pdf
+    except Exception:
+        log.warning("CBB singles PDF failed; sending research parlays without it", exc_info=True)
     if args.email and not dry_run():
         print(f"emailed {email.send(load_config(), subject=rep.subject, text=text, paths=paths, to=args.to)}")
         sent.write_text(datetime.now(timezone.utc).isoformat())
