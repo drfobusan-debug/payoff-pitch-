@@ -48,9 +48,9 @@
     "status": "probable"
   },
   "MTL": {
-    "name": "Jacob Fowler",
-    "player_id": 8484170,
-    "source": "rotowire",
+    "name": "Jakub Dobes",
+    "player_id": 8482487,
+    "source": "dailyfaceoff",
     "status": "probable"
   },
   "NJD": {
@@ -66,16 +66,16 @@
     "status": "probable"
   },
   "NYR": {
-    "name": "Joonas Korpisalo",
-    "player_id": 8476914,
+    "name": "Dylan Garand",
+    "player_id": 8482193,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "OTT": {
     "name": "Linus Ullmark",
     "player_id": 8476999,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "PHI": {
     "name": "Dan Vladar",
@@ -84,10 +84,10 @@
     "status": "probable"
   },
   "PIT": {
-    "name": "Arturs Silovs",
-    "player_id": 8481668,
+    "name": "Sergei Murashov",
+    "player_id": 8483703,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "SEA": {
     "name": "Philipp Grubauer",
@@ -108,10 +108,10 @@
     "status": "probable"
   },
   "TBL": {
-    "name": "Dennis Hildeby",
-    "player_id": 8483710,
+    "name": "Andrei Vasilevskiy",
+    "player_id": 8476883,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "TOR": {
     "name": "Anthony Stolarz",
