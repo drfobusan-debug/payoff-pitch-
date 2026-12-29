@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-29T23:25:33Z,2026-12-29,0fbfb5212bfa372cab98c23f8177d015,SAS @ MEM,ml_move,home ml 0.407 -> 0.376,0.407,0.376
+2026-12-29T23:25:33Z,2026-12-29,0fbfb5212bfa372cab98c23f8177d015,SAS @ MEM,spread_move,home spread 3.5 -> 4.5,3.5,4.5
