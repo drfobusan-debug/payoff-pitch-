@@ -488,3 +488,43 @@ def test_singles_empty_report_and_cli_parser() -> None:
     args = cli.build_parser().parse_args(["singles", "--date", "2026-12-14", "--email", "--no-sync"])
     assert args.func is cli.cmd_singles
     assert args.date == "2026-12-14" and args.email is True and args.no_sync is True
+
+
+def test_cmd_picks_attaches_singles_pdf(tmp_path: Path, monkeypatch) -> None:
+    from cbb_engine import cli
+
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
+    row = _card("g1", "game_total", "under", 140.5, tip="2026-12-14T20:00:00Z")
+    watches = [_watch(called_under.name, row, read=called_under, away="A1", home="H1")]
+
+    monkeypatch.setenv("CBBE_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ENGINE_RUNTIME_DIR", str(tmp_path / "runtime"))
+    monkeypatch.setenv("CBBE_DRY_RUN", "0")
+
+    monkeypatch.setattr(cli.ledger, "record", lambda root, sport, day: {("g1", "game_total", "under"): row})
+    monkeypatch.setattr(cli, "_screen_season", lambda root, day, through=False: ([], {}, lambda d: {}))
+    monkeypatch.setattr(cli, "_band_watches", lambda root, rows, today, teams, day: watches)
+    monkeypatch.setattr(cli.quotes, "read_day", lambda root, sport, day: [])
+    monkeypatch.setattr(cli.bands, "openers", lambda day_q: {"g1": {("game_total", "under"): 142.0}})
+    monkeypatch.setattr(cli.injuries, "latest", lambda ddir, day: (None, []))
+    monkeypatch.setattr(cli.player_impact, "load_as_of", lambda ddir, day: (None, []))
+    monkeypatch.setattr(cli.pdf, "render_pdf", lambda html: b"%PDF-1.4\n" + html.encode("utf-8")[:32])
+
+    sent_calls: list[dict] = []
+
+    def _fake_send(cfg, *, subject, text, paths=None, to=None):
+        sent_calls.append({"subject": subject, "text": text, "paths": dict(paths or {}), "to": to})
+        return to or "test@example.com"
+
+    monkeypatch.setattr(cli.email, "send", _fake_send)
+    monkeypatch.setattr(cli, "load_config", lambda: object())
+
+    args = cli.build_parser().parse_args(["picks", "--date", "2026-12-14", "--email", "--no-sync"])
+    assert cli.cmd_picks(args) == 0
+    assert len(sent_calls) == 1
+    singles_pdf = sent_calls[0]["paths"].get("singles_pdf")
+    assert singles_pdf is not None
+    assert singles_pdf.name == "CBB_Singles_2026-12-14.pdf"
+    assert singles_pdf.exists()
+    assert singles_pdf.read_bytes().startswith(b"%PDF-1.4\n")
+    assert (tmp_path / "data" / "singles" / "2026-12-14.json").exists()
