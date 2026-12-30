@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-105299",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "37b722b4807f71ae09ab4da267c0f2a6668553d8",
+ "picks": [
+  {
+   "pick_id": "39b7b63d1d93",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105299",
+   "episode_title": "College Basketball Picks for Wednesday, December 30 from Adam Burke",
+   "published": "2026-12-30T18:31:49+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Saint Louis",
+   "opponent": "Fordham Rams",
+   "side": null,
+   "line": -5.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Saint Louis -5",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-wednesday-december-30-from-adam-burke/",
+   "description": "Saint Louis -5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "dd506b8c618c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105299",
+   "episode_title": "College Basketball Picks for Wednesday, December 30 from Adam Burke",
+   "published": "2026-12-30T18:31:49+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Wisconsin",
+   "opponent": "Colorado State Rams",
+   "side": null,
+   "line": -10.0,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "Wisconsin -10",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-wednesday-december-30-from-adam-burke/",
+   "description": "Wisconsin -10",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
