@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-30T02:35:32Z,2026-12-29,d71e6cdb6fb61191229763c7fbf314cb,HOU @ LAL,ml_move,home ml 0.452 -> 0.500,0.452,0.500
+2026-12-30T02:35:32Z,2026-12-29,d71e6cdb6fb61191229763c7fbf314cb,HOU @ LAL,spread_move,home spread 2 -> 1,2,1
