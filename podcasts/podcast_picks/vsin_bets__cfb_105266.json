@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105266",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "4b721c130feab646e5e32f5500fca8caa2eeb710",
+ "picks": [
+  {
+   "pick_id": "24e6eaf84036",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-105266",
+   "episode_title": "Baylor vs. Missouri Prediction: Texas Bowl December 31, 2026",
+   "published": "2026-12-30T00:17:46+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Missouri",
+   "opponent": "Baylor",
+   "side": null,
+   "line": -2.5,
+   "price": -108.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Missouri -2.5 (-108)",
+   "reason": "https://vsin.com/college-football/baylor-vs-missouri-prediction-texas-bowl-december-31-2026/",
+   "description": "Missouri -2.5 (-108)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

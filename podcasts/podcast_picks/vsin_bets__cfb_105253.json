@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105253",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "5eea0902017d8bc394e8a4e470348082ad96f5cc",
+ "picks": [
+  {
+   "pick_id": "6458063d6ffa",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-105253",
+   "episode_title": "USC vs. Ole Miss Prediction: Las Vegas Bowl December 31, 2026",
+   "published": "2026-12-29T20:18:18+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Ole Miss",
+   "opponent": null,
+   "side": null,
+   "line": -3.5,
+   "price": 100.0,
+   "units": 2.0,
+   "seconds": 0,
+   "quote": "Ole Miss -3.5 (+100 - 2 units)",
+   "reason": "https://vsin.com/college-football/usc-vs-ole-miss-prediction-las-vegas-bowl-december-31-2026/",
+   "description": "Ole Miss -3.5 (+100 - 2 units)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

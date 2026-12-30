@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105271",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "9d663b53ca31a4fe730f7c1d65c00b339a961256",
+ "picks": [
+  {
+   "pick_id": "e20c5db81ea8",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105271",
+   "episode_title": "Louisville vs. Virginia Tech Basketball Prediction: Wednesday, December 30, 2026",
+   "published": "2026-12-30T01:01:21+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Louisville",
+   "opponent": "Virginia Tech",
+   "side": "over",
+   "line": 147.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Over 147.5",
+   "reason": "https://vsin.com/college-basketball/louisville-vs-virginia-tech-basketball-prediction-wednesday-december-30-2026/",
+   "description": "Over 147.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

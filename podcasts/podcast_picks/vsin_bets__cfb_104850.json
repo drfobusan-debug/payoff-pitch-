@@ -2,7 +2,7 @@
  "episode_guid": "vsin-104850",
  "model": "rules",
  "prompt_version": "vsin-rules-1",
- "transcript_sha": "3f6c0d3499a038fe7a269fa8c49d6f928d35281e",
+ "transcript_sha": "c62534322de3d01833fcc08f4884d73845db6ace",
  "picks": [
   {
    "pick_id": "5850d92dc277",
@@ -11,7 +11,7 @@
    "host": "Adam Burke",
    "episode_guid": "vsin-104850",
    "episode_title": "Penn State vs. Kentucky Prediction: Music City Bowl December 30, 2026",
-   "published": "2026-12-29T03:41:02+00:00",
+   "published": "2026-12-30T00:00:02+00:00",
    "kind": "official",
    "market": "game_ats",
    "team": "Kentucky",

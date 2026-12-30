@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105229",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "d7e1a399d8a0b854aad00a6926ec5697f0c8346e",
+ "picks": [
+  {
+   "pick_id": "9296e53da92c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-105229",
+   "episode_title": "Florida vs. Nebraska Prediction: ReliaQuest Bowl December 31, 2026",
+   "published": "2026-12-30T00:31:15+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Florida",
+   "opponent": "Nebraska ReliaQuest Bowl",
+   "side": null,
+   "line": null,
+   "price": -135.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Florida ML (-135)",
+   "reason": "https://vsin.com/college-football/florida-vs-nebraska-prediction-reliaquest-bowl-december-31-2026/",
+   "description": "Florida ML (-135)",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}
