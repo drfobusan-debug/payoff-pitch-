@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-30T23:42:37Z,2026-12-30,3a1916abebfd93832e2e4509c09135a8,NYK @ UTA,settled,line steady over the last 2 poll(s),"{""ml"": 0.3471023691263968, ""spread"": 5.5, ""total"": 224.5}","{""ml"": 0.3452321741319098, ""spread"": 5.5, ""total"": 224.5}"
+2026-12-30T23:42:37Z,2026-12-30,9a72878e17a23550f37b45ef493181a6,NOP @ DET,settled,line steady over the last 2 poll(s),"{""ml"": 0.7770363401298035, ""spread"": -10.0, ""total"": 217.5}","{""ml"": 0.7776345170831107, ""spread"": -10.0, ""total"": 217.5}"
