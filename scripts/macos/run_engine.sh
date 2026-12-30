@@ -58,9 +58,32 @@ pmset_() {
 [[ -f "$HOME/.mlb_engine/engine.env" ]] && set -a && source "$HOME/.mlb_engine/engine.env" && set +a
 [[ -f "$HOME/.cfb_engine/engine.env" ]] && set -a && source "$HOME/.cfb_engine/engine.env" && set +a
 [[ -f "$HOME/.nfl_engine/engine.env" ]] && set -a && source "$HOME/.nfl_engine/engine.env" && set +a
-[[ -f "$HOME/.cbb_engine/engine.env" ]] && set -a && source "$HOME/.cbb_engine/engine.env" && set +a
-[[ -f "$HOME/.nhl_engine/engine.env" ]] && set -a && source "$HOME/.nhl_engine/engine.env" && set +a
-[[ -f "$HOME/.nba_engine/engine.env" ]] && set -a && source "$HOME/.nba_engine/engine.env" && set +a
+# Source league-specific env files without letting blank template assignments
+# (e.g. `GMAIL_USER=` in ~/.nba_engine/engine.env) clear shared credentials.
+_source_nonempty() {
+  local f="$1" line key val
+  [[ -f "$f" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line#export }"
+    [[ -z "$line" || "$line" == \#* || "$line" != *=* ]] && continue
+    key="${line%%=*}"
+    val="${line#*=}"
+    key="${key// /}"
+    [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+    [[ -z "$val" || "$val" == '""' || "$val" == "''" ]] && continue
+    if [[ "$val" == \"*\" && "$val" == *\" ]]; then
+      val="${val#\"}"
+      val="${val%\"}"
+    elif [[ "$val" == \'*\' && "$val" == *\' ]]; then
+      val="${val#\'}"
+      val="${val%\'}"
+    fi
+    export "${key}=${val}"
+  done < "$f"
+}
+_source_nonempty "$HOME/.cbb_engine/engine.env"
+_source_nonempty "$HOME/.nhl_engine/engine.env"
+_source_nonempty "$HOME/.nba_engine/engine.env"
 cd "${REPO_DIR}"
 [[ -d "${VENV_DIR}" ]] && source "${VENV_DIR}/bin/activate"
 
