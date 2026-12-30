@@ -514,7 +514,7 @@ def build_cbb_guide(
         ),
         StatCard(
             _pct(clv_seg.roi) if clv_seg.n else "n/a",
-            "Beating Close Vig (+CLV)",
+            "Close EV > 0 (1/Game)",
             f"{clv_seg.wins}-{clv_seg.losses} ({_units(clv_seg.units)}, n={clv_seg.n})"
             if clv_seg.n
             else "No timely closes",
@@ -598,7 +598,7 @@ def build_cbb_guide(
         )
 
     headline = (
-        f"{len(events):,} games ({len(days)} slates); +CLV picks {clv_seg.wins}-{clv_seg.losses} "
+        f"{len(events):,} games ({len(days)} slates); close EV > 0 picks {clv_seg.wins}-{clv_seg.losses} "
         f"({_pct(clv_seg.roi)} ROI)"
     )
     return EditorialGuide(
