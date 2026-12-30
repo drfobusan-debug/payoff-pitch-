@@ -1,0 +1,128 @@
+{
+  "Louisville @ Auburn|game_ats|Auburn": {
+    "american": 100.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T16:30:00Z",
+    "line": -14.5,
+    "no_vig_prob": 0.4975369458128079
+  },
+  "Louisville @ Auburn|game_ats|Louisville": {
+    "american": -102.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T16:30:00Z",
+    "line": 14.5,
+    "no_vig_prob": 0.5024630541871922
+  },
+  "Louisville @ Auburn|game_ml|Auburn": {
+    "american": -525.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T16:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.8316271551724137
+  },
+  "Louisville @ Auburn|game_ml|Louisville": {
+    "american": 488.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T16:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.1683728448275862
+  },
+  "Louisville @ Auburn|game_total|Over": {
+    "american": -102.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T16:30:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.5
+  },
+  "Louisville @ Auburn|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T16:30:00Z",
+    "line": 50.5,
+    "no_vig_prob": 0.5
+  },
+  "Miami @ Utah|game_ats|Miami": {
+    "american": 106.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-31T00:30:00Z",
+    "line": -1.5,
+    "no_vig_prob": 0.47991629895828597
+  },
+  "Miami @ Utah|game_ats|Utah": {
+    "american": -111.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-31T00:30:00Z",
+    "line": 1.5,
+    "no_vig_prob": 0.5200837010417141
+  },
+  "Miami @ Utah|game_ml|Miami": {
+    "american": -104.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-31T00:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.5073415765069552
+  },
+  "Miami @ Utah|game_ml|Utah": {
+    "american": 102.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-31T00:30:00Z",
+    "line": null,
+    "no_vig_prob": 0.49265842349304484
+  },
+  "Miami @ Utah|game_total|Over": {
+    "american": 100.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-31T00:30:00Z",
+    "line": 63.5,
+    "no_vig_prob": 0.4975369458128079
+  },
+  "Miami @ Utah|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-31T00:30:00Z",
+    "line": 63.5,
+    "no_vig_prob": 0.5024630541871922
+  },
+  "Penn State Nit @ Kentucky|game_ats|Kentucky": {
+    "american": 100.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T20:00:00Z",
+    "line": -2.5,
+    "no_vig_prob": 0.49282296650717705
+  },
+  "Penn State Nit @ Kentucky|game_ats|Penn State Nit": {
+    "american": -106.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T20:00:00Z",
+    "line": 2.5,
+    "no_vig_prob": 0.507177033492823
+  },
+  "Penn State Nit @ Kentucky|game_ml|Kentucky": {
+    "american": -120.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T20:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.5397489539748954
+  },
+  "Penn State Nit @ Kentucky|game_ml|Penn State Nit": {
+    "american": 115.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T20:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.46025104602510464
+  },
+  "Penn State Nit @ Kentucky|game_total|Over": {
+    "american": 104.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T20:00:00Z",
+    "line": 43.5,
+    "no_vig_prob": 0.48561822936122523
+  },
+  "Penn State Nit @ Kentucky|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "2026-12-30T14:02:28Z",
+    "kickoff_utc": "2026-12-30T20:00:00Z",
+    "line": 43.5,
+    "no_vig_prob": 0.5143817706387748
+  }
+}

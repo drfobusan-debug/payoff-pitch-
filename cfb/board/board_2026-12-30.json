@@ -1,0 +1,128 @@
+{
+  "Louisville @ Auburn|game_ats|Auburn": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -14.5,
+    "no_vig_prob": 0.5070986219666113
+  },
+  "Louisville @ Auburn|game_ats|Louisville": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 14.5,
+    "no_vig_prob": 0.4929013780333887
+  },
+  "Louisville @ Auburn|game_ml|Auburn": {
+    "american": -480.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.813034335345513
+  },
+  "Louisville @ Auburn|game_ml|Louisville": {
+    "american": 510.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.18696566465448708
+  },
+  "Louisville @ Auburn|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.4993592384743726
+  },
+  "Louisville @ Auburn|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 50.5,
+    "no_vig_prob": 0.5006407615256274
+  },
+  "Miami @ Utah|game_ats|Miami": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 0.0,
+    "no_vig_prob": 0.5
+  },
+  "Miami @ Utah|game_ats|Utah": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -0.0,
+    "no_vig_prob": 0.5
+  },
+  "Miami @ Utah|game_ml|Miami": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.500787210932125
+  },
+  "Miami @ Utah|game_ml|Utah": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.49921278906787503
+  },
+  "Miami @ Utah|game_total|Over": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 63.5,
+    "no_vig_prob": 0.49682007171699877
+  },
+  "Miami @ Utah|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 63.5,
+    "no_vig_prob": 0.5031799282830012
+  },
+  "Penn State Nit @ Kentucky|game_ats|Kentucky": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -1.5,
+    "no_vig_prob": 0.5067595289716014
+  },
+  "Penn State Nit @ Kentucky|game_ats|Penn State Nit": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 1.5,
+    "no_vig_prob": 0.49324047102839874
+  },
+  "Penn State Nit @ Kentucky|game_ml|Kentucky": {
+    "american": -120.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.532448993265009
+  },
+  "Penn State Nit @ Kentucky|game_ml|Penn State Nit": {
+    "american": 107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.46755100673499095
+  },
+  "Penn State Nit @ Kentucky|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.0,
+    "no_vig_prob": 0.5009212242702061
+  },
+  "Penn State Nit @ Kentucky|game_total|Under": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 43.0,
+    "no_vig_prob": 0.49907877572979387
+  }
+}
