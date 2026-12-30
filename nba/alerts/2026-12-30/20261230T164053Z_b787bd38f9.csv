@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-30T16:40:53Z,2026-12-30,2067f17f6f4960ab53cebd83111bac60,PHI @ PHX,total_move,total 220 -> 221.5,220,221.5
+2026-12-30T16:40:53Z,2026-12-30,9391e1cfef8d16e9f36568a37301f825,HOU @ GSW,spread_move,home spread 7.5 -> 8.5,7.5,8.5
