@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-30T21:27:34Z,2026-12-30,9391e1cfef8d16e9f36568a37301f825,HOU @ GSW,settled,line steady over the last 2 poll(s),"{""ml"": 0.36566154886501606, ""spread"": 4.75, ""total"": 218.75}","{""ml"": 0.3687660511894127, ""spread"": 4.75, ""total"": 218.75}"
