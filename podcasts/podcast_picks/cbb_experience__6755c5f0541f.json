@@ -1,0 +1,31 @@
+{
+ "episode_guid": "730375d1-6806-5fe2-aad2-b9b3682b2f10",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "cfbb972bad9bea96bbb0d42bd5a8e88bf3b59307",
+ "picks": [],
+ "rejected": [
+  {
+   "league": "cbb",
+   "kind": "official",
+   "host": "Moneyline Mac",
+   "team": "Loyola Chicago",
+   "opponent": "GW",
+   "market": "game_ml",
+   "side": null,
+   "line": 150,
+   "price": null,
+   "units": null,
+   "stamp": "[05:06]",
+   "quote": "I'm going to Ramblers sister Jean, um, getting it done.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "Moneyline bet on Loyola Chicago against GW.",
+   "description": "Loyola Chicago +150",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "cbb"
+ ]
+}
