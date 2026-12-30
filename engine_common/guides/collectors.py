@@ -396,6 +396,7 @@ def build_cbb_guide(
     include_stale: bool = False,
 ) -> EditorialGuide | None:
     from cbb_engine import audit_report as cbb_ar
+    from cbb_engine import pick_audit as cbb_pa
     from engine_runtime import ledger as rt_ledger
 
     root = data_dir or _league_dir("cbb", None)
@@ -446,18 +447,16 @@ def build_cbb_guide(
     all_rows = [r for d in days for r in rows_by_day[d]]
     events = {r.event_id for r in all_rows}
 
-    pos_clv = [
-        r
-        for r in all_rows
-        if getattr(r, "clv_consensus", None) is not None and r.clv_consensus > 0
-    ]
-    # Deduplicate to max 1 per game (highest clv_consensus) for a fair price-beating read
-    best_per_game: dict[str, object] = {}
-    for r in pos_clv:
+    # Beat closing vig: timely pre-tip close_roi(close_consensus, american) > 0, max 1/game
+    best_per_game: dict[str, tuple[float, object]] = {}
+    for r in all_rows:
+        cev = cbb_pa._close_ev(r)
+        if cev is None or cev <= 0.0:
+            continue
         prev = best_per_game.get(r.event_id)
-        if prev is None or r.clv_consensus > prev.clv_consensus:
-            best_per_game[r.event_id] = r
-    clv_seg = cbb_ar.segment("close EV > 0 (1/game)", list(best_per_game.values()))
+        if prev is None or cev > prev[0]:
+            best_per_game[r.event_id] = (cev, r)
+    clv_seg = cbb_ar.segment("close EV > 0 (1/game)", [pair[1] for pair in best_per_game.values()])
     all_seg = cbb_ar.segment("all graded rows", all_rows)
     live_seg = cbb_ar.segment("live buys", cbb_ar.live_buys(all_rows))
     briers = cbb_ar.briers(all_rows)
@@ -477,7 +476,7 @@ def build_cbb_guide(
                     f"{seg.wins}-{seg.losses}-{seg.pushes}",
                     _units(seg.units),
                     _pct(seg.roi),
-                    f"{100.0 * seg.clv:+.2f}%" if seg.clv_n else "n/a",
+                    f"{seg.clv:+.2f}%" if seg.clv_n else "n/a",
                 )
             )
 
@@ -492,8 +491,8 @@ def build_cbb_guide(
             _pct(seg.roi),
         )
 
-    ats_rows = [r for r in all_rows if r.market == "spreads" and r.line is not None]
-    tot_rows = [r for r in all_rows if r.market == "totals" and r.line is not None]
+    ats_rows = [r for r in all_rows if r.market in {"game_ats", "spreads"} and r.line is not None]
+    tot_rows = [r for r in all_rows if r.market in {"game_total", "totals"} and r.line is not None]
     split_rows = tuple(
         row
         for row in (
