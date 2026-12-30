@@ -78,6 +78,9 @@ _source_nonempty() {
       val="${val#\'}"
       val="${val%\'}"
     fi
+    val="${val//\$\{HOME\}/$HOME}"
+    val="${val//\$HOME/$HOME}"
+    [[ "$val" == "~/"* ]] && val="${HOME}/${val#~/}"
     export "${key}=${val}"
   done < "$f"
 }
