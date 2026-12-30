@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import os
 from collections.abc import Callable
 from datetime import date as Date
 from pathlib import Path
@@ -55,21 +56,38 @@ def _is_recent(latest_date_str: str | None, as_of: Date, max_age_days: int) -> b
     return (as_of - latest).days <= max_age_days
 
 
+def _first_existing(*candidates: Path) -> Path | None:
+    for path in candidates:
+        if path.exists():
+            return path
+    return None
+
+
 def _league_dir(league: str, data_root: Path | None) -> Path:
     if data_root is not None:
         sub = data_root / league
         if sub.exists():
             return sub
         return data_root
-    defaults = {
-        "cfb": Path.home() / ".cfb_engine",
-        "cbb": Path.home() / ".cbb_engine",
-        "nfl": Path.home() / ".nfl_engine",
-        "nhl": Path.home() / ".nhl_engine",
-        "nba": Path.home() / ".nba_engine",
-        "mlb": Path.home() / ".mlb_engine",
+    if league == "cfb":
+        return Path(os.getenv("CFBE_DATA_DIR", str(Path.home() / ".cfb_engine"))).expanduser()
+    if league == "mlb":
+        return Path(os.getenv("MLBE_DATA_DIR", str(Path.home() / ".mlb_engine"))).expanduser()
+    resolvers = {
+        "cbb": ("cbb_engine.config", "data_dir"),
+        "nfl": ("nfl_engine.config", "data_dir"),
+        "nhl": ("nhl_engine.config", "data_dir"),
+        "nba": ("nba_engine.config", "data_dir"),
     }
-    return defaults[league]
+    mod_name, attr = resolvers[league]
+    try:
+        mod = __import__(mod_name, fromlist=[attr])
+        fn = getattr(mod, attr, None)
+        if callable(fn):
+            return Path(fn())
+    except Exception:
+        log.debug("Falling back to default home data dir for %s", league, exc_info=True)
+    return Path.home() / f".{league}_engine"
 
 
 # ---------------------------------------------------------------------------
@@ -89,8 +107,8 @@ def build_cfb_guide(
     from engine_runtime import altlines as alt_rt
 
     root = data_dir or _league_dir("cfb", None)
-    ledger_path = root / "ledger.csv"
-    if not ledger_path.exists():
+    ledger_path = _first_existing(root / "audit" / "ledger.csv", root / "ledger.csv")
+    if ledger_path is None:
         return None
     entries = [
         e for e in cfb_ledger.load_ledger(ledger_path) if e.result in {"win", "loss", "push"}
@@ -309,8 +327,12 @@ def build_cfb_guide(
             )
         )
 
-    alt_path = root / "alt_ledger.jsonl"
-    if alt_path.exists():
+    alt_path = _first_existing(
+        root / "audit" / "alt_ledger.csv",
+        root / "alt_ledger.csv",
+        root / "alt_ledger.jsonl",
+    )
+    if alt_path is not None:
         alt_rows_raw = cfb_alt.alts(alt_path)
         if alt_rows_raw:
             alt_text = alt_rt.text(alt_rows_raw)[:6]
@@ -630,8 +652,8 @@ def build_nfl_guide(
     from nfl_engine.audit import tracked as nfl_tracked
 
     root = data_dir or _league_dir("nfl", None)
-    ledger_path = root / "ledger.csv"
-    if not ledger_path.exists():
+    ledger_path = _first_existing(root / "nfl_ledger.csv", root / "ledger.csv")
+    if ledger_path is None:
         return None
     all_entries = nfl_ledger.load_ledger(ledger_path)
     graded = [e for e in all_entries if e.result in {"win", "loss", "push"}]
@@ -1289,8 +1311,8 @@ def build_mlb_guide(
     include_stale: bool = False,
 ) -> EditorialGuide | None:
     root = data_dir or _league_dir("mlb", None)
-    ledger_path = root / "ledger.csv"
-    if not ledger_path.exists():
+    ledger_path = _first_existing(root / "audit" / "ledger.csv", root / "ledger.csv")
+    if ledger_path is None:
         return None
     with ledger_path.open(encoding="utf-8", newline="") as fh:
         raw_rows = list(csv.DictReader(fh))
