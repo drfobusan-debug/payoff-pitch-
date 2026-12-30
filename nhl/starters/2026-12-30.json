@@ -1,0 +1,56 @@
+{
+  "BOS": {
+    "name": "Michael DiPietro",
+    "player_id": 8480022,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "BUF": {
+    "name": "Ukko-Pekka Luukkonen",
+    "player_id": 8480045,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "EDM": {
+    "name": "Devon Levi",
+    "player_id": 8482221,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "FLA": {
+    "name": "Jacob Markstrom",
+    "player_id": 8474593,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "LAK": {
+    "name": "Anton Forsberg",
+    "player_id": 8476341,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYI": {
+    "name": "Ilya Sorokin",
+    "player_id": 8478009,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "SEA": {
+    "name": "Joey Daccord",
+    "player_id": 8478916,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TOR": {
+    "name": "Sergei Bobrovsky",
+    "player_id": 8475683,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WSH": {
+    "name": "Logan Thompson",
+    "player_id": 8480313,
+    "source": "rotowire",
+    "status": "confirmed"
+  }
+}
