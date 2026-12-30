@@ -1,0 +1,51 @@
+{
+ "episode_guid": "6jx9b5KUF2vwfUtINcL6jRIqy1xAD7nx",
+ "model": "gpt-4o-mini",
+ "prompt_version": "picks-v2",
+ "transcript_sha": "78afc1a656b29aa40b3dd1a677e72b712fe2695b",
+ "picks": [],
+ "rejected": [
+  {
+   "league": "nfl",
+   "kind": "lean",
+   "host": "Geoff Schwartz",
+   "team": "Chiefs",
+   "opponent": "49ers",
+   "market": "game_ml",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "[12:51]",
+   "quote": "the Chiefs win, they're still alive for the division because of Denver's loss to Buffalo.",
+   "edge": "",
+   "fair_line": null,
+   "reason": "The Chiefs are still in contention for the division title after their win against the 49ers and Denver's loss.",
+   "description": "Chiefs to win against the 49ers.",
+   "why": "bad stamp"
+  },
+  {
+   "league": "nfl",
+   "kind": "lean",
+   "host": "Mitchell Schwartz",
+   "team": "Bills",
+   "opponent": null,
+   "market": "other",
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "stamp": "[18:06]",
+   "quote": "Are we discounting the Buffalo Bills here?",
+   "edge": "",
+   "fair_line": null,
+   "reason": "The Bills are the current one seed but have flaws that make them less trustworthy than in previous years.",
+   "description": "Buffalo Bills as the one seed.",
+   "why": "bad stamp"
+  }
+ ],
+ "leagues": [
+  "nfl",
+  "cfb"
+ ]
+}
