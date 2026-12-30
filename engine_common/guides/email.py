@@ -92,10 +92,14 @@ def send_guides(
     else:
         with smtplib.SMTP(host, port, timeout=30) as smtp:
             smtp.ehlo()
-            if smtp.has_extn("starttls"):
-                smtp.starttls(context=ssl.create_default_context())
-                smtp.ehlo()
-            if user and password and smtp.has_extn("auth"):
+            if not smtp.has_extn("starttls"):
+                raise RuntimeError(
+                    f"SMTP server {host}:{port} does not advertise STARTTLS; "
+                    "refusing plaintext transmission."
+                )
+            smtp.starttls(context=ssl.create_default_context())
+            smtp.ehlo()
+            if user and password:
                 smtp.login(user, password)
             smtp.send_message(msg)
     return recipient
