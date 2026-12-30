@@ -10,12 +10,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-29T19:55:44+00:00",
   "text": "Over 5.5 (-125) - 2 units",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 0.8,
+  "pnl_stake": 1.6,
+  "close_consensus": 0.5306512057391495,
+  "clv": -0.0249043498164061,
+  "graded_at": "2026-12-30T14:31:03Z"
  },
  {
   "slate_date": "2026-12-29",
@@ -28,12 +28,12 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-29T19:55:44+00:00",
   "text": "Flames ML (-125) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 0.8,
+  "pnl_stake": 0.8,
+  "close_consensus": 0.5427435387673957,
+  "clv": -0.012812016788159908,
+  "graded_at": "2026-12-30T14:31:03Z"
  },
  {
   "slate_date": "2026-12-29",
@@ -46,11 +46,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-29T19:55:44+00:00",
   "text": "Over 6 (-110) - 1.5 units",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 0.9090909090909091,
+  "pnl_stake": 1.3636363636363635,
+  "close_consensus": 0.5011129412812181,
+  "clv": -0.022696582528305753,
+  "graded_at": "2026-12-30T14:31:03Z"
  }
 ]
