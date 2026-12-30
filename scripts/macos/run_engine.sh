@@ -58,6 +58,9 @@ pmset_() {
 [[ -f "$HOME/.mlb_engine/engine.env" ]] && set -a && source "$HOME/.mlb_engine/engine.env" && set +a
 [[ -f "$HOME/.cfb_engine/engine.env" ]] && set -a && source "$HOME/.cfb_engine/engine.env" && set +a
 [[ -f "$HOME/.nfl_engine/engine.env" ]] && set -a && source "$HOME/.nfl_engine/engine.env" && set +a
+[[ -f "$HOME/.cbb_engine/engine.env" ]] && set -a && source "$HOME/.cbb_engine/engine.env" && set +a
+[[ -f "$HOME/.nhl_engine/engine.env" ]] && set -a && source "$HOME/.nhl_engine/engine.env" && set +a
+[[ -f "$HOME/.nba_engine/engine.env" ]] && set -a && source "$HOME/.nba_engine/engine.env" && set +a
 cd "${REPO_DIR}"
 [[ -d "${VENV_DIR}" ]] && source "${VENV_DIR}/bin/activate"
 
@@ -268,6 +271,14 @@ elif [[ "$MODE" == "nfl-audit" ]]; then
   # The 23:00 night wake already has the Mac up. No Odds API credits.
   pull_latest
   python -m scripts.nfl.ledger_audit --email || echo "[$(date)] NFL ledger audit exited non-zero" >&2
+elif [[ "$MODE" == "guides" ]]; then
+  # Every 3 weeks (21-day cadence enforced by ~/.payoff_pitch/guides_cadence.json):
+  # build VSiN/RotoWire-style editorial PDF betting guides from each active
+  # league's graded ledger (CFB, CBB, NFL, NHL, NBA, MLB) and email them.
+  # Read-only, zero Odds API credits.
+  /usr/bin/caffeinate -i -w $$ &
+  pull_latest
+  payoff-guides --if-due --email || echo "[$(date)] payoff-guides exited non-zero" >&2
 elif [[ "$MODE" == "nfl-open" ]]; then
   # Tue 08:05 (the week's open) and Wed/Sat/Sun 20:05 (the night before a game
   # day): archive the game board, price nothing, email nothing. Thursday's card
@@ -404,6 +415,11 @@ else
 
   # 0) take whatever has been merged since yesterday.
   pull_latest
+
+  # Every-3-weeks multi-league editorial PDF guides: runs year-round (even
+  # during MLB's off-season) and exits quietly unless 21+ days have elapsed
+  # since the last send. Best effort so it never blocks the morning job.
+  payoff-guides --if-due --email || echo "[$(date)] payoff-guides exited non-zero" >&2
 
   if ! mlb_in_season; then
     mlb_off_note "the morning slate arm, Opta, audit and power-screen article"
