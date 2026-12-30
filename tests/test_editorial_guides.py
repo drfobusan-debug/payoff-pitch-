@@ -167,3 +167,47 @@ def test_mlb_and_nfl_collectors_and_cadence_guard(tmp_path: Path) -> None:
     )
     assert forced is not None
     assert forced.league == "mlb"
+
+
+def test_email_refuses_plaintext_smtp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    g = _sample_guide("cfb")
+    p = tmp_path / g.pdf_name("2026-12-30")
+    p.write_bytes(b"%PDF-1.4 dummy")
+    monkeypatch.setenv("GMAIL_USER", "sender@example.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "app-pass")
+    monkeypatch.setenv("SMTP_HOST", "smtp.example.com")
+    monkeypatch.setenv("SMTP_PORT", "587")
+
+    fake_smtp = MagicMock()
+    fake_smtp.__enter__.return_value = fake_smtp
+    fake_smtp.has_extn.return_value = False
+    with patch.object(smtplib, "SMTP", return_value=fake_smtp):
+        with pytest.raises(RuntimeError, match="STARTTLS"):
+            email_mod.send_guides([(g, p)], as_of=Date(2026, 12, 30))
+
+
+def test_live_layout_paths_and_configured_data_dirs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Configured env overrides are honored by _league_dir when data_root is None
+    nba_custom = tmp_path / "custom_nba"
+    cfb_custom = tmp_path / "custom_cfb"
+    mlb_custom = tmp_path / "custom_mlb"
+    monkeypatch.setenv("NBAE_DATA_DIR", str(nba_custom))
+    monkeypatch.setenv("CFBE_DATA_DIR", str(cfb_custom))
+    monkeypatch.setenv("MLBE_DATA_DIR", str(mlb_custom))
+    assert collectors._league_dir("nba", None) == nba_custom
+    assert collectors._league_dir("cfb", None) == cfb_custom
+    assert collectors._league_dir("mlb", None) == mlb_custom
+
+    # MLB reads audit/ledger.csv in the standard live layout
+    audit_dir = mlb_custom / "audit"
+    audit_dir.mkdir(parents=True)
+    with (audit_dir / "ledger.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["date", "tier", "market", "result", "pnl"])
+        w.writeheader()
+        w.writerow({"date": "2026-12-25", "tier": "Strong buy", "market": "total", "result": "win", "pnl": "0.91"})
+    guide = collectors.collect_guide("mlb", Date(2026, 12, 30))
+    assert guide is not None
+    assert "1-0" in guide.headline_summary
+
