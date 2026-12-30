@@ -179,6 +179,10 @@ NFL_PRE_WITHIN_MIN=120
 # Weekly NFL ledger audit email: Sunday night, after the late games.
 NFL_AUDIT_RUN_HOUR=23; NFL_AUDIT_RUN_MIN=59
 NFL_AUDIT_WEEKDAY=0   # launchd: Sunday
+# Every-3-weeks multi-league editorial PDF guides: checked Sunday morning;
+# payoff-guides --if-due enforces the 21-day cadence via its state file.
+GUIDES_RUN_HOUR=10; GUIDES_RUN_MIN=15
+GUIDES_WEEKDAY=0      # launchd: Sunday
 
 WAKE_DAYS="MTWRFSU"   # M T W R F S U = Mon..Sun
 # ==================================================================
@@ -194,6 +198,7 @@ CLOSE_LABEL="com.franz.engine.close"
 REACT_LABEL="com.franz.engine.react"
 CFB_LABEL="com.franz.engine.cfb"
 NFL_AUDIT_LABEL="com.franz.engine.nflaudit"
+GUIDES_LABEL="com.franz.engine.guides"
 NFL_LABELS=(); NFL_PLISTS=()
 for wd in $NFL_WEEKDAYS; do
   label="com.franz.engine.nfl${wd}"
@@ -232,6 +237,7 @@ RETIRED_PLISTS=("/Library/LaunchDaemons/com.franz.engine.dayclose.plist")
 REACT_PLIST="/Library/LaunchDaemons/${REACT_LABEL}.plist"
 CFB_PLIST="/Library/LaunchDaemons/${CFB_LABEL}.plist"
 NFL_AUDIT_PLIST="/Library/LaunchDaemons/${NFL_AUDIT_LABEL}.plist"
+GUIDES_PLIST="/Library/LaunchDaemons/${GUIDES_LABEL}.plist"
 
 # One daemon per slate pass, labelled by its block so a single pass can be
 # started, read in the log or removed on its own.
@@ -244,7 +250,7 @@ for spec in $SLATE_RUNS; do
   # Wake five minutes ahead of the run so launchd finds the Mac up.
   SLATE_WAKES="$SLATE_WAKES $(printf '%02d:%02d' "$((10#${hm%%:*}))" "$((10#${hm##*:} - 5))")"
 done
-ALL_PLISTS=("$NIGHT_PLIST" "$MORNING_PLIST" "$CLOSE_PLIST" "$REACT_PLIST" "$CFB_PLIST" "$NFL_AUDIT_PLIST" "${NFL_PLISTS[@]}" "${NFL_OPEN_PLISTS[@]}" "${NFL_CLOSE_PLISTS[@]}" "${NFL_PRE_PLISTS[@]}" "${SLATE_PLISTS[@]}")
+ALL_PLISTS=("$NIGHT_PLIST" "$MORNING_PLIST" "$CLOSE_PLIST" "$REACT_PLIST" "$CFB_PLIST" "$NFL_AUDIT_PLIST" "$GUIDES_PLIST" "${NFL_PLISTS[@]}" "${NFL_OPEN_PLISTS[@]}" "${NFL_CLOSE_PLISTS[@]}" "${NFL_PRE_PLISTS[@]}" "${SLATE_PLISTS[@]}")
 
 if [[ "${1:-}" == "--uninstall" ]]; then
   echo "Uninstalling..."
@@ -401,6 +407,7 @@ for spec in $SLATE_RUNS; do
     "$((10#${hm%%:*}))" "$((10#${hm##*:}))" "slate-${spec%%=*}"
   i=$((i + 1))
 done
+write_plist "$GUIDES_PLIST" "$GUIDES_LABEL" "$GUIDES_RUN_HOUR" "$GUIDES_RUN_MIN" guides "$GUIDES_WEEKDAY"
 echo "Wrote daemons: ${ALL_PLISTS[*]}"
 
 # The daemons run as $RUN_AS_USER, but /var/log is root-owned -- launchd can't
@@ -441,6 +448,8 @@ echo "Test NFL open:     sudo launchctl start ${NFL_OPEN_LABELS[0]}   (archives 
 echo "                   Tue 08:05 = the week's open, Wed/Sat/Sun 20:05 = night before)"
 echo "Test NFL audit:    sudo launchctl start ${NFL_AUDIT_LABEL}   (emails the NFL ledger audit;"
 echo "                   read-only, no Odds API credits)"
+echo "Test 3-wk guides:  sudo launchctl start ${GUIDES_LABEL}   (emails multi-league PDF guides"
+echo "                   if 21+ days since last send; read-only, no Odds API credits)"
 echo "Test NFL close:    sudo launchctl start ${NFL_CLOSE_LABELS[0]}   (re-stamps the close;"
 echo "                   fetches only if a game kicks off within ${NFL_CLOSE_WITHIN_MIN} min)"
 echo "Test NFL pre-kick: sudo launchctl start ${NFL_PRE_LABELS[1]}   (prices games kicking off"
