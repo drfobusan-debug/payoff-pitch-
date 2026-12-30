@@ -1,0 +1,2 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-30T18:47:38Z,2026-12-30,79a6bc9f88e9fe5c3bd2da5b741ff0b6,BOS @ CHI,settled,line steady over the last 2 poll(s),"{""ml"": 0.1764981697644638, ""spread"": 12.5, ""total"": 226.5}","{""ml"": 0.1764981697644638, ""spread"": 12.5, ""total"": 226.5}"
