@@ -43,86 +43,86 @@
   },
   "Miami @ Utah|game_ats|Miami": {
     "american": -110.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-31T00:30:00Z",
     "line": 0.0,
     "no_vig_prob": 0.5
   },
   "Miami @ Utah|game_ats|Utah": {
     "american": -110.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-31T00:30:00Z",
     "line": -0.0,
     "no_vig_prob": 0.5
   },
   "Miami @ Utah|game_ml|Miami": {
     "american": -108.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-31T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.5017025040664941
+    "no_vig_prob": 0.5010922121562448
   },
   "Miami @ Utah|game_ml|Utah": {
     "american": -107.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-31T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.49829749593350586
+    "no_vig_prob": 0.49890778784375517
   },
   "Miami @ Utah|game_total|Over": {
     "american": -107.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-31T00:30:00Z",
-    "line": 62.0,
-    "no_vig_prob": 0.4974158876820795
+    "line": 61.5,
+    "no_vig_prob": 0.4988232835340061
   },
   "Miami @ Utah|game_total|Under": {
     "american": -110.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-31T00:30:00Z",
-    "line": 62.0,
-    "no_vig_prob": 0.5025841123179204
+    "line": 61.5,
+    "no_vig_prob": 0.501176716465994
   },
   "Penn State Nit @ Kentucky|game_ats|Kentucky": {
-    "american": -106.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "american": 101.0,
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-30T20:00:00Z",
-    "line": -1.5,
-    "no_vig_prob": 0.501415309391482
+    "line": -3.0,
+    "no_vig_prob": 0.48693950994381324
   },
   "Penn State Nit @ Kentucky|game_ats|Penn State Nit": {
-    "american": -105.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "american": -113.0,
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-30T20:00:00Z",
-    "line": 1.5,
-    "no_vig_prob": 0.49858469060851807
+    "line": 3.0,
+    "no_vig_prob": 0.5130604900561866
   },
   "Penn State Nit @ Kentucky|game_ml|Kentucky": {
-    "american": -120.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "american": -140.0,
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-30T20:00:00Z",
     "line": null,
-    "no_vig_prob": 0.530660642369967
+    "no_vig_prob": 0.5696770876536565
   },
   "Penn State Nit @ Kentucky|game_ml|Penn State Nit": {
-    "american": 107.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "american": 130.0,
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-30T20:00:00Z",
     "line": null,
-    "no_vig_prob": 0.469339357630033
+    "no_vig_prob": 0.43032291234634346
   },
   "Penn State Nit @ Kentucky|game_total|Over": {
-    "american": -112.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "american": -109.0,
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-30T20:00:00Z",
-    "line": 43.5,
-    "no_vig_prob": 0.5093656725264298
+    "line": 45.0,
+    "no_vig_prob": 0.5016096186616519
   },
   "Penn State Nit @ Kentucky|game_total|Under": {
-    "american": -101.0,
-    "captured_at": "2026-12-30T16:16:11Z",
+    "american": -106.0,
+    "captured_at": "2026-12-30T19:46:11Z",
     "kickoff_utc": "2026-12-30T20:00:00Z",
-    "line": 43.5,
-    "no_vig_prob": 0.4906343274735703
+    "line": 45.0,
+    "no_vig_prob": 0.498390381338348
   }
 }
