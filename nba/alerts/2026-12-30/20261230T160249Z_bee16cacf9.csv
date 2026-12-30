@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-30T16:02:49Z,2026-12-30,2067f17f6f4960ab53cebd83111bac60,PHI @ PHX,settled,line steady over the last 2 poll(s),"{""ml"": 0.5718528299202246, ""spread"": -3.5, ""total"": 220.0}","{""ml"": 0.5718528299202246, ""spread"": -3.5, ""total"": 220.0}"
+2026-12-30T16:02:49Z,2026-12-30,9391e1cfef8d16e9f36568a37301f825,HOU @ GSW,settled,line steady over the last 2 poll(s),"{""ml"": 0.28080308301875634, ""spread"": 7.5, ""total"": 221.5}","{""ml"": 0.28080308301875634, ""spread"": 7.5, ""total"": 221.5}"
+2026-12-30T16:02:49Z,2026-12-30,9a72878e17a23550f37b45ef493181a6,NOP @ DET,settled,line steady over the last 2 poll(s),"{""ml"": 0.7552719872314559, ""spread"": -9.0, ""total"": 220.0}","{""ml"": 0.7552719872314559, ""spread"": -9.0, ""total"": 220.0}"
