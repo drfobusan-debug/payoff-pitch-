@@ -106,6 +106,12 @@ class Report:
     def subject(self) -> str:
         if not self.parlays:
             return f"CBB research parlays {self.day}: no ticket"
+        if len(self.parlays) > 2:
+            n = len(self.parlays)
+            return (
+                f"CBB research parlays {self.day}: {n} 2-pick parlays "
+                f"({self.parlays[0].subject_bit} + {n - 1} more)"
+            )
         bits = " | ".join(f"{p.name}: {p.subject_bit}" for p in self.parlays)
         return f"CBB research parlays {self.day}: {bits}"
 
@@ -448,23 +454,40 @@ def _dedupe_games(legs: Sequence[Leg]) -> list[Leg]:
     return sorted(best.values(), key=lambda x: (x.tip_utc, x.away, x.home))
 
 
-def _pair(legs: Sequence[Leg], name: str) -> Parlay | None:
-    """Best 2-leg parlay from ``legs`` on distinct games, preferring distinct bands/markets."""
-    if len(legs) < 2:
-        return None
-    first = legs[0]
-    others = [leg for leg in legs[1:] if leg.event_id != first.event_id]
-    if not others:
-        return None
+def _pick_partner_idx(first: Leg, pool: Sequence[Leg]) -> int | None:
+    """Return index of the best partner in ``pool`` (distinct band+market, then distinct band, then any)."""
     for pred in (
         lambda x: x.band != first.band and x.market != first.market,
         lambda x: x.band != first.band,
         lambda _x: True,
     ):
-        for second in others:
-            if pred(second):
-                return Parlay(name, (first, second))
+        for idx, cand in enumerate(pool):
+            if pred(cand):
+                return idx
     return None
+
+
+def _pair_all(legs: Sequence[Leg], name: str) -> list[Parlay]:
+    """Build all non-overlapping 2-leg parlays from ``legs`` on distinct games.
+
+    Keeps at most one (highest-scoring) leg per game, then greedily pairs from
+    highest score down, preferring distinct bands and markets.
+    """
+    best_by_game: dict[str, Leg] = {}
+    for leg in legs:
+        best_by_game.setdefault(leg.event_id, leg)
+    pool = list(best_by_game.values())
+    pairs: list[tuple[Leg, Leg]] = []
+    while len(pool) >= 2:
+        first = pool.pop(0)
+        chosen_idx = _pick_partner_idx(first, pool)
+        if chosen_idx is None:
+            break
+        second = pool.pop(chosen_idx)
+        pairs.append((first, second))
+    if len(pairs) == 1:
+        return [Parlay(name, pairs[0])]
+    return [Parlay(f"{name} #{i}", pair) for i, pair in enumerate(pairs, 1)]
 
 
 def slate_games(watches: Sequence[bandwatch.Watch]) -> int:
@@ -523,15 +546,15 @@ def build(
         day_legs = [x for x in legs if not x.night]
         night_legs = [x for x in legs if x.night]
         for name, pool in (("day", day_legs), ("night", night_legs)):
-            p = _pair(pool, name)
-            if p:
-                parlays.append(p)
+            built = _pair_all(pool, name)
+            if built:
+                parlays.extend(built)
             else:
                 notes.append(f"{name}: fewer than 2 qualifying legs")
     else:
-        p = _pair(legs, "slate")
-        if p:
-            parlays.append(p)
+        built = _pair_all(legs, "slate")
+        if built:
+            parlays.extend(built)
         else:
             notes.append("slate: fewer than 2 qualifying legs")
     return Report(day, games, len(legs), parlays, notes)
@@ -667,7 +690,7 @@ def load(root: Path, day: str) -> Report | None:
 def render_text(rep: Report) -> str:
     lines = [
         f"CBB research parlays — {rep.day}",
-        f"  slate games: {rep.games}  qualifying legs: {rep.candidates}",
+        f"  slate games: {rep.games}  qualifying legs: {rep.candidates}  2-pick parlays: {len(rep.parlays)}",
         "",
     ]
     for note in rep.notes:
