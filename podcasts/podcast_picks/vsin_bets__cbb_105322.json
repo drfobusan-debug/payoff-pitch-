@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105322",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "d348bdbb76a1325f6fb91ee4ca18973df4acaa77",
+ "picks": [
+  {
+   "pick_id": "8af1cceb6662",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105322",
+   "episode_title": "North Texas vs. Wichita State Basketball Prediction: Thursday, December 31, 2026",
+   "published": "2026-12-31T03:03:18+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "North Texas",
+   "opponent": "Wichita State",
+   "side": "under",
+   "line": 146.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 146.5",
+   "reason": "https://vsin.com/college-basketball/north-texas-vs-wichita-state-basketball-prediction-thursday-december-31-2026/",
+   "description": "Under 146.5",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
