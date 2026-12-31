@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105640",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "8f4c75be44dd281bb75f83b1fcf51e904bf85694",
+ "picks": [
+  {
+   "pick_id": "c4a207b97f86",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105640",
+   "episode_title": "College Basketball Picks for Thursday, December 31 from Adam Burke",
+   "published": "2026-12-31T17:29:49+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Charlotte",
+   "opponent": "Florida Atlantic Owls",
+   "side": null,
+   "line": -3.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Charlotte -3",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-thursday-december-31-from-adam-burke/",
+   "description": "Charlotte -3",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
