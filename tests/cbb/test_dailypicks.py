@@ -155,7 +155,7 @@ def test_chasing_total_steam_below_sharp_is_rejected() -> None:
 def test_big_slate_splits_day_and_night() -> None:
     called_under = _called_read("Power vs mid-major: Under", 120, 60)
     watches: list[bandwatch.Watch] = []
-    # 51 unique games so the split triggers.
+    # 51 unique games so the split triggers (40 day -> 20 parlays, 11 night -> 5 parlays).
     for i in range(51):
         eid = f"g{i}"
         night = i >= 40
@@ -164,9 +164,44 @@ def test_big_slate_splits_day_and_night() -> None:
         watches.append(_watch(called_under.name, row, read=called_under, night=night, away=f"A{i}", home=f"H{i}"))
     openers = {f"g{i}": {("game_total", "under"): 142.0 + i * 0.1} for i in range(51)}
     rep = dailypicks.build("2026-12-14", watches, openers=openers, big_slate=50)
-    assert {p.name for p in rep.parlays} == {"day", "night"}
-    assert all(not leg.night for leg in rep.parlays[0].legs)
-    assert all(leg.night for leg in next(p for p in rep.parlays if p.name == "night").legs)
+    day_parlays = [p for p in rep.parlays if p.name.startswith("day")]
+    night_parlays = [p for p in rep.parlays if p.name.startswith("night")]
+    assert len(day_parlays) == 20
+    assert len(night_parlays) == 5
+    assert all(not leg.night for p in day_parlays for leg in p.legs)
+    assert all(leg.night for p in night_parlays for leg in p.legs)
+    used_games = [leg.event_id for p in rep.parlays for leg in p.legs]
+    assert len(used_games) == len(set(used_games)) == 50
+    assert "25 2-pick parlays" in rep.subject
+
+
+def test_build_emits_all_non_overlapping_parlays_on_regular_slate() -> None:
+    called_under = _called_read("Power vs mid-major: Under", 120, 60)
+    called_under2 = _called_read("Slow-tempo Under", 115, 65)
+    # 5 distinct qualifying games + 1 duplicate-game second market -> 2 non-overlapping 2-pick parlays.
+    watches = [
+        _watch(called_under.name, _card("g1", "game_total", "under", 140.5), read=called_under, away="A1", home="H1"),
+        _watch(called_under2.name, _card("g1", "game_ats", "away", 4.5), read=called_under2, away="A1", home="H1"),
+        _watch(called_under.name, _card("g2", "game_total", "under", 141.5), read=called_under, away="A2", home="H2"),
+        _watch(called_under2.name, _card("g3", "game_total", "under", 142.5), read=called_under2, away="A3", home="H3"),
+        _watch(called_under.name, _card("g4", "game_total", "under", 143.5), read=called_under, away="A4", home="H4"),
+        _watch(called_under2.name, _card("g5", "game_total", "under", 144.5), read=called_under2, away="A5", home="H5"),
+    ]
+    openers = {
+        "g1": {("game_total", "under"): 142.5, ("game_ats", "away"): 5.5},
+        "g2": {("game_total", "under"): 143.5},
+        "g3": {("game_total", "under"): 144.5},
+        "g4": {("game_total", "under"): 145.5},
+        "g5": {("game_total", "under"): 146.5},
+    }
+    rep = dailypicks.build("2026-12-14", watches, openers=openers)
+    assert [p.name for p in rep.parlays] == ["slate #1", "slate #2"]
+    used = [leg.event_id for p in rep.parlays for leg in p.legs]
+    assert len(used) == len(set(used)) == 4
+    text = dailypicks.render_text(rep)
+    assert "2-pick parlays: 2" in text
+    assert "== slate #1 2-pick ==" in text
+    assert "== slate #2 2-pick ==" in text
 
 
 def test_save_load_roundtrip(tmp_path: Path) -> None:
