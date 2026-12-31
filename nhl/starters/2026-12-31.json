@@ -14,8 +14,8 @@
   "CGY": {
     "name": "Dustin Wolf",
     "player_id": 8481692,
-    "source": "rotowire",
-    "status": "probable"
+    "source": "dailyfaceoff",
+    "status": "confirmed"
   },
   "COL": {
     "name": "Scott Wedgewood",
@@ -57,7 +57,7 @@
     "name": "Arturs Silovs",
     "player_id": 8481668,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "STL": {
     "name": "Joel Hofer",
