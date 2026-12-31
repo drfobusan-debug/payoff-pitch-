@@ -10,11 +10,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-30T19:20:33+00:00",
   "text": "Toronto Maple Leafs ML (+130) - \u00bd unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "loss",
+  "pnl_flat": -1.0,
+  "pnl_stake": -0.5,
+  "close_consensus": 0.4170073589533933,
+  "clv": -0.01777524974225886,
+  "graded_at": "2026-12-31T14:30:46Z"
  }
 ]
