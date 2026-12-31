@@ -1,0 +1,170 @@
+{
+  "Baylor @ Missouri|game_ats|Baylor": {
+    "american": 100.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.4891780688467224
+  },
+  "Baylor @ Missouri|game_ats|Missouri": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.5108219311532777
+  },
+  "Baylor @ Missouri|game_ml|Baylor": {
+    "american": 125.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.43507247767942936
+  },
+  "Baylor @ Missouri|game_ml|Missouri": {
+    "american": -137.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5649275223205706
+  },
+  "Baylor @ Missouri|game_total|Over": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 42.5,
+    "no_vig_prob": 0.5038856942004067
+  },
+  "Baylor @ Missouri|game_total|Under": {
+    "american": -104.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 42.5,
+    "no_vig_prob": 0.4961143057995932
+  },
+  "Florida @ Nebraska|game_ats|Florida": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -2.5,
+    "no_vig_prob": 0.5010431456931298
+  },
+  "Florida @ Nebraska|game_ats|Nebraska": {
+    "american": -107.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 2.5,
+    "no_vig_prob": 0.49895685430687015
+  },
+  "Florida @ Nebraska|game_ml|Florida": {
+    "american": -128.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.5454516587759575
+  },
+  "Florida @ Nebraska|game_ml|Nebraska": {
+    "american": 115.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.4545483412240427
+  },
+  "Florida @ Nebraska|game_total|Over": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 47.5,
+    "no_vig_prob": 0.4956569631097871
+  },
+  "Florida @ Nebraska|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 47.5,
+    "no_vig_prob": 0.5043430368902131
+  },
+  "SMU @ UCLA|game_ats|SMU": {
+    "american": -109.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 10.5,
+    "no_vig_prob": 0.5044936832040897
+  },
+  "SMU @ UCLA|game_ats|UCLA": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -10.5,
+    "no_vig_prob": 0.49550631679591034
+  },
+  "SMU @ UCLA|game_ml|SMU": {
+    "american": 315.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.24315555370243697
+  },
+  "SMU @ UCLA|game_ml|UCLA": {
+    "american": -360.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.7568444462975631
+  },
+  "SMU @ UCLA|game_total|Over": {
+    "american": -106.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.0,
+    "no_vig_prob": 0.4974735649978799
+  },
+  "SMU @ UCLA|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.0,
+    "no_vig_prob": 0.5025264350021201
+  },
+  "USC @ Ole Miss|game_ats|Ole Miss": {
+    "american": -105.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -4.0,
+    "no_vig_prob": 0.49767890535567993
+  },
+  "USC @ Ole Miss|game_ats|USC": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 4.0,
+    "no_vig_prob": 0.50232109464432
+  },
+  "USC @ Ole Miss|game_ml|Ole Miss": {
+    "american": -180.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6265791653681608
+  },
+  "USC @ Ole Miss|game_ml|USC": {
+    "american": 165.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.37342083463183934
+  },
+  "USC @ Ole Miss|game_total|Over": {
+    "american": -102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 69.5,
+    "no_vig_prob": 0.49517229542369895
+  },
+  "USC @ Ole Miss|game_total|Under": {
+    "american": -110.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 69.5,
+    "no_vig_prob": 0.504827704576301
+  }
+}
