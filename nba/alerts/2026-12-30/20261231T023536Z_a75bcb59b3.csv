@@ -1,0 +1,4 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-31T02:35:36Z,2026-12-30,9391e1cfef8d16e9f36568a37301f825,HOU @ GSW,ml_move,home ml 0.376 -> 0.344,0.376,0.344
+2026-12-31T02:35:36Z,2026-12-30,9391e1cfef8d16e9f36568a37301f825,HOU @ GSW,spread_move,home spread 4.5 -> 5.5,4.5,5.5
+2026-12-31T02:35:36Z,2026-12-30,9391e1cfef8d16e9f36568a37301f825,HOU @ GSW,total_move,total 219.75 -> 221.5,219.75,221.5
