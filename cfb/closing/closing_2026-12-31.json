@@ -1,45 +1,45 @@
 {
   "Baylor @ Missouri|game_ats|Baylor": {
-    "american": 100.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -108.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2027-01-01T00:30:00Z",
-    "line": 2.5,
-    "no_vig_prob": 0.4877756600094869
+    "line": 3.5,
+    "no_vig_prob": 0.5068541499209849
   },
   "Baylor @ Missouri|game_ats|Missouri": {
-    "american": -110.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -104.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2027-01-01T00:30:00Z",
-    "line": -2.5,
-    "no_vig_prob": 0.5122243399905132
+    "line": -3.5,
+    "no_vig_prob": 0.4931458500790151
   },
   "Baylor @ Missouri|game_ml|Baylor": {
-    "american": 125.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": 155.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2027-01-01T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.4367539175700979
+    "no_vig_prob": 0.3996203336650811
   },
   "Baylor @ Missouri|game_ml|Missouri": {
-    "american": -140.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -150.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2027-01-01T00:30:00Z",
     "line": null,
-    "no_vig_prob": 0.5632460824299022
+    "no_vig_prob": 0.600379666334919
   },
   "Baylor @ Missouri|game_total|Over": {
     "american": -108.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2027-01-01T00:30:00Z",
     "line": 45.0,
-    "no_vig_prob": 0.5011324019233507
+    "no_vig_prob": 0.5008382715536492
   },
   "Baylor @ Missouri|game_total|Under": {
     "american": -106.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2027-01-01T00:30:00Z",
     "line": 45.0,
-    "no_vig_prob": 0.4988675980766492
+    "no_vig_prob": 0.4991617284463507
   },
   "Florida @ Nebraska|game_ats|Florida": {
     "american": -105.0,
@@ -85,86 +85,86 @@
   },
   "SMU @ UCLA|game_ats|SMU": {
     "american": -104.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T19:00:00Z",
     "line": 10.5,
-    "no_vig_prob": 0.49907822420933523
+    "no_vig_prob": 0.49706158601174044
   },
   "SMU @ UCLA|game_ats|UCLA": {
-    "american": -105.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -108.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T19:00:00Z",
     "line": -10.5,
-    "no_vig_prob": 0.5009217757906649
+    "no_vig_prob": 0.5029384139882597
   },
   "SMU @ UCLA|game_ml|SMU": {
-    "american": 310.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": 305.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T19:00:00Z",
     "line": null,
-    "no_vig_prob": 0.24281330260577397
+    "no_vig_prob": 0.24532660809426513
   },
   "SMU @ UCLA|game_ml|UCLA": {
-    "american": -360.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -345.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T19:00:00Z",
     "line": null,
-    "no_vig_prob": 0.7571866973942261
+    "no_vig_prob": 0.754673391905735
   },
   "SMU @ UCLA|game_total|Over": {
-    "american": -108.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -109.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T19:00:00Z",
-    "line": 49.0,
-    "no_vig_prob": 0.5004798113985114
+    "line": 48.5,
+    "no_vig_prob": 0.5047974353505305
   },
   "SMU @ UCLA|game_total|Under": {
-    "american": -106.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -104.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T19:00:00Z",
-    "line": 49.0,
-    "no_vig_prob": 0.4995201886014885
+    "line": 48.5,
+    "no_vig_prob": 0.4952025646494696
   },
   "USC @ Ole Miss|game_ats|Ole Miss": {
-    "american": -108.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -106.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T20:45:00Z",
-    "line": -6.5,
-    "no_vig_prob": 0.50625790635274
+    "line": -7.5,
+    "no_vig_prob": 0.5027835408077798
   },
   "USC @ Ole Miss|game_ats|USC": {
-    "american": -102.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -105.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T20:45:00Z",
-    "line": 6.5,
-    "no_vig_prob": 0.49374209364726
+    "line": 7.5,
+    "no_vig_prob": 0.4972164591922204
   },
   "USC @ Ole Miss|game_ml|Ole Miss": {
-    "american": -235.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -275.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T20:45:00Z",
     "line": null,
-    "no_vig_prob": 0.6832687997677677
+    "no_vig_prob": 0.7159146052795812
   },
   "USC @ Ole Miss|game_ml|USC": {
-    "american": 220.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": 265.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T20:45:00Z",
     "line": null,
-    "no_vig_prob": 0.3167312002322324
+    "no_vig_prob": 0.2840853947204188
   },
   "USC @ Ole Miss|game_total|Over": {
-    "american": -104.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -106.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T20:45:00Z",
-    "line": 69.5,
-    "no_vig_prob": 0.497983424173195
+    "line": 70.5,
+    "no_vig_prob": 0.49512039358562493
   },
   "USC @ Ole Miss|game_total|Under": {
-    "american": -108.0,
-    "captured_at": "2026-12-31T16:46:16Z",
+    "american": -110.0,
+    "captured_at": "2026-12-31T18:46:02Z",
     "kickoff_utc": "2026-12-31T20:45:00Z",
-    "line": 69.5,
-    "no_vig_prob": 0.5020165758268049
+    "line": 70.5,
+    "no_vig_prob": 0.504879606414375
   }
 }
