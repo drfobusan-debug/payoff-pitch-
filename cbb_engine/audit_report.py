@@ -516,7 +516,7 @@ def build(
     )
     s_sec.tables.append(
         Table(
-            "Single picks & 2-pick parlays: bands and positive close EV (graded only, flat 1u)",
+            "Single picks, 2-pick & 3-pick parlays: bands and positive close EV (graded only, flat 1u)",
             pick_audit.HEAD,
             pick_audit.table(picks or []),
             ("" if picks is not None else "pick/parlay audit unavailable (see log). ") + pick_audit.NOTE,
