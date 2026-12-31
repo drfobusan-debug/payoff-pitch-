@@ -1,0 +1,3 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-31T20:10:28Z,2026-12-31,3d321437ea99e86cb237f71333fad8fc,NYK @ PHX,ml_move,home ml 0.478 -> 0.511,0.478,0.511
+2026-12-31T20:10:28Z,2026-12-31,3d321437ea99e86cb237f71333fad8fc,NYK @ PHX,spread_move,home spread 1 -> -1,1,-1
