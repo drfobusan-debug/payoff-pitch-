@@ -32,20 +32,20 @@
   "DET": {
     "name": "Michal Postava",
     "player_id": 8485545,
-    "source": "rotowire",
-    "status": "probable"
+    "source": "dailyfaceoff",
+    "status": "confirmed"
   },
   "MTL": {
     "name": "Jacob Fowler",
     "player_id": 8484170,
-    "source": "rotowire",
-    "status": "probable"
+    "source": "dailyfaceoff",
+    "status": "confirmed"
   },
   "NYR": {
     "name": "Joonas Korpisalo",
     "player_id": 8476914,
     "source": "rotowire",
-    "status": "probable"
+    "status": "confirmed"
   },
   "OTT": {
     "name": "Linus Ullmark",
