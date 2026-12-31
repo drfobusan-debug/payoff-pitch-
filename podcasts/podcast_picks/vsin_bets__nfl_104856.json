@@ -2,7 +2,7 @@
  "episode_guid": "vsin-104856",
  "model": "rules",
  "prompt_version": "vsin-rules-1",
- "transcript_sha": "56f6e11ac4c354bdeea2004bf0a69e7af59e7b2c",
+ "transcript_sha": "5dd8020547c3920173df2d889fce7e2574e56d2c",
  "picks": [
   {
    "pick_id": "b28bc00ac64b",
@@ -11,7 +11,7 @@
    "host": "Zachary Cohen",
    "episode_guid": "vsin-104856",
    "episode_title": "Ravens vs. Bengals Predictions: Week 17 Thursday Night Football odds, picks, and player props",
-   "published": "2026-12-29T06:08:26+00:00",
+   "published": "2026-12-30T01:08:26+00:00",
    "kind": "official",
    "market": "game_ats",
    "team": "Ravens",
