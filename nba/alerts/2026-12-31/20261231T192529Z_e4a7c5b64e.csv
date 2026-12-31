@@ -1,0 +1,8 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-31T19:25:29Z,2026-12-31,8d621fd7ab8d2863f8d1423ea8953741,MIA @ OKC,total_move,total 227 -> 225.5,227,225.5
+2026-12-31T19:25:29Z,2026-12-31,d1a909f847c9085dbe2bc5f154f47fe5,ORL @ IND,spread_move,home spread -2.5 -> -1.5,-2.5,-1.5
+2026-12-31T19:25:29Z,2026-12-31,1cb16ad5e5d0dd34d9655220b5be52a7,MIL @ ATL,injury,ATL Jock Landale: not listed -> Out,,Out
+2026-12-31T19:25:29Z,2026-12-31,d1a909f847c9085dbe2bc5f154f47fe5,ORL @ IND,injury,IND T.J. McConnell: Day-To-Day -> cleared,Day-To-Day,
+2026-12-31T19:25:29Z,2026-12-31,66abf40b523ff6a4121e1f6b3576635e,LAC @ CLE,injury,LAC Keaton Wagler: Day-To-Day -> cleared,Day-To-Day,
+2026-12-31T19:25:29Z,2026-12-31,676fea61db81a60da331758e3f6c434b,LAL @ NOP,injury,NOP Herbert Jones: not listed -> Day-To-Day,,Day-To-Day
+2026-12-31T19:25:29Z,2026-12-31,676fea61db81a60da331758e3f6c434b,LAL @ NOP,injury,NOP Zion Williamson: not listed -> Out,,Out

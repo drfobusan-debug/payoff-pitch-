@@ -1,0 +1,6 @@
+detected_at,game_date,event_id,matchup,kind,detail,before,after
+2026-12-31T19:27:32Z,2026-12-31,1cb16ad5e5d0dd34d9655220b5be52a7,MIL @ ATL,settled,line steady over the last 2 poll(s),"{""ml"": 0.7929066350428116, ""spread"": -10.5, ""total"": 228.5}","{""ml"": 0.7936250258474093, ""spread"": -10.5, ""total"": 228.5}"
+2026-12-31T19:27:32Z,2026-12-31,66abf40b523ff6a4121e1f6b3576635e,LAC @ CLE,settled,line steady over the last 2 poll(s),"{""ml"": 0.8114777502790733, ""spread"": -11.5, ""total"": 229.5}","{""ml"": 0.8114777502790733, ""spread"": -11.5, ""total"": 229.5}"
+2026-12-31T19:27:32Z,2026-12-31,676fea61db81a60da331758e3f6c434b,LAL @ NOP,settled,line steady over the last 2 poll(s),"{""ml"": 0.18374558303886926, ""spread"": 10.5, ""total"": 225.5}","{""ml"": 0.18374558303886926, ""spread"": 10.5, ""total"": 225.5}"
+2026-12-31T19:27:32Z,2026-12-31,8d621fd7ab8d2863f8d1423ea8953741,MIA @ OKC,settled,line steady over the last 2 poll(s),"{""ml"": 0.5427435387673957, ""spread"": -2.0, ""total"": 225.5}","{""ml"": 0.5427435387673957, ""spread"": -2.25, ""total"": 225.5}"
+2026-12-31T19:27:32Z,2026-12-31,d1a909f847c9085dbe2bc5f154f47fe5,ORL @ IND,settled,line steady over the last 2 poll(s),"{""ml"": 0.5324675324675325, ""spread"": -1.5, ""total"": 217.0}","{""ml"": 0.5324675324675325, ""spread"": -1.5, ""total"": 217.0}"
