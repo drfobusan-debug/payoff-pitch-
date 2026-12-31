@@ -1,0 +1,98 @@
+{
+  "CAR": {
+    "name": "Pyotr Kochetkov",
+    "player_id": 8481611,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CBJ": {
+    "name": "Jet Greaves",
+    "player_id": 8482982,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CGY": {
+    "name": "Dustin Wolf",
+    "player_id": 8481692,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "COL": {
+    "name": "Scott Wedgewood",
+    "player_id": 8475809,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "DAL": {
+    "name": "Jake Oettinger",
+    "player_id": 8479979,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "DET": {
+    "name": "Michal Postava",
+    "player_id": 8485545,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "MTL": {
+    "name": "Jacob Fowler",
+    "player_id": 8484170,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NYR": {
+    "name": "Joonas Korpisalo",
+    "player_id": 8476914,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "OTT": {
+    "name": "Linus Ullmark",
+    "player_id": 8476999,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PIT": {
+    "name": "Arturs Silovs",
+    "player_id": 8481668,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "STL": {
+    "name": "Joel Hofer",
+    "player_id": 8480981,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "TBL": {
+    "name": "Andrei Vasilevskiy",
+    "player_id": 8476883,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "UTA": {
+    "name": "Karel Vejmelka",
+    "player_id": 8478872,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "VGK": {
+    "name": "Carter Hart",
+    "player_id": 8479394,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WPG": {
+    "name": "Stuart Skinner",
+    "player_id": 8479973,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "WSH": {
+    "name": "Charlie Lindgren",
+    "player_id": 8479292,
+    "source": "rotowire",
+    "status": "confirmed"
+  }
+}
