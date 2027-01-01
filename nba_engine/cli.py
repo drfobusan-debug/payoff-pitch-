@@ -1430,8 +1430,6 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
         active_injuries=darko.load_active_injuries(root, day),
     )
     path = clv_picks.save_report(report, root)
-    if not args.no_sync:
-        state.auto_push(root, f"nba clv-picks {day.isoformat()}", trees=("clv_picks",))
     text = clv_picks.render_scan_text(report)
     (pdir / f"{day.isoformat()}.txt").write_text(text)
     attachments: list[tuple[str, bytes]] = []
@@ -1456,6 +1454,8 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
             )
             sent.write_text(datetime.now(timezone.utc).isoformat())
             print(f"emailed {res.recipient}")
+            if not args.no_sync:
+                state.auto_push(root, f"nba clv-picks {day.isoformat()}", trees=("clv_picks",))
         except EmailNotConfigured as exc:
             log.warning("clv-picks email skipped: %s", exc)
     return 0
