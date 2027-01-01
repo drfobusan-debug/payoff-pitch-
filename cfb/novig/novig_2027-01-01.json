@@ -1,0 +1,128 @@
+{
+  "BYU @ Georgia|game_ats|BYU": {
+    "american": 102.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T21:00:00Z",
+    "line": 17.5,
+    "no_vig_prob": 0.49265842349304484
+  },
+  "BYU @ Georgia|game_ats|Georgia": {
+    "american": -104.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T21:00:00Z",
+    "line": -17.5,
+    "no_vig_prob": 0.5073415765069552
+  },
+  "BYU @ Georgia|game_ml|BYU": {
+    "american": 770.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T21:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.1143784681589974
+  },
+  "BYU @ Georgia|game_ml|Georgia": {
+    "american": -809.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T21:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.8856215318410027
+  },
+  "BYU @ Georgia|game_total|Over": {
+    "american": -104.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T21:00:00Z",
+    "line": 49.5,
+    "no_vig_prob": 0.5073415765069552
+  },
+  "BYU @ Georgia|game_total|Under": {
+    "american": 102.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T21:00:00Z",
+    "line": 49.5,
+    "no_vig_prob": 0.49265842349304484
+  },
+  "Iowa @ Notre Dame|game_ats|Iowa": {
+    "american": 100.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T17:10:00Z",
+    "line": 10.5,
+    "no_vig_prob": 0.4975369458128079
+  },
+  "Iowa @ Notre Dame|game_ats|Notre Dame": {
+    "american": -102.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T17:10:00Z",
+    "line": -10.5,
+    "no_vig_prob": 0.5024630541871922
+  },
+  "Iowa @ Notre Dame|game_ml|Iowa": {
+    "american": 365.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T17:10:00Z",
+    "line": null,
+    "no_vig_prob": 0.21399028951627408
+  },
+  "Iowa @ Notre Dame|game_ml|Notre Dame": {
+    "american": -376.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T17:10:00Z",
+    "line": null,
+    "no_vig_prob": 0.786009710483726
+  },
+  "Iowa @ Notre Dame|game_total|Over": {
+    "american": 100.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T17:10:00Z",
+    "line": 45.5,
+    "no_vig_prob": 0.4975369458128079
+  },
+  "Iowa @ Notre Dame|game_total|Under": {
+    "american": -102.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-01T17:10:00Z",
+    "line": 45.5,
+    "no_vig_prob": 0.5024630541871922
+  },
+  "Texas @ Wake Forest|game_ats|Texas": {
+    "american": 102.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-02T01:00:00Z",
+    "line": -3.5,
+    "no_vig_prob": 0.49265842349304484
+  },
+  "Texas @ Wake Forest|game_ats|Wake Forest": {
+    "american": -104.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-02T01:00:00Z",
+    "line": 3.5,
+    "no_vig_prob": 0.5073415765069552
+  },
+  "Texas @ Wake Forest|game_ml|Texas": {
+    "american": -163.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-02T01:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.6170646476412347
+  },
+  "Texas @ Wake Forest|game_ml|Wake Forest": {
+    "american": 160.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-02T01:00:00Z",
+    "line": null,
+    "no_vig_prob": 0.3829353523587653
+  },
+  "Texas @ Wake Forest|game_total|Over": {
+    "american": 108.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-02T01:00:00Z",
+    "line": 45.5,
+    "no_vig_prob": 0.47540398178734045
+  },
+  "Texas @ Wake Forest|game_total|Under": {
+    "american": -113.0,
+    "captured_at": "2027-01-01T17:05:24Z",
+    "kickoff_utc": "2027-01-02T01:00:00Z",
+    "line": 45.5,
+    "no_vig_prob": 0.5245960182126596
+  }
+}
