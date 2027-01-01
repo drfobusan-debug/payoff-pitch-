@@ -32,3 +32,17 @@ def test_history_is_not_a_live_tree():
     assert "history" not in state.LIVE
     assert isinstance(state.TREES["history"], tuple)
     assert Path("x")  # keeps pathlib import used
+
+
+def test_clv_picks_json_syncs_in_live_tree(tmp_path):
+    src, dest = tmp_path / "a", tmp_path / "b"
+    pdir = src / "clv_picks"
+    pdir.mkdir(parents=True)
+    (pdir / "2026-12-31.json").write_text("{}")
+    (pdir / "2026-12-31.sent").write_text("ts")
+    (pdir / "2026-12-31.txt").write_text("txt")
+    (pdir / "nba_clv_picks_2026-12-31.pdf").write_bytes(b"%PDF")
+    copied = state._copy_missing(src, dest, state.LIVE)
+    assert copied == ["clv_picks/2026-12-31.json"]
+    assert not (dest / "clv_picks" / "2026-12-31.sent").exists()
+    assert not (dest / "clv_picks" / "nba_clv_picks_2026-12-31.pdf").exists()

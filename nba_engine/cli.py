@@ -1406,9 +1406,11 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
     Graded only — prices nothing, sets no gate, places no bet. Reads the day's
     archived quotes, saves a snapshot for ``clv-audit``, and optionally emails.
     """
+    cfg = load_config()
     root = data_dir()
     day = _parse_date(args.date)
-    if not args.no_sync:
+    sync = cfg.state_sync and not args.no_sync
+    if sync:
         state.auto_pull(root)
     pdir = clv_picks.picks_dir(root)
     sent = pdir / f"{day.isoformat()}.sent"
@@ -1445,7 +1447,7 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
     if args.email:
         try:
             res = send_package(
-                load_config(),
+                cfg,
                 subject=report.subject,
                 html_body=clv_picks.render_scan_html(report),
                 text_body=text,
@@ -1454,6 +1456,8 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
             )
             sent.write_text(datetime.now(timezone.utc).isoformat())
             print(f"emailed {res.recipient}")
+            if sync:
+                state.auto_push(root, f"nba clv-picks {day.isoformat()}", trees=("clv_picks",))
         except EmailNotConfigured as exc:
             log.warning("clv-picks email skipped: %s", exc)
     return 0
@@ -1461,9 +1465,11 @@ def cmd_clv_picks(args: argparse.Namespace) -> int:
 
 def cmd_clv_audit(args: argparse.Namespace) -> int:
     """Grade saved NBA +CLV scan snapshots against ESPN finals and closing sharp lines."""
+    cfg = load_config()
     root = data_dir()
     day = _parse_date(args.date)
-    if not args.no_sync:
+    sync = cfg.state_sync and not args.no_sync
+    if sync:
         state.auto_pull(root)
     pdir = clv_picks.picks_dir(root)
     sent = pdir / f"audit_{day.isoformat()}.sent"
