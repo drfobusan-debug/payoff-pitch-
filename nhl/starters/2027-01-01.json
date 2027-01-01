@@ -1,0 +1,62 @@
+{
+  "ANA": {
+    "name": "Laurent Brossoit",
+    "player_id": 8476316,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "BOS": {
+    "name": "Jeremy Swayman",
+    "player_id": 8480280,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "CHI": {
+    "name": "Spencer Knight",
+    "player_id": 8481519,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "FLA": {
+    "name": "Akira Schmid",
+    "player_id": 8481033,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "MIN": {
+    "name": "Jesper Wallstedt",
+    "player_id": 8482661,
+    "source": "rotowire",
+    "status": "confirmed"
+  },
+  "NJD": {
+    "name": "Connor Hellebuyck",
+    "player_id": 8476945,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "NSH": {
+    "name": "Juuse Saros",
+    "player_id": 8477424,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PHI": {
+    "name": "Joseph Woll",
+    "player_id": 8479361,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "PIT": {
+    "name": "Sergei Murashov",
+    "player_id": 8483703,
+    "source": "rotowire",
+    "status": "probable"
+  },
+  "SJS": {
+    "name": "Alex Nedeljkovic",
+    "player_id": 8477968,
+    "source": "rotowire",
+    "status": "probable"
+  }
+}
