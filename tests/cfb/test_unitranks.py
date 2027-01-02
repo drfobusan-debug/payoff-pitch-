@@ -245,6 +245,10 @@ def test_pipeline_promotes_rush_off_top25_ats_and_respects_gates(monkeypatch) ->
         fau_ctx, "game_ats", "Florida Atlant -3.0", 0.50, dk_quotes, line=-3.0, team_side="home", side="cover"
     )
     assert fau_rec.tier == Tier.PASS
+    # Even on truncated labels directly, lookup prefers the longest matching school_key regardless of dict order.
+    assert not unitranks.rush_off_ats(
+        "game_ats", "Florida Atlant -3.0", "Tulsa @ Florida Atlant", pipe._unit_ranks
+    )
 
     # _price_ats never emits opposing buys on the same spread.
     from cfb_engine.market.board import GameOdds

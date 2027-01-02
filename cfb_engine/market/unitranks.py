@@ -156,10 +156,16 @@ def lookup(label: str, ranks: UnitRanks) -> dict[str, int]:
     for team, units in ranks.items():
         if school_key(team) == key:
             return units
-    for team, units in ranks.items():
-        if label_matches(label, team):
-            return units
-    return {}
+    matches = [
+        (len(school_key(team)), units)
+        for team, units in ranks.items()
+        if label_matches(label, team)
+    ]
+    if not matches:
+        return {}
+    best_len = max(length for length, _ in matches)
+    best = [units for length, units in matches if length == best_len]
+    return best[0] if len(best) == 1 else {}
 
 
 def stamp(market: str, selection: str, matchup: str, ranks: UnitRanks) -> tuple[str, str] | None:
