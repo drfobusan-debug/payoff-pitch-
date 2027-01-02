@@ -53,9 +53,9 @@ HEAD: tuple[str, ...] = (
 )
 
 NOTE = (
-    "Graded only, flat 1u per single or 2-pick parlay (max 1 pick per game; parlays pair distinct games "
+    "Graded only, flat 1u per single, 2-pick, or 3-pick parlay (max 1 pick per game; parlays pair distinct games "
     f"on the same slate day — split day (<18:00 ET) vs night (>=18:00 ET) when a slate has >{BIG_SLATE_GAMES} "
-    "games; win + push reduces to a 1-leg bet). "
+    "games; a push drops that leg and reduces the parlay). "
     "Band/screen rule is walk-forward (strictly prior days < tip day, >= "
     f"{MIN_PRIOR} prior games, positive prior ROI & excess, 0 negative prior bands). "
     "Close EV > 0 uses the timely pre-tip close (close_consensus * decimal(american) - 1 > 0, i.e. beats the closing vig). "
@@ -65,10 +65,10 @@ NOTE = (
 
 @dataclass(frozen=True)
 class PickAuditRead:
-    """One graded single-pick or 2-pick-parlay audit slice."""
+    """One graded single-pick, 2-pick-parlay, or 3-pick-parlay audit slice."""
 
     label: str
-    kind: str  # "single" | "parlay2"
+    kind: str  # "single" | "parlay2" | "parlay3"
     read: BandRead
     clv_n: int
     clv_mean: float
@@ -96,56 +96,58 @@ def _is_night(r: ledger.Row) -> bool:
     return bool(when and when[1])
 
 
-def _parlay_pnl(r1: ledger.Row, r2: ledger.Row) -> float:
-    """Standard 2-leg sportsbook settlement for flat 1u (win+push reduces to 1-leg bet)."""
-    if r1.outcome == "loss" or r2.outcome == "loss":
+def _parlay_pnl(*legs: ledger.Row) -> float:
+    """Standard N-leg sportsbook settlement for flat 1u (pushes reduce the parlay)."""
+    if any(r.outcome == "loss" for r in legs):
         return -1.0
-    if r1.outcome == "push" and r2.outcome == "push":
+    active = [r for r in legs if r.outcome != "push"]
+    if not active:
         return 0.0
-    if r1.outcome == "push":
-        return row_pnl(r2, "win") or 0.0
-    if r2.outcome == "push":
-        return row_pnl(r1, "win") or 0.0
-    if r1.american is None or r2.american is None:
+    if len(active) == 1:
+        return row_pnl(active[0], "win") or 0.0
+    if any(r.american is None for r in active):
         return 0.0
-    return _decimal(float(r1.american)) * _decimal(float(r2.american)) - 1.0
+    dec = 1.0
+    for r in active:
+        dec *= _decimal(float(r.american))  # type: ignore[arg-type]
+    return dec - 1.0
 
 
-def _parlay_expected(r1: ledger.Row, r2: ledger.Row) -> float:
-    """Market-expected 1u P&L for a 2-leg parlay under independent no-vig probabilities."""
-    if r1.outcome == "push" and r2.outcome == "push":
+def _parlay_expected(*legs: ledger.Row) -> float:
+    """Market-expected 1u P&L for an N-leg parlay under independent no-vig probabilities."""
+    active = [r for r in legs if r.outcome != "push"]
+    if not active:
         return 0.0
-    if r1.outcome == "push":
-        return bands.market_expected(r2)
-    if r2.outcome == "push":
-        return bands.market_expected(r1)
-    if r1.p_fair is None or r2.p_fair is None or r1.american is None or r2.american is None:
+    if len(active) == 1:
+        return bands.market_expected(active[0])
+    if any(r.p_fair is None or r.american is None for r in active):
         return 0.0
-    p_win = r1.p_fair * r2.p_fair
-    dec = _decimal(float(r1.american)) * _decimal(float(r2.american))
+    p_win = 1.0
+    dec = 1.0
+    for r in active:
+        p_win *= float(r.p_fair)  # type: ignore[arg-type]
+        dec *= _decimal(float(r.american))  # type: ignore[arg-type]
     return p_win * (dec - 1.0) - (1.0 - p_win)
 
 
-def _parlay_close_roi(r1: ledger.Row, r2: ledger.Row) -> float | None:
-    """Close-implied ROI for a 2-leg parlay when both legs have timely pre-tip closes."""
-    if r1.outcome == "push" and r2.outcome == "push":
+def _parlay_close_roi(*legs: ledger.Row) -> float | None:
+    """Close-implied ROI for an N-leg parlay when all active legs have timely pre-tip closes."""
+    active = [r for r in legs if r.outcome != "push"]
+    if not active:
         return None
-    if r1.outcome == "push":
-        return bands.close_implied(r2)
-    if r2.outcome == "push":
-        return bands.close_implied(r1)
-    if (
-        r1.close_status != "pre_tip"
-        or r2.close_status != "pre_tip"
-        or r1.close_consensus is None
-        or r2.close_consensus is None
-        or r1.american is None
-        or r2.american is None
+    if len(active) == 1:
+        return bands.close_implied(active[0])
+    if any(
+        r.close_status != "pre_tip" or r.close_consensus is None or r.american is None
+        for r in active
     ):
         return None
-    return (r1.close_consensus * r2.close_consensus) * (
-        _decimal(float(r1.american)) * _decimal(float(r2.american))
-    ) - 1.0
+    p_close = 1.0
+    dec = 1.0
+    for r in active:
+        p_close *= float(r.close_consensus)  # type: ignore[arg-type]
+        dec *= _decimal(float(r.american))  # type: ignore[arg-type]
+    return p_close * dec - 1.0
 
 
 def _singles_read(label: str, picks: Sequence[ledger.Row]) -> PickAuditRead:
@@ -164,9 +166,9 @@ def _singles_read(label: str, picks: Sequence[ledger.Row]) -> PickAuditRead:
     )
 
 
-def _pair_bucket(picks: Sequence[ledger.Row]) -> list[tuple[ledger.Row, ledger.Row]]:
-    """Pair distinct-game picks non-overlapping within one bucket."""
-    pairs: list[tuple[ledger.Row, ledger.Row]] = []
+def _pair_bucket(picks: Sequence[ledger.Row], *, size: int = 2) -> list[tuple[ledger.Row, ...]]:
+    """Group distinct-game picks non-overlapping into ``size``-leg parlays within one bucket."""
+    groups: list[tuple[ledger.Row, ...]] = []
     used: set[str] = set()
     buf: list[ledger.Row] = []
     for r in picks:
@@ -174,48 +176,47 @@ def _pair_bucket(picks: Sequence[ledger.Row]) -> list[tuple[ledger.Row, ledger.R
             continue
         used.add(r.event_id)
         buf.append(r)
-        if len(buf) == 2:
-            pairs.append((buf[0], buf[1]))
+        if len(buf) == size:
+            groups.append(tuple(buf))
             buf = []
-    return pairs
+    return groups
 
 
-def _pair_day(picks: Sequence[ledger.Row], day_games: int) -> list[tuple[ledger.Row, ledger.Row]]:
-    """Pair picks on one slate day; split day vs night when the slate exceeds ``BIG_SLATE_GAMES``."""
+def _pair_day(
+    picks: Sequence[ledger.Row], day_games: int, *, size: int = 2
+) -> list[tuple[ledger.Row, ...]]:
+    """Group picks on one slate day; split day vs night when the slate exceeds ``BIG_SLATE_GAMES``."""
     if day_games <= BIG_SLATE_GAMES:
-        return _pair_bucket(picks)
+        return _pair_bucket(picks, size=size)
     day_picks = [r for r in picks if not _is_night(r)]
     night_picks = [r for r in picks if _is_night(r)]
-    return _pair_bucket(day_picks) + _pair_bucket(night_picks)
+    return _pair_bucket(day_picks, size=size) + _pair_bucket(night_picks, size=size)
 
 
 def _parlays_read(
     label: str,
     picks_by_day: Mapping[str, Sequence[ledger.Row]],
     slate_games: Mapping[str, int],
+    *,
+    size: int = 2,
 ) -> PickAuditRead:
     pnls: list[float] = []
     exp: list[float] = []
     closes: list[float] = []
     clvs: list[float] = []
     for day in sorted(picks_by_day):
-        for r1, r2 in _pair_day(picks_by_day[day], slate_games.get(day, 0)):
-            pnls.append(_parlay_pnl(r1, r2))
-            exp.append(_parlay_expected(r1, r2))
-            cr = _parlay_close_roi(r1, r2)
+        for legs in _pair_day(picks_by_day[day], slate_games.get(day, 0), size=size):
+            pnls.append(_parlay_pnl(*legs))
+            exp.append(_parlay_expected(*legs))
+            cr = _parlay_close_roi(*legs)
             if cr is not None:
                 closes.append(cr)
-            if (
-                r1.close_status == "pre_tip"
-                and r2.close_status == "pre_tip"
-                and r1.clv_consensus is not None
-                and r2.clv_consensus is not None
-            ):
-                clvs.append(0.5 * (r1.clv_consensus + r2.clv_consensus))
+            if all(r.close_status == "pre_tip" and r.clv_consensus is not None for r in legs):
+                clvs.append(sum(float(r.clv_consensus) for r in legs) / len(legs))  # type: ignore[arg-type]
     read = BandRead(label, pnls, list(pnls), exp, list(exp), closes)
     return PickAuditRead(
         label=label,
-        kind="parlay2",
+        kind=f"parlay{size}",
         read=read,
         clv_n=len(clvs),
         clv_mean=sum(clvs) / len(clvs) if clvs else 0.0,
@@ -387,11 +388,14 @@ def evaluate(
 
     return [
         _singles_read("band/screen + close EV > 0: singles", both_singles),
-        _parlays_read("band/screen + close EV > 0: 2-pick parlays", both_by_day, slate_games),
+        _parlays_read("band/screen + close EV > 0: 2-pick parlays", both_by_day, slate_games, size=2),
+        _parlays_read("band/screen + close EV > 0: 3-pick parlays", both_by_day, slate_games, size=3),
         _singles_read("band/screen (walk-forward): singles", signal_singles),
-        _parlays_read("band/screen (walk-forward): 2-pick parlays", signal_by_day, slate_games),
+        _parlays_read("band/screen (walk-forward): 2-pick parlays", signal_by_day, slate_games, size=2),
+        _parlays_read("band/screen (walk-forward): 3-pick parlays", signal_by_day, slate_games, size=3),
         _singles_read("close EV > 0 (beats close vig): singles", close_ev_singles),
-        _parlays_read("close EV > 0 (beats close vig): 2-pick parlays", close_ev_by_day, slate_games),
+        _parlays_read("close EV > 0 (beats close vig): 2-pick parlays", close_ev_by_day, slate_games, size=2),
+        _parlays_read("close EV > 0 (beats close vig): 3-pick parlays", close_ev_by_day, slate_games, size=3),
     ]
 
 

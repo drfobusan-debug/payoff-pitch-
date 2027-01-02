@@ -33,7 +33,7 @@ class GradedLeg:
 class GradedParlay:
     day: str
     name: str
-    legs: tuple[GradedLeg, GradedLeg]
+    legs: tuple[GradedLeg, ...]
     outcome: str  # win | loss | void | pending
     pnl: float | None  # flat 1u on the parlay when settled win/loss
 
@@ -43,15 +43,21 @@ class AuditReport:
     day: str
     daily: list[GradedParlay] = field(default_factory=list)
     season: list[GradedParlay] = field(default_factory=list)
+    daily3: list[GradedParlay] = field(default_factory=list)
+    season3: list[GradedParlay] = field(default_factory=list)
 
     @property
     def subject(self) -> str:
         d_w, d_l, _ = _wl(self.daily)
         s_w, s_l, s_u = _wl(self.season)
-        return (
+        base = (
             f"CBB research-parlay audit {self.day}: "
             f"day {d_w}-{d_l}; season {s_w}-{s_l} ({s_u:+.1f}u)"
         )
+        if self.season3:
+            s3_w, s3_l, s3_u = _wl(self.season3)
+            base += f" | 3-pick {s3_w}-{s3_l} ({s3_u:+.1f}u)"
+        return base
 
 
 def _wl(parlays: Sequence[GradedParlay]) -> tuple[int, int, float]:
@@ -113,29 +119,36 @@ def grade_leg(leg: dailypicks.Leg, rows: Mapping[tuple[str, str, str], ledger.Ro
     return GradedLeg(leg, r.outcome, r.pnl, r.clv_consensus, close_ev)
 
 
-def grade_parlay(day: str, name: str, legs: tuple[dailypicks.Leg, dailypicks.Leg],
-                 rows: Mapping[tuple[str, str, str], ledger.Row]) -> GradedParlay:
-    a, b = grade_leg(legs[0], rows), grade_leg(legs[1], rows)
-    outs = {a.outcome, b.outcome}
+def grade_parlay(
+    day: str,
+    name: str,
+    legs: tuple[dailypicks.Leg, ...],
+    rows: Mapping[tuple[str, str, str], ledger.Row],
+) -> GradedParlay:
+    graded = tuple(grade_leg(leg, rows) for leg in legs)
+    outs = {g.outcome for g in graded}
     if "pending" in outs:
-        return GradedParlay(day, name, (a, b), "pending", None)
-    if outs & {"void", "push"} or a.outcome == "push" or b.outcome == "push":
-        # A push/void on either leg voids the research parlay (no stake resolved).
-        return GradedParlay(day, name, (a, b), "void", 0.0)
-    if a.outcome == "win" and b.outcome == "win":
+        return GradedParlay(day, name, graded, "pending", None)
+    if outs & {"void", "push"}:
+        # A push/void on any leg voids the research parlay (no stake resolved).
+        return GradedParlay(day, name, graded, "void", 0.0)
+    if all(g.outcome == "win" for g in graded):
         # Flat 1u on the parlay: product of decimal odds − 1, else +1 if prices missing.
-        pnl = _parlay_pnl(a.leg, b.leg)
-        return GradedParlay(day, name, (a, b), "win", pnl)
-    return GradedParlay(day, name, (a, b), "loss", -1.0)
+        pnl = _parlay_pnl(*(g.leg for g in graded))
+        return GradedParlay(day, name, graded, "win", pnl)
+    return GradedParlay(day, name, graded, "loss", -1.0)
 
 
-def _parlay_pnl(a: dailypicks.Leg, b: dailypicks.Leg) -> float:
+def _parlay_pnl(*legs: dailypicks.Leg) -> float:
     def dec(american: float | None) -> float:
         if american is None:
             return 1.91  # ~−110
         return 1 + (american / 100 if american > 0 else 100 / -american)
 
-    return round(dec(a.american) * dec(b.american) - 1.0, 3)
+    prod = 1.0
+    for leg in legs:
+        prod *= dec(leg.american)
+    return round(prod - 1.0, 3)
 
 
 def grade_day(root: Path, day: str, ledger_rows: Sequence[ledger.Row]) -> list[GradedParlay]:
@@ -144,6 +157,14 @@ def grade_day(root: Path, day: str, ledger_rows: Sequence[ledger.Row]) -> list[G
         return []
     idx = _index(ledger_rows)
     return [grade_parlay(day, p.name, p.legs, idx) for p in rep.parlays]
+
+
+def grade_day_3pick(root: Path, day: str, ledger_rows: Sequence[ledger.Row]) -> list[GradedParlay]:
+    rep = dailypicks.load(root, day)
+    if rep is None or not rep.parlays3:
+        return []
+    idx = _index(ledger_rows)
+    return [grade_parlay(day, p.name, p.legs, idx) for p in rep.parlays3]
 
 
 def season_days(root: Path, through: str) -> list[str]:
@@ -168,7 +189,9 @@ def build(
     del lookback_days  # season = all picks files; kept for CLI symmetry with audit
     daily_rows = list(ledger.record(runtime_root, SPORT, day).values())
     daily = grade_day(data_root, day, daily_rows)
+    daily3 = grade_day_3pick(data_root, day, daily_rows)
     season: list[GradedParlay] = []
+    season3: list[GradedParlay] = []
     for d in season_days(data_root, day):
         rows = list(ledger.record(runtime_root, SPORT, d).values())
         # Legs tip on evening attribution; also scan neighbouring ledger days.
@@ -180,7 +203,8 @@ def build(
                     continue
                 rows.extend(ledger.record(runtime_root, SPORT, nb).values())
         season.extend(grade_day(data_root, d, rows))
-    return AuditReport(day, daily, season)
+        season3.extend(grade_day_3pick(data_root, d, rows))
+    return AuditReport(day, daily, season, daily3, season3)
 
 
 def render_text(rep: AuditReport) -> str:
@@ -197,6 +221,12 @@ def render_text(rep: AuditReport) -> str:
     if ds_w + ds_l + ds_p:
         rec = f"{ds_w}-{ds_l}-{ds_p}" if ds_p else f"{ds_w}-{ds_l}"
         lines.append(f"  day singles (legs): {rec} ({ds_u:+.2f}u)")
+    if rep.daily3:
+        lines.append("")
+        lines.append("  3-pick parlays:")
+        lines.extend(_block(rep.daily3))
+        d3_w, d3_l, d3_u = _wl(rep.daily3)
+        lines.append(f"  day 3-pick parlays: {d3_w}-{d3_l} ({d3_u:+.1f}u)")
     lines.append("")
     lines.append("== Season to date ==")
     s_w, s_l, s_u = _wl(rep.season)
@@ -207,6 +237,16 @@ def render_text(rep: AuditReport) -> str:
     if settled:
         roi = s_u / len(settled)
         lines.append(f"  parlay ROI {100 * roi:+.1f}% on {len(settled)} settled parlay(s)")
+    if rep.season3:
+        s3_w, s3_l, s3_u = _wl(rep.season3)
+        settled3 = [p for p in rep.season3 if p.outcome in ("win", "loss")]
+        pending3 = sum(1 for p in rep.season3 if p.outcome == "pending")
+        voided3 = sum(1 for p in rep.season3 if p.outcome == "void")
+        roi3 = f", ROI {100 * (s3_u / len(settled3)):+.1f}%" if settled3 else ""
+        lines.append(
+            f"  3-pick parlays settled {s3_w}-{s3_l} ({s3_u:+.1f}u{roi3}); "
+            f"pending {pending3}; void {voided3}"
+        )
     ss_w, ss_l, ss_p, ss_u = _singles_wl(rep.season)
     ss_dec = ss_w + ss_l
     if ss_dec + ss_p:

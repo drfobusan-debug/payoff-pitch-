@@ -163,20 +163,42 @@ def test_positive_roi_screen_qualifies_walk_forward() -> None:
     assert reads["band/screen + close EV > 0: 2-pick parlays"].read.record == "0-1"
 
 
+def test_three_pick_parlay_pnl_and_pairing() -> None:
+    w1 = _row("2026-11-18", "g1", outcome="win", american=-110.0)
+    w2 = _row("2026-11-18", "g2", outcome="win", american=-110.0)
+    w3 = _row("2026-11-18", "g3", outcome="win", american=-110.0)
+    p = _row("2026-11-18", "g4", outcome="push", american=-110.0)
+    loss = _row("2026-11-18", "g5", outcome="loss", american=-110.0)
+    dec = 1.0 + 100.0 / 110.0
+    assert pick_audit._parlay_pnl(w1, w2, w3) == pytest.approx(dec**3 - 1.0)
+    # 1 push reduces 3-pick to 2-pick; 2 pushes reduce to 1-leg; any loss = -1.0.
+    assert pick_audit._parlay_pnl(w1, w2, p) == pytest.approx(dec**2 - 1.0)
+    assert pick_audit._parlay_pnl(w1, p, p) == pytest.approx(100.0 / 110.0)
+    assert pick_audit._parlay_pnl(w1, w2, loss) == -1.0
+    groups = pick_audit._pair_day([w1, w2, w3, p, loss], day_games=20, size=3)
+    assert len(groups) == 1
+    assert len(groups[0]) == 3
+
+
 def test_audit_report_renders_pick_audit_table_and_findings() -> None:
     r1 = _row("2026-11-18", "g1", outcome="win", clv=4.0, close_fair=0.54)
     r2 = _row("2026-11-18", "g2", outcome="win", clv=3.0, close_fair=0.53)
+    r3 = _row("2026-11-18", "g3", outcome="win", clv=2.0, close_fair=0.53)
     picks = [
-        pick_audit._singles_read("band/screen + close EV > 0: singles", [r1, r2]),
+        pick_audit._singles_read("band/screen + close EV > 0: singles", [r1, r2, r3]),
         pick_audit._parlays_read(
-            "band/screen + close EV > 0: 2-pick parlays", {"2026-11-18": [r1, r2]}, {"2026-11-18": 10}
+            "band/screen + close EV > 0: 2-pick parlays", {"2026-11-18": [r1, r2, r3]}, {"2026-11-18": 10}, size=2
+        ),
+        pick_audit._parlays_read(
+            "band/screen + close EV > 0: 3-pick parlays", {"2026-11-18": [r1, r2, r3]}, {"2026-11-18": 10}, size=3
         ),
     ]
-    rep = audit_report.build({"2026-11-18": [r1, r2]}, Date(2026, 11, 20), picks=picks)
+    rep = audit_report.build({"2026-11-18": [r1, r2, r3]}, Date(2026, 11, 20), picks=picks)
     text = audit_report.render_text(rep)
     html = audit_report.render_html(rep)
-    assert "Single picks & 2-pick parlays: bands and positive close EV" in text
+    assert "Single picks, 2-pick & 3-pick parlays: bands and positive close EV" in text
     assert "band/screen + close EV > 0: singles" in text
     assert "band/screen + close EV > 0: 2-pick parlays" in text
-    assert "Pick audit (band/screen + close EV > 0: singles):" in text
-    assert "Single picks &amp; 2-pick parlays: bands and positive close EV" in html
+    assert "band/screen + close EV > 0: 3-pick parlays" in text
+    assert "Pick audit (band/screen + close EV > 0: 3-pick parlays):" in text
+    assert "Single picks, 2-pick &amp; 3-pick parlays: bands and positive close EV" in html

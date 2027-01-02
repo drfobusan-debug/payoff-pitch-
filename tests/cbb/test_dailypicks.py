@@ -168,17 +168,22 @@ def test_big_slate_splits_day_and_night() -> None:
     night_parlays = [p for p in rep.parlays if p.name.startswith("night")]
     assert len(day_parlays) == 20
     assert len(night_parlays) == 5
+    day_parlays3 = [p for p in rep.parlays3 if p.name.startswith("day")]
+    night_parlays3 = [p for p in rep.parlays3 if p.name.startswith("night")]
+    assert len(day_parlays3) == 13  # 40 // 3
+    assert len(night_parlays3) == 3  # 11 // 3
+    assert all(len(p.legs) == 3 for p in rep.parlays3)
     assert all(not leg.night for p in day_parlays for leg in p.legs)
     assert all(leg.night for p in night_parlays for leg in p.legs)
     used_games = [leg.event_id for p in rep.parlays for leg in p.legs]
     assert len(used_games) == len(set(used_games)) == 50
-    assert "25 2-pick parlays" in rep.subject
+    assert "25 2-pick + 16 3-pick" in rep.subject
 
 
-def test_build_emits_all_non_overlapping_parlays_on_regular_slate() -> None:
+def test_build_emits_all_non_overlapping_parlays_on_regular_slate(tmp_path: Path) -> None:
     called_under = _called_read("Power vs mid-major: Under", 120, 60)
     called_under2 = _called_read("Slow-tempo Under", 115, 65)
-    # 5 distinct qualifying games + 1 duplicate-game second market -> 2 non-overlapping 2-pick parlays.
+    # 5 distinct qualifying games + 1 duplicate-game second market -> 2 2-pick parlays and 1 3-pick parlay.
     watches = [
         _watch(called_under.name, _card("g1", "game_total", "under", 140.5), read=called_under, away="A1", home="H1"),
         _watch(called_under2.name, _card("g1", "game_ats", "away", 4.5), read=called_under2, away="A1", home="H1"),
@@ -196,12 +201,35 @@ def test_build_emits_all_non_overlapping_parlays_on_regular_slate() -> None:
     }
     rep = dailypicks.build("2026-12-14", watches, openers=openers)
     assert [p.name for p in rep.parlays] == ["slate #1", "slate #2"]
+    assert [p.name for p in rep.parlays3] == ["slate"]
+    assert len(rep.parlays3[0].legs) == 3
     used = [leg.event_id for p in rep.parlays for leg in p.legs]
     assert len(used) == len(set(used)) == 4
+    used3 = [leg.event_id for leg in rep.parlays3[0].legs]
+    assert len(used3) == len(set(used3)) == 3
     text = dailypicks.render_text(rep)
-    assert "2-pick parlays: 2" in text
+    assert "2-pick parlays: 2  3-pick parlays: 1" in text
     assert "== slate #1 2-pick ==" in text
     assert "== slate #2 2-pick ==" in text
+    assert "== slate 3-pick ==" in text
+
+    # Roundtrip save/load and 3-pick grading in dailypicks_audit
+    dailypicks.save(rep, tmp_path)
+    loaded = dailypicks.load(tmp_path, "2026-12-14")
+    assert loaded is not None and len(loaded.parlays3) == 1
+    rows = []
+    for eid in ("g1", "g2", "g3", "g4", "g5"):
+        r = _card(eid, "game_total", "under", 140.5)
+        r.outcome = "win"
+        r.pnl = 0.909
+        rows.append(r)
+    graded3 = dailypicks_audit.grade_day_3pick(tmp_path, "2026-12-14", rows)
+    assert len(graded3) == 1 and graded3[0].outcome == "win"
+    assert graded3[0].pnl is not None and graded3[0].pnl > 5.0
+    audit_txt = dailypicks_audit.render_text(
+        dailypicks_audit.AuditReport("2026-12-14", [], [], graded3, graded3)
+    )
+    assert "3-pick parlays settled 1-0" in audit_txt
 
 
 def test_save_load_roundtrip(tmp_path: Path) -> None:

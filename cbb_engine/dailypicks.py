@@ -86,8 +86,8 @@ class Leg:
 
 @dataclass(frozen=True)
 class Parlay:
-    name: str  # "slate" | "day" | "night"
-    legs: tuple[Leg, Leg]
+    name: str  # "slate" | "day" | "night" (or "<bucket> #N")
+    legs: tuple[Leg, ...]
 
     @property
     def subject_bit(self) -> str:
@@ -101,17 +101,20 @@ class Report:
     candidates: int
     parlays: list[Parlay] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    parlays3: list[Parlay] = field(default_factory=list)
 
     @property
     def subject(self) -> str:
-        if not self.parlays:
+        if not self.parlays and not self.parlays3:
             return f"CBB research parlays {self.day}: no ticket"
-        if len(self.parlays) > 2:
-            n = len(self.parlays)
-            return (
-                f"CBB research parlays {self.day}: {n} 2-pick parlays "
-                f"({self.parlays[0].subject_bit} + {n - 1} more)"
-            )
+        if len(self.parlays) > 2 or self.parlays3:
+            parts: list[str] = []
+            if self.parlays:
+                parts.append(f"{len(self.parlays)} 2-pick")
+            if self.parlays3:
+                parts.append(f"{len(self.parlays3)} 3-pick")
+            first = self.parlays[0] if self.parlays else self.parlays3[0]
+            return f"CBB research parlays {self.day}: {' + '.join(parts)} ({first.subject_bit})"
         bits = " | ".join(f"{p.name}: {p.subject_bit}" for p in self.parlays)
         return f"CBB research parlays {self.day}: {bits}"
 
@@ -454,11 +457,13 @@ def _dedupe_games(legs: Sequence[Leg]) -> list[Leg]:
     return sorted(best.values(), key=lambda x: (x.tip_utc, x.away, x.home))
 
 
-def _pick_partner_idx(first: Leg, pool: Sequence[Leg]) -> int | None:
-    """Return index of the best partner in ``pool`` (distinct band+market, then distinct band, then any)."""
+def _pick_partner_idx(chosen: Sequence[Leg], pool: Sequence[Leg]) -> int | None:
+    """Return index of the best next leg in ``pool`` (distinct band+market, then distinct band, then any)."""
+    used_bands = {x.band for x in chosen}
+    used_markets = {x.market for x in chosen}
     for pred in (
-        lambda x: x.band != first.band and x.market != first.market,
-        lambda x: x.band != first.band,
+        lambda x: x.band not in used_bands and x.market not in used_markets,
+        lambda x: x.band not in used_bands,
         lambda _x: True,
     ):
         for idx, cand in enumerate(pool):
@@ -467,27 +472,29 @@ def _pick_partner_idx(first: Leg, pool: Sequence[Leg]) -> int | None:
     return None
 
 
-def _pair_all(legs: Sequence[Leg], name: str) -> list[Parlay]:
-    """Build all non-overlapping 2-leg parlays from ``legs`` on distinct games.
+def _pair_all(legs: Sequence[Leg], name: str, *, size: int = 2) -> list[Parlay]:
+    """Build all non-overlapping ``size``-leg parlays from ``legs`` on distinct games.
 
-    Keeps at most one (highest-scoring) leg per game, then greedily pairs from
+    Keeps at most one (highest-scoring) leg per game, then greedily groups from
     highest score down, preferring distinct bands and markets.
     """
     best_by_game: dict[str, Leg] = {}
     for leg in legs:
         best_by_game.setdefault(leg.event_id, leg)
     pool = list(best_by_game.values())
-    pairs: list[tuple[Leg, Leg]] = []
-    while len(pool) >= 2:
-        first = pool.pop(0)
-        chosen_idx = _pick_partner_idx(first, pool)
-        if chosen_idx is None:
-            break
-        second = pool.pop(chosen_idx)
-        pairs.append((first, second))
-    if len(pairs) == 1:
-        return [Parlay(name, pairs[0])]
-    return [Parlay(f"{name} #{i}", pair) for i, pair in enumerate(pairs, 1)]
+    tickets: list[tuple[Leg, ...]] = []
+    while len(pool) >= size:
+        chosen = [pool.pop(0)]
+        while len(chosen) < size:
+            chosen_idx = _pick_partner_idx(chosen, pool)
+            if chosen_idx is None:
+                break
+            chosen.append(pool.pop(chosen_idx))
+        if len(chosen) == size:
+            tickets.append(tuple(chosen))
+    if len(tickets) == 1:
+        return [Parlay(name, tickets[0])]
+    return [Parlay(f"{name} #{i}", legs_t) for i, legs_t in enumerate(tickets, 1)]
 
 
 def slate_games(watches: Sequence[bandwatch.Watch]) -> int:
@@ -542,22 +549,25 @@ def build(
     legs = _dedupe(scored)
     games = slate_games(watches)
     parlays: list[Parlay] = []
+    parlays3: list[Parlay] = []
     if games > big_slate:
         day_legs = [x for x in legs if not x.night]
         night_legs = [x for x in legs if x.night]
         for name, pool in (("day", day_legs), ("night", night_legs)):
-            built = _pair_all(pool, name)
+            built = _pair_all(pool, name, size=2)
             if built:
                 parlays.extend(built)
             else:
                 notes.append(f"{name}: fewer than 2 qualifying legs")
+            parlays3.extend(_pair_all(pool, name, size=3))
     else:
-        built = _pair_all(legs, "slate")
+        built = _pair_all(legs, "slate", size=2)
         if built:
             parlays.extend(built)
         else:
             notes.append("slate: fewer than 2 qualifying legs")
-    return Report(day, games, len(legs), parlays, notes)
+        parlays3.extend(_pair_all(legs, "slate", size=3))
+    return Report(day, games, len(legs), parlays, notes, parlays3)
 
 
 def build_singles(
@@ -663,6 +673,13 @@ def save(rep: Report, root: Path) -> Path:
             }
             for p in rep.parlays
         ],
+        "parlays3": [
+            {
+                "name": p.name,
+                "legs": [asdict(leg) for leg in p.legs],
+            }
+            for p in rep.parlays3
+        ],
     }
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     return path
@@ -677,30 +694,26 @@ def load(root: Path, day: str) -> Report | None:
     for p in raw.get("parlays", []):
         legs = tuple(Leg(**leg) for leg in p["legs"])
         if len(legs) == 2:
-            parlays.append(Parlay(p["name"], legs))  # type: ignore[arg-type]
+            parlays.append(Parlay(p["name"], legs))
+    parlays3 = []
+    for p in raw.get("parlays3", []):
+        legs = tuple(Leg(**leg) for leg in p["legs"])
+        if len(legs) == 3:
+            parlays3.append(Parlay(p["name"], legs))
     return Report(
         raw["day"],
         int(raw.get("games", 0)),
         int(raw.get("candidates", 0)),
         parlays,
         list(raw.get("notes", [])),
+        parlays3,
     )
 
 
-def render_text(rep: Report) -> str:
-    lines = [
-        f"CBB research parlays — {rep.day}",
-        f"  slate games: {rep.games}  qualifying legs: {rep.candidates}  2-pick parlays: {len(rep.parlays)}",
-        "",
-    ]
-    for note in rep.notes:
-        lines.append(f"  note: {note}")
-    if not rep.parlays:
-        lines.append("  no parlay")
-        return "\n".join(lines)
-    for p in rep.parlays:
+def _render_parlay_block(lines: list[str], parlays: Sequence[Parlay], size: int) -> None:
+    for p in parlays:
         lines.append("")
-        lines.append(f"== {p.name} 2-pick ==")
+        lines.append(f"== {p.name} {size}-pick ==")
         for i, leg in enumerate(p.legs, 1):
             clv = f"{leg.interim_clv_pts:+.1f}pt" if leg.interim_clv_pts is not None else "n/a"
             sharp_bit = (
@@ -725,6 +738,25 @@ def render_text(rep: Report) -> str:
                 lines.append(f"     torvik bpm [{leg.injury_reaction}]: {leg.injury_note}")
             else:
                 lines.append("     torvik bpm: clean (no material injury/scratch)")
+
+
+def render_text(rep: Report) -> str:
+    lines = [
+        f"CBB research parlays — {rep.day}",
+        f"  slate games: {rep.games}  qualifying legs: {rep.candidates}  "
+        f"2-pick parlays: {len(rep.parlays)}  3-pick parlays: {len(rep.parlays3)}",
+        "",
+    ]
+    for note in rep.notes:
+        lines.append(f"  note: {note}")
+    if not rep.parlays and not rep.parlays3:
+        lines.append("  no parlay")
+        return "\n".join(lines)
+    _render_parlay_block(lines, rep.parlays, 2)
+    if rep.parlays3:
+        lines.append("")
+        lines.append("--- 3-pick parlays (research monitoring) ---")
+        _render_parlay_block(lines, rep.parlays3, 3)
     lines.append("")
     lines.append("  Graded only / research. Attach the day's screens+bands PDF when present.")
     return "\n".join(lines)
