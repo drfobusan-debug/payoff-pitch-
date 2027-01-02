@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105656",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "0df2a57622ab2c33f16f0ee9a5cee3edd27a70d7",
+ "picks": [
+  {
+   "pick_id": "d5cdf45e0f3c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105656",
+   "episode_title": "Memphis vs. Louisiana Tech Prediction: First Responder Bowl January 2, 2027",
+   "published": "2026-12-31T19:17:41+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Memphis",
+   "opponent": "Louisiana Tech",
+   "side": null,
+   "line": -11.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Memphis -11.5",
+   "reason": "https://vsin.com/college-football/memphis-vs-louisiana-tech-prediction-first-responder-bowl-january-2-2027/",
+   "description": "Memphis -11.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

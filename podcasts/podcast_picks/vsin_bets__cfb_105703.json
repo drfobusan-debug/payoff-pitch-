@@ -1,0 +1,60 @@
+{
+ "episode_guid": "vsin-105703",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "58fb701e04b40fc351a21c355b052d1becacbf23",
+ "picks": [
+  {
+   "pick_id": "df4e85e5b6ca",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Dave Tuley",
+   "episode_guid": "vsin-105703",
+   "episode_title": "Tuley's Takes: College Football Playoff Quarterfinals",
+   "published": "2027-01-01T00:26:14+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Iowa",
+   "opponent": "Notre Dame",
+   "side": null,
+   "line": 10.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Iowa +10",
+   "reason": "https://vsin.com/college-football/tuleys-takes-college-football-playoff-quarterfinals-best-bets-picks-and-predictions/",
+   "description": "Iowa +10",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  },
+  {
+   "pick_id": "8e11d17c5a73",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Dave Tuley",
+   "episode_guid": "vsin-105703",
+   "episode_title": "Tuley's Takes: College Football Playoff Quarterfinals",
+   "published": "2027-01-01T00:26:14+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "BYU",
+   "opponent": "Georgia",
+   "side": null,
+   "line": 17.5,
+   "price": null,
+   "units": null,
+   "seconds": 1,
+   "quote": "BYU +17.5",
+   "reason": "https://vsin.com/college-football/tuleys-takes-college-football-playoff-quarterfinals-best-bets-picks-and-predictions/",
+   "description": "BYU +17.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

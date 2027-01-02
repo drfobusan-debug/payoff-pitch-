@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105649",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "8e9d6a3b5407bedddb3b23c2b96111ed141fc0cd",
+ "picks": [
+  {
+   "pick_id": "ba368b7f3963",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105649",
+   "episode_title": "Oklahoma vs. Wisconsin Prediction: Citrus Bowl January 2, 2027",
+   "published": "2026-12-31T18:47:48+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Oklahoma",
+   "opponent": "Wisconsin",
+   "side": null,
+   "line": -2.5,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Oklahoma -2.5",
+   "reason": "https://vsin.com/college-football/oklahoma-vs-wisconsin-prediction-citrus-bowl-january-2-2027/",
+   "description": "Oklahoma -2.5",
+   "league": "cfb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cfb"
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105666",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "c13354b9624710e39d8b47995d88fb3d9bd58080",
+ "picks": [
+  {
+   "pick_id": "126569944d7c",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105666",
+   "episode_title": "NFL Survivor Pool Week 17 Picks",
+   "published": "2026-12-31T19:53:16+00:00",
+   "kind": "official",
+   "market": "other",
+   "team": null,
+   "opponent": null,
+   "side": null,
+   "line": null,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Browns",
+   "reason": "https://vsin.com/nfl/nfl-survivor-pool-week-17-picks/",
+   "description": "Browns",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

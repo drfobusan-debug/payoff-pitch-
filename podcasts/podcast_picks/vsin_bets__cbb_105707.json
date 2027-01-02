@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105707",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "e1d55c7f0a88b54fa667ad25541a9b974ec13647",
+ "picks": [
+  {
+   "pick_id": "258caf55d4e9",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105707",
+   "episode_title": "UIC vs. Belmont Basketball Prediction: Friday, January 1, 2027",
+   "published": "2027-01-01T06:57:58+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Belmont",
+   "opponent": "UIC",
+   "side": null,
+   "line": 1.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Belmont +1",
+   "reason": "https://vsin.com/college-basketball/uic-vs-belmont-basketball-prediction-friday-january-1-2027/",
+   "description": "Belmont +1",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}

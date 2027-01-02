@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105726",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "0ceeac629d7e748a6423dac25c563936e7cec2e3",
+ "picks": [
+  {
+   "pick_id": "7ae572ae8f45",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Zachary Cohen",
+   "episode_guid": "vsin-105726",
+   "episode_title": "Broncos vs. Patriots Predictions: Week 17 Sunday Night Football odds, picks, and player props",
+   "published": "2027-01-02T04:06:14+00:00",
+   "kind": "official",
+   "market": "game_ml",
+   "team": "Patriots",
+   "opponent": "Broncos",
+   "side": null,
+   "line": null,
+   "price": 125.0,
+   "units": null,
+   "seconds": 0,
+   "quote": "Patriots ML (+125)",
+   "reason": "https://vsin.com/nfl/broncos-vs-patriots-predictions-week-17-sunday-night-football-odds-picks-and-player-props/",
+   "description": "Patriots ML (+125)",
+   "league": "nfl",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "nfl"
+ ]
+}

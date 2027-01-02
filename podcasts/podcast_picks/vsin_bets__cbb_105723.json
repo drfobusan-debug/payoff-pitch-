@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105723",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "eaac61e947984a1ee001d7ccb1c26b2eccb75916",
+ "picks": [
+  {
+   "pick_id": "f07f4ea6d5f3",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105723",
+   "episode_title": "College Basketball Picks for Friday, January 1 from Adam Burke",
+   "published": "2027-01-01T17:17:11+00:00",
+   "kind": "official",
+   "market": "game_total",
+   "team": "Fairfield Stags",
+   "opponent": "Rider Broncs",
+   "side": "under",
+   "line": 138.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Under 138",
+   "reason": "https://vsin.com/college-basketball/college-basketball-picks-for-friday-january-1-from-adam-burke/",
+   "description": "Under 138",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
