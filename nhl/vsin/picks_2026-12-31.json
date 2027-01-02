@@ -10,11 +10,11 @@
   "host": "Jonathan Davis",
   "stamp": "2026-12-31T17:56:15+00:00",
   "text": "Jets/Flames Over 6 (-122) - 1 unit",
-  "outcome": null,
-  "pnl_flat": null,
-  "pnl_stake": null,
-  "close_consensus": null,
-  "clv": null,
-  "graded_at": ""
+  "outcome": "win",
+  "pnl_flat": 0.819672131147541,
+  "pnl_stake": 0.819672131147541,
+  "close_consensus": 0.5197981366459627,
+  "clv": -0.02975141290358685,
+  "graded_at": "2027-01-02T04:23:29Z"
  }
 ]
