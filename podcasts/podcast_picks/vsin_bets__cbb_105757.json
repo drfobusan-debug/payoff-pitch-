@@ -1,0 +1,36 @@
+{
+ "episode_guid": "vsin-105757",
+ "model": "rules",
+ "prompt_version": "vsin-rules-1",
+ "transcript_sha": "598111725587aa35c5b5deb6cc1771c49ac6fa96",
+ "picks": [
+  {
+   "pick_id": "3bfa302b805d",
+   "show": "vsin_bets",
+   "show_name": "VSiN Best Bets",
+   "host": "Adam Burke",
+   "episode_guid": "vsin-105757",
+   "episode_title": "Vanderbilt vs. Tennessee Basketball Prediction: Saturday, January 2, 2027",
+   "published": "2027-01-02T05:21:40+00:00",
+   "kind": "official",
+   "market": "game_ats",
+   "team": "Tennessee",
+   "opponent": "Vanderbilt",
+   "side": null,
+   "line": 3.0,
+   "price": null,
+   "units": null,
+   "seconds": 0,
+   "quote": "Tennessee +3",
+   "reason": "https://vsin.com/college-basketball/vanderbilt-vs-tennessee-basketball-prediction-saturday-january-2-2027/",
+   "description": "Tennessee +3",
+   "league": "cbb",
+   "edge": "",
+   "fair_line": null
+  }
+ ],
+ "rejected": [],
+ "leagues": [
+  "cbb"
+ ]
+}
