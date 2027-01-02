@@ -784,6 +784,16 @@ class Pipeline:
                     shadow_prob=shadow,
                 )
             )
+        if len(out) == 2 and all(r.tier != Tier.PASS for r in out):
+            promoted_prefix = f"promoted rule: {unitranks.RUSH_OFF_ATS_RULE}"
+            for i, rec in enumerate(out):
+                if any(r.startswith(promoted_prefix) for r in rec.reasons):
+                    rec.tier = Tier.PASS
+                    rec.strongest = False
+                    rec.reasons.append(
+                        f"{promoted_prefix} skipped: opposing side is a model buy"
+                    )
+                    break
         return out
 
     def _price_total(self, ctx: _GameCtx, odds: GameOdds) -> list[Recommendation]:
