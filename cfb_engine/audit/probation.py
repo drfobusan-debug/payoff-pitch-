@@ -342,21 +342,6 @@ def _open_drift_worse_than(floor: float) -> Callable[[LedgerEntry], bool]:
     return refuses
 
 
-def _run_up_over(ceiling: float) -> Callable[[LedgerEntry], bool]:
-    """Refuse a buy the market had already run up toward before we took it.
-
-    The mirror of the adverse test, and the less intuitive one: a number moving
-    our way before we bet looks like confirmation, but it means the edge we are
-    pricing has already been paid out to whoever moved it, and in the MLB ledger
-    that group of bets underperformed.
-    """
-
-    def refuses(e: LedgerEntry) -> bool:
-        return e.drift is not None and e.drift >= abs(ceiling)
-
-    return refuses
-
-
 def _shorter_than(ceiling: float) -> Callable[[LedgerEntry], bool]:
     """Refuse buys priced shorter than ``ceiling`` (a negative American number).
 
@@ -367,22 +352,6 @@ def _shorter_than(ceiling: float) -> Callable[[LedgerEntry], bool]:
 
     def refuses(e: LedgerEntry) -> bool:
         return e.odds is not None and e.odds < ceiling
-
-    return refuses
-
-
-def _divergence_under(floor: float) -> Callable[[LedgerEntry], bool]:
-    """Refuse moneyline buys whose handle-minus-tickets split is under ``floor``.
-
-    The live gate in :mod:`cfb_engine.market.mlsharp` only asks the money to keep
-    pace with the tickets (divergence >= 0). MLB's winning moneyline buys averaged
-    +19.7 points of divergence against -2.6 for losers, which argues for a real
-    floor rather than a tie-break -- but that is MLB's number, so the stricter bar
-    accrues here and ships only if the CFB ledger says so.
-    """
-
-    def refuses(e: LedgerEntry) -> bool:
-        return e.market == "game_ml" and e.sharp_div is not None and e.sharp_div < floor
 
     return refuses
 
@@ -465,11 +434,9 @@ CANDIDATE_SCREENS: tuple[CandidateScreen, ...] = (
         _open_drift_worse_than(0.02),
         "the number moved against us between the opener and the bet",
     ),
-    CandidateScreen(
-        "drift_refuse_run_up_2pct",
-        _run_up_over(0.02),
-        "the edge was already paid out to whoever moved the line",
-    ),
+    # ``drift_refuse_run_up_2pct`` was removed as a duplicate of
+    # ``drift_upgrade_agrees_2pct`` in ``CANDIDATE_UPGRADES`` (same ``drift >= 0.02``
+    # slice; graded positive in both halves).
     # The +200 moneyline ceiling is no longer a candidate: it is live in
     # ``priceband.MARKET_DEFAULTS``, so it refuses rather than accrues, and
     # ``screen_probation`` grades it under ``price_too_long``. Kept here as a
@@ -480,13 +447,8 @@ CANDIDATE_SCREENS: tuple[CandidateScreen, ...] = (
         _shorter_than(-250.0),
         "a short favourite risks most of the stake on the outcome the price denies",
     ),
-    # The live sharp-money gate refuses at 0; this asks whether the bar belongs
-    # higher. Grading it needs slates whose saved card carries ``sharp_div``.
-    CandidateScreen(
-        "ml_refuse_divergence_under_+5",
-        _divergence_under(5.0),
-        "the money is on this side, but no harder than the ticket count is",
-    ),
+    # ``ml_refuse_divergence_under_+5`` was removed because VSiN splits are not
+    # populated on CFB cards (``n=0`` all season).
     CandidateScreen(
         lowtotal.RULE_NAME,
         _low_total_under,
@@ -676,6 +638,8 @@ CANDIDATE_RULES: tuple[CandidateRule, ...] = (
 )
 
 # Top-25 units, ranked on games before the slate (``cfb_engine.market.unitranks``).
+# Rules in ``unitranks.PROMOTED_UNIT_RULES`` (e.g. ``rush_off_top25_ats``) are
+# already live in ``Pipeline._make_rec`` and retired from probation.
 UNIT_RULES: tuple[CandidateRule, ...] = (
     *(
         CandidateRule(
@@ -685,6 +649,7 @@ UNIT_RULES: tuple[CandidateRule, ...] = (
         )
         for unit in unitranks.UNITS
         for market in unitranks.MARKETS
+        if unitranks.rule_name(unit, market) not in unitranks.PROMOTED_UNIT_RULES
     ),
     CandidateRule(
         unitranks.BOTH_POOR_PASS_RULE,

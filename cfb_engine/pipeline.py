@@ -50,7 +50,7 @@ from cfb_engine.data.vsin_splits import Split, SplitBook, SplitsProvider, lookup
 from cfb_engine.data.watch import fetch_watch_book
 from cfb_engine.features.adjustments import Adjustment, compute_adjustment
 from cfb_engine.features.context import ContextBook, build_context_book, context_for
-from cfb_engine.market import keys
+from cfb_engine.market import keys, unitranks
 from cfb_engine.market.board import GameOdds
 from cfb_engine.market.confidence import (
     MatchupSignal,
@@ -128,6 +128,7 @@ class Pipeline:
         self._opener: dict[str, snapshot.SideQuote] = {}
         self._novig: dict[str, snapshot.SideQuote] = {}
         self._top_defenses: frozenset[str] = frozenset()
+        self._unit_ranks: unitranks.UnitRanks = {}
         self._early = False
         # The shadow price has its own draws so it never moves the engine's.
         self._shadow_mc = MonteCarlo(cfg.model)
@@ -176,6 +177,17 @@ class Pipeline:
             for team in (game.home, game.away)
             if school_key(team.name) in self._top_defenses
         ]
+
+    def _load_unit_ranks(self, season: int, slate_date: Date) -> unitranks.UnitRanks:
+        """Pre-slate CFBD unit ranks for promoted unit rules; empty if unavailable."""
+        if not unitranks.rush_off_ats_enabled():
+            return {}
+        try:
+            end = unitranks.prior_week(self.cfbd.fetch_schedule(season), slate_date)
+            return unitranks.rank_teams(self.cfbd.fetch_unit_stats(season, end))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("unit ranks unavailable for %s: %s", slate_date, exc)
+            return {}
 
     def _season(self, slate_date: Date) -> int:
         if self.cfg.season:
@@ -235,6 +247,7 @@ class Pipeline:
         season = self._season(slate_date)
         sp = self.cfbd.fetch_ratings(season)
         self._top_defenses = self._early_top_defenses(sp, season, slate_date)
+        self._unit_ranks = self._load_unit_ranks(season, slate_date)
         ratings = build_rating_book(sp, self.cfg.pff_dir, self.cfg.ratings_file)
         models: list[ModelRatings] = []
         if self.cfg.ensemble:
@@ -825,6 +838,24 @@ class Pipeline:
             ctx.signal, market, team_side, side, line, tier
         )
         reasons = [*reasons, *mark_reasons]
+        if (
+            market == "game_ats"
+            and unitranks.rush_off_ats_enabled()
+            and unitranks.rush_off_ats(market, selection, ctx.matchup, self._unit_ranks)
+        ):
+            if tier == Tier.PASS and mark_gate is None:
+                tier = Tier.MODERATE
+                reasons = [
+                    *reasons,
+                    f"promoted rule: {unitranks.RUSH_OFF_ATS_RULE} "
+                    "(top-25 rushing offense vs non-top-25)",
+                ]
+            elif tier != Tier.PASS:
+                reasons = [
+                    *reasons,
+                    f"confirmed by {unitranks.RUSH_OFF_ATS_RULE} "
+                    "(top-25 rushing offense vs non-top-25)",
+                ]
 
         opened = self._first_board.get(snapshot.key(ctx.matchup, market, selection))
         novig_q = self._novig.get(snapshot.key(ctx.matchup, market, selection))

@@ -106,13 +106,118 @@ def _entry(day: int, result: str, market: str = "game_ats") -> LedgerEntry:
 def test_each_unit_and_market_accrues_as_its_own_rule() -> None:
     names = {r.name for r in probation_rows([])}
     for unit in unitranks.UNITS:
-        assert {f"{unit}_top25_ats", f"{unit}_top25_ml"} <= names
+        for market in unitranks.MARKETS:
+            rule = unitranks.rule_name(unit, market)
+            if rule in unitranks.PROMOTED_UNIT_RULES:
+                assert rule not in names
+            else:
+                assert rule in names
     rows = [_entry(d, "win") for d in range(1, 21)] + [_entry(21, "loss", "game_ml")]
     by = {p.name: p for p in rule_probation(rows, UNIT_RULES, min_n=10)}
     assert by["def_top25_ats"].n == 20 and by["def_top25_ats"].status == PROMOTE
     assert by["rush_def_top25_ats"].n == 20
     assert by["off_top25_ats"].n == 0 and by["pass_def_top25_ats"].n == 0
     assert by["def_top25_ml"].n == 1 and by["def_top25_ml"].status == WATCHING
+
+
+def test_rush_off_top25_ats_helper_and_card_badge(monkeypatch) -> None:
+    from cfb_engine.output.card import _bet_label
+    from cfb_engine.recommendations import Recommendation
+
+    ranks = {
+        "Navy": {"rush_off": 5},
+        "Tulsa": {"rush_off": 80},
+        "Army": {"rush_off": 12},
+    }
+    assert unitranks.rush_off_ats("game_ats", "Navy -3.0", "Tulsa @ Navy", ranks)
+    assert not unitranks.rush_off_ats("game_ats", "Tulsa +3.0", "Tulsa @ Navy", ranks)
+    assert not unitranks.rush_off_ats("game_ats", "Navy -3.0", "Army @ Navy", ranks)
+    assert not unitranks.rush_off_ats("game_ml", "Navy ML", "Tulsa @ Navy", ranks)
+
+    monkeypatch.setenv("CFBE_RUSH_OFF_TOP25_ATS", "0")
+    assert not unitranks.rush_off_ats_enabled()
+    monkeypatch.setenv("CFBE_RUSH_OFF_TOP25_ATS", "1")
+    assert unitranks.rush_off_ats_enabled()
+
+    rec = Recommendation(
+        game_date=date(2026, 11, 7),
+        game_id="g1",
+        matchup="Tulsa @ Navy",
+        market="game_ats",
+        selection="Navy -3.0",
+        model_prob=0.52,
+        raw_prob=0.52,
+        line=-3.0,
+        book="draftkings",
+        market_american=-110,
+        opposite_american=-110,
+        ev=0.0,
+        edge=0.0,
+        fair_prob=0.52,
+        tier=Tier.MODERATE,
+        reasons=[f"promoted rule: {unitranks.RUSH_OFF_ATS_RULE}"],
+    )
+    assert "Top-25 Rush ATS" in _bet_label(rec, ranks)
+
+
+def test_pipeline_promotes_rush_off_top25_ats_and_respects_gates(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from cfb_engine.calibration import Calibrator
+    from cfb_engine.config import Config
+    from cfb_engine.features.adjustments import Adjustment
+    from cfb_engine.market.confidence import MatchupSignal
+    from cfb_engine.market.drift import DriftGate
+    from cfb_engine.market.ev import MarketQuote
+    from cfb_engine.market.gradedonly import GradedOnly
+    from cfb_engine.market.mlsharp import SharpGate
+    from cfb_engine.market.priceband import PriceBand
+    from cfb_engine.pipeline import Pipeline
+
+    pipe = object.__new__(Pipeline)
+    pipe.cfg = Config()
+    pipe.calibrator = Calibrator.identity()
+    pipe.shrink = None
+    pipe.drift_gate = DriftGate(enabled=False)
+    pipe.price_band = PriceBand()
+    pipe.sharp_gate = SharpGate(enabled=False)
+    pipe.graded_only = GradedOnly(markets=frozenset())
+    pipe.splits = {}
+    pipe._first_board = {}
+    pipe._opener = {}
+    pipe._novig = {}
+    pipe._unit_ranks = {"Navy": {"rush_off": 5}, "Tulsa": {"rush_off": 80}}
+
+    ctx = SimpleNamespace(
+        game=SimpleNamespace(game_date=date(2026, 11, 7), game_id="g1", commence_time_utc=None),
+        matchup="Tulsa @ Navy",
+        home_ab="Navy",
+        away_ab="Tulsa",
+        adj=Adjustment(),
+        signal=MatchupSignal(),
+        sim=SimpleNamespace(exp_margin=3.0, exp_margin_sd=13.0, exp_total=48.0, exp_total_sd=10.0),
+    )
+    dk_quotes = [MarketQuote(book="draftkings", american=-110, opposite_american=-110)]
+    non_exec = [MarketQuote(book="pinnacle", american=-110, opposite_american=-110)]
+
+    # Raw prob 0.50 -> EV < 0 -> normally Tier.PASS, promoted to Tier.MODERATE by rush_off_top25_ats.
+    monkeypatch.setenv("CFBE_RUSH_OFF_TOP25_ATS", "1")
+    rec = pipe._make_rec(ctx, "game_ats", "Navy -3.0", 0.50, dk_quotes, line=-3.0, team_side="home", side="cover")
+    assert rec.tier == Tier.MODERATE
+    assert any(unitranks.RUSH_OFF_ATS_RULE in r for r in rec.reasons)
+
+    # Opponent (outside top-25 rush_off) stays Tier.PASS.
+    opp_rec = pipe._make_rec(ctx, "game_ats", "Tulsa +3.0", 0.50, dk_quotes, line=3.0, team_side="away", side="cover")
+    assert opp_rec.tier == Tier.PASS
+
+    # Non-executable book is still blocked by no_exec_book gate.
+    blocked = pipe._make_rec(ctx, "game_ats", "Navy -3.0", 0.50, non_exec, line=-3.0, team_side="home", side="cover")
+    assert blocked.tier == Tier.PASS and blocked.pass_gate == "no_exec_book"
+
+    # Reversible via CFBE_RUSH_OFF_TOP25_ATS=0.
+    monkeypatch.setenv("CFBE_RUSH_OFF_TOP25_ATS", "0")
+    off_rec = pipe._make_rec(ctx, "game_ats", "Navy -3.0", 0.50, dk_quotes, line=-3.0, team_side="home", side="cover")
+    assert off_rec.tier == Tier.PASS
 
 
 def test_ledger_round_trips_the_stamps(tmp_path: Path) -> None:

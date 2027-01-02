@@ -10,6 +10,7 @@ here prices, tiers or refuses a bet.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 from datetime import date as Date
 
@@ -17,6 +18,11 @@ from cfb_engine.data.cfbd import GameMeta
 from cfb_engine.data.teamnames import label_matches, school_key
 
 TOP_N = 25
+
+# Promoted from probation (2026-12-31 audit: n=245, +8.0% ROI +/- 6.1 SE,
+# +3.3% older half / +12.6% newer half). Reversible via CFBE_RUSH_OFF_TOP25_ATS=0.
+RUSH_OFF_ATS_RULE = "rush_off_top25_ats"
+PROMOTED_UNIT_RULES: frozenset[str] = frozenset({RUSH_OFF_ATS_RULE})
 
 # Spread buys in games between two weak teams, as a candidate skip screen. On the
 # 2026 spread buys through 10-31 (n=157 with every rank stamped), the third of games
@@ -187,6 +193,24 @@ def picks(unit: str, market: str, row_market: str, mine: str | None, opp: str | 
     if row_market != market or mine is None:
         return False
     return decode(mine).get(unit, TOP_N + 1) <= TOP_N < decode(opp).get(unit, TOP_N + 1)
+
+
+def rush_off_ats_enabled() -> bool:
+    """Whether the promoted ``rush_off_top25_ats`` ATS rule is live."""
+    raw = os.getenv("CFBE_RUSH_OFF_TOP25_ATS")
+    if raw is None:
+        return True
+    return raw.strip().lower() not in ("0", "false", "no", "off", "")
+
+
+def rush_off_ats(market: str, selection: str, matchup: str, ranks: UnitRanks) -> bool:
+    """True when ``selection`` is a spread side top-25 in rush_off vs an opponent outside it."""
+    if market != "game_ats" or not ranks:
+        return False
+    stamped = stamp(market, selection, matchup, ranks)
+    if stamped is None:
+        return False
+    return picks("rush_off", "game_ats", market, *stamped)
 
 
 def weak_game(market: str, day: str, mine: str | None, opp: str | None) -> bool:
