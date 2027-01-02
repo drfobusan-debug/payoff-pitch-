@@ -50,7 +50,7 @@ from cfb_engine.data.vsin_splits import Split, SplitBook, SplitsProvider, lookup
 from cfb_engine.data.watch import fetch_watch_book
 from cfb_engine.features.adjustments import Adjustment, compute_adjustment
 from cfb_engine.features.context import ContextBook, build_context_book, context_for
-from cfb_engine.market import keys
+from cfb_engine.market import keys, unitranks
 from cfb_engine.market.board import GameOdds
 from cfb_engine.market.confidence import (
     MatchupSignal,
@@ -128,6 +128,7 @@ class Pipeline:
         self._opener: dict[str, snapshot.SideQuote] = {}
         self._novig: dict[str, snapshot.SideQuote] = {}
         self._top_defenses: frozenset[str] = frozenset()
+        self._unit_ranks: unitranks.UnitRanks = {}
         self._early = False
         # The shadow price has its own draws so it never moves the engine's.
         self._shadow_mc = MonteCarlo(cfg.model)
@@ -176,6 +177,29 @@ class Pipeline:
             for team in (game.home, game.away)
             if school_key(team.name) in self._top_defenses
         ]
+
+    def _load_unit_ranks(self, season: int, slate_date: Date) -> unitranks.UnitRanks:
+        """Pre-slate CFBD unit ranks for promoted unit rules; empty if unavailable."""
+        if not unitranks.rush_off_ats_enabled():
+            return {}
+        try:
+            end = unitranks.prior_week(self.cfbd.fetch_schedule(season), slate_date)
+            return unitranks.rank_teams(self.cfbd.fetch_unit_stats(season, end))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("unit ranks unavailable for %s: %s", slate_date, exc)
+            return {}
+
+    def _matches_rush_off_ats(
+        self, ctx: _GameCtx, selection: str, team_side: str | None
+    ) -> bool:
+        """Check ``rush_off_top25_ats`` using full school names to avoid truncated-label collisions."""
+        home = getattr(ctx.game, "home", None)
+        away = getattr(ctx.game, "away", None)
+        if team_side in ("home", "away") and home is not None and away is not None:
+            team = home.name if team_side == "home" else away.name
+            opp = away.name if team_side == "home" else home.name
+            return unitranks.rush_off_ats_teams(team, opp, self._unit_ranks)
+        return unitranks.rush_off_ats("game_ats", selection, ctx.matchup, self._unit_ranks)
 
     def _season(self, slate_date: Date) -> int:
         if self.cfg.season:
@@ -235,6 +259,7 @@ class Pipeline:
         season = self._season(slate_date)
         sp = self.cfbd.fetch_ratings(season)
         self._top_defenses = self._early_top_defenses(sp, season, slate_date)
+        self._unit_ranks = self._load_unit_ranks(season, slate_date)
         ratings = build_rating_book(sp, self.cfg.pff_dir, self.cfg.ratings_file)
         models: list[ModelRatings] = []
         if self.cfg.ensemble:
@@ -771,6 +796,16 @@ class Pipeline:
                     shadow_prob=shadow,
                 )
             )
+        if len(out) == 2 and all(r.tier != Tier.PASS for r in out):
+            promoted_prefix = f"promoted rule: {unitranks.RUSH_OFF_ATS_RULE}"
+            for rec in out:
+                if any(r.startswith(promoted_prefix) for r in rec.reasons):
+                    rec.tier = Tier.PASS
+                    rec.strongest = False
+                    rec.reasons.append(
+                        f"{promoted_prefix} skipped: opposing side is a model buy"
+                    )
+                    break
         return out
 
     def _price_total(self, ctx: _GameCtx, odds: GameOdds) -> list[Recommendation]:
@@ -821,6 +856,24 @@ class Pipeline:
         tier, reasons = classify(result, thr)
         # Surface the situational nudges alongside the EV reasoning.
         reasons = [*reasons, *ctx.adj.reasons]
+        if (
+            market == "game_ats"
+            and unitranks.rush_off_ats_enabled()
+            and self._matches_rush_off_ats(ctx, selection, team_side)
+        ):
+            if tier == Tier.PASS:
+                tier = Tier.MODERATE
+                reasons = [
+                    *reasons,
+                    f"promoted rule: {unitranks.RUSH_OFF_ATS_RULE} "
+                    "(top-25 rushing offense vs non-top-25)",
+                ]
+            else:
+                reasons = [
+                    *reasons,
+                    f"confirmed by {unitranks.RUSH_OFF_ATS_RULE} "
+                    "(top-25 rushing offense vs non-top-25)",
+                ]
         tier, mark_reasons, mark_gate = self._mark(
             ctx.signal, market, team_side, side, line, tier
         )

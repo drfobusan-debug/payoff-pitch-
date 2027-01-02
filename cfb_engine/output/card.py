@@ -179,10 +179,39 @@ def _elite_defense(r: Recommendation, units: unitranks.UnitRanks | None) -> bool
     return unitranks.elite_defense_price_end(r.market, r.market_american, *stamped)
 
 
+RUSH_OFF_ATS_NOTE = (
+    "<b>Top-25 Rush ATS</b> = promoted rule (<code>rush_off_top25_ats</code>): "
+    "the backed spread side ranks top-25 in rushing offense PPA against an opponent outside it."
+)
+
+
+def _rush_off_ats(b: Recommendation, units: unitranks.UnitRanks | None) -> bool:
+    """Whether ``b`` is a live ATS buy backed by the promoted ``rush_off_top25_ats`` rule."""
+    if b.market != "game_ats" or b.tier == Tier.PASS:
+        return False
+    if any(unitranks.RUSH_OFF_ATS_RULE in reason for reason in b.reasons):
+        return True
+    return bool(units) and unitranks.rush_off_ats(b.market, b.selection, b.matchup, units)
+
+
+def _rush_off_tag(b: Recommendation, units: unitranks.UnitRanks | None) -> str:
+    if not _rush_off_ats(b, units):
+        return ""
+    return " <span class='novig'>&middot; Top-25 Rush ATS</span>"
+
+
+def _rush_off_note(buys: list[Recommendation], units: unitranks.UnitRanks | None) -> str:
+    return (
+        f"<p class='elitenote'>{RUSH_OFF_ATS_NOTE}</p>"
+        if any(_rush_off_ats(b, units) for b in buys)
+        else ""
+    )
+
+
 def _bet_label(b: Recommendation, units: unitranks.UnitRanks | None) -> str:
     label = f"{b.selection} ({_odds(b.market_american)})"
     bold = f"<b><i>{label}</i></b>" if _elite_defense(b, units) else f"<b>{label}</b>"
-    return bold + _pos_clv_tag(b) + _novig_tag(b)
+    return bold + _rush_off_tag(b, units) + _pos_clv_tag(b) + _novig_tag(b)
 
 
 POS_CLV_NOTE = (
@@ -255,7 +284,8 @@ def _game_best_block(recs: list[Recommendation], units: unitranks.UnitRanks | No
     )
     return (
         f"<p class='bets'><b>Best bets</b></p><ul class='bets'>{items}</ul>"
-        f"{_elite_note(buys, units)}{_strongest_note(buys)}{_pos_clv_note(buys)}{_novig_note(buys)}"
+        f"{_rush_off_note(buys, units)}{_elite_note(buys, units)}{_strongest_note(buys)}"
+        f"{_pos_clv_note(buys)}{_novig_note(buys)}"
     )
 
 
@@ -646,8 +676,8 @@ def _slate_best_block(recs: list[Recommendation], units: unitranks.UnitRanks | N
     return (
         "<div class='slatebets'><h2>Slate best bets</h2>"
         f"<p class='sbnote'>{len(buys)} plays clear the buy threshold, by kickoff:</p>"
-        f"<ul class='bets big'>{items}</ul>{_elite_note(buys, units)}{_strongest_note(buys)}"
-        f"{_pos_clv_note(buys)}{_novig_note(buys)}</div>"
+        f"<ul class='bets big'>{items}</ul>{_rush_off_note(buys, units)}{_elite_note(buys, units)}"
+        f"{_strongest_note(buys)}{_pos_clv_note(buys)}{_novig_note(buys)}</div>"
     )
 
 

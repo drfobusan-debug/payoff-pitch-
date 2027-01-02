@@ -10,6 +10,7 @@ here prices, tiers or refuses a bet.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 from datetime import date as Date
 
@@ -17,6 +18,11 @@ from cfb_engine.data.cfbd import GameMeta
 from cfb_engine.data.teamnames import label_matches, school_key
 
 TOP_N = 25
+
+# Promoted from probation (2026-12-31 audit: n=245, +8.0% ROI +/- 6.1 SE,
+# +3.3% older half / +12.6% newer half). Reversible via CFBE_RUSH_OFF_TOP25_ATS=0.
+RUSH_OFF_ATS_RULE = "rush_off_top25_ats"
+PROMOTED_UNIT_RULES: frozenset[str] = frozenset({RUSH_OFF_ATS_RULE})
 
 # Spread buys in games between two weak teams, as a candidate skip screen. On the
 # 2026 spread buys through 10-31 (n=157 with every rank stamped), the third of games
@@ -150,10 +156,16 @@ def lookup(label: str, ranks: UnitRanks) -> dict[str, int]:
     for team, units in ranks.items():
         if school_key(team) == key:
             return units
-    for team, units in ranks.items():
-        if label_matches(label, team):
-            return units
-    return {}
+    matches = [
+        (len(school_key(team)), units)
+        for team, units in ranks.items()
+        if label_matches(label, team)
+    ]
+    if not matches:
+        return {}
+    best_len = max(length for length, _ in matches)
+    best = [units for length, units in matches if length == best_len]
+    return best[0] if len(best) == 1 else {}
 
 
 def stamp(market: str, selection: str, matchup: str, ranks: UnitRanks) -> tuple[str, str] | None:
@@ -187,6 +199,33 @@ def picks(unit: str, market: str, row_market: str, mine: str | None, opp: str | 
     if row_market != market or mine is None:
         return False
     return decode(mine).get(unit, TOP_N + 1) <= TOP_N < decode(opp).get(unit, TOP_N + 1)
+
+
+def rush_off_ats_enabled() -> bool:
+    """Whether the promoted ``rush_off_top25_ats`` ATS rule is live."""
+    raw = os.getenv("CFBE_RUSH_OFF_TOP25_ATS")
+    if raw is None:
+        return True
+    return raw.strip().lower() not in ("0", "false", "no", "off", "")
+
+
+def rush_off_ats_teams(team: str, opp: str, ranks: UnitRanks) -> bool:
+    """True when ``team`` ranks top-25 in rush_off against ``opp`` outside it."""
+    if not ranks or not team:
+        return False
+    mine = encode(lookup(team, ranks))
+    other = encode(lookup(opp, ranks)) if opp else ""
+    return picks("rush_off", "game_ats", "game_ats", mine, other)
+
+
+def rush_off_ats(market: str, selection: str, matchup: str, ranks: UnitRanks) -> bool:
+    """True when ``selection`` is a spread side top-25 in rush_off vs an opponent outside it."""
+    if market != "game_ats" or not ranks:
+        return False
+    stamped = stamp(market, selection, matchup, ranks)
+    if stamped is None:
+        return False
+    return picks("rush_off", "game_ats", market, *stamped)
 
 
 def weak_game(market: str, day: str, mine: str | None, opp: str | None) -> bool:

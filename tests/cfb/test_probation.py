@@ -5,6 +5,7 @@ from __future__ import annotations
 from cfb_engine.audit.ledger import LedgerEntry
 from cfb_engine.audit.probation import (
     CANDIDATE_SCREENS,
+    CANDIDATE_UPGRADES,
     CLEAR,
     LIFT,
     SHIP,
@@ -161,22 +162,13 @@ def test_a_candidate_that_would_refuse_winners_is_not_shipped() -> None:
     assert verdict.status != SHIP
 
 
-def test_the_stricter_sharp_money_bar_accrues_as_a_candidate() -> None:
-    """The live gate refuses at 0; whether it belongs at +5 is the ledger's call,
-    and only moneyline rows carrying a split can answer it."""
-    (candidate,) = [c for c in CANDIDATE_SCREENS if c.name == "ml_refuse_divergence_under_+5"]
-    thin = _run("l" * 25 + "w" * 3 + "l" * 25 + "w" * 3, sharp_div=2.0)
-    backed = _run("w" * 40, sharp_div=19.0)
-    ats = _run("l" * 40, market="game_ats", sharp_div=2.0)
-    (verdict,) = candidate_probation(thin + backed + ats, (candidate,), min_n=50)
-    assert verdict.status == SHIP
-    assert verdict.n == 56
-
-
-def test_a_moneyline_row_with_no_split_is_not_evidence_about_the_bar() -> None:
-    (candidate,) = [c for c in CANDIDATE_SCREENS if c.name == "ml_refuse_divergence_under_+5"]
-    (verdict,) = candidate_probation(_run("l" * 60), (candidate,), min_n=10)
-    assert (verdict.status, verdict.n) == (WATCHING, 0)
+def test_retired_and_duplicate_candidates_are_not_in_probation() -> None:
+    """Dead (n=0) and duplicate slices stay out of CANDIDATE_SCREENS."""
+    screen_names = {c.name for c in CANDIDATE_SCREENS}
+    upgrade_names = {u.name for u in CANDIDATE_UPGRADES}
+    assert "ml_refuse_divergence_under_+5" not in screen_names
+    assert "drift_refuse_run_up_2pct" not in screen_names
+    assert "drift_upgrade_agrees_2pct" in upgrade_names
 
 
 def test_the_window_can_start_at_the_day_a_screen_was_changed() -> None:
