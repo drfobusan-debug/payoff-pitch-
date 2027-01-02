@@ -166,5 +166,47 @@
     "kickoff_utc": "",
     "line": 37.5,
     "no_vig_prob": 0.505164541990047
+  },
+  "Texas @ Wake Forest|game_ats|Texas": {
+    "american": 102.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": -3.5,
+    "no_vig_prob": 0.47972379611998406
+  },
+  "Texas @ Wake Forest|game_ats|Wake Forest": {
+    "american": -118.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 3.5,
+    "no_vig_prob": 0.5202762038800158
+  },
+  "Texas @ Wake Forest|game_ml|Texas": {
+    "american": -166.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.6131668180950338
+  },
+  "Texas @ Wake Forest|game_ml|Wake Forest": {
+    "american": 155.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": null,
+    "no_vig_prob": 0.38683318190496635
+  },
+  "Texas @ Wake Forest|game_total|Over": {
+    "american": -108.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.5,
+    "no_vig_prob": 0.5057776649007012
+  },
+  "Texas @ Wake Forest|game_total|Under": {
+    "american": -103.0,
+    "captured_at": "",
+    "kickoff_utc": "",
+    "line": 49.5,
+    "no_vig_prob": 0.49422233509929875
   }
 }
