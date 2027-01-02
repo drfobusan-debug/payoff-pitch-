@@ -834,28 +834,28 @@ class Pipeline:
         tier, reasons = classify(result, thr)
         # Surface the situational nudges alongside the EV reasoning.
         reasons = [*reasons, *ctx.adj.reasons]
-        tier, mark_reasons, mark_gate = self._mark(
-            ctx.signal, market, team_side, side, line, tier
-        )
-        reasons = [*reasons, *mark_reasons]
         if (
             market == "game_ats"
             and unitranks.rush_off_ats_enabled()
             and unitranks.rush_off_ats(market, selection, ctx.matchup, self._unit_ranks)
         ):
-            if tier == Tier.PASS and mark_gate is None:
+            if tier == Tier.PASS:
                 tier = Tier.MODERATE
                 reasons = [
                     *reasons,
                     f"promoted rule: {unitranks.RUSH_OFF_ATS_RULE} "
                     "(top-25 rushing offense vs non-top-25)",
                 ]
-            elif tier != Tier.PASS:
+            else:
                 reasons = [
                     *reasons,
                     f"confirmed by {unitranks.RUSH_OFF_ATS_RULE} "
                     "(top-25 rushing offense vs non-top-25)",
                 ]
+        tier, mark_reasons, mark_gate = self._mark(
+            ctx.signal, market, team_side, side, line, tier
+        )
+        reasons = [*reasons, *mark_reasons]
 
         opened = self._first_board.get(snapshot.key(ctx.matchup, market, selection))
         novig_q = self._novig.get(snapshot.key(ctx.matchup, market, selection))
