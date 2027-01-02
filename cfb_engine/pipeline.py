@@ -189,6 +189,18 @@ class Pipeline:
             logger.warning("unit ranks unavailable for %s: %s", slate_date, exc)
             return {}
 
+    def _matches_rush_off_ats(
+        self, ctx: _GameCtx, selection: str, team_side: str | None
+    ) -> bool:
+        """Check ``rush_off_top25_ats`` using full school names to avoid truncated-label collisions."""
+        home = getattr(ctx.game, "home", None)
+        away = getattr(ctx.game, "away", None)
+        if team_side in ("home", "away") and home is not None and away is not None:
+            team = home.name if team_side == "home" else away.name
+            opp = away.name if team_side == "home" else home.name
+            return unitranks.rush_off_ats_teams(team, opp, self._unit_ranks)
+        return unitranks.rush_off_ats("game_ats", selection, ctx.matchup, self._unit_ranks)
+
     def _season(self, slate_date: Date) -> int:
         if self.cfg.season:
             return self.cfg.season
@@ -786,7 +798,7 @@ class Pipeline:
             )
         if len(out) == 2 and all(r.tier != Tier.PASS for r in out):
             promoted_prefix = f"promoted rule: {unitranks.RUSH_OFF_ATS_RULE}"
-            for i, rec in enumerate(out):
+            for rec in out:
                 if any(r.startswith(promoted_prefix) for r in rec.reasons):
                     rec.tier = Tier.PASS
                     rec.strongest = False
@@ -847,7 +859,7 @@ class Pipeline:
         if (
             market == "game_ats"
             and unitranks.rush_off_ats_enabled()
-            and unitranks.rush_off_ats(market, selection, ctx.matchup, self._unit_ranks)
+            and self._matches_rush_off_ats(ctx, selection, team_side)
         ):
             if tier == Tier.PASS:
                 tier = Tier.MODERATE

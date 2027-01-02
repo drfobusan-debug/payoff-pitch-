@@ -219,6 +219,71 @@ def test_pipeline_promotes_rush_off_top25_ats_and_respects_gates(monkeypatch) ->
     off_rec = pipe._make_rec(ctx, "game_ats", "Navy -3.0", 0.50, dk_quotes, line=-3.0, team_side="home", side="cover")
     assert off_rec.tier == Tier.PASS
 
+    # Full school names prevent truncated-label collisions (e.g. "Florida Atlant" vs "Florida").
+    monkeypatch.setenv("CFBE_RUSH_OFF_TOP25_ATS", "1")
+    pipe._unit_ranks = {
+        "Florida": {"rush_off": 5},
+        "Florida Atlantic": {"rush_off": 95},
+        "Tulsa": {"rush_off": 80},
+    }
+    fau_ctx = SimpleNamespace(
+        game=SimpleNamespace(
+            game_date=date(2026, 11, 7),
+            game_id="g2",
+            commence_time_utc=None,
+            home=SimpleNamespace(name="Florida Atlantic Owls", abbrev="Florida Atlant"),
+            away=SimpleNamespace(name="Tulsa Golden Hurricane", abbrev="Tulsa"),
+        ),
+        matchup="Tulsa @ Florida Atlant",
+        home_ab="Florida Atlant",
+        away_ab="Tulsa",
+        adj=Adjustment(),
+        signal=MatchupSignal(),
+        sim=SimpleNamespace(exp_margin=3.0, exp_margin_sd=13.0, exp_total=48.0, exp_total_sd=10.0),
+    )
+    fau_rec = pipe._make_rec(
+        fau_ctx, "game_ats", "Florida Atlant -3.0", 0.50, dk_quotes, line=-3.0, team_side="home", side="cover"
+    )
+    assert fau_rec.tier == Tier.PASS
+
+    # _price_ats never emits opposing buys on the same spread.
+    from cfb_engine.market.board import GameOdds
+
+    pipe.cfg = Config(market_anchor=0.0)
+    pipe._unit_ranks = {"Navy": {"rush_off": 5}, "Tulsa": {"rush_off": 80}}
+    conflict_ctx = SimpleNamespace(
+        game=SimpleNamespace(
+            game_date=date(2026, 11, 7),
+            game_id="g3",
+            commence_time_utc=None,
+            home=SimpleNamespace(name="Navy Midshipmen", abbrev="Navy"),
+            away=SimpleNamespace(name="Tulsa Golden Hurricane", abbrev="Tulsa"),
+        ),
+        matchup="Tulsa @ Navy",
+        home_ab="Navy",
+        away_ab="Tulsa",
+        adj=Adjustment(),
+        signal=MatchupSignal(),
+        shadow=None,
+        # Model favours Tulsa (+3.0) at 55% (+5% edge) -> away is a model buy, home would be promoted.
+        sim=SimpleNamespace(
+            cover_prob=lambda _pt: 0.45,
+            exp_margin=-1.0,
+            exp_margin_sd=13.0,
+            exp_total=48.0,
+            exp_total_sd=10.0,
+        ),
+    )
+    odds = GameOdds(
+        matchup="Tulsa @ Navy",
+        spreads={-3.0: {"Navy": dk_quotes, "Tulsa": dk_quotes}},
+        totals={},
+        ml={},
+    )
+    spread_recs = pipe._price_ats(conflict_ctx, odds)
+    buys = [r for r in spread_recs if r.tier != Tier.PASS]
+    assert len(buys) == 1 and buys[0].selection == "Tulsa +3.0"
+
 
 def test_ledger_round_trips_the_stamps(tmp_path: Path) -> None:
     path = tmp_path / "ledger.csv"

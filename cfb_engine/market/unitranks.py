@@ -203,6 +203,15 @@ def rush_off_ats_enabled() -> bool:
     return raw.strip().lower() not in ("0", "false", "no", "off", "")
 
 
+def rush_off_ats_teams(team: str, opp: str, ranks: UnitRanks) -> bool:
+    """True when ``team`` ranks top-25 in rush_off against ``opp`` outside it."""
+    if not ranks or not team:
+        return False
+    mine = encode(lookup(team, ranks))
+    other = encode(lookup(opp, ranks)) if opp else ""
+    return picks("rush_off", "game_ats", "game_ats", mine, other)
+
+
 def rush_off_ats(market: str, selection: str, matchup: str, ranks: UnitRanks) -> bool:
     """True when ``selection`` is a spread side top-25 in rush_off vs an opponent outside it."""
     if market != "game_ats" or not ranks:
